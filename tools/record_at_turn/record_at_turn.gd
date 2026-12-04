@@ -4,8 +4,9 @@ extends "res://src/main/main.gd"
 ## cog, pause panel and card browser, and a GameController that starts turn N through the game's
 ## flow. Only Main's start is replaced: it reads the record instead of matching ghosts.
 ##
-## The record, seat and turn come from the fields below, or else from the environment:
-##   BRAMBLE_RECORD=/absolute/game.jsonl BRAMBLE_RECORD_TURN=12 [BRAMBLE_RECORD_SEAT=0]
+## Seat 0 only (the screens draw GameFlow.HUMAN). The record and turn come from the fields below,
+## or else from the environment:
+##   BRAMBLE_RECORD=/absolute/game.jsonl BRAMBLE_RECORD_TURN=12
 ##   [BRAMBLE_GHOST_STORE=/folder]   (an async record's ghost runs)
 ## A record that does not load, a missing turn, or a state that differs from the record's hash at
 ## that turn's start prints an ERROR line and quits with FAILED (when quit_on_failure is set).
@@ -15,7 +16,6 @@ const FAILED: int = 3
 const READY_PREFIX: String = "record_at_turn: ready"
 
 @export var record_path: String = ""
-@export var seat: int = -1
 @export var turn: int = -1
 @export var ghost_store_path: String = ""
 ## Tests turn this off: a failure is then only printed and left in `failure`.
@@ -32,8 +32,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if record_path.is_empty():
 		record_path = OS.get_environment("BRAMBLE_RECORD")
-	if seat < 0:
-		seat = _env_int("BRAMBLE_RECORD_SEAT", LoadRecord.SEAT)
 	if turn < 0:
 		turn = _env_int("BRAMBLE_RECORD_TURN", -1)
 	if ghost_store_path.is_empty():
@@ -41,7 +39,7 @@ func _ready() -> void:
 	if record_path.is_empty() or turn < 1:
 		_fail("set BRAMBLE_RECORD and BRAMBLE_RECORD_TURN (README.md beside this scene)")
 		return
-	var loaded: Dictionary = LoadRecord.load_record(record_path, seat, turn, ghost_store_path)
+	var loaded: Dictionary = LoadRecord.load_record(record_path, turn, ghost_store_path)
 	if not CoreUtil.to_bool(loaded.get("ok", false)):
 		_fail(str(loaded["message"]))
 		return
@@ -72,7 +70,7 @@ func _ready() -> void:
 	print(
 		(
 			"%s seat %d turn %d (turns %s) of %s"
-			% [READY_PREFIX, seat, turn, loaded["turns"], record_path]
+			% [READY_PREFIX, LoadRecord.SEAT, turn, loaded["turns"], record_path]
 		)
 	)
 

@@ -64,7 +64,6 @@ func _play(game_seed: int) -> String:
 func _open(turn: int) -> RecordAtTurn:
 	var scene: RecordAtTurn = SCENE.instantiate() as RecordAtTurn
 	scene.record_path = _path
-	scene.seat = 0
 	scene.turn = turn
 	scene.quit_on_failure = false
 	add_child_autofree(scene)
@@ -243,10 +242,7 @@ func test_another_turns_screen_does_not_match() -> void:
 	assert_ne(shown_board, late_board, "turn %d's screen is not turn %d's" % [other, _late])
 
 
-func test_refuses_a_seat_it_cannot_draw_and_a_turn_out_of_the_record() -> void:
-	var seat: Dictionary = LoadRecord.load_record(_path, 1, 2)
-	assert_false(CoreUtil.to_bool(seat["ok"]))
-	assert_string_contains(str(seat["message"]), "only seat 0 can be shown")
-	var past: Dictionary = LoadRecord.load_record(_path, 0, _late + 1)
+func test_refuses_a_turn_out_of_the_record() -> void:
+	var past: Dictionary = LoadRecord.load_record(_path, _late + 1)
 	assert_false(CoreUtil.to_bool(past["ok"]))
 	assert_string_contains(str(past["message"]), "no buy screen at turn %d" % (_late + 1))

@@ -6,13 +6,13 @@ up to it. It answers "the late game" in [AGENT-BLIND-SPOTS.md](../../docs/AGENT-
 (item 5) for the buy screen only: not the fight screen, and not phone shapes.
 
 ```bash
-scripts/records.sh games=10 first_seed=5001 directory=/data/weekend/b5/records  # ten bot games, under a minute
+scripts/records.sh games=10 first_seed=5001 directory=/path/to/records  # ten bot games, under a minute
 tools/record_at_turn/open /path/game.jsonl turn=12          # prints the look session's ID
 tools/look/look shot --wait 5 turn-12                       # the PNG's path
 tools/look/look stop
 ```
 
-- **In:** a record (`.jsonl`, absolute or relative path), `turn=N`, and optionally `seat=0`,
+- **In:** a record (`.jsonl`, absolute or relative path), `turn=N`, and optionally
   `ghost_store=/folder` for an async record (the folder its ghost runs are in, as in
   `scripts/records.sh`), and any `tools/look/look start` option such as `--timeout 150`.
 - **Out:** a look session showing the buy screen as turn N opens for seat 0: that turn's new shop
@@ -44,7 +44,7 @@ pointer moves in the screen's own pixels (`tools/feel/README.md`). The scene has
 ## How it works
 
 `record_at_turn.tscn` is the game's main scene (`src/main/main.gd`) with only its start
-replaced. It reads the record, seat and turn from `BRAMBLE_RECORD`, `BRAMBLE_RECORD_SEAT` and
+replaced. It reads the record and turn from `BRAMBLE_RECORD` and
 `BRAMBLE_RECORD_TURN` (and `BRAMBLE_GHOST_STORE`), which `open` sets. It replays the record to
 the end of turn N - 1 with the game's own `RecordReplay`, which checks every hash on the way,
 then hands that game to a `GameController`, as Main does after matching ghosts. The controller
