@@ -8,7 +8,8 @@ var _previous_directory: String
 func before_all() -> void:
 	_content = GameContent.load_default()
 	_previous_directory = GameRecord.directory
-	GameRecord.directory = "res://build/test-records"
+	if not _previous_directory.begins_with("res://build/"):
+		GameRecord.directory = "res://build/test-records"
 
 
 func after_all() -> void:
