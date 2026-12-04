@@ -51,6 +51,7 @@ tools/versions.env               Every toolchain version and checksum, in one pl
 tools/checks/                    The quality gate's own checks (version drift, compile, strict GUT hook)
 tools/look/                      Run any scene on a virtual display: screenshots, clicks, keys and the game's errors; compare a scene with an HTML mock-up, region by region
 tools/feel/                      Film any scene with a scripted pointer at a true 60 frames a second, to judge motion and feel
+tools/phone/                     Run the Android build on an emulated phone at several shapes: a whole game played by touch, a screenshot per screen, and touch target and text sizes measured
 tools/glass/                     pull_mockups.py pulls the earlier glass mock-ups' pieces into assets/glass (the fight screen still reads them); compare.py compares a scene with those mock-ups
 scripts/                         Cloud setup, session hook, quality gate (check.sh), export smoke test, the Windows build (build_windows.sh), the macOS build (build_macos.sh; the owner: "to be triggered only when I request it, explicitly only"), sharing a build by public link (share_build.sh), the bot soak (soak.sh)
 project.godot, src/, tests/      The Godot project, the playable build: rules core (src/core), ghost store and matchmaker (src/ghosts), tribes and cards as data (src/content), screens (src/screens, src/glass), game flow and bots (src/game)

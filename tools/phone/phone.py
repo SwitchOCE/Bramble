@@ -780,7 +780,9 @@ class Game:
         """The first fight is watched to its end; later ones are skipped with the Skip button."""
         if number == 1:
             time.sleep(4)
-            self.first_look("fight")
+            state = self.first_look("fight")
+            if self.extras and state:
+                self._tap_in_fight(state)
             self.wait_screen(lambda name: name != "fight", FIGHT_TIMEOUT, "the first fight")
             return
         time.sleep(2)
@@ -795,6 +797,31 @@ class Game:
         except CheckError:
             self.result["observations"].setdefault("skip_by_tap", False)
             self.wait_screen(lambda name: name != "fight", FIGHT_TIMEOUT, "the fight")
+
+    def _tap_in_fight(self, state: dict) -> None:
+        """A short tap on a card during the fight: does its detail show? (On a PC it shows on hover.)"""
+        cards = [target for target in state["targets"] if target["kind"] == "board"]
+        if not cards:
+            return
+        card = cards[-1]
+        self.tap(card["at"], f"the card '{card.get('name', '')}' in the fight (a short tap)")
+        time.sleep(4)
+        after = self.ask(save_as="x-fight-tap")
+        x, y = card["at"]
+        # the same card, with the tapped point still inside it (cards move as they strike)
+        there = [
+            target
+            for target in after["targets"]
+            if target["kind"] == "board"
+            and target["index"] == card["index"]
+            and target["rect"][0] <= x <= target["rect"][0] + target["rect"][2]
+            and target["rect"][1] <= y <= target["rect"][1] + target["rect"][3]
+        ]
+        self.result["observations"]["tap_in_fight"] = {
+            "card_detail_shown": bool(after.get("detail", {}).get("shown")),
+            "card_still_in_its_place": bool(there),
+        }
+        self.shot("x-fight-tap")
 
     def _wait_change(self, before: dict, timeout: float = 25) -> dict | None:
         """The probe's answer once the recruit state has moved on from `before`, else None."""
@@ -917,6 +944,49 @@ class Game:
 
     # -- what a player's other gestures do (observations, not checks) --
 
+    def _try_target_choice(self) -> None:
+        """A spell that needs a target, let go on the bare table: can the choice be given up by touch?"""
+        seen = self.result["observations"]
+        state = self.ask()
+        game = state["game"]
+        bare = [1500.0, 700.0]
+        spell = None
+        for target in state["targets"]:
+            offers = game.get("shop_spells") or []
+            offer = offers[target["index"]] if target["kind"] == "spell" and target["index"] < len(offers) else None
+            if (
+                offer
+                and offer.get("target_kind") == "unit"
+                and int(offer.get("cost") or 0) <= int(game.get("gold") or 0)
+            ):
+                spell = target
+                break
+        if spell is None or not any(card for card in game.get("board") or []):
+            seen["target_choice"] = "not tried: no spell with a target to buy, or no unit to aim at"
+            return
+        self.swipe(spell["at"], [960.0, 1000.0], f"the spell '{spell.get('name', '')}' from the shop into the hand")
+        bought = self._wait_change(state)
+        held = [target for target in (bought or state)["targets"] if target["kind"] == "hand"]
+        if not held:
+            seen["target_choice"] = "not tried: the spell did not reach the hand"
+            return
+        self.swipe(held[0]["at"], bare, "the spell from the hand onto the bare table")
+        time.sleep(5)
+        asked = self.screen() == "recruit:aim"
+        seen["spell_on_bare_table_asks_for_a_target"] = asked
+        if not asked:
+            return
+        self.first_look("recruit:aim")
+        self.tap(bare, "the bare table (to give the target choice up)")
+        time.sleep(5)
+        seen["target_choice_given_up_by_a_tap_elsewhere"] = self.screen() != "recruit:aim"
+        aiming = self.ask()
+        units = [target for target in aiming["targets"] if target["kind"] == "board"]
+        if aiming["screen"] == "recruit:aim" and units:
+            self.tap(units[0]["at"], f"the target '{units[0].get('name', '')}'")
+            self._wait_change(aiming)
+        seen["target_choice_ended_by_tapping_a_target"] = self.screen() != "recruit:aim"
+
     def _extras(self, state: dict) -> None:
         """A tap, a long press, the cog, Home, turning the phone and Back, each with a screenshot."""
         seen = self.result["observations"]
@@ -945,6 +1015,7 @@ class Game:
             time.sleep(3)
             seen["card_detail_after_letting_go"] = bool(self.ask().get("detail", {}).get("shown"))
             self.shot("x-long-press-let-go")
+        self._try_target_choice()
         # the settings cog
         cog = self.ask().get("cog") or {}
         if cog:
