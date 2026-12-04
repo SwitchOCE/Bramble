@@ -640,6 +640,8 @@ class Game:
         if blank:
             self.blank.append(f"{path.name} ({numbers})")
         log(f"{self.emu.shape}: shot {path.name} {image.size[0]}x{image.size[1]}, {numbers}{' BLANK' if blank else ''}")
+        if blank and name != "at-failure":
+            raise CheckError("stopped at a blank screenshot")
         return path
 
     def first_look(self, name: str) -> dict | None:
@@ -979,11 +981,14 @@ class Game:
             self.emu.adb("emu", "rotate")
             time.sleep(8)
             rotation = re.search(r"mCurrentRotation=(\S+)", self.emu.shell("dumpsys window displays"))
+            # the emulated phone's own gravity reading, to show that it did turn
+            gravity = self.emu.adb("emu", "sensor", "get", "acceleration").stdout.strip().splitlines()
             shot = self.shot(f"x-turned-{quarter * 90}")
             turns.append(
                 {
                     "turned_degrees": quarter * 90,
                     "display_rotation": rotation.group(1) if rotation else "?",
+                    "gravity": gravity[0] if gravity else "?",
                     "screenshot": self.result["shots"][-1]["size"],
                     "screen": self.screen(),
                     "file": shot.name,
@@ -1157,12 +1162,13 @@ def report_lines(result: dict, out: Path) -> list[str]:
             f"{max(0.0, measured['unused_share']) * 100:.0f}% of the screen is unused."
         )
         lines.append(f"- Kinds of touch target under {MIN_TARGET_DP:.0f} dp: {len(measured['small_targets'])}")
+        sizes: dict[tuple[float, float], list[dict]] = {}
         for entry in measured["small_targets"]:
-            lines.append(
-                f"  - {entry['what']}: {entry['dp'][0]} x {entry['dp'][1]} dp "
-                f"({entry['px'][0]} x {entry['px'][1]} px), "
-                f"e.g. {entry['example']} on {entry['screen']}; seen {entry['count']} times"
-            )
+            sizes.setdefault((entry["dp"][0], entry["dp"][1]), []).append(entry)
+        for (wide, high), entries in sizes.items():
+            names = ", ".join(f"{entry['what']} ({entry['screen']})" for entry in entries[:8])
+            more = f" and {len(entries) - 8} more" if len(entries) > 8 else ""
+            lines.append(f"  - {wide} x {high} dp ({entries[0]['px'][0]} x {entries[0]['px'][1]} px): {names}{more}")
         lines.append(f"- Text sizes under {MIN_TEXT_SP:.0f} sp: {len(measured['small_text'])}")
         for entry in measured["small_text"]:
             lines.append(
