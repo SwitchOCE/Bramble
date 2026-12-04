@@ -84,13 +84,29 @@ def run(
     cwd: Path | None = None,
     log_to: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Runs a command to its end; its output goes to log_to when given, else is returned."""
-    if log_to is None:
-        return subprocess.run(cmd, timeout=timeout, env=env, cwd=cwd, capture_output=True, text=True, check=False)
-    with log_to.open("w") as out:
-        return subprocess.run(
-            cmd, timeout=timeout, env=env, cwd=cwd, stdout=out, stderr=subprocess.STDOUT, text=True, check=False
+    """Runs a command to its end; its output goes to log_to when given, else is returned.
+
+    The command gets its own process group, and the whole group is stopped when it runs out of
+    time or this tool is stopped, so a script's own children (cargo, Godot) do not outlive it.
+    """
+    out = log_to.open("w") if log_to is not None else subprocess.PIPE
+    try:
+        process = subprocess.Popen(
+            cmd, env=env, cwd=cwd, stdout=out, stderr=subprocess.STDOUT, text=True, start_new_session=True
         )
+        try:
+            output, _ = process.communicate(timeout=timeout)
+        except BaseException:
+            for stop in (signal.SIGTERM, signal.SIGKILL):
+                with contextlib.suppress(ProcessLookupError, PermissionError):
+                    os.killpg(process.pid, stop)
+                with contextlib.suppress(subprocess.TimeoutExpired):
+                    process.wait(5)
+            raise
+    finally:
+        if log_to is not None:
+            out.close()  # type: ignore[union-attr]
+    return subprocess.CompletedProcess(cmd, process.returncode, output or "", "")
 
 
 def problem_lines(text: str) -> list[str]:
@@ -747,10 +763,12 @@ class Game:
                 time.sleep(3)
             else:
                 time.sleep(1)
-        self.first_look("result")
+        result = self.first_look("result") or self.ask()
         self.result["checks"]["reached_result"] = True
         self.result["rounds"] = rounds
         self.result["seconds"] = round(time.monotonic() - began)
+        if self.extras:
+            self._try_search(result)
         log(f"{self.emu.shape}: the game reached its result screen after {rounds} turns, {self.result['seconds']} s")
 
     # -- screens --
@@ -766,6 +784,55 @@ class Game:
             return
         self.first_look("cards")
         self._close_cards()
+
+    def _try_search(self, result: dict) -> None:
+        """After the game, the card browser's search box: does a tap bring a keyboard, do letters search?"""
+        seen = self.result["observations"]
+        if not self.tap_control(result, "Button_Start_screen"):
+            return
+        with contextlib.suppress(CheckError):
+            self.wait_screen({"start"}, 60, "the start screen after the result")
+            self.tap_control(self.ask(), "Button_Cards")
+            self.wait_screen({"cards"}, 60, "card browser")
+            time.sleep(3)
+            before = self.ask()
+            count = [text["words"] for text in before["texts"] if text["words"].endswith(" units")]
+            if not self.tap_control(before, "Search"):
+                seen["search"] = "the card browser has no Search box the probe can see"
+                return
+            time.sleep(5)
+            keyboard = self.emu.shell("dumpsys input_method | grep -m1 mInputShown")
+            self.shot("x-cards-search-tapped")
+            self.emu.shell("input text sentry")
+            time.sleep(5)
+            after = self.ask(save_as="x-cards-search")
+            seen["search"] = {
+                "keyboard_shown_after_tap": "mInputShown=true" in keyboard,
+                "android_says": keyboard.strip(),
+                "count_before": count[0] if count else "?",
+                "count_after_typing_sentry": next(
+                    (text["words"] for text in after["texts"] if text["words"].endswith((" units", " unit"))), "?"
+                ),
+            }
+            self.shot("x-cards-search-typed")
+            self._try_font_size(after)
+
+    def _try_font_size(self, before: dict) -> None:
+        """Android's own font size setting, made larger: does the game's text grow with it?"""
+        pid = self.emu.shell(f"pidof {PACKAGE}").strip()
+        self.emu.shell("settings put system font_scale 1.3")
+        time.sleep(8)
+        same = self.emu.shell(f"pidof {PACKAGE}").strip() == pid
+        seen: dict = {"font_scale_set": 1.3, "app_kept_running": same}
+        if same:
+            after = self.ask(save_as="x-font-scale")
+            seen["screen_after"] = after["screen"]
+            sizes = {text["path"]: text["px"] for text in before["texts"]}
+            grown = [text for text in after["texts"] if text["px"] > sizes.get(text["path"], text["px"]) + 0.01]
+            seen["texts_compared"] = len([text for text in after["texts"] if text["path"] in sizes])
+            seen["texts_that_grew"] = len(grown)
+        self.result["observations"]["android_font_size"] = seen
+        self.emu.shell("settings put system font_scale 1.0")
 
     def _close_cards(self) -> None:
         state = self.ask()
