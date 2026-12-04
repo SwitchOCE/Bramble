@@ -127,14 +127,17 @@ func _drawn(node: Control, card: Dictionary) -> Dictionary:
 				pills.append(str(term["id"]))
 	keywords.sort()
 	pills.sort()
-	out.merge(
-		{
-			"attack": glass.attack,
-			"health": glass.health,
-			"golden": glass.golden,
-			"keywords": keywords,
-			"keyword_pills": pills,
-		}
+	(
+		out
+		. merge(
+			{
+				"attack": glass.attack,
+				"health": glass.health,
+				"golden": glass.golden,
+				"keywords": keywords,
+				"keyword_pills": pills,
+			}
+		)
 	)
 	return out
 
@@ -170,14 +173,17 @@ func _unit(unit: Unit) -> Dictionary:
 	var keywords: Array[String] = []
 	keywords.assign(Array(unit.keyword_ids()))
 	keywords.sort()
-	out.merge(
-		{
-			"attack": unit.attack(),
-			"health": unit.health(),
-			"golden": unit.golden,
-			"keywords": keywords,
-			"keyword_pills": _pills_of(unit),
-		}
+	(
+		out
+		. merge(
+			{
+				"attack": unit.attack(),
+				"health": unit.health(),
+				"golden": unit.golden,
+				"keywords": keywords,
+				"keyword_pills": _pills_of(unit),
+			}
+		)
 	)
 	return out
 

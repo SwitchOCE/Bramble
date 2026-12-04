@@ -11,9 +11,7 @@ const SEAT: int = GameFlow.HUMAN
 ## {ok, message} on failure; on success {ok, flow, start_hash, turn, seat, turns}: the flow holds
 ## the session at the end of turn - 1, start_hash is the record's hash at turn's start, and turns
 ## lists every turn the seat had a buy screen in.
-static func load_record(
-	path: String, seat: int, turn: int, store_path: String = ""
-) -> Dictionary:
+static func load_record(path: String, seat: int, turn: int, store_path: String = "") -> Dictionary:
 	if seat != SEAT:
 		return _fail(
 			(
@@ -32,12 +30,17 @@ static func load_record(
 	var start: int = start_index(entries, turn)
 	if start < 0 or not turns.has(turn):
 		return _fail(
-			"seat %d has no buy screen at turn %d in this record; it has turns %s" % [seat, turn, turns]
+			(
+				"seat %d has no buy screen at turn %d in this record; it has turns %s"
+				% [seat, turn, turns]
+			)
 		)
 	var header: Dictionary = entries[0]
 	var recipe: Dictionary = CoreUtil.to_dict(header.get("recipe", {}))
 	if recipe.get("kind") != "game":
-		return _fail("the record was not made by the game's content (recipe %s)" % recipe.get("kind"))
+		return _fail(
+			"the record was not made by the game's content (recipe %s)" % recipe.get("kind")
+		)
 	var store: GhostStore = GhostStore.new(store_path) if store_path != "" else null
 	var rebuilt: Dictionary = RecordReplay.rebuild(entries.slice(0, start), store)
 	if not CoreUtil.to_bool(rebuilt.get("ok", false)):
