@@ -399,3 +399,34 @@ func test_a_return_does_not_make_fight_only_molt_permanent() -> void:
 	combat.run([ally.board, rival.board], [0, 1], [ally, rival], [true, true])
 	assert_eq(CoreKit.events_of(combat, "return").size(), 1, "the fight granted a return")
 	assert_false(returning.has_mechanic(&"locust_molt"), "Molt expires when the fight ends")
+
+
+class DiesAfterDealingDamage:
+	extends Mechanic
+
+	func on_damage_dealt(
+		combat: Combat, unit: CombatUnit, _target: CombatUnit, _amount: int, _params: MechanicParams
+	) -> void:
+		combat.destroy(unit, unit)
+
+
+# docs/design/rulebook.md:677 (9.6.1 step 3): skip Cleave splash from a dead attacker.
+func test_cleave_skips_splash_when_the_direct_hit_kills_its_source() -> void:
+	game.config.attack_limit = 1
+	var attacker_board: Array[Unit] = _board({0: "t1_plain"})
+	var attacker: Unit = attacker_board[0]
+	var drawback: StringName = &"core_test_dies_after_damage"
+	assert_true(game.registry.register(drawback, DiesAfterDealingDamage.new()))
+	assert_true(attacker.grant(game.registry, drawback))
+	assert_true(attacker.grant(game.registry, &"cleave"))
+	var defenders: Array[Unit] = _board({0: "t1_guard", 1: "t1_plain"})
+	for defender: Unit in [defenders[0], defenders[1]]:
+		defender.stats.set_attack = 0
+	var combat: Combat = CoreKit.fight(game, attacker_board, defenders)
+	assert_eq(CoreKit.events_of(combat, "destroy").size(), 1, "the effect killed the attacker")
+	var damage: Array[Dictionary] = CoreKit.events_of(combat, "damage")
+	assert_eq(
+		damage.map(func(event: Dictionary) -> int: return CoreUtil.to_int(event["slot"])),
+		[0],
+		"only the original target took damage"
+	)
