@@ -298,3 +298,22 @@ func test_same_seed_same_fight() -> void:
 	var one: Combat = CoreKit.fight(game, a, b, 77)
 	var two: Combat = CoreKit.fight(game, a, b, 77)
 	assert_eq(JSON.stringify(one.events), JSON.stringify(two.events))
+
+
+# src/content/thorn/units.json:23 and src/content/locust/units.json:322 (Seed and War-drummer).
+func test_seed_counts_as_a_death_effect_for_war_drummer() -> void:
+	var content: ContentSet = CoreKit.content(["locust", "thorn"])
+	var match_game: GameSession = content.session(1)
+	match_game.config.attack_limit = 1
+	var drummer_board: Array[Unit] = CoreKit.board(match_game, {0: "t1_plain", 4: "t1_plain"})
+	var drummer: Unit = drummer_board[0]
+	var seeder: Unit = drummer_board[4]
+	assert_true(drummer.grant_effect(match_game.registry, &"locust_drum", {"times": 1}))
+	assert_true(seeder.grant_effect(match_game.registry, &"thorn_seed", {}))
+	var opponent: Array[Unit] = CoreKit.board(match_game, {})
+	CoreKit.dummy(opponent, match_game, 0, 0, 20)
+	var combat: Combat = CoreKit.fight(match_game, drummer_board, opponent)
+	assert_eq(CoreKit.events_of(combat, "death").size(), 0)
+	var seeded: Array[Dictionary] = CoreKit.events_of(combat, "heap_add")
+	assert_eq(seeded.size(), 1, "War-drummer triggers the living Seed once")
+	assert_true(seeded.any(func(event: Dictionary) -> bool: return event["id"] == "t1_plain"))
