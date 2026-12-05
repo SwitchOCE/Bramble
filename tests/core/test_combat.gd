@@ -358,3 +358,22 @@ func test_a_hopper_multiplier_does_not_raise_the_refresh_cost() -> void:
 	assert_eq(match_game.act(0, {"type": "refresh"}), "")
 	assert_eq(shopper.refreshes_paid, 1)
 	assert_eq(shopper.gold, 4, "a Hopper modifier does not change the 1-gold refresh")
+
+
+# docs/design/rulebook.md:548 (8.4.1): the first death summon takes the dying unit's empty slot.
+func test_a_brood_summon_takes_the_slot_its_source_died_in() -> void:
+	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
+	match_game.config.attack_limit = 1
+	var allies: Array[Unit] = CoreKit.board(match_game, {})
+	var brooder: Unit = CoreKit.dummy(allies, match_game, 0, 0, 1)
+	assert_true(
+		brooder.grant_effect(match_game.registry, &"locust_brood", {"count": 1, "bonus": 1})
+	)
+	var enemies: Array[Unit] = CoreKit.board(match_game, {})
+	CoreKit.dummy(enemies, match_game, 0, 10, 20)
+	var combat: Combat = CoreKit.fight(match_game, allies, enemies)
+	var hoppers: Array[Dictionary] = CoreKit.events_of(combat, "summon")
+	assert_eq(hoppers.size(), 1)
+	assert_eq(
+		hoppers.map(func(event: Dictionary) -> int: return CoreUtil.to_int(event["slot"])), [0]
+	)
