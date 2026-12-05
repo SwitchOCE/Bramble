@@ -394,12 +394,15 @@ on it take what they take on any field (`docs/workstreams/third-run/third-run-br
 section 9). So about half an hour before the first match.
 
 **What it skips.** Setting the stamp by hand skips the proof that the Rust engine plays the
-changed card data as the game does (`refresh_reference.sh` and `recheck.sh`, "Regenerating the
-GDScript oracles" above, several hours). For a change to card data only (tier, stats, the
-numbers in existing effects) the Rust engine reads the same JSON files the game does, so this
-is a test field, not a proven one. A change to `src/core` or a mechanic's script needs the Rust
-port first; this route is wrong for it. Remove the scratch worktree with `git worktree remove`
-and its field and target once the trial is read.
+changed card data as the game does. On the shared Optiplex on 5 December 2026, the reference
+refresh took 1 hour 42 minutes and recheck took 24 minutes. See the
+[reference refresh and proof commands](../README.md#regenerating-the-gdscript-oracles).
+
+For a change to card data only (tier, stats, the numbers in existing effects) the Rust engine
+reads the same JSON files the game does, so this is a test field, not a proven one. A change
+to `src/core` or a mechanic's script needs the Rust port first; this route is wrong for it.
+Remove the scratch worktree with `git worktree remove` and its field and target once the trial
+is read.
 
 ## The clock
 
