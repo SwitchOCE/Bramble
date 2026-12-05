@@ -430,3 +430,25 @@ func test_cleave_skips_splash_when_the_direct_hit_kills_its_source() -> void:
 		[0],
 		"only the original target took damage"
 	)
+
+
+# docs/design/rulebook.md:716 (9.7.4): count each friendly death and fire at the threshold.
+func test_avenge_two_fires_only_after_the_second_friendly_death() -> void:
+	game.config.attack_limit = 2
+	var allies: Array[Unit] = _board()
+	CoreKit.dummy(allies, game, 0, 0, 1)
+	CoreKit.dummy(allies, game, 1, 0, 1)
+	var witness: Unit = CoreKit.dummy(allies, game, 4, 0, 20)
+	assert_true(
+		witness.grant_effect(game.registry, &"avenge_buff", {"every": 2, "attack": 1, "health": 1})
+	)
+	var enemies: Array[Unit] = _board()
+	CoreKit.dummy(enemies, game, 0, 10, 20)
+	var combat: Combat = CoreKit.fight(game, allies, enemies)
+	var relevant: Array[String] = []
+	for event: Dictionary in combat.events:
+		if event["type"] == "death":
+			relevant.append("death")
+		elif event["type"] == "trigger" and event["mechanic"] == "avenge_buff":
+			relevant.append("avenge")
+	assert_eq(relevant, ["death", "death", "avenge"] as Array[String])
