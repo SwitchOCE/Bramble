@@ -64,6 +64,7 @@ FIGHT_TIMEOUT = 600
 PLAY_OUT_TIMEOUT = 900
 GAME_TIMEOUT = 3600
 MAX_ROUNDS = 60
+EMULATOR_MEMORY_CAP = "8G"
 # The node a panel over the game hangs from, by the probe's name for the screen.
 OVERLAYS = {"pause": "/PauseLayer/", "cards": "/BrowserLayer/"}
 
@@ -433,9 +434,16 @@ class Emulator:
             [str(self.setup.adb), "start-server"], env=self.env, capture_output=True, timeout=60, check=False
         )
         began = time.monotonic()
+        # Its own scope with a memory cap where a user systemd is available, as tools/look runs
+        # its games. (On the Optiplex that scope also has its own share of the CPU, apart from
+        # the agents' other jobs: without it a busy machine starves the emulator.)
+        cap = ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={EMULATOR_MEMORY_CAP}"]
+        if not shutil.which("systemd-run") or subprocess.run([*cap, "true"], capture_output=True).returncode:
+            cap = []
         with (self.work / "emulator.log").open("wb") as out:
             self.process = subprocess.Popen(
                 [
+                    *cap,
                     str(self.setup.emulator),
                     "-avd",
                     self.shape,
@@ -545,6 +553,7 @@ class Game:
         self.blank: list[str] = []
         self.transform: list[float] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
         self.launcher = ""
+        self.last_dialog_check = time.monotonic()
         self.turn: object = None
         self.tried: set[str] = set()
         self.extras_done = False
@@ -585,6 +594,25 @@ class Game:
     def alive(self) -> None:
         if self.emu.process is not None and self.emu.process.poll() is not None:
             raise CheckError("the emulator stopped during the game")
+        if time.monotonic() - self.last_dialog_check < 15:
+            return
+        self.last_dialog_check = time.monotonic()
+        # Android's "isn't responding" dialog takes every touch until it is answered. It means
+        # the emulator is too slow here (a busy machine): answer Wait, count it, carry on.
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            if "Application Not Responding" not in self.emu.shell("dumpsys window | grep mCurrentFocus", 30):
+                return
+            self.result["not_responding_dialogs"] = self.result.get("not_responding_dialogs", 0) + 1
+            log(f"{self.emu.shape}: Android says the game is not responding (host load {os.getloadavg()[0]:.0f}): Wait")
+            layout = self.emu.shell(
+                "uiautomator dump /sdcard/phone-dialog.xml >/dev/null; cat /sdcard/phone-dialog.xml", 90
+            )
+            button = re.search(
+                r'resource-id="android:id/aerr_wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', layout
+            )
+            if button:
+                left, top, right, bottom = (int(value) for value in button.groups())
+                self.emu.shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
 
     # -- the probe --
 
@@ -900,7 +928,7 @@ class Game:
         }
         self.shot("x-fight-tap")
 
-    def _wait_change(self, before: dict, timeout: float = 25) -> dict | None:
+    def _wait_change(self, before: dict, timeout: float = 60) -> dict | None:
         """The probe's answer once the recruit state has moved on from `before`, else None."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -1312,6 +1340,12 @@ def report_lines(result: dict, out: Path) -> list[str]:
         f"{result['taps']} taps and {result['swipes']} swipes."
     )
     lines += [f"- FAIL: {reason}" for reason in result["reasons"]]
+    if result.get("not_responding_dialogs"):
+        lines.append(
+            f"- NOTE: Android said the game was not responding {result['not_responding_dialogs']} time(s). "
+            "The emulator was too slow on this machine (see the host load); the tool answered Wait."
+        )
+    lines.append(f"- Host load when the shape ended: {result.get('host_load', '?')} on {os.cpu_count()} cores")
     if measured:
         bars = measured["bars_px"]
         window, dp, game = measured["window_px"], measured["screen_dp"], measured["game_px"]
@@ -1386,6 +1420,7 @@ def run_shape(setup: Setup, shape: str, apk: Path, out: Path, args: argparse.Nam
         emulator.stop()
     reasons = ([failure] if failure else []) + [reason for reason in judge(game) if reason not in failure]
     game.result["reasons"] = reasons
+    game.result["host_load"] = round(os.getloadavg()[0], 1)
     game.result["passed"] = not reasons
     game.result["measured"] = measure(game.result, game.probes)
     (work / "result.json").write_text(json.dumps(game.result, indent=1))

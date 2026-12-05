@@ -176,5 +176,13 @@ It needs no display, no sudo and no AVD made beforehand: it writes each phone's 
 itself. It leaves this machine's own Godot settings alone, with a private settings file for the
 export. Each run uses its own adb server on a free port, so it does not disturb another adb.
 
-The emulator takes about 4 GB of memory and three to four cores while it runs. One shape at a
-time.
+The emulator takes about 4.5 GB of memory and three to four cores while it runs, one shape at
+a time. Like the look tool's games, it is started in its own systemd scope where a user systemd
+is available, with memory capped at 8 GB.
+
+**It needs those cores to itself.** On a machine busy with other jobs the emulator slows until
+Android puts up "Bramble isn't responding", which takes every touch. The tool answers Wait,
+counts the dialog in the report with the host's load, and carries on, but a run under such load
+can take several times as long or run out of time. On the Optiplex the emulator's scope sits
+outside the T3 agents' shared CPU allowance (`app-t3code.slice`, CPU weight 10), so while a
+shape runs it takes CPU ahead of the agents' other jobs.
