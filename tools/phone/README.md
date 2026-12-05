@@ -50,12 +50,15 @@ A shape passes only when all of these hold, and the run exits non-zero otherwise
 autoplay run (`src/main/main.gd`, `_headless_autoplay`), which a phone never is; step 4's line
 is the probe's, printed when the game's result screen replaces the game.
 
-Two planted breaks prove the checks can fail (`--plant`):
+Three planted breaks prove the checks can fail:
 
 - `--plant no-play-tap`: Play is never tapped; the run must fail at step 2.
 - `--plant wrong-tap`: the tap lands beside Play; the run must fail at step 2.
 - `--gpu swiftshader_indirect`: this graphics mode draws the game as a blank grey screen; the
-  run must fail (the game logs shader errors, and the screenshots are blank).
+  run must fail at steps 5 and 6 (the game logs shader errors, and the first screenshot is
+  blank, where the run stops).
+
+Each takes about three minutes with `--shapes phone-small --apk <an earlier run's APK>`.
 
 ## How it plays
 
@@ -66,13 +69,19 @@ empty slot, swipes each shop unit it can afford onto an empty slot, taps the tie
 gold left over, picks the first option of a Discover, and taps End turn. The first fight is
 watched to its end; later ones are skipped with a tap on Skip. It casts no spells, sells
 nothing and never refreshes: it is there to reach every screen and finish, not to play well.
-The game's seed is fixed (`--seed`, 7 by default), so two runs see the same shop.
+The game's seed is fixed (`--seed`, 7 by default), so two runs see the same shop; the ghosts come from
+a field made afresh for each build, so the fights differ from build to build.
 
-On the first shape (`--extras`) it also tries, on turn 2, what a phone player's other gestures
-do, and records each with a screenshot: a short tap on a card, a five-second press, the
-settings cog, Home and back, turning the phone a quarter at a time, and Android's Back. These
-are observations in the report, not checks. Back quits the app, so the tool then starts it
-again and plays a new game to the end.
+On the first shape (`--extras`) it also tries what a phone player's other gestures do, and
+records each with a screenshot. These are observations in the report, not checks:
+
+- in the first fight, a short tap on a card;
+- on turn 2: a short tap on a shop card, a tap on the bare table, a five-second press on another
+  card, a spell let go on the bare table and a tap elsewhere to give its target choice up, the
+  settings cog, Home and back, turning the phone a quarter at a time, and Android's Back. Back
+  quits the app, so the tool then starts it again and plays a new game to the end;
+- after the result: a tap on the card browser's search box and letters typed into it, and
+  Android's font size setting made larger.
 
 ## The probe
 

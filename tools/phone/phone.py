@@ -818,19 +818,29 @@ class Game:
             self._try_font_size(after)
 
     def _try_font_size(self, before: dict) -> None:
-        """Android's own font size setting, made larger: does the game's text grow with it?"""
+        """Android's own font size setting, made larger while the game is open: what happens to it?"""
         pid = self.emu.shell(f"pidof {PACKAGE}").strip()
+        starts = self.log_text().count(READY_LINE)
         self.emu.shell("settings put system font_scale 1.3")
-        time.sleep(8)
-        same = self.emu.shell(f"pidof {PACKAGE}").strip() == pid
-        seen: dict = {"font_scale_set": 1.3, "app_kept_running": same}
-        if same:
-            after = self.ask(save_as="x-font-scale")
-            seen["screen_after"] = after["screen"]
-            sizes = {text["path"]: text["px"] for text in before["texts"]}
-            grown = [text for text in after["texts"] if text["px"] > sizes.get(text["path"], text["px"]) + 0.01]
-            seen["texts_compared"] = len([text for text in after["texts"] if text["path"] in sizes])
-            seen["texts_that_grew"] = len(grown)
+        time.sleep(15)
+        now = self.emu.shell(f"pidof {PACKAGE}").strip()
+        seen: dict = {
+            "font_scale_set": 1.3,
+            "process": "the same" if now == pid else ("a new one" if now else "gone"),
+            "app_in_front": PACKAGE in self.emu.shell("dumpsys window | grep mCurrentFocus"),
+            "game_started_again": self.log_text().count(READY_LINE) > starts,
+            "screen_before": before["screen"],
+        }
+        self.shot("x-font-size-larger")
+        if now:
+            with contextlib.suppress(CheckError):
+                after = self.ask(save_as="x-font-size-larger", timeout=30)
+                sizes = {text["path"]: text["px"] for text in before["texts"]}
+                seen["screen_after"] = after["screen"]
+                seen["texts_compared"] = len([text for text in after["texts"] if text["path"] in sizes])
+                seen["texts_that_grew"] = len(
+                    [text for text in after["texts"] if text["px"] > sizes.get(text["path"], text["px"]) + 0.01]
+                )
         self.result["observations"]["android_font_size"] = seen
         self.emu.shell("settings put system font_scale 1.0")
 
@@ -1217,7 +1227,12 @@ def measure(result: dict, probes: Path) -> dict:
     targets: dict[str, dict] = {}
     texts: dict[str, dict] = {}
     marks: dict | None = None
-    for path in sorted(probes.glob("*.json")):
+    view = (0.0, 0.0, view_w, view_h)
+    cut: dict[str, dict] = {}
+    # the screens by their own names first, so a size is named for the plain screen it is on
+    for path in sorted(
+        probes.glob("*.json"), key=lambda found: (found.stem.startswith("x-"), "-" in found.stem, found.stem)
+    ):
         answer = json.loads(path.read_text())
         screen = path.stem
         # a panel over the game (pause, the card browser) covers what is under it
@@ -1239,6 +1254,14 @@ def measure(result: dict, probes: Path) -> dict:
             if control["rect"][2] < view_w * 0.9 or control["rect"][3] < view_h * 0.9
         ]
         for name, rect in things:
+            # anything a player can press that reaches past the edge of the game's picture
+            if (
+                rect[0] < view[0] - 1
+                or rect[1] < view[1] - 1
+                or rect[0] + rect[2] > view_w + 1
+                or rect[1] + rect[3] > view_h + 1
+            ):
+                cut.setdefault(name, {"what": name, "screen": screen, "rect": [round(value) for value in rect]})
             size_dp = [round(rect[2] * xx / per_dp, 1), round(rect[3] * yy / per_dp, 1)]
             if min(size_dp) >= MIN_TARGET_DP:
                 continue
@@ -1275,6 +1298,7 @@ def measure(result: dict, probes: Path) -> dict:
     out["small_targets"] = sorted(targets.values(), key=lambda entry: min(entry["dp"]))
     out["small_text"] = sorted(texts.values(), key=lambda entry: entry["sp"])
     out["smallest_keyword_symbol"] = marks
+    out["past_the_edge"] = list(cut.values())
     return out
 
 
@@ -1313,6 +1337,9 @@ def report_lines(result: dict, out: Path) -> list[str]:
                 f'  - {entry["sp"]} sp ({entry["px"]} px), e.g. "{entry["words"]}" on {entry["screen"]}; '
                 f"{entry['count']} pieces"
             )
+        cut = measured.get("past_the_edge", [])
+        lines.append(f"- Things to press that reach past the edge of the game's picture: {len(cut)}")
+        lines += [f"  - {entry['what']} on {entry['screen']}: {entry['rect']}" for entry in cut]
         symbol = measured.get("smallest_keyword_symbol")
         if symbol:
             lines.append(
