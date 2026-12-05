@@ -377,3 +377,25 @@ func test_a_brood_summon_takes_the_slot_its_source_died_in() -> void:
 	assert_eq(
 		hoppers.map(func(event: Dictionary) -> int: return CoreUtil.to_int(event["slot"])), [0]
 	)
+
+
+# docs/design/rulebook.md:836 (11.1.1) and src/content/locust/units.json:170.
+func test_a_return_does_not_make_fight_only_molt_permanent() -> void:
+	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
+	match_game.config.attack_limit = 1
+	var ally: PlayerState = match_game.player(0)
+	var rival: PlayerState = match_game.player(1)
+	var returning: Unit = CoreKit.put(match_game, ally, "t1_guard", 1)
+	returning.stats.set_attack = 0
+	for slot: int in [0, 2]:
+		var shedder: Unit = CoreKit.put(match_game, ally, "t1_plain", slot)
+		shedder.stats.set_attack = 0
+		assert_true(shedder.grant_effect(match_game.registry, &"locust_shed", {"charges": 1}))
+	var attacker: Unit = CoreKit.put(match_game, rival, "t1_plain", 0)
+	attacker.stats.set_attack = 10
+	var combat: Combat = Combat.create(
+		match_game.geometry, match_game.config, match_game.registry, match_game.library, 1
+	)
+	combat.run([ally.board, rival.board], [0, 1], [ally, rival], [true, true])
+	assert_eq(CoreKit.events_of(combat, "return").size(), 1, "the fight granted a return")
+	assert_false(returning.has_mechanic(&"locust_molt"), "Molt expires when the fight ends")
