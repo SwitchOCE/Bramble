@@ -44,10 +44,16 @@ cargo fmt --all --check
 
 ## Rerunning the port checks (after a port fix)
 
+Run from the repository root on the Optiplex. If the reference corpus is missing or uses
+earlier rules, [refresh it first](#regenerating-the-gdscript-oracles).
+
 ```sh
-export LEAGUE_DATA=/home/alex/engine-data/dev-rework
-JOBS=6 timeout -k 10 3600 tools/league/proof/recheck.sh
-JOBS=6 timeout -k 10 1800 tools/league/proof/plant_refresh.sh
+export LEAGUE_DATA=/data/weekend/b4/reference
+export TMPDIR=/data/weekend/b4/tmp CARGO_TARGET_DIR=/data/weekend/b4/cargo-target
+mkdir -p "$TMPDIR"
+nice -n 10 timeout -k 10 180 godot --headless --import --log-file "$TMPDIR/proof-import.log"
+JOBS=6 nice -n 10 timeout -k 10 3600 tools/league/proof/recheck.sh
+env -u CARGO_TARGET_DIR JOBS=6 nice -n 10 timeout -k 10 1800 tools/league/proof/plant_refresh.sh
 ```
 
 `recheck.sh` builds the workspace and then runs these checks:
@@ -67,7 +73,7 @@ It prints one PASS or FAIL line per check. Use the same `LEAGUE_DATA` for the re
 The scripts retain their phase 0 default for existing league runs.
 
 A planted fight bug needs no copy of the code:
-`target/release/bramble-fight --plant-attack lone-hawthorn ...` changes one card's Attack.
+`"$CARGO_TARGET_DIR/release/bramble-fight" --plant-attack lone-hawthorn ...` changes one card's Attack.
 
 ## Debugging a hash mismatch
 
@@ -79,8 +85,8 @@ mkdir -p .copies
 timeout -k 10 60 godot --headless --log-file "$PWD/.copies/dump.log" \
   -s res://tools/league/gd/dump_state.gd -- \
   record=/absolute/game.jsonl op=12 out="$PWD/.copies/gd.json"
-tools/league/target/release/bramble-replay dump --record /absolute/game.jsonl \
-  --op 12 --out .copies/rust.json
+"${CARGO_TARGET_DIR:-$PWD/tools/league/target}/release/bramble-replay" \
+  dump --record /absolute/game.jsonl --op 12 --out .copies/rust.json
 python3 tools/league/diff_state.py .copies/gd.json .copies/rust.json
 ```
 
@@ -94,10 +100,12 @@ tool prints the first JSON path that differs.
 Run from the repository root after a GDScript rules or card-data change.
 
 ```sh
-export LEAGUE_DATA=/home/alex/engine-data/dev-rework
-JOBS=6 timeout -k 10 3600 tools/league/proof/refresh_reference.sh "$LEAGUE_DATA"
-JOBS=6 timeout -k 10 3600 tools/league/proof/recheck.sh &&
-  JOBS=6 timeout -k 10 900 tools/league/proof/smoke_final_bots.sh
+export LEAGUE_DATA=/data/weekend/b4/reference
+export TMPDIR=/data/weekend/b4/tmp CARGO_TARGET_DIR=/data/weekend/b4/cargo-target
+mkdir -p "$TMPDIR"
+JOBS=6 nice -n 10 timeout -k 10 12000 tools/league/proof/refresh_reference.sh "$LEAGUE_DATA"
+JOBS=6 nice -n 10 timeout -k 10 3600 tools/league/proof/recheck.sh &&
+  JOBS=6 nice -n 10 timeout -k 10 900 tools/league/proof/smoke_final_bots.sh
 ```
 
 The smoke plays the final league bots (`bots/red`, `bots/blue`), unchanged, for 200 games on the
@@ -116,8 +124,12 @@ TribeBot plays no match, ghost match or field; its 200 games are only the engine
 The optional directory defaults to `LEAGUE_DATA` or `/home/alex/engine-data/dev-level`.
 Use a dedicated reference directory with several GiB free for the corpora and temporary fight
 shards. The script rejects paths into the live `/home/alex/league` directory. Reference logs
-are kept under the staging directory named at startup. The refresh can take longer than the
-proof, since it runs and records every case in Godot.
+are kept under the staging directory named at startup.
+
+On the shared Optiplex on 5 December 2026, the refresh took 1 hour 42 minutes with `JOBS=6`
+and `nice -n 10`. The mixed-bot and TribeBot record shards took 58 minutes in parallel,
+and the fight corpus took 43 minutes. Recheck took 24 minutes with the release binaries
+already built. The workspace build took 11 minutes while the fight corpus ran.
 
 A changed card Attack first appears in the state hash once a unit of that card exists.
 The planted vectors exercise that boundary and show a changed card tier affecting the first
