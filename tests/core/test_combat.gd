@@ -300,6 +300,17 @@ func test_same_seed_same_fight() -> void:
 	assert_eq(JSON.stringify(one.events), JSON.stringify(two.events))
 
 
+# docs/design/rulebook.md:690 (9.6.3): skip a dead unit's triggers.
+func test_a_dead_unit_cannot_trigger_an_ordinary_effect() -> void:
+	var combat: Combat = Combat.create(game.geometry, game.config, game.registry, game.library, 1)
+	var card: Unit = CoreKit.unit(game, "t1_plain")
+	var unit: CombatUnit = CombatUnit.from_unit(card, card.uid, 0)
+	assert_true(combat.trigger(unit, &"test_probe"), "the live fight accepts this trigger")
+	unit.damage = unit.health()
+	assert_false(combat.trigger(unit, &"test_probe"), "lethal damage blocks the trigger")
+	assert_eq(CoreKit.events_of(combat, "trigger").size(), 1)
+
+
 # src/content/thorn/units.json:23 and src/content/locust/units.json:322 (Seed and War-drummer).
 func test_seed_counts_as_a_death_effect_for_war_drummer() -> void:
 	var content: ContentSet = CoreKit.content(["locust", "thorn"])
