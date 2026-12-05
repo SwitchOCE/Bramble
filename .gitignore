@@ -64,3 +64,6 @@ docs/workstreams/fix-round-20-nov/media/**/*.jpg
 
 # Night of 21 Nov films and shots (in R2, see tools/assets)
 docs/workstreams/fix-round-20-nov/night-21-nov/films/
+
+# Phone run screenshots (5 Dec): kept on the Optiplex until R2 keys are there (tools/assets)
+docs/workstreams/phone/shots/

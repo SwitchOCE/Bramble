@@ -6,8 +6,8 @@ screenshot of every screen it reaches, and measures what a player would meet the
 touch targets under 48 dp, text under 12 sp. It exits 0 only when every shape passes.
 
 ```bash
-tools/phone/phone run                           # the three phone shapes, about 35 minutes
-tools/phone/phone run --shapes phone-small      # one shape, about 9 minutes
+tools/phone/phone run                           # the three phone shapes, about half an hour
+tools/phone/phone run --shapes phone-small      # one shape, about 12 minutes
 tools/phone/phone run --shapes tablet-16x10     # the tablet shape is not in the default run
 tools/phone/phone run --apk <run>/bramble-x86_64-test.apk   # reuse an earlier run's APK
 tools/phone/phone shapes                        # the shapes it knows
@@ -157,7 +157,10 @@ folders yourself.
 
 ## Needs
 
-Proved on the Optiplex on 5 Dec 2026 with:
+Proved on the Optiplex on 5 Dec 2026: the three phone shapes passed twice in a row (28 to 35
+minutes a run, the longer ones on a machine busy with other jobs), and each of the three planted
+breaks failed. What it found is in
+[docs/workstreams/phone/findings.md](../../docs/workstreams/phone/findings.md). It ran with:
 
 - `godot` at the version in `tools/versions.env`, with its Android export template
   (`android_debug.apk`; `scripts/install_export_templates.sh`).
