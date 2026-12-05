@@ -5,12 +5,12 @@ extends Node
 ## It only reads. It never sends input and never changes a node: the game on the phone is driven
 ## through the touch screen alone. It tells the tool outside what a player could see:
 ##   - a log line, "phone-probe: screen <name>", each time the screen showing changes;
-##   - on request, one JSON file with the screen, the display, the recruit state, every pointer
-##     target, every control that takes a press, every piece of text and every keyword symbol on
-##     a card, with their places.
+##   - on request, one JSON file: the screen, how the game's picture sits on the display, the buy
+##     screen's state, what the tool may press (pointer targets, board slots, controls) and a
+##     sample of the text on screen with its font size.
 ## A request is a file, user://phone_probe_ask, holding an id; the answer is
 ## user://phone_probe_answer.json with that id. Places are in the viewport's own pixels (the
-## 1920 x 1080 stage); `display` says how the viewport sits in the window.
+## 1920 x 1080 stage); `display.final_transform` turns them into the phone's pixels.
 
 const PREFIX: String = "phone-probe: "
 const ASK: String = "user://phone_probe_ask"
@@ -34,25 +34,6 @@ func _process(_delta: float) -> void:
 		var id: String = FileAccess.get_file_as_string(ASK).strip_edges()
 		DirAccess.remove_absolute(ASK)
 		_answer(id)
-
-
-func _notification(what: int) -> void:
-	match what:
-		NOTIFICATION_APPLICATION_PAUSED:
-			print(PREFIX + "app paused")
-		NOTIFICATION_APPLICATION_RESUMED:
-			print(PREFIX + "app resumed")
-		NOTIFICATION_APPLICATION_FOCUS_OUT:
-			print(PREFIX + "app focus out")
-		NOTIFICATION_APPLICATION_FOCUS_IN:
-			print(PREFIX + "app focus in")
-		NOTIFICATION_WM_GO_BACK_REQUEST:
-			print(PREFIX + "back request")
-		NOTIFICATION_WM_SIZE_CHANGED:
-			print(PREFIX + "size " + JSON.stringify(_display()))
-
-
-# ---- which screen ----
 
 
 ## The screen a player is looking at: start, cards, pause, recruit (with :discover, :aim, :auras or
@@ -102,20 +83,6 @@ func _game_screen(game: GameController) -> String:
 	return out
 
 
-func _game() -> GameController:
-	var main: Node = get_tree().current_scene
-	if main == null:
-		return null
-	var showing: Variant = main.get("screen")
-	if showing is GameController:
-		var game: GameController = showing
-		return game
-	return null
-
-
-# ---- the answer ----
-
-
 func _answer(id: String) -> void:
 	var out: Dictionary = {
 		"id": id,
@@ -126,29 +93,22 @@ func _answer(id: String) -> void:
 		"display": _display(),
 		"game": {},
 		"targets": [],
-		"detail": {"shown": false},
 		"slots": [],
-		"controls": [],
-		"texts": [],
-		"marks": [],
 	}
-	var game: GameController = _game()
-	if game != null:
-		out["game"] = _game_state(game)
-		var shown: GlassScreen = _glass_screen(game)
-		if shown != null:
-			out["targets"] = _targets(shown)
-			out["detail"] = _detail(shown)
-		if game.phase == GameController.Phase.RECRUIT and game.recruit != null:
-			out["slots"] = _slots(game.recruit)
-	out["cog"] = _cog()
+	var main: Node = get_tree().current_scene
+	var showing: Variant = main.get("screen") if main != null else null
+	if showing is GameController:
+		var game: GameController = showing
+		var recruit: RecruitScreen = game.recruit
+		if recruit != null and recruit.is_visible_in_tree():
+			out["game"] = _recruit_state(recruit)
+			out["targets"] = _targets(recruit)
+			out["slots"] = _slots(recruit)
 	var controls: Array[Dictionary] = []
 	var texts: Array[Dictionary] = []
-	var marks: Array[Dictionary] = []
-	_walk(get_tree().root, controls, texts, marks)
+	_walk(get_tree().root, get_tree().root.get_visible_rect(), controls, texts)
 	out["controls"] = controls
 	out["texts"] = texts
-	out["marks"] = marks
 	var file: FileAccess = FileAccess.open(ANSWER_PART, FileAccess.WRITE)
 	if file == null:
 		print(PREFIX + "cannot write the answer: %d" % FileAccess.get_open_error())
@@ -177,97 +137,43 @@ func _display() -> Dictionary:
 		"safe_area": _rect(Rect2(safe)),
 		"cutouts": cutouts,
 		"orientation": DisplayServer.screen_get_orientation(),
-		"touchscreen": DisplayServer.is_touchscreen_available(),
-		"display_server": DisplayServer.get_name(),
-		"os": OS.get_name(),
-		"model": OS.get_model_name(),
 	}
 
 
-## What the recruit screen is showing, as its own view state has it.
-func _game_state(game: GameController) -> Dictionary:
-	var out: Dictionary = {
-		"phase": GameController.Phase.keys()[game.phase],
-		"round": game.flow.session.round_number if game.flow != null else 0,
-		"human_alive": game.flow.human_alive() if game.flow != null else false,
-		"skip_shown": game.fight != null and game.fight.show_skip,
-	}
-	var recruit: RecruitScreen = game.recruit
-	if recruit == null:
-		return out
+## What the buy screen is showing, as its own view state has it: enough to choose a touch and to
+## see what it did.
+func _recruit_state(recruit: RecruitScreen) -> Dictionary:
 	var state: Dictionary = recruit.state
-	for key: String in [
-		"turn", "gold", "tier", "health", "upgrade_cost", "refresh_cost", "frozen", "hand_limit"
-	]:
+	var out: Dictionary = {"shown": recruit.shown_count()}
+	for key: String in ["turn", "gold", "tier", "health", "upgrade_cost", "legal_actions"]:
 		out[key] = state.get(key)
-	out["message"] = str(state.get("message", ""))
-	out["shop_units"] = _cards(state.get("shop_units", []))
-	out["shop_spells"] = _cards(state.get("shop_spells", []))
-	out["hand"] = _cards(state.get("hand", []))
-	out["board"] = _cards(state.get("board", []))
-	out["legal_actions"] = state.get("legal_actions", [])
-	out["recruit_choice"] = state.get("recruit_choice", {})
-	var discover: Variant = state.get("discover")
-	out["discover"] = discover is Dictionary
-	out["shown"] = recruit.shown_count()
-	out["holding"] = recruit.is_holding()
-	out["aiming"] = recruit.is_aiming()
-	out["discovering"] = recruit.is_discovering()
+	var board: Array = []
+	for value: Variant in state.get("board", []):
+		var unit: Dictionary = value if value is Dictionary else {}
+		var entry: Variant = null
+		if not unit.is_empty():
+			entry = {"id": unit.get("id"), "uid": unit.get("uid")}
+		board.append(entry)
+	out["board"] = board
 	return out
 
 
-## Cards as a short list: null for an empty place, else what names and prices the card.
-func _cards(raw: Variant) -> Array:
-	var out: Array = []
-	if not raw is Array:
-		return out
-	var list: Array = raw
-	for value: Variant in list:
-		if not value is Dictionary:
-			out.append(null)
-			continue
-		var card: Dictionary = value
-		if card.is_empty():
-			out.append(null)
-			continue
-		var short: Dictionary = {}
-		for key: String in [
-			"id", "name", "uid", "price", "cost", "spell", "tier", "golden", "target_kind"
-		]:
-			if card.has(key):
-				short[key] = card[key]
-		out.append(short)
-	return out
-
-
-## The recruit or fight screen showing now, whichever takes the pointer.
-func _glass_screen(game: GameController) -> GlassScreen:
-	if game.recruit != null and game.recruit.is_visible_in_tree():
-		return game.recruit
-	if game.fight != null and game.fight.is_visible_in_tree():
-		return game.fight
-	return null
-
-
-## Every pointer target of a screen (GlassScreen._targets) that is on screen: where it is, a point
-## inside it, and what it is.
+## Every pointer target of the buy screen (GlassScreen._targets) that is on screen: where it is,
+## a point inside it, and what it is.
 func _targets(screen: GlassScreen) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for target: Dictionary in screen._targets:
 		var node: Control = target.get("node")
 		if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
 			continue
-		var poly: PackedVector2Array = target["poly"]
 		var xf: Transform2D = node.get_global_transform_with_canvas()
-		var spell: GlassSpell = node as GlassSpell
-		var disc: bool = spell != null and (spell.hand_disc or spell.shop_disc)
-		var box: Rect2 = Rect2(xf * Vector2.ZERO, Vector2.ZERO)
-		var middle: Vector2 = Vector2.ZERO
-		if disc or poly.is_empty():
-			box = xf * Rect2(Vector2.ZERO, node.size)
-			middle = xf * (node.size / 2.0)
-		else:
+		var box: Rect2 = xf * Rect2(Vector2.ZERO, node.size)
+		var middle: Vector2 = xf * (node.size / 2.0)
+		var poly: PackedVector2Array = target["poly"]
+		# a spell's disc takes the pointer by its circle; anything else by its outline
+		if not node is GlassSpell and not poly.is_empty():
 			box = Rect2(xf * poly[0], Vector2.ZERO)
+			middle = Vector2.ZERO
 			for point: Vector2 in poly:
 				box = box.expand(xf * point)
 				middle += xf * point
@@ -278,56 +184,20 @@ func _targets(screen: GlassScreen) -> Array[Dictionary]:
 			"id": str(target.get("id", "")),
 			"rect": _rect(box),
 			"at": [middle.x, middle.y],
-			"node": node.name,
 		}
 		if target.has("card"):
 			var card: Dictionary = target["card"]
 			entry["card"] = str(card.get("id", ""))
-			entry["uid"] = card.get("uid", -1)
-			entry["name"] = str(card.get("name", ""))
 		out.append(entry)
 	return out
-
-
-## The card detail (the hover detail on a PC): whether it is showing, and where.
-func _detail(screen: GlassScreen) -> Dictionary:
-	var tip: Control = screen._tips.tip if screen._tips != null else null
-	if tip == null or not is_instance_valid(tip) or not tip.is_visible_in_tree():
-		return {"shown": false}
-	var xf: Transform2D = tip.get_global_transform_with_canvas()
-	var box: Rect2 = xf * Rect2(Vector2.ZERO, tip.size)
-	for child: Node in tip.get_children():
-		var part: Control = child as Control
-		if part != null and part.visible:
-			box = box.merge(
-				part.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, part.size)
-			)
-	return {"shown": true, "rect": _rect(box)}
-
-
-## The settings cog, which reads the pointer itself and so is not in `controls`: {} when hidden.
-func _cog() -> Dictionary:
-	var main: Node = get_tree().current_scene
-	var value: Variant = main.get("cog") if main != null else null
-	if not value is SettingsCog:
-		return {}
-	var cog: SettingsCog = value
-	if not cog.is_visible_in_tree():
-		return {}
-	var rect: Rect2 = cog.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, cog.size)
-	var middle: Vector2 = rect.get_center()
-	return {"rect": _rect(rect), "at": [middle.x, middle.y]}
 
 
 ## The seven board slots, whether a unit stands there or not.
 func _slots(recruit: RecruitScreen) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if recruit._stage == null:
-		return out
 	var xf: Transform2D = recruit._stage.get_global_transform_with_canvas()
-	var box: Vector2 = recruit.card_box()
 	for i: int in GlassScreen.BOARD_SLOTS:
-		var rect: Rect2 = xf * Rect2(recruit.slot_xy(i), box)
+		var rect: Rect2 = xf * Rect2(recruit.slot_xy(i), recruit.card_box())
 		var middle: Vector2 = rect.get_center()
 		(
 			out
@@ -343,10 +213,10 @@ func _slots(recruit: RecruitScreen) -> Array[Dictionary]:
 	return out
 
 
-## Every control that takes a press, and every piece of text, that is on screen.
-func _walk(
-	node: Node, controls: Array[Dictionary], texts: Array[Dictionary], marks: Array[Dictionary]
-) -> void:
+## Every control that takes a press, and a sample of the text: the text nodes whose font size is
+## a plain field (GlassText, Label) and a card's attack and health, where any of it is inside the
+## game's picture. Coin prices and keyword marks draw their own text and are left out.
+func _walk(node: Node, view: Rect2, controls: Array[Dictionary], texts: Array[Dictionary]) -> void:
 	var item: CanvasItem = node as CanvasItem
 	if item != null and not item.visible:
 		return
@@ -354,96 +224,28 @@ func _walk(
 	if control != null:
 		var xf: Transform2D = control.get_global_transform_with_canvas()
 		var rect: Rect2 = xf * Rect2(Vector2.ZERO, control.size)
-		var scale: float = xf.get_scale().y
 		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
-			(
-				controls
-				. append(
-					{
-						"name": control.name,
-						"class": _class_of(control),
-						"path": str(control.get_path()),
-						"rect": _rect(rect),
-						"alpha": _alpha(control),
-					}
-				)
+			controls.append({"name": control.name, "rect": _rect(rect)})
+		var words: String = ""
+		var px: float = 0.0
+		if control is GlassText:
+			var glass: GlassText = control
+			words = glass.words
+			px = glass.font_px
+		elif control is Label:
+			var label: Label = control
+			words = label.text
+			px = label.get_theme_font_size("font_size")
+		elif control is GlassCard:
+			var card: GlassCard = control
+			words = "%d / %d" % [card.attack, card.health]
+			px = L1Layout.number("card.stat.font_px") * card.card_height / L1Layout.number("card.h")
+		if not words.strip_edges().is_empty() and view.intersects(rect):
+			texts.append(
+				{"words": words.left(40), "px": px * xf.get_scale().y, "rect": _rect(rect)}
 			)
-		_text_of(control, rect, scale, texts)
-		if control is KeywordMark:
-			var symbol: KeywordMark = control
-			if symbol.compact and not symbol.coin:
-				marks.append({"words": symbol.words, "rect": _rect(rect), "alpha": _alpha(control)})
 	for child: Node in node.get_children():
-		_walk(child, controls, texts, marks)
-
-
-func _text_of(control: Control, rect: Rect2, scale: float, texts: Array[Dictionary]) -> void:
-	var words: String = ""
-	var px: float = 0.0
-	if control is GlassText:
-		var glass: GlassText = control
-		words = glass.words
-		px = glass.font_px
-	elif control is Label:
-		var label: Label = control
-		words = label.text
-		px = label.get_theme_font_size("font_size")
-	elif control is RichTextLabel:
-		var rich: RichTextLabel = control
-		words = rich.get_parsed_text()
-		px = rich.get_theme_font_size("normal_font_size")
-	elif control is GoldCoin:
-		var coin: GoldCoin = control
-		words = str(coin.amount)
-		# as GoldCoin._draw sizes its number
-		px = coin.diameter * 0.62
-	elif control is KeywordMark:
-		var mark: KeywordMark = control
-		# a mark on a card is a symbol with at most a number; in a detail it carries its words
-		if mark.compact:
-			words = mark.number
-			px = maxf(KeywordStyle.NUMBER_MIN_PX, mark.diameter * KeywordStyle.NUMBER_PER_SIDE)
-		elif not mark.coin:
-			words = mark.words
-			px = mark._word_px
-	elif control is GlassCard:
-		var card: GlassCard = control
-		words = "%d / %d" % [card.attack, card.health]
-		px = L1Layout.number("card.stat.font_px") * card.card_height / L1Layout.number("card.h")
-	if words.strip_edges().is_empty():
-		return
-	(
-		texts
-		. append(
-			{
-				"words": words.left(60),
-				"px": px * scale,
-				"class": _class_of(control),
-				"path": str(control.get_path()),
-				"rect": _rect(rect),
-				"alpha": _alpha(control),
-			}
-		)
-	)
-
-
-## A node's script class when it has one, else its engine class.
-func _class_of(node: Node) -> String:
-	var script: Script = node.get_script()
-	if script != null and script.get_global_name() != &"":
-		return str(script.get_global_name())
-	return node.get_class()
-
-
-## How opaque a control is drawn, through its parents.
-func _alpha(control: Control) -> float:
-	var alpha: float = 1.0
-	var walk: Node = control
-	while walk is CanvasItem:
-		var item: CanvasItem = walk
-		alpha *= item.modulate.a
-		walk = walk.get_parent()
-	return alpha * control.self_modulate.a
+		_walk(child, view, controls, texts)
 
 
 func _rect(rect: Rect2) -> Array:
