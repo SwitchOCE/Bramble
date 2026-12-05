@@ -136,7 +136,11 @@ build/*.log                 import, ghost field and export logs
 
 The scratch project copy, its import cache, the ghost field and each emulated phone's disks are
 deleted as the run goes: they are rebuilt every time. Nothing else is deleted, so remove old run
-folders yourself.
+folders yourself. A run stopped while it is building keeps its project copy (about 280 MB).
+
+Two things land outside the run's folder, both written by the Android tools themselves: adb
+leaves a 50-byte file, `~/.android/adb.<port>`, for each run's own adb server, and the emulator
+keeps an empty crash-report folder in `/tmp/android-<user>/`.
 
 ## What it cannot be trusted for
 
