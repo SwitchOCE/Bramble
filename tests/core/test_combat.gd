@@ -328,3 +328,19 @@ func test_seed_counts_as_a_death_effect_for_war_drummer() -> void:
 	var seeded: Array[Dictionary] = CoreKit.events_of(combat, "heap_add")
 	assert_eq(seeded.size(), 1, "War-drummer triggers the living Seed once")
 	assert_true(seeded.any(func(event: Dictionary) -> bool: return event["id"] == "t1_plain"))
+
+
+# src/content/badger/units.json:557 (Marshal doubles Fury).
+# docs/design/rulebook.md:702 (9.7.2 step 2): the dying unit resolves its own death effects.
+func test_marshal_does_not_double_a_death_effect() -> void:
+	var match_game: GameSession = CoreKit.content(["badger"]).session(1)
+	match_game.config.attack_limit = 1
+	var allies: Array[Unit] = CoreKit.board(match_game, {0: "t1_seed", 4: "t1_plain"})
+	allies[0].stats.set_attack = 0
+	allies[4].stats.set_attack = 0
+	assert_true(allies[4].grant_effect(match_game.registry, &"badger_marshal", {"extra": 1}))
+	var enemies: Array[Unit] = CoreKit.board(match_game, {})
+	CoreKit.dummy(enemies, match_game, 0, 10, 20)
+	var combat: Combat = CoreKit.fight(match_game, allies, enemies)
+	var summons: Array[Dictionary] = CoreKit.events_of(combat, "summon")
+	assert_eq(summons.size(), 1, "Marshal affects Fury and the Seed summons one Sprout")
