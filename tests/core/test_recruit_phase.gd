@@ -349,3 +349,17 @@ func test_the_first_slot_can_hold_and_then_lose_the_guard_post() -> void:
 	assert_false(player.slots[0].keywords.has(&"pigeon_guard_post"))
 	assert_false(player.slots[0].keywords.has(&"taunt"))
 	assert_true(player.slots[1].keywords.has(&"pigeon_guard_post"))
+
+
+# src/content/locust/units.json:434 (Mother of Thousands only multiplies Hopper summons).
+# docs/design/rulebook.md:277 (4.4.2): the first paid refresh costs 1 gold.
+func test_a_hopper_multiplier_does_not_raise_the_refresh_cost() -> void:
+	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
+	match_game.start_round()
+	var shopper: PlayerState = match_game.player(0)
+	var multiplier: Unit = CoreKit.put(match_game, shopper, "t1_plain", 0)
+	assert_true(multiplier.grant_effect(match_game.registry, &"locust_mother", {"extra": 1}))
+	shopper.gold = 5
+	assert_eq(match_game.act(0, {"type": "refresh"}), "")
+	assert_eq(shopper.refreshes_paid, 1)
+	assert_eq(shopper.gold, 4, "a Hopper modifier does not change the 1-gold refresh")

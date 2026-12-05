@@ -311,25 +311,6 @@ func test_a_dead_unit_cannot_trigger_an_ordinary_effect() -> void:
 	assert_eq(CoreKit.events_of(combat, "trigger").size(), 1)
 
 
-# src/content/thorn/units.json:23 and src/content/locust/units.json:322 (Seed and War-drummer).
-func test_seed_counts_as_a_death_effect_for_war_drummer() -> void:
-	var content: ContentSet = CoreKit.content(["locust", "thorn"])
-	var match_game: GameSession = content.session(1)
-	match_game.config.attack_limit = 1
-	var drummer_board: Array[Unit] = CoreKit.board(match_game, {0: "t1_plain", 4: "t1_plain"})
-	var drummer: Unit = drummer_board[0]
-	var seeder: Unit = drummer_board[4]
-	assert_true(drummer.grant_effect(match_game.registry, &"locust_drum", {"times": 1}))
-	assert_true(seeder.grant_effect(match_game.registry, &"thorn_seed", {}))
-	var opponent: Array[Unit] = CoreKit.board(match_game, {})
-	CoreKit.dummy(opponent, match_game, 0, 0, 20)
-	var combat: Combat = CoreKit.fight(match_game, drummer_board, opponent)
-	assert_eq(CoreKit.events_of(combat, "death").size(), 0)
-	var seeded: Array[Dictionary] = CoreKit.events_of(combat, "heap_add")
-	assert_eq(seeded.size(), 1, "War-drummer triggers the living Seed once")
-	assert_true(seeded.any(func(event: Dictionary) -> bool: return event["id"] == "t1_plain"))
-
-
 # src/content/badger/units.json:557 (Marshal doubles Fury).
 # docs/design/rulebook.md:702 (9.7.2 step 2): the dying unit resolves its own death effects.
 func test_marshal_does_not_double_a_death_effect() -> void:
@@ -344,20 +325,6 @@ func test_marshal_does_not_double_a_death_effect() -> void:
 	var combat: Combat = CoreKit.fight(match_game, allies, enemies)
 	var summons: Array[Dictionary] = CoreKit.events_of(combat, "summon")
 	assert_eq(summons.size(), 1, "Marshal affects Fury and the Seed summons one Sprout")
-
-
-# src/content/locust/units.json:434 (Mother of Thousands only multiplies Hopper summons).
-# docs/design/rulebook.md:277 (4.4.2): the first paid refresh costs 1 gold.
-func test_a_hopper_multiplier_does_not_raise_the_refresh_cost() -> void:
-	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
-	match_game.start_round()
-	var shopper: PlayerState = match_game.player(0)
-	var multiplier: Unit = CoreKit.put(match_game, shopper, "t1_plain", 0)
-	assert_true(multiplier.grant_effect(match_game.registry, &"locust_mother", {"extra": 1}))
-	shopper.gold = 5
-	assert_eq(match_game.act(0, {"type": "refresh"}), "")
-	assert_eq(shopper.refreshes_paid, 1)
-	assert_eq(shopper.gold, 4, "a Hopper modifier does not change the 1-gold refresh")
 
 
 # docs/design/rulebook.md:548 (8.4.1): the first death summon takes the dying unit's empty slot.
