@@ -11,6 +11,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.phone import phone
 
@@ -47,8 +48,12 @@ class BuildIsolationTests(unittest.TestCase):
         self.assertEqual(presets[end:], ours[ours.index('name="Android AAB"') :])
 
     def test_the_build_has_its_own_adb_and_godot_folders(self):
-        with tempfile.TemporaryDirectory(prefix="phone-test-") as folder:
+        shared = {"ADB_SERVER_SOCKET": "tcp:localhost:5037", "ANDROID_ADB_SERVER_ADDRESS": "localhost"}
+        with tempfile.TemporaryDirectory(prefix="phone-test-") as folder, mock.patch.dict("os.environ", shared):
             env, godot_env = phone.build_env(phone.Setup(), Path(folder))
+            for name in shared:  # either would send adb to a server that is not this build's
+                self.assertNotIn(name, env)
+                self.assertNotIn(name, godot_env)
             self.assertNotIn(env["ANDROID_ADB_SERVER_PORT"], ("", "5037"))
             self.assertEqual(godot_env["ANDROID_ADB_SERVER_PORT"], env["ANDROID_ADB_SERVER_PORT"])
             for name in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "HOME", "TMPDIR"):

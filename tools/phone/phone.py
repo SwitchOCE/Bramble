@@ -70,6 +70,17 @@ class CheckError(Exception):
     """A check of the run did not hold: the shape fails with this as its reason."""
 
 
+class WaitTimeoutError(CheckError):
+    """A wait for a screen ran out. The one CheckError a caller may choose to carry on from."""
+
+
+def own_adb(env: dict[str, str]) -> dict[str, str]:
+    """Drops the settings adb puts before ANDROID_ADB_SERVER_PORT, so a private port is the one used."""
+    for name in ("ADB_SERVER_SOCKET", "ANDROID_ADB_SERVER_ADDRESS"):
+        env.pop(name, None)
+    return env
+
+
 def log(message: str) -> None:
     print(f"phone: {message}", flush=True)
 
@@ -247,7 +258,7 @@ def build_env(setup: Setup, build: Path) -> tuple[dict[str, str], dict[str, str]
         f'export/android/android_sdk_path = "{setup.build_sdk}"\n'
     )
     (build / "xdg-data/godot/export_templates").symlink_to(setup.templates)
-    env = dict(os.environ)
+    env = own_adb(dict(os.environ))
     env.update(
         XDG_CONFIG_HOME=str(build / "xdg-config"),
         XDG_DATA_HOME=str(build / "xdg-data"),
@@ -342,7 +353,7 @@ class Emulator:
         self.home = work / "emulator"
         for folder in ("avd", "home/.android", "tmp"):
             (self.home / folder).mkdir(parents=True)
-        self.env = dict(os.environ)
+        self.env = own_adb(dict(os.environ))
         self.env.update(
             HOME=str(self.home / "home"),
             TMPDIR=str(self.home / "tmp"),
@@ -511,13 +522,13 @@ class Game:
                 return now
             self.alive()
             time.sleep(0.5)
-        raise CheckError(f"{what}: waited {timeout:.0f} s, the screen is still '{self.screen()}'")
+        raise WaitTimeoutError(f"{what}: waited {timeout:.0f} s, the screen is still '{self.screen()}'")
 
-    def alive(self) -> None:
+    def alive(self, now: bool = False) -> None:
         """Fails when the emulator has stopped, or Android says the game is not responding."""
         if self.emu.process is not None and self.emu.process.poll() is not None:
             raise CheckError("the emulator stopped during the game")
-        if time.monotonic() - self.last_dialog_check < 15:
+        if not now and time.monotonic() - self.last_dialog_check < 15:
             return
         self.last_dialog_check = time.monotonic()
         with contextlib.suppress(subprocess.TimeoutExpired):
@@ -689,6 +700,7 @@ class Game:
                 self.alive()
                 time.sleep(1)
         self.look("result")
+        self.alive(now=True)  # the dialog is looked for every 15 s: look once more before the pass
         self.result["checks"]["reached_result"] = True
         self.result["turns"] = turns
         self.result["seconds"] = round(time.monotonic() - began)
@@ -762,7 +774,7 @@ class Game:
         for target in targets:
             if target["kind"] == "button" and target["id"] == "end_turn":
                 self.tap(target["at"], "End turn")
-                with contextlib.suppress(CheckError):
+                with contextlib.suppress(WaitTimeoutError):
                     self.wait_screen(lambda screen: not screen.startswith("recruit"), 40, "ending the turn")
                     return 1
                 # no fight this round: the next turn is a buy screen again
