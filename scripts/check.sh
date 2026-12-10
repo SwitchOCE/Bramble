@@ -25,7 +25,7 @@ mkdir -p "$LOG_DIR"
 
 GODOT="${GODOT:-godot}"
 GODOT_TIMEOUT=600
-GD_DIRS=(src tools/checks tools/look tools/feel)
+GD_DIRS=(src tools/checks tools/look tools/feel tools/record_at_turn)
 KEEP_GOING=0
 SERIAL_TESTS=0
 for option in "$@"; do
