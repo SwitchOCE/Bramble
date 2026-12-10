@@ -187,3 +187,22 @@ func test_a_dead_defenders_committed_strike_back_keeps_its_venomous() -> void:
 		_triggers(combat, "venomous").size(), 1, "one exchange: the strike back keeps Venomous"
 	)
 	assert_eq(CoreKit.events_of(combat, "destroy").size(), 1)
+
+
+# docs/design/rulebook.md:658 and src/content/shared/display.json:4,34 (Guard and Stealth).
+func test_stealth_expires_when_its_unit_attacks() -> void:
+	game.config.attack_limit = 3
+	_wall(p, 0, 1, 20)
+	_wall(p, 1, 0, 20)
+	_wall(p, 2, 0, 20)
+	var hidden: Unit = CoreKit.put(game, q, "t4_shade", 0)
+	hidden.stats.set_attack = 1
+	hidden.stats.set_health = 20
+	assert_true(hidden.grant(game.registry, &"taunt"))
+	_wall(q, 1, 0, 20)
+	var combat: Combat = _fight()
+	var targets: Array[int] = []
+	for event: Dictionary in CoreKit.events_of(combat, "attack"):
+		if event["side"] == 0:
+			targets.append(event["target_slot"])
+	assert_eq(targets, [1, 0] as Array[int])
