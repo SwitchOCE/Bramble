@@ -46,7 +46,8 @@ Each item says what is hidden, how we know, what covers part of it today, and wh
 
 - **Hidden:** what the screens look like with full boards of high-tier units, golden cards, large numbers and long fights.
 - **How we know:** agent play-tests reached about turn 7. Later turns were only played by the soak, which checks rules and looks at nothing.
-- **Might close it:** saved late-game states that can be opened, shot and filmed directly.
+- **Covers part of it:** `tools/record_at_turn/` opens a game record at the start of any turn on the real buy screen, for `tools/look` and `tools/feel`; a test checks the screen holds the record's state there. Seat 0 only, the buy screen only, and nobody has judged how those screens look.
+- **Might close it:** the same for the fight screen and other window shapes: saved late-game states that can be opened, shot and filmed directly.
 
 ## 6. Balance and fun
 

@@ -104,6 +104,8 @@ Session B should show no warning and a full `setup.log`. Session C should show `
 
 ## 4. Locally
 
+The gate runs GUT in up to four headless Godot processes. Use `./scripts/check.sh --serial-tests` to run GUT in one process. Shard logs and their test lists are under `build/check/gut.*/`.
+
 In Autobattler, Godot running in WSL windows stole focus, and two parallel check runs froze the PC on 11 October (2.16). Headless runs in WSL avoid the windows:
 
 ```bash
