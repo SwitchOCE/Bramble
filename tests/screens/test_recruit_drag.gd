@@ -77,26 +77,34 @@ func _press(at: Vector2, down: bool) -> void:
 
 
 func _move(at: Vector2) -> void:
+	assert_eq(_move_and_check_slots(at), PackedStringArray(), "slot rows while carrying")
+
+
+func _move_and_check_slots(at: Vector2) -> PackedStringArray:
 	var event: InputEventMouseMotion = InputEventMouseMotion.new()
 	event.position = at + _frame_at()
 	_screen._gui_input(event)
-	assert_eq(SlotChecks.check(_screen), PackedStringArray(), "slot rows while carrying")
+	return SlotChecks.check(_screen)
 
 
 ## Move at a constant speed in game time for about eight sixtieths of a second.
 func _move_at_speed(from: Vector2, velocity: Vector2) -> Vector2:
 	var at: Vector2 = from
 	var elapsed: float = 0.0
+	var slot_errors: PackedStringArray = []
 	await _wait(1)
 	# process_frame runs before the screen processes the delta for that frame.
 	for frame: int in 600:
 		var delta: float = _screen.get_process_delta_time()
 		elapsed += delta
 		at += velocity * delta
-		_move(at)
+		for error: String in _move_and_check_slots(at):
+			slot_errors.append("frame %d: %s" % [frame, error])
 		await _wait(1)
 		if elapsed >= 8.0 / 60.0:
 			break
+	# Check every step without making the assertion count depend on the frame count.
+	assert_eq(slot_errors, PackedStringArray(), "slot rows while carrying")
 	return at
 
 

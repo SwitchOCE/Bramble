@@ -2,6 +2,7 @@
 # The quality gate. Same script locally, in cloud sessions and in CI.
 #   ./scripts/check.sh               run every step, stop at the first failure
 #   ./scripts/check.sh --keep-going  run every step, report all failures at the end
+#   ./scripts/check.sh --serial-tests  run the GUT step in one process
 #   ./scripts/check.sh --help        print this help
 #   GODOT=/path/to/godot             Godot binary (default: godot on PATH)
 # Steps: leftovers, tools, versions, shell, python, format, lint, import, rules, compile, tests, feel, soak, records.
@@ -26,18 +27,21 @@ GODOT="${GODOT:-godot}"
 GODOT_TIMEOUT=600
 GD_DIRS=(src tools/checks tools/look tools/feel)
 KEEP_GOING=0
-case "${1:-}" in
-  --keep-going) KEEP_GOING=1 ;;
-  -h | --help)
-    sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$ROOT/scripts/check.sh"
-    exit 0
-    ;;
-  "") ;;
-  *)
-    echo "unknown option: $1 (try --help)"
-    exit 2
-    ;;
-esac
+SERIAL_TESTS=0
+for option in "$@"; do
+  case "$option" in
+    --keep-going) KEEP_GOING=1 ;;
+    --serial-tests) SERIAL_TESTS=1 ;;
+    -h | --help)
+      sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$ROOT/scripts/check.sh"
+      exit 0
+      ;;
+    *)
+      echo "unknown option: $option (try --help)"
+      exit 2
+      ;;
+  esac
+done
 
 if [ -t 1 ]; then
   RED=$'\e[31m' GREEN=$'\e[32m' BOLD=$'\e[1m' RESET=$'\e[0m'
@@ -193,16 +197,12 @@ step_compile() {
   fi
 }
 
-step_tests() {
-  local log="$LOG_DIR/gut.log" status hook found ran
-  # GUT hangs when post_run_script is missing; fail fast instead.
-  hook=$(python3 -c 'import json; print(json.load(open(".gutconfig.json")).get("post_run_script", ""))')
-  if [ -z "$hook" ] || [ ! -f "${hook#res://}" ]; then
-    echo ".gutconfig.json post_run_script '$hook' is missing (expected res://tools/checks/gut_strict_hook.gd)"
-    return 1
-  fi
-  timeout "$GODOT_TIMEOUT" "$GODOT" --headless -s addons/gut/gut_cmdln.gd >"$log" 2>&1
-  status=$?
+gut_count() {
+  strip_ansi "$1" | sed -n '/= Run Summary/,$p' | sed -nE "s/^$2 +([0-9]+)$/\1/p"
+}
+
+check_gut_log() {
+  local log="$1" status="$2" found ran
   sed -n '/= Run Summary/,$p' "$log" | strip_ansi
   strip_ansi "$log" | grep -E "^gut_strict: "
   if [ "$status" -ne 0 ]; then
@@ -220,8 +220,8 @@ step_tests() {
   fi
   # Backstop: GUT exits 0 when it collects nothing, and only its [GUT ERROR] line above fails
   # that today. If an upgrade drops that line, a run with no tests still fails here.
-  ran="$(strip_ansi "$log" | sed -n 's/^Tests  *\([0-9][0-9]*\).*/\1/p' | head -n 1)"
-  if [ "${ran:-0}" -eq 0 ]; then
+  ran="$(gut_count "$log" Tests)"
+  if ! [[ "$ran" =~ ^[1-9][0-9]*$ ]]; then
     echo "no tests ran (full log: $log)"
     return 1
   fi
@@ -236,6 +236,88 @@ step_tests() {
     return 1
   fi
 }
+
+step_tests() {
+  local log="$LOG_DIR/gut.log" status=0 hook jobs
+  # GUT hangs when post_run_script is missing; fail fast instead.
+  hook=$(python3 -c 'import json; print(json.load(open(".gutconfig.json")).get("post_run_script", ""))')
+  if [ -z "$hook" ] || [ ! -f "${hook#res://}" ]; then
+    echo ".gutconfig.json post_run_script '$hook' is missing (expected res://tools/checks/gut_strict_hook.gd)"
+    return 1
+  fi
+  jobs="$(nproc 2>/dev/null || echo 1)"
+  if [ "$SERIAL_TESTS" -eq 1 ] || [ "$jobs" -le 1 ]; then
+    timeout -k 10 "$GODOT_TIMEOUT" "$GODOT" --headless -s addons/gut/gut_cmdln.gd >"$log" 2>&1 || status=$?
+    check_gut_log "$log" "$status"
+    return
+  fi
+  [ "$jobs" -le 4 ] || jobs=4
+  step_test_shards "$jobs"
+}
+
+step_test_shards() (
+  local jobs="$1" state logs plan log config shard dir index status failed=0 tests asserts
+  local total_tests=0 total_asserts=0
+  local -a pids=() shard_logs=() running=()
+  # Forward cancellation to our shard timeouts, which run in their own process groups.
+  trap 'mapfile -t running < <(jobs -pr)
+    if [ "${#running[@]}" -gt 0 ]; then kill "${running[@]}" 2>/dev/null; wait; fi
+    exit 1' INT TERM
+  mkdir -p "$ROOT/build/test-records" || return 1
+  state="$(mktemp -d "$ROOT/build/test-records/gut.XXXXXX")" || return 1
+  logs="$LOG_DIR/${state##*/}"
+  mkdir -p "$logs" || return 1
+  plan="$logs/plan.log"
+  if ! XDG_DATA_HOME="$state/planner" timeout -k 10 30 "$GODOT" --headless -s res://tools/checks/gut_shards.gd -- "$logs" "$jobs" >"$plan" 2>&1 ||
+      [ -n "$(problems "$plan")" ]; then
+    cat "$plan"
+    echo "GUT shard planning failed (full log: $plan)"
+    return 1
+  fi
+  cat "$plan"
+  local -a configs=("$logs"/shard-*.json)
+  if [ ! -f "${configs[0]}" ]; then
+    echo "GUT shard planning produced no configs (full log: $plan)"
+    return 1
+  fi
+  for config in "${configs[@]}"; do
+    shard="${config##*/}"
+    shard="${shard%.json}"
+    dir="$state/$shard"
+    if ! mkdir -p "$dir"/{data,config,cache,records}; then
+      failed=1
+      break
+    fi
+    log="$logs/$shard.log"
+    XDG_DATA_HOME="$dir/data" XDG_CONFIG_HOME="$dir/config" XDG_CACHE_HOME="$dir/cache" \
+      BRAMBLE_TEST_RECORDS="res://build/test-records/${state##*/}/$shard/records" \
+      timeout -k 10 "$GODOT_TIMEOUT" "$GODOT" --headless -s addons/gut/gut_cmdln.gd \
+        "-gconfig=$config" >"$log" 2>&1 &
+    pids+=("$!")
+    shard_logs+=("$log")
+  done
+  for index in "${!pids[@]}"; do
+    status=0
+    wait "${pids[index]}" || status=$?
+    log="${shard_logs[index]}"
+    echo "==> GUT ${log##*/}"
+    if ! check_gut_log "$log" "$status"; then
+      failed=1
+      continue
+    fi
+    tests="$(gut_count "$log" Tests)"
+    asserts="$(gut_count "$log" Asserts)"
+    if ! [[ "$asserts" =~ ^[1-9][0-9]*$ ]]; then
+      echo "GUT did not report an assertion count (full log: $log)"
+      failed=1
+      continue
+    fi
+    total_tests=$((total_tests + tests))
+    total_asserts=$((total_asserts + asserts))
+  done
+  [ "$failed" -eq 0 ] || return 1
+  echo "GUT total: $total_tests tests, $total_asserts asserts (${#pids[@]} shards)"
+)
 
 # A short rules soak (bot-only games with invariants), a short soak of the shipped tribes alone,
 # and proof that planted faults turn it red.
