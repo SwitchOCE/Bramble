@@ -76,7 +76,7 @@ Imports, test runs and exports need the longer command timeouts. The owner chose
 
 **In the cloud from `main`**, 6 November 2026 (the short proof below, and [the proof log](archive/cloud-toolchain-proof.md)): the hook firing as a real SessionStart hook and its warning reaching the agent, the current setup script (130 s and 150 s), snapshot reuse, pushing a `screens` branch, merging through `gh api`, and reading CI logs from a session.
 
-**Never launched:** the Windows and Android builds are built and inspected, not run. All exports are debug builds.
+**Never launched in the cloud or in CI:** the Windows and Android builds are built and inspected there, not run. On the Optiplex, `tools/phone/` runs an x86_64 copy of the Android build on an emulator and plays a game by touch ([its README](../tools/phone/README.md)); no Android build has run on a real phone. All exports are debug builds.
 
 ### Short proof
 
