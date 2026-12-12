@@ -4,21 +4,31 @@
 
 The owner's brief on 12 December was to keep “the idea of improving every turn that Galaxy does” and “the depth that having a shop system had”. On direction, “maintaining direction became exhausting”. Bring one playable choice and a recommendation. A reaction tells us what to explore. It doesn't settle a rule.
 
-## Now · Can I afford to play this turn?
+## Resume · 12 December, evening
 
-Open [Play.cmd](../tools/shop_trial/Play.cmd) on the desktop and try **Fixed rewards → Turn 4**. Two pairs can triple. You can afford a level and the cheaper third copy. What, if anything, would you sell for the other one? Press Esc to replay the same opening. Press G to compare quieter glass. After a game, choose **Review fights** to inspect both boards and retry the turn that got away.
+- Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
+- Branch: `experiment/shop-visitors`
+- Playable: `4e89bfa5`
+- Handoff: Setup only tonight. The owner said “we'll start tomorrow”. No schedule or active job. Wait for the owner's start message. A later live instruction supersedes this handoff.
+- Next: Verify the trial still opens and retries, then find a reproducible formation where moving one Mouse changes who inherits its Attack. Capture the original before changing the rendering.
+- Proof: Show the before and after on the same board. Check a tie, borrowed Attack, a changed death order and an empty Guard post against real combat. Finish a game and use Review fights to try a different move.
+- Pending: No owner decision blocks the first experiment. Coordinate heavy work when the next run starts. Keep the standalone trial intact.
 
-The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixing rewards when the triple forms earned a human playtest. Watch for players simply hoarding pairs. The two visitors helped the player hunting triples more than the player building a board. Set them aside. All three versions remain playable in the local trial. **The regular game is unchanged.**
+Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
-The open question is whether seeing a different line makes you want to try it. One reaction is enough to choose where to look next.
+## Next · Make a move worth noticing
 
-## Next · In order, one playable change at a time
+1. **Bring the board to life.** Let a drag reveal a relationship, then let the fight show what actually happened. Try a Guard post as leadwork around a slot, visible even when empty. Show what a Mouse could give if it died now. Keep shapes clear at small sizes and the explanation on hover. Compare with quieter glass on the same board.
+2. **Make an unfamiliar purchase tempting.** Try lending Reserve for one fight. Find a case for keeping the unit in hand and another for putting it on the board. Try trading permanent Attack for Health or recovering a sold unit from Compost. Look for unusual combinations of familiar effects across tribes. A Badger player spotting a use for a Pigeon is more interesting than a checklist of tribes. Discard compulsory plays.
+3. **Revisit the economy.** Once there are more things worth doing, look again at the price of improving now versus investing for later. Test pair hoarding. If runs still converge, try a less common midgame effect that changes which pieces you want. A choice of three or a new use for slot Renown are possibilities. Drop a system that simply assigns a tribe.
 
-1. **Make the consequence legible.** Check whether the quieter glass helps you spot a third copy or follow a pair. Try a Guard post as leadwork around the slot, visible even when empty. Keep shape cues at small sizes and the text on hover. Light affected neighbours during a drag. Show the actual amount a Mouse can pass on, excluding borrowed stats. Keep changes that help them predict or explain the fight. A full art redraw can wait.
-2. **Give an old purchase a new use.** Start with three spells and two existing interactions. Try a spell that lends Reserve for one fight, a way to exchange permanent Attack for Health, and recovery of a sold unit from Compost. Compare with Guard post plus Hand-me-down and War-drummer triggering a death effect behind it. Can a player change plans without selling everything? If a spell has one compulsory use, rework it. Test a payoff for casting different spells only once individual casts are desirable.
-3. **Change the shape of a run if games still converge.** Offer one choice of three effects around midgame. Try letting summons benefit from part of a slot's Renown. Show which previously unwanted cards have become desirable. Drop the system if it merely assigns a tribe.
+Compare changes separately when possible. Carry promising ideas forward provisionally, then challenge them in an ordinary full game. Change the order if evidence points elsewhere. Preserve a way back.
 
-After each step, try a complete game. Look for a story the player tells without prompting, a choice they would make differently, or another run they start voluntarily. A near miss can be exciting. Being unable to name an alternative is a warning. A testing session cut short tells us little about motivation.
+## Playable comparison
+
+Open [Play.cmd](../tools/shop_trial/Play.cmd) and try **Fixed rewards → Turn 4**. Two pairs can triple. You can afford a level and the cheaper third copy. What would you sell for the other? Esc replays the opening. G compares quieter glass. **Review fights** lets you inspect both boards and retry a turn.
+
+The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixed rewards are provisional. Two visitors helped the player hunting triples more than the player developing a board. Set them aside. All three versions remain in the trial. The regular game is unchanged.
 
 ## Parked
 
