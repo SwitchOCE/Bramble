@@ -1,12 +1,24 @@
 # What did I give up to buy this?
 
-First desktop experiment · proposed 12 December · no rule adopted
+First desktop experiment · playable locally 12 December · no rule adopted
 
 **Turn two.** You bought a pair for four gold. One carried over, seven came in. There's a third copy in the shop. It costs two. A level costs seven. You have eight. You can sell, but you'll break the pair. Take the triple now, keep it for later, or level and freeze the shop? Next turn, what could make you wish you'd chosen differently?
 
 Play that position with plain units first. Then try two pairs later, with another piece you could sell. A strong player finding a clever sale is a good outcome. Always making the same sale is a warning.
 
 In the current pool, 65.6% of fresh tier-one shops contain a duplicate. At tier six, 61.3% of fresh shops have no tier-six unit. Those are different problems. The first makes it easy to start a plan. The second makes it hard to finish one. The figures assume five independent draws with the full pool. The first uses 11 equally likely units. The second uses 112 of 1,202 total weight for tier six.
+
+## What happened on 12 December
+
+[Play on Windows](../../tools/shop_trial/Play.cmd) and choose **Fixed rewards → Turn 4**. You can level and buy the cheaper third copy. The other costs one more gold than you have left. Would you sell the spare, take both before levelling, or freeze? Use Esc to try again. [Reproduction steps](../../tools/shop_trial/README.md) cover the game and the screen below.
+
+**Take fixed rewards into a human playtest.** In the turn-two position, holding a formed triple through a level now gives a tier-two reward. Freezing and combining after the level still gives tier three. Against the three opponents, freezing left 40, 37 and 34 health after the next two fights. Buying and casting immediately left 40 against all three. The frozen line built the stronger board against immediate casting in each comparison. How much health would you trade for that?
+
+Hoarding pairs is still a risk. It beat buying thirds as they appeared on five of eight starts with fixed rewards, one short of the rejection line. All eight starts included a deferral. Three hoarders had already taken lethal damage by turn eleven against the levelling opponent. Keep the result provisional.
+
+**Set the visitors aside.** In the turn 5–9 window board-first took an above-tier visitor in all eight starts, but only on turn five. By turn eight even that player had reached tier five every time. The late board score against levels-first fell from 65.5% to 54.5%, with gains on only two starts. Pairs-first improved from 65.2% to 71.3%. Casting immediately also favoured the visitor version for pairs-first. The offers helped a player waiting for copies and did little to give a developing board a second wind.
+
+Those are board scores over eight shop seeds, with repeated fights per board. The buyers judge printed stats and miss synergies. The separate complete games used seven fresh opponents per variant. Each field had three distinct leading tribes on turn eight and no card on more than three boards. Automated games establish playability. Whether a decision feels worth another run is still open.
 
 ## Change one thing
 

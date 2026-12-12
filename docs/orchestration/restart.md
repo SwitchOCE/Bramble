@@ -6,6 +6,8 @@ This is a recovery index. [STATUS](../STATUS.md) is the plan. With the owner's p
 
 Use `restart/playable-main` from `origin/dev` at `efdc799c` for the reset. At inspection `origin/main` was `259d342f`. The histories differ by one main merge and 444 dev commits. A three-way Git merge produced the exact dev tree `7b989a7f`. No main-only file change needs porting. The 810 paths different from main predate this reset.
 
+Local merge `b036c6a7` joined the histories on `restart/playable-main` without changing the reset tree. The [shop trial](../../tools/shop_trial/README.md) lives separately on `experiment/shop-visitors`. Keep it out of the baseline PR.
+
 Keep the two shared tips intact until the baseline passes integration checks. Use a PR to main with a merge commit so the dev ancestry survives. Check the actual build, compatible ghosts, a complete game and CI before landing. Confirm dev is an ancestor afterwards. Keep the held documentation PR out of this transition. Start new work from the reset branch until the transition lands, then main. Updating instructions alone does not move a remote ref.
 
 ## Origin · all 22 heads at inspection

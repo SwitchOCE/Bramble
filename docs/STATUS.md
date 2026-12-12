@@ -6,11 +6,11 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 ## Now · Can I afford to play this turn?
 
-Build the [shop experiment](design/shop-experiment.md) for desktop first. A player with two pairs sees a third copy and can afford either that card or a level. Does taking the card feel clever? Does the player who spent their gold fighting still have a way into the late game?
+Open [Play.cmd](../tools/shop_trial/Play.cmd) on the desktop and try **Fixed rewards → Turn 4**. Two pairs can triple. You can afford a level and the cheaper third copy. What, if anything, would you sell for the other one? Press Esc to replay the same opening.
 
-Start with unchanged rules, then try two visitors in each turn's opening shop whose minimum tier rises with the round. Test the timing of triple rewards separately. Keep the current game available throughout. **These are experiments. Nothing here changes the live rules.**
+The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixing rewards when the triple forms earned a human playtest. Watch for players simply hoarding pairs. The two visitors helped the player hunting triples more than the player building a board. Set them aside. All three versions remain playable in the local trial. **The regular game is unchanged.**
 
-Astra owns the work. Show the first interesting fork as cards on a board. The owner can play or pass without reading a design packet. If the choice is obvious, fix the experiment before asking for a verdict.
+The open question is whether seeing a different line makes you want to try it. One reaction is enough to choose where to look next.
 
 ## Next · In order, one playable change at a time
 
