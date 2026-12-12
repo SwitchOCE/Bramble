@@ -1,0 +1,136 @@
+extends "res://src/main/main.gd"
+## Standalone local desktop scene. Reuse the game's controller, screens and input.
+
+const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Field := preload("res://tools/shop_trial/field.gd")
+const TrialController := preload("res://tools/shop_trial/trial_controller.gd")
+const MODES: Array[String] = [Trial.CONTROL, Trial.VISITORS, Trial.STAMPED]
+const TITLES: Array[String] = ["Original shop", "Two visitors", "Fixed rewards"]
+const DESCRIPTIONS: Array[String] = [
+	"Level before casting for a higher reward.",
+	"Two offers rise a tier every other turn.",
+	"The reward tier locks when you triple.",
+]
+const Opening := preload("res://tools/shop_trial/opening.gd")
+const FIELD_SEED := 700
+
+var _mode := Trial.CONTROL
+var _turn := 2
+var _fields: Dictionary[String, Field] = {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	content = GameContent.load_default()
+	_make_cog()
+	show_start()
+	var args := OS.get_cmdline_user_args()
+	var at := args.find("--trial")
+	if at >= 0:
+		if at + 1 >= args.size() or args[at + 1] not in MODES:
+			printerr("Choose control, visitors or stamped.")
+			get_tree().quit(2)
+			return
+		_mode = args[at + 1]
+		_turn = 1 if args.has("--full-game") else (4 if args.has("--two-pairs") else 2)
+		_headless_autoplay = args.has("--autoplay") and DisplayServer.get_name() == "headless"
+		await start_game(args.has("--autoplay"))
+
+
+func show_start() -> void:
+	var menu := Control.new()
+	menu.name = "ShopChoices"
+	_swap(menu)
+	var stage := GlassUi.stage(menu)
+	GlassUi.backdrop(stage)
+	GlassUi.pane(stage, Rect2(290, 105, 1340, 870))
+	GlassUi.title(stage, "Bramble", 960, 144, 76)
+	GlassUi.title(stage, "The third copy", 960, 248, 40, GlassUi.GO)
+	GlassUi.title(
+		stage, "Turn 2   ·   One pair and 8 gold. Buy the third copy or level?", 960, 312, 29
+	)
+	GlassUi.title(
+		stage, "Turn 4   ·   Two pairs. Both can triple. What would you sell?", 960, 356, 29
+	)
+	for i: int in MODES.size():
+		var y := 430.0 + i * 126.0
+		GlassUi.text_at(stage, TITLES[i], Vector2(385, y), 34)
+		GlassUi.text_at(stage, DESCRIPTIONS[i], Vector2(385, y + 48), 24, GlassUi.MUTED)
+		GlassUi.button(stage, "Turn 2", Vector2(929, y + 10), 172, _choose.bind(MODES[i], 2))
+		GlassUi.button(stage, "Turn 4", Vector2(1117, y + 10), 172, _choose.bind(MODES[i], 4))
+		GlassUi.button(stage, "Full game", Vector2(1305, y + 10), 223, _choose.bind(MODES[i], 1))
+	GlassUi.title(
+		stage, "Practice opponents  ·  Press Esc to replay an opening", 960, 813, 23, GlassUi.MUTED
+	)
+	GlassUi.button(stage, "Quit", Vector2(850, 866), 220, quit)
+	GlassUi.vignette(stage)
+
+
+func _choose(mode: String, turn: int) -> void:
+	_mode = mode
+	_turn = turn
+	await start_game()
+
+
+func start_game(autoplay: bool = false) -> void:
+	if not _fields.has(_mode):
+		var loading := Control.new()
+		_swap(loading)
+		var stage := GlassUi.stage(loading)
+		GlassUi.backdrop(stage)
+		GlassUi.pane(stage, Rect2(550, 404, 820, 272))
+		GlassUi.title(stage, TITLES[MODES.find(_mode)], 960, 447, 46)
+		var field := Field.new()
+		for seat: int in range(1, 8):
+			var hint := "Preparing opponent %d of 7" % seat
+			var line := GlassUi.title(stage, hint, 960, 561, 29, GlassUi.MUTED)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var problem := field.add_run(content, _mode, FIELD_SEED, seat)
+			line.queue_free()
+			if not problem.is_empty():
+				_failed(problem)
+				return
+		_fields[_mode] = field
+	var value: int = Opening.SEEDS[_turn] if _turn > 1 else _seed()
+	var flow := _fields[_mode].match_game(content, _mode, value)
+	if flow == null:
+		_failed("Incompatible opponents.")
+		return
+	var reason := Opening.prepare(flow, _turn)
+	if reason != "":
+		_failed(reason)
+		return
+	var game := TrialController.new()
+	game.name = "Game"
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	game.autoplay = autoplay
+	game.game_finished.connect(show_result)
+	game.cards_requested.connect(open_browser)
+	_swap(game)
+	game.start(flow)
+	game.recruit.visibility_changed.connect(_place_cog.bind(game.recruit))
+	_place_cog(game.recruit)
+	print("shop trial: %s turn %d" % [_mode, flow.session.round_number])
+
+
+func _failed(problem: String) -> void:
+	push_error(problem)
+	if _headless_autoplay:
+		get_tree().quit(1)
+		return
+	show_start()
+	GlassUi.title(screen, "Could not prepare opponents.", 960, 982, 26, GlassUi.GO)
+
+
+func toggle_pause() -> void:
+	super()
+	if pause != null and _turn > 1:
+		var stage := GlassUi.stage(pause)
+		GlassUi.button(stage, "Replay from turn %d" % _turn, Vector2(750, 905), 420, _restart)
+
+
+func _restart() -> void:
+	_close_pause()
+	await start_game()
