@@ -16,6 +16,7 @@ const FIELD_SEED := 700
 
 var _mode := Trial.CONTROL
 var _turn := 2
+var _quiet := false
 var _fields: Dictionary[String, Field] = {}
 
 
@@ -61,7 +62,12 @@ func show_start() -> void:
 		GlassUi.button(stage, "Turn 4", Vector2(1117, y + 10), 172, _choose.bind(MODES[i], 4))
 		GlassUi.button(stage, "Full game", Vector2(1305, y + 10), 223, _choose.bind(MODES[i], 1))
 	GlassUi.title(
-		stage, "Practice opponents  ·  Press Esc to replay an opening", 960, 813, 23, GlassUi.MUTED
+		stage,
+		"Esc to replay an opening   ·   G to try quieter glass in the shop",
+		960,
+		813,
+		23,
+		GlassUi.MUTED
 	)
 	GlassUi.button(stage, "Quit", Vector2(850, 866), 220, quit)
 	GlassUi.vignette(stage)
@@ -106,6 +112,7 @@ func start_game(autoplay: bool = false) -> void:
 	game.name = "Game"
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	game.autoplay = autoplay
+	game.quiet = _quiet
 	game.game_finished.connect(show_result)
 	game.cards_requested.connect(open_browser)
 	_swap(game)
@@ -134,3 +141,24 @@ func toggle_pause() -> void:
 func _restart() -> void:
 	_close_pause()
 	await start_game()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	var game := screen as TrialController
+	if (
+		key != null
+		and key.pressed
+		and not key.echo
+		and key.keycode == KEY_G
+		and game != null
+		and game.phase == GameController.Phase.RECRUIT
+		and pause == null
+		and browser == null
+		and game.recruit._compost == null
+	):
+		_quiet = not _quiet
+		game.quiet = _quiet
+		get_viewport().set_input_as_handled()
+		return
+	super(event)

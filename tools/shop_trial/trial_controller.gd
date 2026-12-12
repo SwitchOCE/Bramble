@@ -2,9 +2,14 @@ extends GameController
 
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 
+var quiet := false
+var _marks: Dictionary
+var _active := false
+
 
 func _show_recruit(message: String, events: Array = []) -> void:
 	var state := ViewAdapter.recruit_state(flow, message, events)
+	_marks = RecruitDuplicates.marks(state)
 	var trial := flow.session.recruit as Trial
 	if trial == null:
 		recruit.show_state(state)
@@ -50,3 +55,45 @@ func _mark(card: Control, words: String, top: float) -> void:
 	mark.stroke_width = 5
 	mark.stroke_colour = Color("132925")
 	mark.refresh()
+
+
+## A glance finds the third copies. Point to one and its matching pair comes into the light.
+## Only the art changes. Stats, lead, hover text and all hit targets stay as they were.
+func _process(delta: float) -> void:
+	super(delta)
+	if phase != Phase.RECRUIT or (not quiet and not _active):
+		return
+	var focus := ""
+	for target: Dictionary in recruit._targets:
+		var node: Control = target.get("node")
+		var card := node as GlassCard
+		if is_instance_valid(card) and (card._hot or card.is_held()):
+			focus = str(target["card"]["id"])
+			break
+	_active = false
+	for target: Dictionary in recruit._targets:
+		var zone: String = target["kind"]
+		var node: Control = target.get("node")
+		var card := node as GlassCard
+		if not is_instance_valid(card) or not _marks.has(zone):
+			continue
+		var idx: int = target["index"]
+		var mark: int = _marks[zone][idx]
+		var strength := 1.0
+		if not quiet or card._hot or card.is_held():
+			strength = 0.0
+		elif focus != "":
+			if target["card"]["id"] == focus and not card.golden:
+				strength = 0.0
+		elif mark == RecruitDuplicates.Mark.TRIPLE:
+			strength = 0.0
+		elif mark == RecruitDuplicates.Mark.OWNED_EDGE or card.golden:
+			strength = 0.48
+		var material_face := card._face.material as ShaderMaterial
+		var level: Variant = material_face.get_shader_parameter("quiet_glass")
+		var current: float = level if level != null else 0.0
+		if current != strength:
+			material_face.set_shader_parameter(
+				"quiet_glass", move_toward(current, strength, delta * 8.0)
+			)
+			_active = true

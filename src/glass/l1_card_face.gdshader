@@ -9,6 +9,8 @@ uniform float lead_width;
 uniform vec2 lead_direction;
 uniform sampler2D lead_ramp : source_color, filter_linear, repeat_disable;
 uniform bool has_art;
+// Shop trial only. At zero keep the original glass, including in fights and previews.
+uniform float quiet_glass : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D art : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 crop;
 uniform vec2 bevel_stops;
@@ -68,6 +70,15 @@ void fragment() {
 	if (window > 0.0 && has_art) {
 		vec2 art_at = circle ? (local - lead_width) / (face_size - 2.0 * lead_width) : at;
 		vec4 picture = texture(art, crop.xy + art_at * crop.zw);
+		if (quiet_glass > 0.0) {
+			// Keep the light around the figure. Let the outer panes recede into the lead.
+			vec2 offset = (at - vec2(0.5, 0.39)) * vec2(1.65, 1.45);
+			float rim = smoothstep(0.19, 0.88, length(offset));
+			float light = dot(picture.rgb, vec3(0.213, 0.715, 0.072));
+			vec3 dim = mix(picture.rgb, light * vec3(0.93, 1.0, 1.04), 0.19 + 0.37 * rim);
+			dim *= 0.92 - rim * 0.42;
+			picture.rgb = mix(picture.rgb, dim, quiet_glass);
+		}
 		glass = mix(glass, picture.rgb, picture.a);
 	}
 	if (!circle) {

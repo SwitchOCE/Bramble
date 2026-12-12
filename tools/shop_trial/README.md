@@ -4,6 +4,8 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Try Turn 4 with Fixed rewards.** You have 11 gold. A level costs 9. Two cards can make triples, one costs 2 and the other 3. Would you sell anything to level first? Press Esc to replay the opening or choose Quit to start to switch rules. Turn 2 starts with one pair. Full game starts from scratch.
 
+Press **G** in the shop to switch the glass on the same board. The original art is the default. With quieter glass, the shop leaves third copies in full colour. Point to a card to light its matches. The choice lasts until you close the trial.
+
 The first game under each rule generates seven matching ghost runs, then reuses them in memory. The two openings play legal actions from seeds 4 and 322. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
 
 ## Checks and reproduction
