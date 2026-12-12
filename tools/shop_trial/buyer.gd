@@ -52,7 +52,6 @@ func take_turn(session: GameSession, player: PlayerState, policy: String) -> voi
 			pass
 		if _defer and _third_visible():
 			_act({"type": "freeze"})
-			stats["deferred"] = true
 			break
 		if attempt >= 3 or not _pairs or me.gold < game.rules.refresh_cost(me):
 			break
@@ -125,6 +124,8 @@ func _buy_best() -> bool:
 			continue
 		var copies := _copies(id) if card.combines else 0
 		if _defer and copies >= 2:
+			# Only count turns where we could actually afford to form a triple.
+			stats["deferred"] = true
 			continue
 		var rank := _value(card)
 		if _pairs and copies > 0:
@@ -143,12 +144,13 @@ func _buy_best() -> bool:
 		_act({"type": "sell", "hand": spare})
 		_settle()
 		return true
+	var owned_before := me.all_cards()
 	var chosen := me.shop_units[pick]
 	var above := pick in visitors and game.library.get_card(chosen).tier > me.tier
 	_act({"type": "buy", "index": pick, "target": -1})
 	_settle()
 	for unit: Unit in me.board_units():
-		if unit.def.id == chosen:
+		if unit.def.id == chosen and unit not in owned_before:
 			var bought: Array = stats["bought"]
 			bought.append(chosen)
 			if above:
