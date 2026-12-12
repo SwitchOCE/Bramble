@@ -22,7 +22,7 @@ def inspect_checkout():
     print(f"{platform.node()} | {ROOT} | {branch or 'detached'} @ {head}")
     print("Remote refs containing HEAD (local view):", git("branch", "-r", "--contains", "HEAD") or "none")
     status = (ROOT / "docs/STATUS.md").read_text(encoding="utf-8")
-    section = status.split("## Resume", 1)[-1].split("\n## ", 1)[0]
+    section = status.partition("\n## Resume")[2].split("\n## ", 1)[0]
     fields = dict(re.findall(r"^- (\w+): (.+)$", section, re.MULTILINE))
     problems = []
     for key in ("Owner", "Branch", "Playable", "Handoff", "Next", "Proof", "Pending"):
@@ -102,6 +102,9 @@ def main():
         action.add_argument("--" + flag, metavar="RUN_ID")
     parser.add_argument("--until", help="ISO cutoff including UTC offset, required with --begin")
     args = parser.parse_args()
+    for name in (args.begin, args.check, args.close):
+        if name is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
+            parser.error("Use a nonempty run ID with letters, digits, dots, underscores or dashes.")
     if bool(args.begin) != bool(args.until):
         parser.error("Use --begin and --until together.")
     if args.close:
