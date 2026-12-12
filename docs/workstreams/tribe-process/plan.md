@@ -1,5 +1,7 @@
 # A repeatable process for new tribes: investigation and plan (19 Nov 2026)
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 Written by an Opus session for the owner, from the code and docs on `dev` (54c9351d) and the league data on the Optiplex. The first draft went to a plan interrogation ([plan-interrogation.md](plan-interrogation.md)) and then to the owner. **This version carries the owner's answers** (sections 2 and 8, quoted). Nothing has been built.
 
 ## 1. The owner's words

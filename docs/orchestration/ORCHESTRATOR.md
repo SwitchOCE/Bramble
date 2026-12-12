@@ -1,5 +1,7 @@
 # Orchestrator playbook
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../STATUS.md).
+
 The **orchestrator** is a short-lived Claude Code session the owner starts, on the server next to the other tracks' orchestrators. It writes tasks as GitHub issues, starts one cloud **worker** per task, reviews their PRs and brings the owner what's theirs to decide. Workers follow [WORKER.md](WORKER.md).
 
 This is the supervised track that lands on `main`. A normal task brings one piece the owner chose across from ideation, with a test and a review, and nothing else with it. `ideation/*` and `proto/*` keep their own orchestrators and plans.

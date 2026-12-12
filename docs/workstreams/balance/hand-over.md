@@ -1,5 +1,7 @@
 # Balance: where it stands (hand-over, 20 Nov 2026)
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 Written by the outgoing balance orchestrator as its last act, for the session that takes over. It points to the files that hold the detail.
 
 **In one line:** every card change since the league has been measured either with bots that no longer count, or with bots that can't play the cards. Balance is not measured until the third run's bots pass the stopping test ([ghost plan, step 5](../third-run/ghost-plan.md)).

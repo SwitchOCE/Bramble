@@ -471,6 +471,8 @@ Note: a direct board buy can form a triple as usual. The golden takes a hand pla
 
 **7.3.6** [BRAMBLE] **Triple Reward.** When a triple forms, the player gains a Triple Reward spell (7.1.2): Discover a unit from the tier above the player's current tier, or tier 6 if the player is at 6. Playing the golden unit gives nothing more. In the owner's words (17 Nov 2026): "Triples occur on recruit, not on play." (C15) *HSBG:* the reward comes when the golden minion is played (tier used at cast is uncertain in HSBG — see rules.md §9).
 
+*Implementation at `efdc799c`.* The spell arrives on formation. The [effect](../../src/core/mechanics/effects/triple_reward.gd) reads the shop tier when cast. [Fixing the tier at formation](shop-experiment.md) is an experiment.
+
 **7.3.7** [PROPOSED] If a triple forms while the hand is full and all three copies were on the board, the golden goes into the vacated slot that comes first in reading order. *Why:* engine edge case; with Created copies counting, three board copies and a full hand is reachable.
 
 **7.3.8** [OPEN] **Multiple-copy strategies.** It's undecided whether Bramble supports strategies built on finding many copies of one unit, like TFT's 1-, 2- and 3-star levels, or keeps HSBG's single triple (N11 §5.6). The owner notes that a combining system is tied to the shop, the pool and the power jump per step. HSBG's doubling leaves no room for a level above golden, while TFT's ~60% steps allow three levels (N11 §6).

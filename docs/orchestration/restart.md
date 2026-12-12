@@ -1,0 +1,43 @@
+# Repository handover · 12 December 2026
+
+This is a recovery index. [STATUS](../STATUS.md) is the plan. With the owner's permission, this plan retires the permanent split between `dev` and `main`. Keep one playable trunk and test uncertain ideas on short branches. Preserve the old game for comparison.
+
+## Transition
+
+Use `restart/playable-main` from `origin/dev` at `efdc799c` for the reset. At inspection `origin/main` was `259d342f`. The histories differ by one main merge and 444 dev commits. A three-way Git merge produced the exact dev tree `7b989a7f`. No main-only file change needs porting. The 810 paths different from main predate this reset.
+
+Keep the two shared tips intact until the baseline passes integration checks. Use a PR to main with a merge commit so the dev ancestry survives. Check the actual build, compatible ghosts, a complete game and CI before landing. Confirm dev is an ancestor afterwards. Resolve the documentation PR below before retiring dev. Start new work from the reset branch until the transition lands, then main. Updating instructions alone does not move a remote ref.
+
+## Origin · all 22 heads at inspection
+
+- **Baseline** — `main`, `dev` as above.
+- **Already in dev by ancestry** — `orch/balance-2`, `sound/files`, `review/fight-animation-clips`, `review/fight-anim-buffs`, `review/fight-anim-length`, `review/fight-anim-pilot`, `review/fight-anim-rotation`. Retire after confirming there are no external consumers.
+- **Same patches already in dev** — `t3/card-power-refight-modes` and `t3/ghost-match-card-exclusions` both compare as applied with `git cherry`. Keep for provenance while the old analysis trees are parked.
+- **One open PR** — [#273](https://github.com/SwitchOCE/Bramble/pull/273) from `weekend/b4-engine-agreement` at `f425dfea` updates two league READMEs with proof instructions and timings. Retarget to main after the baseline lands or carry the documentation separately. It has no engine changes.
+- **Keep as inputs** — `design/glass-mockups` supplies original glass assets. `ideation/ui-ux` holds the L1 studies and later decisions. `wording/mechanics` is an unmerged text study. Consult the originals when needed.
+- **Park the league** — `league/third-run` is the unfinished referee run. Preserve `measure/baseline`, `measure/arm-b` and `measure/arm-c` together as historical comparisons.
+- **Leave out** — `balance/powercheck-skill` is an unadopted proposal from closed PR #248. `coord/port-gain-discs` is a gain animation trial. `coord/ui-anim-merge` was a UI and animation integration rehearsal. Do not bulk merge these branches.
+
+## Local checkouts
+
+**Windows** has this worktree and the glass mockup worktree. Local `main` matches the inspected remote. Keep the mockups and their ignored source images. Removed two merged branches and pruned 18 obsolete remote-tracking refs.
+
+**Optiplex** has 26 worktrees and 27 branches after pruning nine obsolete remote-tracking refs and removing 30 unused branch pointers already contained in dev or main. The two measurement arms now track their own upstreams. Local `main` and `dev` are older snapshots. The other branches without checkouts are the powercheck proposal, UI merge rehearsal and three measurements above. The slim UI stash is also saved as `archive/stash/ideation-declutter-b2-slim-wip`.
+
+### Preserve before any cleanup
+
+- `39772f4b` detached card-power tree has a staged exclusion test plus local red and blue bot edits and configurations. The staged portion overlaps landed work. Keep the rest separate.
+- `0fb43a48` detached match tree has a blue candidate and registry and dependency edits. Its companion referee checkout is `league/third-run`. Keep them together.
+- `night/21-nov-build` at `c60fb423` holds a local asset manifest change and build outputs. Its two extra commits are merges. Check storage before discarding anything.
+- `main` holds local assurance material and art masters. `plan/fix-round-dev-20-nov` holds local media. Keep the detached `3b06309e` scout checkout for reproducible comparisons.
+- Local assurance files and the species artwork outside the repo include private feedback. The historical HTML and asset snapshot are incomplete. Preserve the originals locally. Old boards, schedules and transcripts assign no work.
+
+### Remaining linked worktrees
+
+Retain the T3 bindings. Close completed work in its owning environment after checking ignored outputs. Use `git worktree list` to locate any entry by branch or detached commit.
+
+- **Research or open work** — `ideation/ui-ux`, `wording/mechanics`, `weekend/b4-engine-agreement`, and `t3/ghost-match-card-exclusions` as above.
+- **Check local evidence first** — `sound/files` and `weekend/b3-gate-speed` have comparison copies. `weekend/b1-android-emulator` has phone captures. Detached `bcec06f8` is a UI rehearsal with a linked build directory.
+- **Completed and eligible for retirement** — `balance/marks-26-nov`, `chore/tidy-21-nov`, `docs/league-data-storage`, `ideation/fight-animation`, `orch/balance-2`, detached ghost build `099cf4b3`, `review/dev-21-nov`, `sound/engine`, `t3/check-stale-card-marks`, `weekend/b2-planted-faults` and `weekend/b5-record-at-turn`. The local balance coordinator and its remote point to different commits already in dev.
+
+Before retiring any checkout, inspect its current changes, untracked files, ignored media and references. Keep any unique work and verify large-file backups. A clean tracked diff alone says nothing about local evidence.

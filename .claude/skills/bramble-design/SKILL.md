@@ -5,16 +5,16 @@ description: Design, cost or review Bramble's units, tribes, mechanics and keywo
 
 # Designing for Bramble
 
-The `game-design-process` skill is how to design. This skill is the Bramble part: what to read, how to cost, and how to show the owner. Load `game-design-process` now too; this is the instruction it waits for.
+Read [STATUS](../../../docs/STATUS.md) first. For a sketch, start with an actual shop and board. What would you buy, what would you give up, and when would you pass? Show a surprising use with another card and the cheapest way to abuse it. Discard obvious failures locally. Bring one playable choice to the owner. For in-game text use `ux-copy`.
 
-Make design calls freely and mark them as yours, not decided. What makes a design decided, and what may enter `main`, is in `CLAUDE.md`.
+Use the deeper checks below for content we are considering keeping. The full `game-design-process` is optional on request. The owner decides what sticks.
 
-## Read first
+## For a proposed addition
 
 - **`docs/design/tier-guide.md`, all of it, numbers included.** What each shop tier is for and roughly how much it gives.
 - **`docs/design/rulebook.md`**, the parts your design touches. Its tags say what is decided, proposed or open. Anything tagged [EXAMPLE] is a Battlegrounds or Galaxy mechanic kept as an example, not a Bramble mechanic.
 - **`docs/design/direction-summary.md` and `docs/design/owner-ideas-log.md`.** The owner's direction. The log holds directions, not decisions.
-- **For a tribe that started as a species seed:** the species seeds page, https://claude.ai/artifact/L7QD6ka8LzD22mnGsgA4SY (16 Nov 2026). It holds the shells, the owner's ratings and the owner's comments. Open it with the Artifact tool. If you can't open it, say so; don't guess what it says.
+- For a species seed, check the original owner comments if available. Keep private feedback local. The art snapshot is incomplete.
 
 ## Costing
 
@@ -27,7 +27,7 @@ Make design calls freely and mark them as yours, not decided. What makes a desig
   - The owner's words in full: `docs/design/sources/2026-11-17a-backlog-scope-shop-tooltips-data.md`.
 - **Price an effect that grows on recorded boards.** For an effect that grows per turn, per death or per unit on the board, give its stats at rounds 6, 10 and 14 on boards from a real match, not on a board you made up. The card report (`tools/league/card_report.sh`) gives each card's growth per turn and how many plain stats its text is worth, by stage; `docs/workstreams/card-power/definitions.md` says how to read them. Why: the costing read Old Brock as on target at round 11 on one made-up board; on recorded boards his text was the strongest of any card from round 13.
 - **Compare the same effect across tiers.** When two cards do the same job at different tiers, put them side by side in the pitch and say why each sits where it does. Why: Sword-heir (tier 3) and Old Brock (tier 6) had nearly the same text, and The Eighth Plague (tier 5) does Gleaner's job (tier 3) and does it worse.
-- **Ask for a first-sight read, and record it.** Before a new or changed card is built, the owner, or a fresh agent that hasn't seen the design work, marks any card that looks too strong or too weak on sight. The pitch records the marks. Why: the owner saw that Sword-heir and Old Brock were too strong "Within two seconds of seeing them", and no stage asked.
+- Check the first impression of each card before reading the estimates. Flag obvious outliers. The owner spotted Sword-heir and Old Brock at a glance.
 - **A fight on a made-up board illustrates; it isn't evidence.** The rough power number above is a first estimate for a pitch. Once a card is in a recorded match, the card report's numbers replace it.
 - Budgets and taxonomy are guidelines. The tier guide and the effect taxonomy are not exhaustive, and any agent may add an effect that isn't in them.
 
@@ -35,7 +35,7 @@ Make design calls freely and mark them as yours, not decided. What makes a desig
 
 The owner's method (19 Nov 2026). Their words are in `docs/design/owner-notes/2026-11-19a-balance-reads-bot-preferences.md`, `2026-11-19b-balance-pass-aims-and-method.md` and `2026-11-19c-double-tap-nerfs.md`; read them before a balance pass, and follow them over this summary where the two differ.
 
-- **Measure before you tune, and again after.** The `card-step` skill says how one card's power is measured, who owns a marked card, and whom to tell before a card change merges. A card change is not finished until the card step has run on the new build.
+- **Measure before you tune, and again after.** Use the `card-step` skill for the specific balance question.
 - **Read what the bots prefer, not only how they place.** Buy rates when a card is on offer, and the values the bots give cards, show what a strong player wants. Placement by tribe hides which cards carried a board.
 - **Weigh four kinds of change for every card:** numbers, economy (its tier), replace it, or rework it. Pick the best of the four, not the first that works.
 - **Check the support before the card.** A card can be strong only because of another card that feeds it (the Flying Ace through the Wing Commander's free attacks). Fix the cause.
@@ -53,7 +53,3 @@ The owner's method (19 Nov 2026). Their words are in `docs/design/owner-notes/20
 ## Reviews
 
 Designs go to the owner without a review round, unless the owner asks for one. The owner (12 Nov, `docs/design/sources/2026-11-12a-tier-guide-designs-and-less-review.md`): "I want more unreviewed stuff coming to me" and "I need to have less long review cycles."
-
-## Briefing agents that can't see this skill
-
-Codex workers, and agents started without skills, never see this page. Put the reading list and the tier check in their brief. For how to brief designers, see "Briefing other designers" in `game-design-process`.

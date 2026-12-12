@@ -1,5 +1,7 @@
 # Card power measures and the balance process review: plan
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 **Approved by the owner on 25 Nov 2026** ("I'm okay with that as a plan then and happy with you to proceed"), with the plain-unit swap dropped. Written 25 Nov 2026 by the card power session (branch `balance/card-power`). Everything here is the session's proposal unless it is in quote marks. A fresh agent cross-examined the first draft the same day ([plan-interrogation.md](plan-interrogation.md)); this text is the plan after its cuts. The page shown to the owner: https://claude.ai/artifact/A38oUcVKdr9d7bJzFRuFRs.
 
 ## The problem, in the owner's words

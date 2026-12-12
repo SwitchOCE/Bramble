@@ -1,5 +1,7 @@
 # The third bot run: referee and team briefs (draft for the owner)
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 **Status: answered by the owner on 21 Nov (section 11); not started.** Written 21 Nov 2026 by the ghost orchestrator from ghost-plan step 5 and decision 6, which the owner approved on 19 Nov. The owner reads it before anything starts: "You prepare it, we revisit for the third run." No session starts and no bot climbs until the owner says go. Everything marked **Proposed** is my choice, not the owner's.
 
 ## 1. Why

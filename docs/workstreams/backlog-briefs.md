@@ -1,5 +1,7 @@
 # Backlog briefs
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../STATUS.md).
+
 One short brief per backlog item, so an agent can pick one up cold, at the start of an overnight run, without guessing what the owner wants. Started 17 Nov 2026 in the scope interview with the owner. The owner's words for every brief here are in [sources/2026-11-17a](../design/sources/2026-11-17a-backlog-scope-shop-tooltips-data.md); each brief quotes the line it rests on.
 
 **How to read a brief.**

@@ -1,5 +1,7 @@
 # Balance plan (20 Nov 2026)
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 Proposed by Balance Orchestrator 2 and checked by a fresh agent (plan interrogation). **Approved by the owner, 20 Nov 2026:** "I agree with all of your proposals. They seem very reasonable."
 
 The aim is the owner's, in [note 2026-11-19b](../../design/owner-notes/2026-11-19b-balance-pass-aims-and-method.md). Balance is measured with the league's strong bots, on a field of strong runs ([note 2026-11-20a](../../design/owner-notes/2026-11-20a-strong-bots-for-balance.md); [ghost plan, step 5](../third-run/ghost-plan.md)). The stopping test is the test of a bot. It does not hold back a change to a card the card report marks ("The card step" below). Where balance stood at the start: [hand-over.md](hand-over.md).

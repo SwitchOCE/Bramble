@@ -1,5 +1,7 @@
 # Ghost orchestrator hand-over (20 Nov 2026)
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 From the ghost and Rust engine orchestrator, for the session that takes over. Where things stand and the plan going forward are in [ghost-plan.md](ghost-plan.md); this page holds what the repo can't tell you. Machine: the Optiplex (`Mini-Optiplex`). `dev` is at 5d697e07 (PR 201), rules fingerprint from `dev` e5e8db8a (the Mouse and Pigeon tuning).
 
 ## 1. On the Optiplex

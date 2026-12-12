@@ -1,6 +1,6 @@
 # Direction summary
 
-A summary of the owner's direction, written to plan from. It draws on these [owner notes](owner-notes/):
+Historical direction. Use [STATUS](../STATUS.md) for the current plan. It draws on these [owner notes](owner-notes/):
 
 - [2026-10-27-battlegrounds-direction.md](sources/2026-10-27-battlegrounds-direction.md): the direction
 - [2026-10-27b-board-answers-and-research.md](sources/2026-10-27b-board-answers-and-research.md): answers and research asks
