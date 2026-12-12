@@ -6,14 +6,14 @@ This is a recovery index. [STATUS](../STATUS.md) is the plan. With the owner's p
 
 Use `restart/playable-main` from `origin/dev` at `efdc799c` for the reset. At inspection `origin/main` was `259d342f`. The histories differ by one main merge and 444 dev commits. A three-way Git merge produced the exact dev tree `7b989a7f`. No main-only file change needs porting. The 810 paths different from main predate this reset.
 
-Keep the two shared tips intact until the baseline passes integration checks. Use a PR to main with a merge commit so the dev ancestry survives. Check the actual build, compatible ghosts, a complete game and CI before landing. Confirm dev is an ancestor afterwards. Resolve the documentation PR below before retiring dev. Start new work from the reset branch until the transition lands, then main. Updating instructions alone does not move a remote ref.
+Keep the two shared tips intact until the baseline passes integration checks. Use a PR to main with a merge commit so the dev ancestry survives. Check the actual build, compatible ghosts, a complete game and CI before landing. Confirm dev is an ancestor afterwards. Keep the held documentation PR out of this transition. Start new work from the reset branch until the transition lands, then main. Updating instructions alone does not move a remote ref.
 
 ## Origin · all 22 heads at inspection
 
 - **Baseline** — `main`, `dev` as above.
 - **Already in dev by ancestry** — `orch/balance-2`, `sound/files`, `review/fight-animation-clips`, `review/fight-anim-buffs`, `review/fight-anim-length`, `review/fight-anim-pilot`, `review/fight-anim-rotation`. Retire after confirming there are no external consumers.
 - **Same patches already in dev** — `t3/card-power-refight-modes` and `t3/ghost-match-card-exclusions` both compare as applied with `git cherry`. Keep for provenance while the old analysis trees are parked.
-- **One open PR** — [#273](https://github.com/SwitchOCE/Bramble/pull/273) from `weekend/b4-engine-agreement` at `f425dfea` updates two league READMEs with proof instructions and timings. Retarget to main after the baseline lands or carry the documentation separately. It has no engine changes.
+- **Deliberately held** — [#273](https://github.com/SwitchOCE/Bramble/pull/273) from `weekend/b4-engine-agreement` at `f425dfea` changes two league READMEs. The owner rejected the 6.6 GB reference setup. Leave those instructions out of main. The smaller alternative remains a proposal.
 - **Keep as inputs** — `design/glass-mockups` supplies original glass assets. `ideation/ui-ux` holds the L1 studies and later decisions. `wording/mechanics` is an unmerged text study. Consult the originals when needed.
 - **Park the league** — `league/third-run` is the unfinished referee run. Preserve `measure/baseline`, `measure/arm-b` and `measure/arm-c` together as historical comparisons.
 - **Leave out** — `balance/powercheck-skill` is an unadopted proposal from closed PR #248. `coord/port-gain-discs` is a gain animation trial. `coord/ui-anim-merge` was a UI and animation integration rehearsal. Do not bulk merge these branches.
@@ -31,6 +31,13 @@ Keep the two shared tips intact until the baseline passes integration checks. Us
 - `night/21-nov-build` at `c60fb423` holds a local asset manifest change and build outputs. Its two extra commits are merges. Check storage before discarding anything.
 - `main` holds local assurance material and art masters. `plan/fix-round-dev-20-nov` holds local media. Keep the detached `3b06309e` scout checkout for reproducible comparisons.
 - Local assurance files and the species artwork outside the repo include private feedback. The historical HTML and asset snapshot are incomplete. Preserve the originals locally. Old boards, schedules and transcripts assign no work.
+
+### Weekend findings to revisit
+
+Keep the off-Git B2 findings as a reference. Two cases matter for later playtests.
+
+- **Section 2 · Grudge display.** A plain keeper before a golden one can show Grudge 1 on a Knight that receives Grudge 2. The [aura](../../src/content/badger/mechanics/grudge_keeper.gd) uses the first keeper. The [payout](../../src/content/badger/mechanics/grudge_pay.gd) correctly uses the highest value under rule 11.7.14. Check both orders when working on card previews.
+- **Section 3E · War-drummer and Seed.** The drum currently adds a living Seed to Compost without a death. The weekend team withheld a proposed test pending a design decision. [Existing tests](../../tests/content/cross/test_cross_effects.gd) still cover the Crab-apple interaction. Revisit the intended rule before building a strategy around it.
 
 ### Remaining linked worktrees
 
