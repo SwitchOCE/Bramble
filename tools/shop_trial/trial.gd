@@ -138,6 +138,7 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	result.round_number = round_number
 	result.boards = game._past_boards
 	result.history = flow.turns
+	result.outcomes = flow.outcomes
 	result.game_seed = flow.game_seed
 	result.play_again_requested.connect(start_game)
 	result.start_screen_requested.connect(show_start)

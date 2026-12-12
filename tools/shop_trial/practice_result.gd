@@ -5,9 +5,14 @@ signal retry_requested(index: int)
 
 var boards: Array[Dictionary]
 var history: Array[Array]
+var outcomes: Dictionary[int, String]
 var game_seed: int
 var _review: FightScreen
 var _buttons: Control
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), GlassScreen.SURROUND)
 
 
 func _ready() -> void:
@@ -24,6 +29,9 @@ func show_board(index: int) -> void:
 		_review = GameController.FIGHT_SCENE.instantiate()
 		_review.name = "Review"
 		add_child(_review)
+		# Leave the entire back row clear of the controls, including keyword icons.
+		_review.pivot_offset = Vector2(960, 0)
+		_review.scale = Vector2(0.91, 0.91)
 	_review.show_state(boards[index])
 	_review.settle()
 	if _buttons != null:
@@ -32,7 +40,7 @@ func show_board(index: int) -> void:
 	_buttons = GlassUi.stage(self)
 	_buttons.z_index = 8
 	var turn := CoreUtil.to_int(boards[index]["turn"])
-	GlassUi.title(_buttons, "Turn %d   ·   Before the fight" % turn, 960, 14, 24)
+	GlassUi.title(_buttons, "Starting boards   ·   %s" % outcomes[turn], 960, 14, 24)
 	if index > 0:
 		GlassUi.button(_buttons, "Previous", Vector2(412, 997), 220, show_board.bind(index - 1))
 	GlassUi.button(

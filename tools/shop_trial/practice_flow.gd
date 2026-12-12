@@ -3,6 +3,7 @@ extends GameFlow
 ## same field, then hands the player the unopened shop. No player saves or ghost files.
 
 var turns: Array[Array] = []
+var outcomes: Dictionary[int, String] = {}
 
 
 func start_round() -> void:
@@ -15,6 +16,22 @@ func act(action: Dictionary) -> String:
 	if reason.is_empty():
 		turns[turns.size() - 1].append(action.duplicate(true))
 	return reason
+
+
+func finish_round() -> Dictionary:
+	var record := super()
+	if record.is_empty():
+		return record
+	var turn := session.round_number
+	if not _has_winner(record):
+		outcomes[turn] = "Draw"
+	elif record["loser"] == HUMAN:
+		outcomes[turn] = "You took %d damage" % record["damage"]
+	elif record["loser"] == Matchmaking.GHOST:
+		outcomes[turn] = "You beat the ghost"
+	else:
+		outcomes[turn] = "You dealt %d damage" % record["damage"]
+	return record
 
 
 ## Called on a fresh match, before GameController starts the chosen turn.

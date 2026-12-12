@@ -30,6 +30,7 @@ func _run() -> void:
 	var result := app.screen as Results
 	var last := result.boards.size() - 1
 	assert(last > 0 and result.boards[0]["turn"] == 4)
+	assert(result.outcomes.has(result.round_number))
 	result.show_board(last)
 	assert(result._review.state["turn"] == result.round_number)
 	result.show_board(last - 1)
