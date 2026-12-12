@@ -6,6 +6,8 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 Press **G** in the shop to switch the glass on the same board. The original art is the default. With quieter glass, the shop leaves third copies in full colour. Point to a card to light its matches. The choice lasts until you close the trial.
 
+At the results screen, choose **Review fights**. Previous and Next show the formations just before each fight you played. Choose **Retry turn** to reopen that shop and play on. The trial repeats your earlier moves with the same seed and opponents. A retry replaces the rest of that run. Esc returns from a fight review to the results. Closing the game discards the history.
+
 The first game under each rule generates seven matching ghost runs, then reuses them in memory. The two openings play legal actions from seeds 4 and 322. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
 
 ## Checks and reproduction
@@ -15,6 +17,7 @@ From an imported project, with Godot on PATH, use the following commands. For a 
 ```sh
 timeout -k 10 43200 godot res://tools/shop_trial/trial.tscn
 timeout -k 10 120 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --two-pairs --autoplay
+timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 800 res://tools/shop_trial/retry_check.tscn -- stamped
 timeout -k 10 60 godot --headless --quit-after 1 -s res://tools/shop_trial/checks.gd
 timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/smoke.gd
 timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/fork.gd

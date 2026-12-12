@@ -1,6 +1,7 @@
 extends RefCounted
 ## Generate the opponents locally, once per matchup. No shipped runs and no persistent store.
 
+const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Buyer := preload("res://tools/shop_trial/buyer.gd")
 const LINES: Array[String] = [Buyer.BOARD, Buyer.PAIRS, Buyer.LEVELS]
@@ -63,10 +64,10 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	return ""
 
 
-func match_game(content: GameContent, variant: String, game_seed: int) -> GameFlow:
+func match_game(content: GameContent, variant: String, game_seed: int) -> Practice:
 	if runs.size() != 7 or signature != Trial.identity(variant)["rules_hash"]:
 		return null
-	var flow := GameFlow.new()
+	var flow := Practice.new()
 	flow.content = content
 	flow.game_seed = game_seed
 	flow.session = content.new_async_session(game_seed, runs)

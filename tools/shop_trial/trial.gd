@@ -3,6 +3,8 @@ extends "res://src/main/main.gd"
 
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Field := preload("res://tools/shop_trial/field.gd")
+const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Results := preload("res://tools/shop_trial/practice_result.gd")
 const TrialController := preload("res://tools/shop_trial/trial_controller.gd")
 const MODES: Array[String] = [Trial.CONTROL, Trial.VISITORS, Trial.STAMPED]
 const TITLES: Array[String] = ["Original shop", "Two visitors", "Fixed rewards"]
@@ -108,7 +110,12 @@ func start_game(autoplay: bool = false) -> void:
 	if reason != "":
 		_failed(reason)
 		return
+	_begin(flow, autoplay)
+
+
+func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> void:
 	var game := TrialController.new()
+	game._past_boards = boards
 	game.name = "Game"
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	game.autoplay = autoplay
@@ -122,6 +129,40 @@ func start_game(autoplay: bool = false) -> void:
 	print("shop trial: %s turn %d" % [_mode, flow.session.round_number])
 
 
+func show_result(standings: Array[Dictionary], round_number: int) -> void:
+	var game := screen as TrialController
+	var flow := game.flow as Practice
+	var result := Results.new()
+	result.name = "Result"
+	result.standings = standings
+	result.round_number = round_number
+	result.boards = game._past_boards
+	result.history = flow.turns
+	result.game_seed = flow.game_seed
+	result.play_again_requested.connect(start_game)
+	result.start_screen_requested.connect(show_start)
+	result.quit_requested.connect(quit)
+	result.retry_requested.connect(_retry)
+	_swap(result)
+	if _headless_autoplay:
+		print(GHOST_GAME_FINISHED)
+		get_tree().quit()
+
+
+func _retry(index: int) -> void:
+	var result := screen as Results
+	var flow := _fields[_mode].match_game(content, _mode, result.game_seed)
+	if flow == null:
+		_failed("Incompatible opponents.")
+		return
+	var turn := CoreUtil.to_int(result.boards[index]["turn"])
+	var reason := flow.repeat_before(result.history, turn)
+	if reason != "":
+		_failed(reason)
+		return
+	_begin(flow, false, result.boards.slice(0, index))
+
+
 func _failed(problem: String) -> void:
 	push_error(problem)
 	if _headless_autoplay:
@@ -132,6 +173,9 @@ func _failed(problem: String) -> void:
 
 
 func toggle_pause() -> void:
+	if screen is Results:
+		(screen as Results).close_review()
+		return
 	super()
 	if pause != null and _turn > 1:
 		var stage := GlassUi.stage(pause)

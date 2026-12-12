@@ -6,7 +6,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 ## Now · Can I afford to play this turn?
 
-Open [Play.cmd](../tools/shop_trial/Play.cmd) on the desktop and try **Fixed rewards → Turn 4**. Two pairs can triple. You can afford a level and the cheaper third copy. What, if anything, would you sell for the other one? Press Esc to replay the same opening.
+Open [Play.cmd](../tools/shop_trial/Play.cmd) on the desktop and try **Fixed rewards → Turn 4**. Two pairs can triple. You can afford a level and the cheaper third copy. What, if anything, would you sell for the other one? Press Esc to replay the same opening. Press G to compare quieter glass. After a game, choose **Review fights** to inspect both boards and retry the turn that got away.
 
 The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixing rewards when the triple forms earned a human playtest. Watch for players simply hoarding pairs. The two visitors helped the player hunting triples more than the player building a board. Set them aside. All three versions remain playable in the local trial. **The regular game is unchanged.**
 
@@ -14,7 +14,7 @@ The open question is whether seeing a different line makes you want to try it. O
 
 ## Next · In order, one playable change at a time
 
-1. **Make the consequence legible.** After the shop test, replay one identical board with quieter glass behind the figures. Try a Guard post as leadwork around the slot, visible even when empty. Keep shape cues at small sizes and the text on hover. Light affected neighbours during a drag. Show the actual amount a Mouse can pass on, excluding borrowed stats. Let a player inspect both final boards after defeat. Keep changes that help them predict or explain the fight. A full art redraw can wait.
+1. **Make the consequence legible.** Check whether the quieter glass helps you spot a third copy or follow a pair. Try a Guard post as leadwork around the slot, visible even when empty. Keep shape cues at small sizes and the text on hover. Light affected neighbours during a drag. Show the actual amount a Mouse can pass on, excluding borrowed stats. Keep changes that help them predict or explain the fight. A full art redraw can wait.
 2. **Give an old purchase a new use.** Start with three spells and two existing interactions. Try a spell that lends Reserve for one fight, a way to exchange permanent Attack for Health, and recovery of a sold unit from Compost. Compare with Guard post plus Hand-me-down and War-drummer triggering a death effect behind it. Can a player change plans without selling everything? If a spell has one compulsory use, rework it. Test a payoff for casting different spells only once individual casts are desirable.
 3. **Change the shape of a run if games still converge.** Offer one choice of three effects around midgame. Try letting summons benefit from part of a slot's Renown. Show which previously unwanted cards have become desirable. Drop the system if it merely assigns a tribe.
 
