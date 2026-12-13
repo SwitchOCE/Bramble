@@ -7,9 +7,12 @@ const CAST := &"trial_second_shift"
 const LOAN := &"trial_shift_reserve"
 const RESERVE := &"pigeon_reserve"
 const WingedGlass := preload("res://tools/shop_trial/shift_spells/winged_glass.gd")
+const Graft := preload("res://tools/shop_trial/grove_graft.gd")
 
 
 static func install(content: GameContent) -> void:
+	if Graft.enabled():
+		Graft.install(content)
 	WingedGlass.install(content, ID)
 	# Use the real Reserve rule under a separate grant id. It survives fight snapshots
 	# without making a later permanent grant (e.g. Quartermaster) expire with the spell.

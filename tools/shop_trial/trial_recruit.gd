@@ -7,6 +7,7 @@ const STAMPED := "stamped"
 const SHIFT := "shift"
 const ShiftCards := preload("res://tools/shop_trial/shift_cards.gd")
 const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
+const Graft := preload("res://tools/shop_trial/grove_graft.gd")
 const ShiftRules := preload("res://tools/shop_trial/shift_rules.gd")
 const GroveChoice := preload("res://tools/shop_trial/grove_choice.gd")
 
@@ -28,7 +29,11 @@ static func content_for(variant: String) -> GameContent:
 
 
 static func compatible(content: GameContent, variant: String) -> bool:
-	return content.errors.is_empty() and content.library.has(ShiftSpells.ID) == (variant == SHIFT)
+	return (
+		content.errors.is_empty()
+		and content.library.has(ShiftSpells.ID) == (variant == SHIFT)
+		and content.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled())
+	)
 
 
 static func economy(game: GameSession, player: PlayerState) -> Dictionary:
@@ -49,6 +54,7 @@ static func economy(game: GameSession, player: PlayerState) -> Dictionary:
 static func install(game: GameSession, variant: String) -> void:
 	assert(variant in [CONTROL, VISITORS, STAMPED, SHIFT])
 	assert(game.library.has(ShiftSpells.ID) == (variant == SHIFT))
+	assert(game.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled()))
 	assert(game.round_number == 0)
 	# Never write an experimental run with the shipping game's replay recipe.
 	game.record_recipe = {}
@@ -76,6 +82,9 @@ static func identity(variant: String) -> Dictionary:
 			GroveChoice.Keepsakes.Standard
 		]:
 			source += FileAccess.get_sha256(script.resource_path)
+		if Graft.enabled():
+			var graft_rules: Script = Graft
+			source += FileAccess.get_sha256(graft_rules.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()
 	return build
 
@@ -103,11 +112,14 @@ func end_turn(player: PlayerState) -> void:
 
 
 func _fill_shop(player: PlayerState) -> void:
-	if _opening and mode == SHIFT:
-		_opening = false
+	if mode == SHIFT:
 		var before := player.shop_spells.duplicate()
 		super(player)
-		ShiftSpells.offer(player, before, session.round_number)
+		if _opening:
+			_opening = false
+			ShiftSpells.offer(player, before, session.round_number)
+		if session.library.has(Graft.ID):
+			Graft.offer(player, before)
 		return
 	if _opening:
 		_opening = false
@@ -229,10 +241,18 @@ func _combine(player: PlayerState, three: Array[Unit]) -> void:
 func targets_for(player: PlayerState, kind: Mechanic.Target, card: Unit) -> Array[int]:
 	if mode == SHIFT and card.def.id == ShiftSpells.ID:
 		return ShiftSpells.targets(player)
+	if mode == SHIFT and card.def.id == Graft.ID:
+		return Graft.targets(player)
 	return super(player, kind, card)
 
 
 func _play_error(player: PlayerState, card: Unit, slot: int, target: int, swap: bool) -> String:
+	if mode == SHIFT and card.def.id == Graft.ID:
+		var pair := Graft.targets(player)
+		if pair.is_empty():
+			return "Graft needs 2 units in the shop."
+		if target not in pair:
+			return "Choose 1 of the 2 leftmost shop units."
 	if (
 		mode == SHIFT
 		and card.def.id == ShiftSpells.ID

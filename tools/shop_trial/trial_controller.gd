@@ -11,6 +11,7 @@ const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
 const Level := preload("res://tools/shop_trial/shift_play_level.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
+const GraftView := preload("res://tools/shop_trial/grove_graft_view.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
@@ -61,6 +62,8 @@ func start(matched: GameFlow) -> void:
 	if trial != null and trial.mode == Trial.SHIFT:
 		_links = GroveLinks.new(self, _guide)
 		recruit._stage.add_child(_links)
+		if matched.content.library.has(Trial.Graft.ID):
+			recruit._stage.add_child(GraftView.new(self))
 		if practice != null and opening == 1:
 			_rival = Rival.new(self)
 			recruit._stage.add_child(_rival)

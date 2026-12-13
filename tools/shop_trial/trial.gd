@@ -146,14 +146,26 @@ func open_browser() -> void:
 		return
 	# A scheduled offer is absent from the ordinary random pool. List it in the
 	# book without making it a random draw or touching the match's definitions.
-	var card := ViewAdapter.card_from_id(content, content.new_session(0), String(Spell.ID))
+	var session := content.new_session(0)
+	var card := _list_spell(session, Spell.ID)
+	var reminders: Array = card["reminders"]
+	reminders.append("Look for it on odd turns from tier 3.")
+	if content.library.has(Spell.Graft.ID):
+		for entry: Dictionary in browser.catalog.cards:
+			if entry["id"] == Spell.Graft.FORAGE:
+				browser.catalog.cards.erase(entry)
+				break
+		_list_spell(session, Spell.Graft.ID)
+	browser.catalog.cards.sort_custom(BrowserCatalog._before)
+
+
+func _list_spell(session: GameSession, id: StringName) -> Dictionary:
+	var card := ViewAdapter.card_from_id(content, session, String(id))
 	card["token"] = false
 	card["tribe"] = ""
 	card["types"] = []
-	var reminders: Array = card["reminders"]
-	reminders.append("Look for it on odd turns from tier 3.")
 	browser.catalog.cards.append(card)
-	browser.catalog.cards.sort_custom(BrowserCatalog._before)
+	return card
 
 
 func _game_seed() -> int:
