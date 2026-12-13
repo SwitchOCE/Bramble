@@ -102,12 +102,18 @@ func open_browser() -> void:
 
 
 func start_game(autoplay: bool = false) -> void:
-	# Opponents can be reused by variant. The card library belongs to this start alone.
+	# Cache the latest full field separately so replaying a guide is still instant.
 	content = Trial.content_for(_mode)
+	var value: int = Opening.SEEDS[_turn] if _turn > 1 else _seed()
+	if _rematch:
+		value = Opening.REMATCH_SEED
 	var full_shift := _mode == Trial.SHIFT and _turn == 1
-	var field_seed := Field.FULL_SHIFT_SEED if full_shift else FIELD_SEED
-	var key := "%s-%d" % [_mode, field_seed]
-	if not _fields.has(key):
+	var field_seed := Field.full_seed(value, OS.get_cmdline_user_args()) if full_shift else FIELD_SEED
+	if field_seed < 0:
+		_failed("Use --field with a non-negative 32-bit number.")
+		return
+	var key := "shift-full" if full_shift else _mode
+	if not _fields.has(key) or _fields[key].source_seed != field_seed:
 		var loading := Control.new()
 		_swap(loading)
 		var stage := GlassUi.stage(loading)
@@ -128,9 +134,6 @@ func start_game(autoplay: bool = false) -> void:
 				return
 		_fields[key] = field
 	_active_field = _fields[key]
-	var value: int = Opening.SEEDS[_turn] if _turn > 1 else _seed()
-	if _rematch:
-		value = Opening.REMATCH_SEED
 	var flow := _active_field.match_game(content, _mode, value)
 	if flow == null:
 		_failed("Incompatible opponents.")

@@ -5,11 +5,42 @@ const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Buyer := preload("res://tools/shop_trial/buyer.gd")
 const ShiftBuyer := preload("res://tools/shop_trial/shift_buyer.gd")
+const GroveBuyer := preload("res://tools/shop_trial/grove_field_buyer.gd")
 const LINES: Array[String] = [Buyer.BOARD, Buyer.PAIRS, Buyer.LEVELS]
+const GUIDED_SEED := 700
 const FULL_SHIFT_SEED := 900
 
 var runs: Dictionary[int, GhostRun] = {}
 var signature := ""
+var source_seed := -1
+
+
+## Reserve a separate block of seven opponent streams for a full game.
+## No draws from the player's shop or combat streams. --field 900 pins the old field.
+static func full_seed(game_seed: int, args: PackedStringArray) -> int:
+	var at := args.find("--field")
+	if at >= 0:
+		if at + 1 >= args.size() or not args[at + 1].is_valid_int():
+			return -1
+		var requested := args[at + 1].to_int()
+		return requested if requested >= 0 and requested <= Rng.MASK else -1
+	return 1000 + 8 * posmod(game_seed, 500_000_000)
+
+
+## Keep both comparison lineups. On a new field replace one pairs buyer and
+## shuffle all seven seats so no portrait always signals the same approach.
+static func lineup(variant: String, field_seed: int) -> Array[String]:
+	var buyers: Array[String] = []
+	for i: int in 7:
+		buyers.append(LINES[i % LINES.size()])
+	if variant != Trial.SHIFT or field_seed == GUIDED_SEED:
+		return buyers
+	buyers[3] = ShiftBuyer.LINE
+	buyers[6] = ShiftBuyer.LINE
+	if field_seed != FULL_SHIFT_SEED:
+		buyers[4] = GroveBuyer.LINE
+		Rng.derive(field_seed, "practice-seats").shuffle(buyers)
+	return buyers
 
 
 func generate(content: GameContent, variant: String, field_seed: int) -> String:
@@ -26,19 +57,22 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 		return "Cannot build practice opponents with different card rules."
 	var build := Trial.identity(variant)
 	if runs.is_empty():
+		source_seed = field_seed
 		signature = build["rules_hash"]
-	elif signature != build["rules_hash"]:
-		return "Cannot mix practice rules."
+	elif source_seed != field_seed or signature != build["rules_hash"]:
+		return "Cannot mix practice fields or rules."
 	var game := content.new_session(field_seed + seat)
 	var recipe := game.record_recipe
 	Trial.install(game, variant)
+	game.keep_fight_events = false
 	var turns: Array[Dictionary] = []
 	var buyer := Buyer.new()
-	var policy: String = LINES[(seat - 1) % 3]
+	var policy := lineup(variant, field_seed)[seat - 1]
 	var recorded := buyer
-	if variant == Trial.SHIFT and field_seed == FULL_SHIFT_SEED and seat in [4, 7]:
+	if policy == ShiftBuyer.LINE:
 		recorded = ShiftBuyer.new()
-		policy = ShiftBuyer.LINE
+	elif policy == GroveBuyer.LINE:
+		recorded = GroveBuyer.new()
 	while not game.over:
 		game.start_round()
 		for p: PlayerState in game.alive_players():

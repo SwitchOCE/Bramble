@@ -1,0 +1,109 @@
+extends SceneTree
+## Run with --headless --quit-after 2 -s res://tools/shop_trial/grove_field_check.gd.
+## Compare real recorded opponents, then replay the last shop and fight of each full game.
+
+const Field := preload("res://tools/shop_trial/field.gd")
+const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+
+var content := Trial.content_for(Trial.SHIFT)
+var effects := {}
+
+
+func _initialize() -> void:
+	var pin := PackedStringArray(["--field", "900"])
+	assert(Field.full_seed(101, pin) == 900 and Field.full_seed(104, pin) == 900)
+	assert(Field.full_seed(101, PackedStringArray(["--field"])) == -1)
+	var guided := Field.lineup(Trial.SHIFT, 700)
+	assert(guided == ["board", "pairs", "levels", "board", "pairs", "levels", "board"])
+	assert(Field.lineup(Trial.STAMPED, 900) == guided)
+	var old := Field.lineup(Trial.SHIFT, 900)
+	assert(old == ["board", "pairs", "levels", "relief", "pairs", "levels", "relief"])
+	var seen := {}
+	var boards := {}
+	var seats := {}
+	for game_seed: int in [1, 2, 3, 1]:
+		var field := Field.new()
+		var start := Time.get_ticks_msec()
+		var source := Field.full_seed(game_seed, PackedStringArray())
+		var buyers := Field.lineup(Trial.SHIFT, source)
+		var grove := buyers.find("compost") + 1
+		seats[grove] = true
+		buyers.sort()
+		assert(buyers == ["board", "compost", "levels", "levels", "pairs", "relief", "relief"])
+		var error := field.generate(content, Trial.SHIFT, source)
+		assert(error.is_empty() and field.runs.size() == 7, error)
+		var elapsed := Time.get_ticks_msec() - start
+		var ids: Array[String] = []
+		for seat: int in range(1, 8):
+			ids.append(field.runs[seat].id)
+		if seen.has(game_seed):
+			assert(seen[game_seed] == ids)
+			break
+		for previous: Array in seen.values():
+			for id: String in ids:
+				assert(id not in previous)
+		seen[game_seed] = ids
+		var team: Array[String] = []
+		for item: Variant in field.runs[grove].payload_for_round(8)["board"]:
+			if item != null:
+				team.append(str(item["def"]))
+		var label := ", ".join(team)
+		assert(not boards.has(label))
+		boards[label] = true
+		print("Seed ", game_seed, " in ", elapsed, " ms. Compost seat ", grove, " turn 8: ", label)
+		assert(_play(field, game_seed, grove))
+	assert(seats.size() > 1)
+	assert(effects.has("thorn_seed") and effects.has("thorn_root") and effects.has("thorn_grow"))
+	print("PASS: three fields, repeat generation and exact full-game retries. Compost ", effects)
+	quit()
+
+
+func _play(field: Field, game_seed: int, grove: int) -> bool:
+	var flow := field.match_game(content, Trial.SHIFT, game_seed)
+	var bot := SimpleBot.new(Rng.derive(game_seed, "autoplay"))
+	var last_shop := {}
+	var last_fight := {}
+	var meetings: Array[int] = []
+	while not flow.is_over() and flow.human_alive():
+		flow.start_round()
+		last_shop = flow.session.view_for(0)
+		for step: int in Bot.MAX_ACTIONS:
+			if flow.human().turn_ended:
+				break
+			assert(flow.act(bot.choose(flow.session, flow.human())).is_empty())
+		assert(flow.human().turn_ended)
+		last_fight = flow.finish_round()
+		if last_fight.opponent == grove:
+			meetings.append(flow.session.round_number)
+	flow.play_out()
+	assert(flow.is_over() and flow.session.record == null)
+	var seen := {}
+	for fight: Dictionary in flow.session.fights:
+		var seats: Array = fight.players
+		if grove not in seats:
+			continue
+		for event: Dictionary in fight.events:
+			if event.type != "trigger" or event.side != seats.find(grove):
+				continue
+			var id := str(event.mechanic)
+			if id.begins_with("thorn_"):
+				effects[id] = true
+				seen[id] = CoreUtil.to_int(seen.get(id, 0)) + 1
+	print("  Meetings ", meetings, ", all Compost fights ", seen, ", place ", flow.human().placement)
+	assert(not meetings.is_empty())
+	return _retry(field, flow, last_shop, last_fight)
+
+
+func _retry(field: Field, flow: Practice, last_shop: Dictionary, last_fight: Dictionary) -> bool:
+	var retry := field.match_game(content, Trial.SHIFT, flow.game_seed)
+	var turn := flow.turns.size()
+	assert(retry.repeat_before(flow.turns, turn).is_empty())
+	retry.start_round()
+	assert(retry.session.view_for(0) == last_shop)
+	for action: Dictionary in flow.turns[turn - 1]:
+		assert(retry.act(action).is_empty())
+	assert(retry.finish_round() == last_fight)
+	retry.play_out()
+	assert(retry.session.placements() == flow.session.placements())
+	return true
