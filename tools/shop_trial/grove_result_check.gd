@@ -16,6 +16,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	Sound.table = {}
+	_check_keyword_log()
 	add_child(_app)
 	await _app._choose(Trial.SHIFT, 1)
 	var game := _app.screen as Game
@@ -26,17 +27,20 @@ func _run() -> void:
 	var turn := CoreUtil.to_int(result.boards[pick]["turn"])
 	var last := result.round_number
 	assert(last > 1)
-	await _click(result._stage, "Review fights")
+	await _watch_featured(result, original.session)
+	await _click(result._stage, "See boards")
 	assert(result._review.state["boards"] == result.boards[pick]["boards"])
 	if pick > 0:
 		await _click(result._buttons, "Previous")
 		assert(result._review.state["turn"] == turn - 1)
+		await _click(result._buttons, "Watch fight")
+		assert(result._rewatch.fight.state["turn"] == turn - 1)
+		assert(not result._review.is_visible_in_tree())
+		await _click(result._rewatch._buttons, "Back to boards")
+		assert(result._review.is_visible_in_tree() and result._review.state["turn"] == turn - 1)
 		await _click(result._buttons, "Next")
 		assert(result._review.state["turn"] == turn)
-	var escape := InputEventKey.new()
-	escape.keycode = KEY_ESCAPE
-	escape.pressed = true
-	get_tree().root.push_input(escape, true)
+	_key(KEY_ESCAPE)
 	assert(result._review == null and result._stage.visible)
 	await _click(result._stage, "Retry turn %d" % turn)
 	var retried := _app.screen as Game
@@ -45,11 +49,20 @@ func _run() -> void:
 	result = await _finish(retried)
 	var late := result.round_number
 	result.show_board(result.boards.size() - 1)
-	await _click(result._buttons, "Retry turn %d" % late)
+	await _click(result._buttons, "Watch fight")
+	assert(result._rewatch.fight.state["turn"] == late)
+	_key(KEY_ESCAPE)
+	assert(result._review.visible and result._buttons.visible and result._rewatch == null)
+	await _click(result._buttons, "Watch fight")
+	_key(KEY_SPACE)
+	assert(result._rewatch.fight.health_landed())
+	await _click(result._rewatch._buttons, "Retry turn %d" % late)
 	var final := _app.screen as Game
+	assert(not is_instance_valid(result))
 	assert(ViewAdapter.recruit_state(final.flow) == _shops[late])
 	result = await _finish(final)
 	await _click(result._stage, "Play again")
+	assert(not is_instance_valid(result))
 	# A fresh field needs a few frames to prepare its opponents.
 	for i: int in 40:
 		if _app.screen is Game:
@@ -64,6 +77,74 @@ func _run() -> void:
 		assert(fresh.flow.game_seed != original.game_seed)
 	print("PASS: featured turn ", turn, " of ", last, ", late retry ", late, " and new game")
 	get_tree().quit()
+
+
+## Spending Molt must not erase it from an earlier event when the same fight is played again.
+static func _check_keyword_log() -> void:
+	var events := [
+		{"type": "combat_start", "boards": [[{"uid": 1, "slot": 0}], []]},
+		{"type": "stats", "uid": 1, "keywords": ["locust_molt", "pigeon_guard_post"]},
+		{"type": "status", "uid": 1, "status": "locust_molt", "on": false},
+	]
+	var before := events.duplicate(true)
+	var replay := FightReplay.build({}, events, {})
+	assert(replay.boards[0][0]["keywords"] == ["pigeon_guard_post"])
+	assert(events == before)
+
+
+func _watch_featured(result: Grove, session: GameSession) -> void:
+	var boards := result.boards.duplicate(true)
+	var history := result.history.duplicate(true)
+	var index := 0
+	for fight: Dictionary in session.fights:
+		if GameFlow.HUMAN in fight["players"]:
+			assert(boards[index]["turn"] == fight["round"])
+			assert(is_same(result._recordings[index]["events"], fight["events"]))
+			index += 1
+	assert(index == boards.size() and index == result._recordings.size())
+	var recording := result._recordings[result.featured].duplicate(true)
+	await _click(result._stage, "Watch fight")
+	var show := result._rewatch
+	var held_replay: WeakRef = weakref(show._replay)
+	var screen := show.fight
+	var opening: Dictionary = boards[result.featured]
+	assert(screen.state["boards"] == opening["boards"])
+	assert(screen.speed == 1.0 and screen.is_playing())
+	assert(screen._stage.has_node("SecondShift") and screen._stage.has_node("HandMeDown"))
+	await _click(show._buttons, "Pause")
+	var held := screen._clock
+	await _click(show._buttons, "Speed 1×")
+	assert(screen.speed == 2.0 and screen._clock == held)
+	await _click(show._buttons, "Speed 2×")
+	assert(screen.speed == 0.5)
+	await _click(show._buttons, "Speed ½×")
+	assert(screen.speed == 1.0)
+	await _click(show._buttons, "Resume")
+	assert(screen._clock > held)
+	await _click(show._buttons, "Speed 1×")
+	while screen.is_playing() or not screen.health_landed():
+		await get_tree().process_frame
+	var outcome: Dictionary = screen.state["moment"]["result"]
+	assert(outcome["damage"] == recording["damage"])
+	assert(outcome["winner"] == recording["events"][-1]["winner"])
+	assert(screen.state["players"] == opening["players"])
+	await _click(show._buttons, "Watch again")
+	assert(screen.is_playing() and screen.state["boards"] == opening["boards"])
+	await _click(show._buttons, "Skip")
+	assert(screen.state["moment"]["result"] == outcome)
+	_key(KEY_ESCAPE)
+	await get_tree().process_frame
+	assert(not is_instance_valid(show) and result._stage.visible)
+	assert(held_replay.get_ref() == null)
+	assert(result.boards == boards and result.history == history)
+	assert(result._recordings[result.featured] == recording)
+
+
+func _key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	get_tree().root.push_input(event, true)
 
 
 func _finish(game: Game) -> Grove:

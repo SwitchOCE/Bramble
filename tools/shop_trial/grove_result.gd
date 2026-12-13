@@ -1,6 +1,7 @@
 extends "res://tools/shop_trial/practice_result.gd"
 ## Full games only. Put a fight the player can change alongside the final standings.
 
+const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const MINT := Color("afe5d8")
 const AMBER := Color("ffd08b")
 const CENTER := 1330
@@ -8,11 +9,16 @@ const CENTER := 1330
 var featured := -1
 var survivors: Array[Dictionary] = []
 var lost := false
+var _content: GameContent
+var _recordings: Array[Dictionary] = []
+var _rewatch: Rewatch
 
 
 ## A first-place finish celebrates the latest win, even if the last fight was a draw.
 ## Otherwise revisit a loss. Retried turns already have their new fight in this session.
 func remember(flow: GameFlow) -> void:
+	_content = flow.content
+	watch_fight = _watch
 	var fights: Dictionary[int, Dictionary] = {}
 	for fight: Dictionary in flow.session.fights:
 		var seats: Array = fight["players"]
@@ -23,6 +29,11 @@ func remember(flow: GameFlow) -> void:
 	var losses: Array[int] = []
 	for i: int in boards.size():
 		var fight: Dictionary = fights[boards[i]["turn"]]
+		# Retain only logs paired with the player's starting boards. A retry carries
+		# those boards forward, never the recordings or the rest of this session.
+		_recordings.append(
+			{"events": fight["events"], "damage": fight["damage"], "loss": flow._loss_parts(fight)}
+		)
 		if fight["loser"] == GameFlow.HUMAN:
 			losses.append(i)
 		elif fight["result"]["winner"] == -1:
@@ -56,6 +67,34 @@ func remember(flow: GameFlow) -> void:
 			least = health
 			featured = i
 			survivors = cards
+
+
+func _watch(index: int) -> void:
+	_stage.hide()
+	if _review != null:
+		_review.hide()
+		_review.process_mode = Node.PROCESS_MODE_DISABLED
+		_buttons.hide()
+	_rewatch = Rewatch.new()
+	add_child(_rewatch)
+	_rewatch.back_requested.connect(close_review)
+	_rewatch.retry_requested.connect(retry_requested.emit.bind(index))
+	_rewatch.watch(boards[index], _recordings[index], _content, _review != null)
+
+
+func close_review() -> void:
+	if _rewatch == null:
+		super()
+		return
+	remove_child(_rewatch)
+	_rewatch.queue_free()
+	_rewatch = null
+	if _review != null:
+		_review.process_mode = Node.PROCESS_MODE_INHERIT
+		_review.show()
+		_buttons.show()
+	else:
+		_stage.show()
 
 
 ## Use the fight screen's final numbers, including arrivals and returns.
@@ -130,9 +169,10 @@ func _highlight() -> void:
 		_show_survivors()
 		if victory:
 			GlassUi.title(_stage, outcomes[turn], CENTER, 716, 27)
-	GlassUi.button(_stage, "Review fights", Vector2(1027, 802), 290, show_board.bind(featured))
+	GlassUi.button(_stage, "See boards", Vector2(954, 802), 240, show_board.bind(featured))
+	GlassUi.button(_stage, "Watch fight", Vector2(1210, 802), 240, _watch.bind(featured))
 	var retry := GlassUi.button(
-		_stage, "Retry turn %d" % turn, Vector2(1343, 802), 290, retry_requested.emit.bind(featured)
+		_stage, "Retry turn %d" % turn, Vector2(1466, 802), 240, retry_requested.emit.bind(featured)
 	)
 	if lost:
 		GlassParts.add_lit(retry, GlassParts.round_poly(retry.box_size))
