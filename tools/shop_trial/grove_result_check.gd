@@ -17,12 +17,14 @@ func _ready() -> void:
 func _run() -> void:
 	Sound.table = {}
 	_check_keyword_log()
+	_check_level_question()
 	add_child(_app)
 	await _app._choose(Trial.SHIFT, 1)
 	var game := _app.screen as Game
 	var original := game.flow
 	var result := await _finish(game)
 	assert(_matches_fight(result, original.session))
+	var previous := _check_finish(result)
 	var pick := result.featured
 	var turn := CoreUtil.to_int(result.boards[pick]["turn"])
 	var last := result.round_number
@@ -47,6 +49,7 @@ func _run() -> void:
 	assert(retried._past_boards.size() == pick)
 	assert(ViewAdapter.recruit_state(retried.flow) == _shops[turn])
 	result = await _finish(retried)
+	previous = _check_finish(result, previous)
 	var late := result.round_number
 	result.show_board(result.boards.size() - 1)
 	await _click(result._buttons, "Watch fight")
@@ -61,6 +64,7 @@ func _run() -> void:
 	assert(not is_instance_valid(result))
 	assert(ViewAdapter.recruit_state(final.flow) == _shops[late])
 	result = await _finish(final)
+	_check_finish(result, previous)
 	await _click(result._stage, "Play again")
 	assert(not is_instance_valid(result))
 	# A fresh field needs a few frames to prepare its opponents.
@@ -71,12 +75,50 @@ func _run() -> void:
 	var fresh := _app.screen as Game
 	assert(fresh != null)
 	assert(fresh._past_boards.is_empty() and fresh.flow.session.round_number == 1)
+	assert(_app._previous_finish.is_empty())
 	if OS.get_cmdline_user_args().has("--seed"):
 		assert(fresh.flow.game_seed == original.game_seed)
 	else:
 		assert(fresh.flow.game_seed != original.game_seed)
 	print("PASS: featured turn ", turn, " of ", last, ", late retry ", late, " and new game")
 	get_tree().quit()
+
+
+static func _check_level_question() -> void:
+	var events: Array[Dictionary] = [
+		{"type": "upgrade", "round": 6, "player": 0, "tier": 3, "cost": 10},
+		{"type": "upgrade", "round": 8, "player": 1, "tier": 4, "cost": 16},
+		{"type": "upgrade", "round": 8, "player": 0, "tier": 4, "cost": 0},
+		{"type": "buy", "round": 8, "player": 0, "price": 3},
+	]
+	assert(Grove._level_question(events, 8).is_empty())
+	events.append({"type": "upgrade", "round": 8, "player": 0, "tier": 5, "cost": 17})
+	assert(Grove._level_question(events, 8) == "Tier 5 cost you 17 gold. What else could you buy?")
+	events.append({"type": "upgrade", "round": 8, "player": 0, "tier": 6, "cost": 26})
+	assert(
+		Grove._level_question(events, 8) == "2 levels cost you 43 gold. What else could you buy?"
+	)
+	events[-1].erase("cost")
+	assert(Grove._level_question(events, 8).is_empty())
+
+
+## Use the player's last board, even when the rest of the lobby played on.
+static func _check_finish(result: Grove, previous := "") -> String:
+	var turn := CoreUtil.to_int(result.boards[-1]["turn"])
+	var line := "Turn %d" % turn
+	if not previous.is_empty():
+		line += "   ·   Last time, %s" % previous
+	assert(_shown(result, line, 670))
+	return "%s on turn %d" % [Grove.ordinal(result.your_place()), turn]
+
+
+static func _shown(result: Grove, words: String, width: int) -> bool:
+	for node: Node in result._stage.get_children():
+		var line := node as GlassText
+		if line != null and line.words == words:
+			assert(line.mouse_filter == Control.MOUSE_FILTER_IGNORE and line.size.x <= width)
+			return line.is_visible_in_tree()
+	return false
 
 
 ## Spending Molt must not erase it from an earlier event when the same fight is played again.
@@ -183,9 +225,13 @@ func _matches_fight(result: Grove, session: GameSession) -> bool:
 			found = true
 	if champion or losses.is_empty():
 		assert(not result.lost and (last_win == -1 or last_win == turn["turn"]))
+		assert(result._level_prompt.is_empty())
 		assert(result._stage.has_node("Button_Play_again/Lit"))
 	else:
 		assert(result.lost and result._stage.has_node("Button_Retry_turn_%d/Lit" % turn["turn"]))
+		var prompt := Grove._level_question(session.events, CoreUtil.to_int(turn["turn"]))
+		if not prompt.is_empty():
+			assert(_shown(result, prompt, 788))
 		for round_id: int in losses:
 			if round_id <= 3 and turn["turn"] > 3:
 				continue

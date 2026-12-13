@@ -24,6 +24,8 @@ var _active_field: Field
 var _pending: Field
 var _pending_seed: int
 var _reader := Thread.new()
+var _first_shop := 1
+var _previous_finish := ""
 
 
 func _ready() -> void:
@@ -234,6 +236,9 @@ func start_game(autoplay: bool = false) -> void:
 	if reason != "":
 		_failed(reason)
 		return
+	# A challenge plays its own opening. Only credit choices from the player's first shop.
+	_first_shop = flow.session.round_number + 1
+	_previous_finish = ""
 	_begin(flow, autoplay, boards)
 
 
@@ -287,7 +292,8 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	result.outcomes = flow.outcomes
 	result.game_seed = flow.game_seed
 	if result is GroveResult:
-		(result as GroveResult).remember(flow)
+		(result as GroveResult).previous_finish = _previous_finish
+		(result as GroveResult).remember(flow, _first_shop)
 	result.play_again_requested.connect(
 		_choose.bind(Trial.SHIFT, 1) if _challenge_seed != 0 else start_game
 	)
@@ -313,6 +319,9 @@ func _retry(index: int) -> void:
 	if reason != "":
 		_failed(reason)
 		return
+	if result is GroveResult:
+		_first_shop = mini(_first_shop, turn)
+		_previous_finish = (result as GroveResult).finish_label()
 	_begin(flow, false, result.boards.slice(0, index))
 
 

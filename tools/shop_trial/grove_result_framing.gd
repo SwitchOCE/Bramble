@@ -2,6 +2,7 @@ extends RefCounted
 ## The practice standings and featured fight share the shop's oak and the guide's cut corners.
 ## Existing GlassBox buttons keep their hit area, label, pointer events and connections.
 
+const Canopy := preload("res://tools/shop_trial/grove_home.gd")
 const BRONZE := Color("927251")
 const SAGE := Color("afe5d8")
 const HONEY := Color("ffda97")
@@ -11,6 +12,57 @@ static func panel(on: Control, rect: Rect2) -> void:
 	var box := GlassUi.pane(on, rect)
 	box.layers = [_shade("253740", "10181f")]
 	_frame(box, 26, BRONZE)
+
+
+## The two tall lights at the end of a game. The smaller shop overlays
+## and the menu keep the plain panel above.
+static func result_panel(on: Control, rect: Rect2) -> void:
+	var box := GlassUi.pane(on, rect)
+	box.layers = [
+		_shade("1d2d36d0", "10171dfa"),
+		{"kind": "image", "file": "l1/l1z-quarry-slate.jpg", "size": "cover"},
+	]
+	_frame(box, 26, BRONZE)
+	var trim := L1ColumnArt.area(Rect2(Vector2.ZERO, rect.size))
+	trim.name = "Tracery"
+	trim.draw.connect(_tracery.bind(trim))
+	box.add_child(trim)
+
+
+## Pick up the leaves over the front door. Keep the centre of the glass
+## quiet for both titles, including a long opponent name.
+static func _tracery(on: Control) -> void:
+	var rail := _corners(Rect2(Vector2.ZERO, on.size).grow(-9), 21)
+	rail.append(rail[0])
+	on.draw_polyline(rail, Color("0c1216"), 6, true)
+	on.draw_polyline(rail, Color("948064"), 1.5, true)
+	for side: int in [-1, 1]:
+		var root := Vector2.ZERO if side == 1 else Vector2(on.size.x, 0)
+		on.draw_set_transform(root, 0, Vector2(side, 1))
+		var stem := PackedVector2Array(
+			[Vector2(9, 112), Vector2(28, 73), Vector2(66, 35), Vector2(158, 9)]
+		)
+		on.draw_polyline(stem, Canopy.INK, 8, true)
+		on.draw_polyline(stem, BRONZE, 2, true)
+		Canopy._leaf(on, stem[1], Vector2(73, 92), 11, Color("326256"), Color("578775"))
+		Canopy._leaf(on, stem[2], Vector2(128, 62), 13, Color("396754"), Color("668865"))
+		Canopy._leaf(on, stem[2], Vector2(100, 13), 8, Color("855330"), Color("d49a50"))
+	on.draw_set_transform(Vector2.ZERO)
+
+
+## The same leaded hearts as the leaderboard. Leave the number legible
+## when the ruby goes dark, including a tie at zero.
+static func health(on: Control, amount: int, y: float) -> void:
+	var heart := RecruitColumns._heart(amount, Rect2(754, y + 4, 52, 52), "left.player_health", 2)
+	var value := heart.get_node("Value") as GlassText
+	value.family = "display"
+	value.lining = true
+	L1ColumnArt.fit_number(value, str(maxi(0, amount)), 24, Vector2(26, 23), 34)
+	if amount <= 0:
+		heart.self_modulate.a = 0.2
+		value.colour = GlassUi.MUTED
+		value.shadow = {}
+	on.add_child(heart)
 
 
 static func table(on: Control) -> void:
@@ -28,10 +80,21 @@ static func standing(on: Control, place: int, y: float, you: bool) -> void:
 	if you or winner:
 		var band := GlassUi.pane(on, Rect2(175, y - 3, 670, 66))
 		band.name = "Champion" if winner else "Player"
-		band.layers = [{"kind": "colour", "colour": "213f39" if you else "393027"}]
-		_frame(band, 13, Color("806944") if winner else Color("486a63"), false)
+		band.layers = [
+			_shade("204a41da", "132723ec") if you else _shade("60472fcf", "2e211ae8"),
+			{"kind": "image", "file": "l1/l1p-oak-top.jpg", "size": "cover"},
+		]
+		_frame(band, 13, Color("b1884d") if winner else Color("619184"), false)
+	else:
+		var rule := L1ColumnArt.area(Rect2(338, y + 66, 466, 1))
+		rule.draw.connect(_rule.bind(rule))
+		on.add_child(rule)
 	var colour := HONEY if winner else (SAGE if you else GlassUi.MUTED)
 	GlassUi.title(on, str(place), 211, y + 13, 26, colour)
+
+
+static func _rule(on: Control) -> void:
+	on.draw_line(Vector2.ZERO, Vector2(on.size.x, 0), Color("a9bba43f"), 1.5, true)
 
 
 static func action(

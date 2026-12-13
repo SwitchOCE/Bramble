@@ -12,14 +12,16 @@ const CENTER := 1330
 var featured := -1
 var survivors: Array[Dictionary] = []
 var lost := false
+var previous_finish := ""
 var _content: GameContent
 var _recordings: Array[Dictionary] = []
 var _rewatch: Rewatch
+var _level_prompt := ""
 
 
 ## A first-place finish celebrates the latest win, even if the last fight was a draw.
 ## Otherwise revisit a loss. Retried turns already have their new fight in this session.
-func remember(flow: GameFlow) -> void:
+func remember(flow: GameFlow, first_shop := 1) -> void:
 	_content = flow.content
 	watch_fight = _watch
 	var fights: Dictionary[int, Dictionary] = {}
@@ -70,6 +72,38 @@ func remember(flow: GameFlow) -> void:
 			least = health
 			featured = i
 			survivors = cards
+	var selected := CoreUtil.to_int(boards[featured]["turn"])
+	if selected >= first_shop:
+		_level_prompt = _level_question(flow.session.events, selected)
+
+
+## The log records the price actually paid after discounts. Count only paid levels
+## in this shop. The player may also have bought units or spent gold on spells.
+static func _level_question(events: Array[Dictionary], turn: int) -> String:
+	var gold := 0
+	var levels := 0
+	var tier := 0
+	for event: Dictionary in events:
+		if event.get("type") != "upgrade" or event.get("round") != turn:
+			continue
+		if event.get("player") != GameFlow.HUMAN:
+			continue
+		var cost := CoreUtil.to_int(event.get("cost", -1))
+		if cost == 0:
+			continue
+		tier = CoreUtil.to_int(event.get("tier"))
+		if cost < 0 or tier < 2:
+			return ""
+		gold += cost
+		levels += 1
+	if levels == 0:
+		return ""
+	var purchase := "Tier %d" % tier if levels == 1 else "%d levels" % levels
+	return "%s cost you %d gold. What else could you buy?" % [purchase, gold]
+
+
+func finish_label() -> String:
+	return "%s on turn %d" % [ordinal(your_place()), round_number]
 
 
 func show_board(index: int) -> void:
@@ -142,10 +176,13 @@ func _build() -> void:
 
 
 func _standings() -> void:
-	Framing.panel(_stage, Rect2(140, 90, 740, 900))
+	Framing.result_panel(_stage, Rect2(140, 90, 740, 900))
 	var place := "You won" if your_place() == 1 else "You placed %s" % ordinal(your_place())
 	GlassUi.title(_stage, place, 510, 136, 54, AMBER)
-	GlassUi.title(_stage, "Turn %d" % round_number, 510, 204, 25, GlassUi.MUTED)
+	var subtitle := "Turn %d" % round_number
+	if not previous_finish.is_empty():
+		subtitle += "   ·   Last time, %s" % previous_finish
+	GlassUi.title(_stage, subtitle, 510, 204, 25, GlassUi.MUTED)
 	for i: int in standings.size():
 		var row := standings[i]
 		var y := ROW_TOP + i * ROW_STEP
@@ -154,7 +191,7 @@ func _standings() -> void:
 		GlassUi.portrait(_stage, str(row["portrait"]), Vector2(254, y), 60, you)
 		var colour := Framing.HONEY if you else Color.TRANSPARENT
 		GlassUi.text_at(_stage, str(row["name"]), Vector2(338, y + 12), 28, colour)
-		GlassUi.health(_stage, maxi(0, CoreUtil.to_int(row["health"])), Vector2(758, y + 14))
+		Framing.health(_stage, CoreUtil.to_int(row["health"]), y)
 	Framing.action(
 		_stage, "Play again", Vector2(195, 870), 224, play_again_requested.emit, not lost
 	)
@@ -166,7 +203,7 @@ func _highlight() -> void:
 	var board := boards[featured]
 	var turn := CoreUtil.to_int(board["turn"])
 	var opponent: Dictionary = board["opponent"]
-	Framing.panel(_stage, Rect2(910, 90, 840, 900))
+	Framing.result_panel(_stage, Rect2(910, 90, 840, 900))
 	Framing.table(_stage)
 	var heading := "Turn %d   ·   %s" % [turn, opponent["name"]]
 	GlassUi.title(_stage, heading, CENTER, 156, 32, MINT)
@@ -217,5 +254,7 @@ func _show_survivors() -> void:
 		line = "%s survived with %d Health." % [survivors[0]["name"], _health(survivors)]
 	GlassUi.title(_stage, line, CENTER, 670, 30, AMBER)
 	if lost:
-		var question := "Could a different formation stop %s?" % ("it" if count == 1 else "them")
+		var question := _level_prompt
+		if question.is_empty():
+			question = "Could a different formation stop %s?" % ("it" if count == 1 else "them")
 		GlassUi.title(_stage, question, CENTER, 716, 27)
