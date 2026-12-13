@@ -44,7 +44,7 @@ func _mix(muted: bool, volume: float) -> void:
 		assert(is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(volume)))
 
 
-func _expect(cue: String, count := 1) -> void:
+func _expect(cue: String, count := 1, stop := true) -> void:
 	var sound := _game._shop_sound
 	var starts := 0
 	for voice: AudioStreamPlayer in sound._voices:
@@ -55,8 +55,9 @@ func _expect(cue: String, count := 1) -> void:
 		assert(voice.playing and voice.stream == sound._clips.get(cue), cue)
 		var wav := voice.stream as AudioStreamWAV
 		assert(wav.mix_rate == 48000 and wav.get_length() > 0 and wav.get_length() < 1.0)
-		voice.stop()
-		voice.stream = null
+		if stop:
+			voice.stop()
+			voice.stream = null
 	assert(starts == (0 if cue == "" else count), "Expected '%s', heard %d sounds" % [cue, starts])
 	_screen.settle()
 
@@ -98,10 +99,10 @@ func _run() -> void:
 	_quiet_moves(me)
 	_burst(flow)
 	_triple(flow)
-	_game.free()
-	_keepsake_and_retry()
+	await close_match(_game)
+	await _keepsake_and_retry()
 	print(
-		"PASS: shop gestures, triple, Keepsake, Sfx, mute, zero volume, voice cap, auto and retry."
+		"PASS: shop gestures, triple, Keepsake, Sfx, mute, zero volume, cap, auto, retry and disposal."
 	)
 	get_tree().quit()
 
@@ -169,10 +170,11 @@ func _keepsake_and_retry() -> void:
 	var button := choice.find_child("Button_" + String(id), true, false) as Control
 	_click(button.get_global_rect().get_center())
 	assert(Practice.Choice.Keepsakes.chosen(flow.human()) == id)
-	_expect("keepsake")
+	# Leave this cue playing through the rejected repeat and the match change.
+	_expect("keepsake", 1, false)
 	_game.request({"type": "keepsake", "id": id})
-	_expect("")
-	_game.free()
+	_expect("keepsake", 1, false)
+	await close_match(_game)
 	flow.finish_round()
 	flow.start_round()
 	var retry := _practice()
@@ -180,7 +182,33 @@ func _keepsake_and_retry() -> void:
 	_start(retry)
 	assert(Practice.Choice.Keepsakes.chosen(retry.human()) == id)
 	_click(L1Layout.rect("shop.refresh").get_center())
-	_expect("refresh")
+	_expect("refresh", 1, false)
+	await close_match(_game)
+
+
+## Match Main._swap while a sound may still be playing. The audio thread can
+## hold the last references for a mix after the scene's nodes have gone.
+static func close_match(game: Game) -> void:
+	var tree := game.get_tree()
+	var sound := game._shop_sound
+	var ids: Array[int] = [sound.get_instance_id()]
+	for voice: AudioStreamPlayer in sound._voices:
+		ids.append(voice.get_instance_id())
+		if voice.has_stream_playback():
+			ids.append(voice.get_stream_playback().get_instance_id())
+	for cue: String in sound._clips:
+		ids.append(sound._clips[cue].get_instance_id())
+	game.get_parent().remove_child(game)
+	game.queue_free()
+	await tree.process_frame
+	var deadline := Time.get_ticks_msec() + 1000
+	for id: int in ids:
+		while is_instance_id_valid(id):
+			if Time.get_ticks_msec() >= deadline:
+				push_error("Shop audio survived its match: %d" % id)
+				tree.quit(1)
+			OS.delay_msec(8)
+			await tree.process_frame
 
 
 func _center(zone: String, index: int) -> Vector2:

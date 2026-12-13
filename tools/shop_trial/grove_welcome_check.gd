@@ -5,6 +5,7 @@ const Game := preload("res://tools/shop_trial/trial_controller.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
+const ShopSoundCheck := preload("res://tools/shop_trial/grove_shop_sound_check.gd")
 const SEED := 100
 
 var _game: Game
@@ -72,9 +73,9 @@ func _run() -> void:
 	assert(_game.flow.session.round_number == 2 and _game._welcome == null)
 	assert(not _screen._stage.has_node("FirstShop"))
 	await _shot("second")
-	_game.queue_free()
-	await _frames(1)
+	await ShopSoundCheck.close_match(_game)
 	await _two_in_hand()
+	await ShopSoundCheck.close_match(_game)
 	print("PASS: first shop, H, reading, hand, direct buy, savings, fight, turn 2 and two in hand.")
 	get_tree().quit()
 
