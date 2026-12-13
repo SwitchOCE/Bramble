@@ -419,6 +419,11 @@ func _return(event: Dictionary) -> void:
 	unit.erase("renown")
 	unit["slot"] = _i(event.get("slot", unit.get("slot", 0)))
 	unit["health"] = _i(event.get("health", 1))
+	# Venomous is spent on the old life. The return log says whether the
+	# new copy has it. Other limits (such as a used Root) survive a return.
+	if unit.has("spent") and "venomous" in event.get("keywords", []):
+		var spent: Array = unit["spent"]
+		spent.erase("venomous")
 	_place(unit)
 	_sync(event)
 
