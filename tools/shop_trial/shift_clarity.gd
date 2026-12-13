@@ -4,6 +4,7 @@ extends Node
 
 const Spell := preload("res://tools/shop_trial/shift_spells.gd")
 const Glass := preload("res://tools/shop_trial/shift_clarity_glass.gd")
+const Grudge := preload("res://tools/shop_trial/grove_grudge.gd")
 const PILE_ON := "When a neighbour attacks, strike its target first."
 const COPY := {
 	"mouse_hand_me_down": "On death, pass this unit’s own Attack to your nearest Mouse this fight.",
@@ -31,6 +32,7 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 	if table.has("mouse_pile_on"):
 		table["mouse_pile_on"]["reminder_general"] = PILE_ON
 	var player := flow.human()
+	Grudge.prepare(state, player, flow.session.geometry)
 	var limit := flow.session.rules.reserve_limit(player)
 	var reserve := (
 		"From hand, fill a slot left open by a friendly death. "
@@ -160,7 +162,13 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 			ordered.merge(terms)
 			terms = ordered
 	var recruit := _screen is RecruitScreen
-	var box := Glass.panel(terms.values(), tips.keyword_width if recruit else KeywordStyle.PANE_W)
+	var box := (
+		Grudge.panel(
+			terms, tips._golden_for(target) if tips._previewing else card, tips.keyword_width
+		)
+		if recruit
+		else Glass.panel(terms.values(), KeywordStyle.PANE_W)
+	)
 	tips._drop_details()
 	tips._keyword_parent().add_child(box)
 	tips.details.append(box)
