@@ -10,6 +10,7 @@ const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
 const Graft := preload("res://tools/shop_trial/grove_graft.gd")
 const ShiftRules := preload("res://tools/shop_trial/shift_rules.gd")
 const GroveChoice := preload("res://tools/shop_trial/grove_choice.gd")
+const Ribbon := preload("res://tools/shop_trial/grove_ribbon.gd")
 
 var mode: String
 var visitors: Dictionary[int, Array] = {}
@@ -33,6 +34,7 @@ static func compatible(content: GameContent, variant: String) -> bool:
 		content.errors.is_empty()
 		and content.library.has(ShiftSpells.ID) == (variant == SHIFT)
 		and content.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled())
+		and content.registry.has(Ribbon.ID) == (variant == SHIFT and Ribbon.enabled())
 	)
 
 
@@ -55,6 +57,7 @@ static func install(game: GameSession, variant: String) -> void:
 	assert(variant in [CONTROL, VISITORS, STAMPED, SHIFT])
 	assert(game.library.has(ShiftSpells.ID) == (variant == SHIFT))
 	assert(game.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled()))
+	assert(game.registry.has(Ribbon.ID) == (variant == SHIFT and Ribbon.enabled()))
 	assert(game.round_number == 0)
 	# Never write an experimental run with the shipping game's replay recipe.
 	game.record_recipe = {}
@@ -85,6 +88,9 @@ static func identity(variant: String) -> Dictionary:
 		if Graft.enabled():
 			var graft_rules: Script = Graft
 			source += FileAccess.get_sha256(graft_rules.resource_path)
+		if Ribbon.enabled():
+			var ribbon_rules: Script = Ribbon
+			source += FileAccess.get_sha256(ribbon_rules.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()
 	return build
 

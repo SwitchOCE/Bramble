@@ -10,6 +10,8 @@ const TURN := 5
 static func offers(game: GameSession, player: PlayerState) -> Array[StringName]:
 	var bag: Array[StringName] = []
 	bag.assign(Keepsakes.IDS)
+	if game.registry.has(Keepsakes.RIBBON):
+		bag.append(Keepsakes.RIBBON)
 	var rng := Rng.derive(game.seed_value, "keepsakes:%d" % player.id)
 	rng.shuffle(bag)
 	var pair: Array[StringName] = []
@@ -44,8 +46,9 @@ static func pivots(game: GameSession, player: PlayerState) -> Dictionary:
 	var gift := false
 	for unit: Unit in player.all_cards():
 		held = held or unit.def.id == Shift.ID
-		if not unit.golden:
-			copies[unit.def.id] = CoreUtil.to_int(copies.get(unit.def.id, 0)) + 1
+		# A golden fighter shares the name for Ribbon but cannot form a triple.
+		var count := CoreUtil.to_int(copies.get(unit.def.id, 0))
+		copies[unit.def.id] = count + int(not unit.golden)
 		mouse = mouse or unit.def.has_tribe("Mouse")
 		gift = gift or unit.has_mechanic(&"mouse_hand_me_down")
 	if shift:
@@ -58,6 +61,8 @@ static func pivots(game: GameSession, player: PlayerState) -> Dictionary:
 		var cost := game.rules.unit_price(player, card)
 		if cost > player.gold:
 			continue
+		if copies.has(id) and game.registry.has(Keepsakes.RIBBON):
+			here[Keepsakes.RIBBON] = true
 		if &"taunt" in card.keywords and player.empty_slots().size() + room >= 2:
 			here[Keepsakes.HORN] = true
 		if (gift and card.has_tribe("Mouse")) or (mouse and &"mouse_hand_me_down" in card.keywords):
@@ -84,6 +89,15 @@ static func _reserve_pivots(player: PlayerState, attack: int, here: Dictionary) 
 ## 2 if the current formation can trigger it, 1 if the player can move an
 ## existing unit to do so. Ties follow the shuffled order of the offers.
 static func readiness(game: GameSession, player: PlayerState, id: StringName) -> int:
+	if id == Keepsakes.RIBBON:
+		var seen := {}
+		for unit: Unit in player.all_cards():
+			if unit.is_spell():
+				continue
+			if seen.has(unit.def.id):
+				return int(game.registry.has(id))
+			seen[unit.def.id] = true
+		return 0
 	if id == Keepsakes.HORN:
 		return _guard(game, player)
 	if id == Keepsakes.STANDARD:

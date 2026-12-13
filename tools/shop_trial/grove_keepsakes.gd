@@ -3,15 +3,29 @@ extends RefCounted
 ## FightSide owns the per-fight limits, including on a read-only opponent.
 
 const Locust := preload("res://src/content/locust/lib/locust.gd")
+const Ribbon := preload("res://tools/shop_trial/grove_ribbon.gd")
 const Standard := preload("res://tools/shop_trial/grove_standard.gd")
 const HORN := &"core_swarm_horn"
 const SHELL := &"core_spare_shell"
 const CREST := &"core_family_crest"
 const STANDARD := Standard.ID
+const RIBBON := Ribbon.ID
+# These four are always in the bag. Only a Ribbon game registers the fifth.
 const IDS: Array[StringName] = [HORN, SHELL, CREST, STANDARD]
 const TOTAL := &"core_keepsake_total"
 const GIFTS := &"core_crest_gifts"
 const CARDS := {
+	RIBBON:
+	{
+		"name": "Black Ribbon",
+		"text":
+		(
+			"Each turn, your last unit sale marks its twins. "
+			+ "The first marked ally to fall takes its killer with it."
+		),
+		"detail": "Golden copies count. A trade spends the Ribbon for that fight.",
+		"art": "bitter-toad",
+	},
 	HORN:
 	{
 		"name": "Swarm Horn",
@@ -64,12 +78,14 @@ static func chosen(player: PlayerState) -> StringName:
 	for id: StringName in IDS:
 		if player.has_standing(id):
 			return id
-	return &""
+	return RIBBON if player.has_standing(RIBBON) else &""
 
 
 static func progress(player: PlayerState) -> String:
 	var total := player.counter(TOTAL)
 	match chosen(player):
+		RIBBON:
+			return "%d avenged" % total
 		HORN:
 			return "1 Hopper called" if total == 1 else "%d Hoppers called" % total
 		SHELL:
@@ -84,7 +100,7 @@ static func progress(player: PlayerState) -> String:
 static func grant(game: GameSession, player: PlayerState, id: StringName) -> bool:
 	if game == null or player == null:
 		return false
-	if id not in IDS or not game.registry.has(id) or chosen(player) != &"":
+	if (id not in IDS and id != RIBBON) or not game.registry.has(id) or chosen(player) != &"":
 		return false
 	if player not in game.players or game.runs.has(player.id):
 		return false
@@ -94,6 +110,9 @@ static func grant(game: GameSession, player: PlayerState, id: StringName) -> boo
 
 static func install(content: GameContent) -> void:
 	var registry := content.registry
+	if Ribbon.enabled():
+		registry.register(RIBBON, Ribbon.new())
+		content.display[String(Ribbon.MARK)] = {"hidden": true}
 	registry.register(HORN, Horn.new())
 	registry.register(SHELL, Shell.new())
 	registry.register(CREST, Mechanic.new())
