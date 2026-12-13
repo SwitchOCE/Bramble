@@ -1,6 +1,8 @@
 extends "res://tools/shop_trial/practice_result.gd"
 ## Full games only. Put a fight the player can change alongside the final standings.
 
+const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
+const Framing := preload("res://tools/shop_trial/grove_result_framing.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const MINT := Color("afe5d8")
 const AMBER := Color("ffd08b")
@@ -69,6 +71,13 @@ func remember(flow: GameFlow) -> void:
 			survivors = cards
 
 
+func show_board(index: int) -> void:
+	var opening := _review == null
+	super(index)
+	if opening:
+		FightTable.new().install(_review)
+
+
 func _watch(index: int) -> void:
 	_stage.hide()
 	if _review != null:
@@ -125,13 +134,13 @@ func _build() -> void:
 		return
 	_stage = GlassUi.stage(self)
 	GlassUi.backdrop(_stage)
+	GlassUi.vignette(_stage)
 	_standings()
 	_highlight()
-	GlassUi.vignette(_stage)
 
 
 func _standings() -> void:
-	GlassUi.pane(_stage, Rect2(140, 90, 740, 900))
+	Framing.panel(_stage, Rect2(140, 90, 740, 900))
 	var place := "You won" if your_place() == 1 else "You placed %s" % ordinal(your_place())
 	GlassUi.title(_stage, place, 510, 136, 54, AMBER)
 	GlassUi.title(_stage, "Turn %d" % round_number, 510, 204, 25, GlassUi.MUTED)
@@ -139,25 +148,24 @@ func _standings() -> void:
 		var row := standings[i]
 		var y := ROW_TOP + i * ROW_STEP
 		var you: bool = row["you"]
-		GlassUi.place_number(_stage, CoreUtil.to_int(row["place"]), Vector2(204, y + 20))
+		Framing.standing(_stage, CoreUtil.to_int(row["place"]), y, you)
 		GlassUi.portrait(_stage, str(row["portrait"]), Vector2(254, y), 60, you)
-		var colour := GlassUi.GO if you else Color.TRANSPARENT
+		var colour := Framing.HONEY if you else Color.TRANSPARENT
 		GlassUi.text_at(_stage, str(row["name"]), Vector2(338, y + 12), 28, colour)
 		GlassUi.health(_stage, maxi(0, CoreUtil.to_int(row["health"])), Vector2(758, y + 14))
-	var play := GlassUi.button(
-		_stage, "Play again", Vector2(195, 870), 224, play_again_requested.emit
+	Framing.action(
+		_stage, "Play again", Vector2(195, 870), 224, play_again_requested.emit, not lost
 	)
-	if not lost:
-		GlassParts.add_lit(play, GlassParts.round_poly(play.box_size))
-	GlassUi.button(_stage, "Start screen", Vector2(435, 870), 230, start_screen_requested.emit)
-	GlassUi.button(_stage, "Quit", Vector2(681, 870), 144, quit_requested.emit)
+	Framing.action(_stage, "Start screen", Vector2(435, 870), 230, start_screen_requested.emit)
+	Framing.action(_stage, "Quit", Vector2(681, 870), 144, quit_requested.emit)
 
 
 func _highlight() -> void:
 	var board := boards[featured]
 	var turn := CoreUtil.to_int(board["turn"])
 	var opponent: Dictionary = board["opponent"]
-	GlassUi.pane(_stage, Rect2(910, 90, 840, 900))
+	Framing.panel(_stage, Rect2(910, 90, 840, 900))
+	Framing.table(_stage)
 	var heading := "Turn %d   ·   %s" % [turn, opponent["name"]]
 	GlassUi.title(_stage, heading, CENTER, 156, 32, MINT)
 	var victory := not lost and not survivors.is_empty()
@@ -169,13 +177,16 @@ func _highlight() -> void:
 		_show_survivors()
 		if victory:
 			GlassUi.title(_stage, outcomes[turn], CENTER, 716, 27)
-	GlassUi.button(_stage, "See boards", Vector2(954, 802), 240, show_board.bind(featured))
-	GlassUi.button(_stage, "Watch fight", Vector2(1210, 802), 240, _watch.bind(featured))
-	var retry := GlassUi.button(
-		_stage, "Retry turn %d" % turn, Vector2(1466, 802), 240, retry_requested.emit.bind(featured)
+	Framing.action(_stage, "See boards", Vector2(954, 802), 240, show_board.bind(featured))
+	Framing.action(_stage, "Watch fight", Vector2(1210, 802), 240, _watch.bind(featured))
+	Framing.action(
+		_stage,
+		"Retry turn %d" % turn,
+		Vector2(1466, 802),
+		240,
+		retry_requested.emit.bind(featured),
+		lost
 	)
-	if lost:
-		GlassParts.add_lit(retry, GlassParts.round_poly(retry.box_size))
 	var note := "Retry reopens this shop and replaces the rest of the game."
 	GlassUi.title(_stage, note, CENTER, 898, 24, GlassUi.MUTED)
 
