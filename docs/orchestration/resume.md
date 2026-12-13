@@ -1,6 +1,6 @@
 # Resume Bramble
 
-Read [the live checkpoint](../STATUS.md) and [the intent behind it](../design/judgment.md). Check the latest owner message first. The December setup left development paused. The owner's next start message can activate development. Nothing here schedules a run.
+Read [the live checkpoint](../STATUS.md) and [the intent behind it](../design/judgment.md). Check the latest owner message first. The owner started the formation trial on 13 December. Nothing here schedules a run.
 
 ## On entry or after compaction
 
@@ -19,4 +19,6 @@ For a fresh session, ask it to explain the next player decision, what would disp
 
 ## Recovery copy
 
-The 12 December Windows trial at `4e89bfa5` is available from `.copies/third-copy/Play Bramble.cmd` while the sibling Godot runtime is present. Keep this fallback intact. Use the [tracked launcher](../../tools/shop_trial/README.md) for the evolving trial. Git bundles of unpublished work are held separately from the checkout on the Optiplex under `~/backups/bramble/2026-12-12/`. They require the December dev and main commits in [the transition notes](restart.md). Verify the chosen bundle with `git bundle verify` and inspect its heads before restoring onto a separate branch. A bundle is a snapshot. Check for newer work.
+On Windows, `.copies/hand-me-down/Play Bramble.cmd` opens the 13 December trial at `bd758cd7`. The 12 December trial at `4e89bfa5` remains in `.copies/third-copy/`. Both use the sibling Godot runtime. Keep these fallbacks intact. Use the [tracked launcher](../../tools/shop_trial/README.md) for the evolving trial.
+
+Git bundles of unpublished work are held separately from the checkout on the Optiplex in dated directories under `~/backups/bramble/`. They require the December dev and main commits in [the transition notes](restart.md). Verify the chosen bundle with `git bundle verify` and inspect its heads before restoring onto a separate branch. A bundle is a snapshot. Check for newer work.

@@ -8,25 +8,25 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/hand-me-down`
-- Playable: `4e89bfa5`
-- Handoff: The owner said “take the reins, go ahead” and asked the lead to orchestrate. Active interactive session on the desktop. The fallback completed a game and the retry check recovered turns 14 and 4. No scheduled run.
-- Next: Build one playable formation where moving a Mouse changes who inherits its Attack. Separate the rules, encounter, animation and verification work. Review the same position with and without guidance.
-- Proof: Show the before and after on the same board. Check a tie, borrowed Attack, a changed death order and an empty Guard post against real combat. Finish a game and use Review fights to try a different move.
-- Pending: No owner decision blocks the first experiment. Coordinate heavy work when the next run starts. Keep the standalone trial intact.
+- Playable: `bd758cd7`
+- Handoff: The owner said “take the reins, go ahead” and asked the lead to orchestrate. Separate Astra workers handled the encounter, rules preview, board art, fight animation and verification. The lead selected the rematch after the first comparison conflated two advantages. Both openings are playable locally. No active jobs or scheduled run.
+- Next: Give a player a reason to buy a Locust for a board of Mice and Pigeons. Try lending Reserve for one fight. Keep this build available as the comparison.
+- Proof: [Focused checks](../tools/shop_trial/README.md) covered both fights, changed death order, borrowed stats and repeat gifts. Windows autoplay finished from turns 1, 4 and both turn 5 starts. On the Optiplex, scripted input under a virtual display exercised drag, fight, review and exact turn 5 retry. No human playtest of these changes yet.
+- Pending: Permanent rules, integration with main and release remain open. No owner decision blocks the next experiment.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
 ## Next · Make a move worth noticing
 
-1. **Bring the board to life.** Let a drag reveal a relationship, then let the fight show what actually happened. Try a Guard post as leadwork around a slot, visible even when empty. Show what a Mouse could give if it died now. Keep shapes clear at small sizes and the explanation on hover. Compare with quieter glass on the same board.
-2. **Make an unfamiliar purchase tempting.** Try lending Reserve for one fight. Find a case for keeping the unit in hand and another for putting it on the board. Try trading permanent Attack for Health or recovering a sold unit from Compost. Look for unusual combinations of familiar effects across tribes. A Badger player spotting a use for a Pigeon is more interesting than a checklist of tribes. Discard compulsory plays.
+1. **Make an unfamiliar purchase tempting.** Try the [Reserve opportunity](design/judgment.md) that follows the first fight. Check whether an ordinary player can spot it before buying. A Guard post can serve two units in succession. The risk is another casualty calling the reservist too early.
+2. **Test the choice in an ordinary game.** Check that deploying can be better and that other purchases compete. If the loan plays itself, change its cost or try a different link, such as recovering a sold unit from Compost. Keep the drag and fight telling the same story. The four reminder panels on a busy Guard post still compete for attention.
 3. **Revisit the economy.** Once there are more things worth doing, look again at the price of improving now versus investing for later. Test pair hoarding. If runs still converge, try a less common midgame effect that changes which pieces you want. A choice of three or a new use for slot Renown are possibilities. Drop a system that simply assigns a tribe.
 
 Compare changes separately when possible. Carry promising ideas forward provisionally, then challenge them in an ordinary full game. Change the order if evidence points elsewhere. Preserve a way back.
 
 ## Playable comparison
 
-Open [Play.cmd](../tools/shop_trial/Play.cmd) and try **Fixed rewards → Turn 4**. Two pairs can triple. You can afford a level and the cheaper third copy. What would you sell for the other? Esc replays the opening. G compares quieter glass. **Review fights** lets you inspect both boards and retry a turn.
+Open [Play.cmd](../tools/shop_trial/Play.cmd) and choose **Play turn 5**. Spend all 15 gold on a level. Can you still win the fight? Press Esc to replay or try another opponent. H switches the board hints and transfer animation. G switches shop glass. **Review fights** lets you inspect both boards and retry a turn. For the earlier economy decision, try **Fixed rewards → Turn 4**.
 
 The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixed rewards are provisional. Two visitors helped the player hunting triples more than the player developing a board. Set them aside. All three versions remain in the trial. The regular game is unchanged.
 
