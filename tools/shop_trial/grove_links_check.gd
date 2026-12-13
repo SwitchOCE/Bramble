@@ -126,9 +126,15 @@ func _run() -> void:
 	_start(Trial.SHIFT)
 	assert(_renown())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_sortie())
+	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_leaders())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
-	print("PASS: Grove offers, swaps, loans, Grow, Root, Renown, Hedges, Seed, Molt and H.")
+	print("PASS: Grove offers, swaps, loans, Grow, Root, Renown, Hedges, Sortie, Seed, Molt and H.")
 	get_tree().quit()
 
 
@@ -578,4 +584,111 @@ func _stacked() -> bool:
 	assert(_shows([]) and _me.board[5] == null)
 	assert(Links._given(berry) == 1)  # Ivy stays. The Berry's printed Grow is separate.
 	assert(Links.Compost.total(berry.hooks(), Links.GROW, &"amount") == 3)
+	return true
+
+
+## 183 / 2464, turn 7. Two Lancers, one of them protected by a Shield-bearer.
+func _sortie() -> bool:
+	_me.gold = 14
+	_me.shop_units[0] = &"squadron-leader"
+	_me.place(_unit(&"hedge-lancer"), 0)
+	_me.place(_unit(&"hedge-knight", true), 1)
+	_me.place(_unit(&"hedge-lancer"), 2)
+	_me.place(_unit(&"old-campaigner"), 3)
+	_me.place(_unit(&"hayloft-aunt"), 4)
+	_me.place(_unit(&"gleaner"), 5)
+	_me.place(_unit(&"sett-shield-bearer"), 6)
+	_me.slots[6].renown = 4
+	_me.board[4].worked_this_turn = true
+	_refresh()
+	assert(Links.preview(_game.flow, _screen.state, "shop", 0, 4).is_empty())
+	_me.board[4].worked_this_turn = false
+	_refresh()
+	var links := _game._links
+	_offer(0)
+	assert(_shows([0, 1, 2, 3], "Can gain Sortie"))
+	_screen._input.press(_screen._pointer)
+	_move(4)
+	assert(_shows([0, 1], "Can gain Sortie") and _totals().is_empty())
+	assert(links._detail.words == "Buy, then swap from hand.")
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_me.hand[0].has_mechanic(Links.LEADER) and not _me.board[0].has_mechanic(Links.SORTIE))
+	var before := ViewAdapter.recruit_state(_game.flow)
+	var uid := _game.flow.session._next_uid
+	_drag_hand(0)
+	_move(6)
+	assert(_shows([2, 3], "Gain Sortie · +3 Attack"))
+	assert(_totals() == {"2:attack": 9, "2:health": 12, "3:attack": 9, "3:health": 9})
+	_move(4)
+	assert(_shows([0, 1], "Gain Sortie · +3 Attack"))
+	assert(_totals() == {"0:attack": 9, "1:attack": 7})
+	_toggle()
+	assert(_shows([]))
+	_toggle()
+	assert(_shows([0, 1], "Gain Sortie · +3 Attack"))
+	assert(ViewAdapter.recruit_state(_game.flow) == before and _game.flow.session._next_uid == uid)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and _me.board[0].attack() == 9 and _me.board[1].attack() == 7)
+	_drag_board(5)  # Exchange with the Leader by lifting its neighbour.
+	_move(6)
+	assert(_shows([]) and links._order.visible)
+	_move(4)
+	assert(_shows([2], "Sortie moves") and links._cue.lost == [0])
+	assert(_totals() == {"0:attack": 6, "2:attack": 9} and not links._order.visible)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	for ally: Unit in _me.board_units():
+		assert(ally.has_mechanic(Links.SORTIE) == (ally.slot in [1, 2]))
+	_drag_board(2)
+	_move(0)
+	assert(_shows([2], "Sortie moves") and links._cue.lost == [0])
+	assert(_carried(false).x == 6)
+	_screen._input.focus_lost()
+	_screen.settle()
+	return true
+
+
+func _leaders() -> bool:
+	_me.place(_unit(&"wing-commander"), 0)
+	_me.place(_unit(&"hedge-lancer"), 1)
+	_me.place(_unit(&"hedge-lancer"), 2)
+	_me.place(_unit(&"squadron-leader"), 4)
+	_me.place(_unit(&"squadron-leader", true), 5)
+	_refresh()
+	assert(_me.board[1].attack() == 15)
+	_drag_board(4)
+	_move(5)
+	assert(_shows([0, 2], "Keep Sortie"))
+	assert(_totals() == {"0:attack": 14, "2:attack": 9})
+	_move(3)
+	# Printed Sortie on the Commander. The other Leader still covers slot 1.
+	assert(_shows([0, 1], "Keep Sortie · -3 Attack"))
+	assert(_totals() == {"0:attack": 8, "1:attack": 12})
+	_screen._input.focus_lost()
+	_screen.settle()
+	_drag_board(5)
+	_move(3)
+	assert(_shows([2], "Lose Sortie · -6 Attack") and _game._links._cue.loss)
+	assert(_totals() == {"1:attack": 9, "2:attack": 6})
+	_screen._pointer.y = _screen.geom("sill") + 40
+	assert(_screen._input.move(_screen._pointer))
+	assert(_shows([2], "Lose Sortie · -6 Attack"))
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_me.board[1].attack() == 9 and _me.board[1].has_mechanic(Links.SORTIE))
+	assert(_me.board[2].attack() == 6 and not _me.board[2].has_mechanic(Links.SORTIE))
+	# A new recipient can go straight from the shop into an open slot.
+	_me.remove_from_board(_me.board[1])
+	_me.shop_units[0] = &"hedge-lancer"
+	_me.gold = 10
+	_refresh()
+	_offer(0)
+	_screen._input.press(_screen._pointer)
+	_move(1)
+	assert(_shows([1], "Gain Sortie · +3 Attack"))
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_me.board[1].attack() == 9 and _me.board[1].has_mechanic(Links.SORTIE))
 	return true

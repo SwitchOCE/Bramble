@@ -1,10 +1,12 @@
 extends RefCounted
-## A shop hover asks who could work together. A drag asks only about this drop.
+## A shop hover asks who could work together. A drag narrows that to one slot.
 ## No fight roll, purchase, heap creation or allocation of a session unit ID.
 
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
 const HEDGE := &"thorn_grove_hedge"
 const COLOURS := &"pigeon_shift_colours"
+const LEADER := &"pigeon_squadron_leader"
+const SORTIE := &"pigeon_sortie"
 const MOLT := &"locust_molt"
 const SEED := &"thorn_seed"
 const ROOT := &"thorn_root"
@@ -39,6 +41,15 @@ static func preview(
 				return {}
 			unit = Unit.create(card, -1, false, game.registry, game.config.stat_max)
 			want = {"type": "buy", "spell": false, "index": index}
+			# A shop drop on an ally buys to hand. Show only a possible follow-up
+			# here. Save the new numbers for the actual swap from hand.
+			if (
+				unit.has_mechanic(LEADER)
+				and drop >= 0
+				and drop in _places(game, player, state, want, -1)
+				and player.board[drop] != null
+			):
+				return _sortie_offer(game.geometry, player, [drop])
 		"hand":
 			if index >= player.hand.size():
 				return {}
@@ -57,7 +68,7 @@ static func preview(
 	var proposal := _project(game, player, unit, drop) if drop >= 0 else player
 	var cue := _placement(game, player, unit, places, drop, proposal)
 	# A board move can change the carried unit's stats even without a link.
-	# Use the same refreshed auras as Root and loans, including on a swap.
+	# Use the same refreshed auras as Root, Sortie and loans, including on a swap.
 	if zone == "board":
 		var landing := proposal.board[drop]
 		cue["carried"] = {"attack": landing.attack(), "health": landing.health()}
@@ -73,7 +84,12 @@ static func _placement(
 	proposal: PlayerState
 ) -> Dictionary:
 	var swap := unit.slot >= 0 and drop >= 0 and player.board[drop] != null
+	if drop < 0 and unit.has_mechanic(LEADER):
+		return _sortie_offer(game.geometry, player, places)
 	if drop >= 0:
+		var flight := _sortie_shift(game.geometry, player, proposal, unit, drop)
+		if not flight.is_empty():
+			return flight
 		var growth := _growth(player, proposal)
 		if not growth.is_empty():
 			return growth
@@ -91,6 +107,89 @@ static func _placement(
 	if swap:
 		return {}
 	return _links(game.geometry, player, unit, places, drop)
+
+
+static func _sortie_offer(
+	geometry: BoardGeometry, player: PlayerState, places: Array[int]
+) -> Dictionary:
+	var slots: Array[int] = []
+	var direct := false
+	for place: int in places:
+		for front: int in geometry.in_front_of(place):
+			var ally := player.board[front]
+			if ally == null or ally.has_mechanic(SORTIE):
+				continue
+			direct = direct or player.board[place] == null
+			if front not in slots:
+				slots.append(front)
+	if slots.is_empty():
+		return {}
+	slots.sort()
+	var hint := "Place behind an ally." if direct else "Buy, then swap from hand."
+	return _cue(slots, "Can gain Sortie", hint)
+
+
+## The keyword doesn't stack. Follow each fighter to its landing slot, even if
+## the player lifted the other half of a swap. The numbers show net changes,
+## including a second Leader's Attack or a displaced Badger's loan.
+static func _sortie_shift(
+	geometry: BoardGeometry, player: PlayerState, after: PlayerState, moving: Unit, drop: int
+) -> Dictionary:
+	var gained: Array[int] = []
+	var lost: Array[int] = []
+	var kept: Array[int] = []
+	var other := player.board[drop] if drop >= 0 else null
+	var leader := moving.has_mechanic(LEADER) or (other != null and other.has_mechanic(LEADER))
+	for ally: Unit in after.board_units():
+		var before := player.find_uid(ally.uid)
+		if before == null:
+			before = moving  # A new shop card keeps its printed keywords.
+		var was := before.has_mechanic(SORTIE)
+		var now := ally.has_mechanic(SORTIE)
+		if now and not was:
+			gained.append(ally.slot)
+		elif was and not now:
+			lost.append(ally.slot)
+		elif leader and now and before.slot == ally.slot and before.attack() != ally.attack():
+			kept.append(ally.slot)
+	var cue: Dictionary
+	if not gained.is_empty():
+		var title := "Gain Sortie" if lost.is_empty() else "Sortie moves"
+		cue = _cue(gained, title, "Target the back row first.")
+		cue["lost"] = lost
+	elif not lost.is_empty():
+		cue = _cue(lost, "Lose Sortie", "Front Guards can block.")
+		cue["loss"] = true
+	elif not kept.is_empty():
+		cue = _cue(kept, "Keep Sortie", "Target the back row first.")
+	else:
+		return {}
+	if drop != SELL:
+		cue["discs"] = _loan_discs(geometry, player, after)
+		if gained.is_empty() or lost.is_empty():
+			var slots: Array[int] = cue.slots
+			cue.title += _attack_change(slots, player, after, moving)
+	return cue
+
+
+## A carried card can cover the old numbers. Name the net change only
+## when the same amount applies to every marked fighter.
+static func _attack_change(
+	slots: Array[int], player: PlayerState, after: PlayerState, moving: Unit
+) -> String:
+	var amount := 0
+	for slot: int in slots:
+		var ally := after.board[slot]
+		var before := player.find_uid(ally.uid)
+		if before == null:
+			before = moving
+		if before.attack() == ally.attack():
+			return ""
+		var change := ally.attack() - before.attack()
+		if amount != 0 and amount != change:
+			return ""
+		amount = change
+	return " · %+d Attack" % amount
 
 
 ## Compare each unit's cheapest Root across both boards. Mark the slot where
@@ -129,7 +228,10 @@ static func leaving(flow: GameFlow, state: Dictionary, slot: int, drop: int) -> 
 	var player := flow.human()
 	if slot < 0 or slot >= player.board.size() or player.board[slot] == null:
 		return {}
-	return _growth(player, _project(flow.session, player, player.board[slot], drop))
+	var unit := player.board[slot]
+	var after := _project(flow.session, player, unit, drop)
+	var flight := _sortie_shift(flow.session.geometry, player, after, unit, drop)
+	return _growth(player, after) if flight.is_empty() else flight
 
 
 ## Grow is hidden in fight-start stats. Price the link at the current heap, before
