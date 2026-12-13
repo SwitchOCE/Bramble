@@ -39,6 +39,7 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 	_game = _app.screen as Game
 	var session := flow.session
 	var seen := {}
+	var first_scout := false
 	var turn := -1
 	for frame: int in 1000:
 		if not is_instance_valid(_game) or _app.screen != _game or session.round_number > stop:
@@ -50,31 +51,39 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 			_game.recruit.settle()
 			await _frames(3)
 			var panel := _game._rival
+			var recent := Rival.Glimpse.last(session.fights, turn, seat, session.geometry)
+			assert(panel._recent == recent)
 			if seat < 0 or not seen.has(seat):
-				assert(not panel.visible and panel._index == -1)
+				var show_scout := not recent.is_empty() and flow.keepsake_offers().is_empty()
+				assert(panel._index == -1 and panel.visible == show_scout)
+				if panel.visible:
+					var words := _panel_words(panel)
+					assert("Up next" in words and flow.name_of(seat) in words)
+					assert(panel.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+					assert(
+						not words.any(func(line: String) -> bool: return line.begins_with("Review"))
+					)
+					if not first_scout:
+						first_scout = true
+						var state := ViewAdapter.recruit_state(flow)
+						await _click(panel.get_global_rect().get_center())
+						assert(_game.phase == GameController.Phase.RECRUIT)
+						assert(ViewAdapter.recruit_state(flow) == state)
 			else:
 				var prior: int = seen[seat]
 				assert(panel.visible and _game._past_boards[panel._index]["turn"] == prior)
+				assert(panel.mouse_filter == Control.MOUSE_FILTER_STOP)
 				var result_line := "Turn %d · %s" % [prior, flow.outcomes[prior]]
-				var words: Array[String] = []
-				for child: Node in panel.get_children():
-					var label := child as GlassText
-					if label != null:
-						words.append(label.words)
-						assert(label.get_rect().end.x <= panel.size.x)
-						if label.words == result_line:
-							assert(label.font_px >= 20 and label.get_rect().end.y < 111)
-							assert(label.position.x >= 12 and label.get_rect().end.x <= 336)
-				assert(flow.name_of(seat) in words and "Review turn %d" % prior in words)
-				assert(result_line in words)
-				if prior < App.Practice.Choice.TURN:
-					if panel._fact.is_empty():
-						assert(panel.size.y == Rival.PLAIN)
-					else:
-						assert(panel._fact.id == Rival.ATTACKS and panel._fact.amount >= 3)
+				var words := _panel_words(panel)
+				assert(flow.name_of(seat) in words)
+				if recent.is_empty() or not panel._fact.is_empty():
+					assert("Review turn %d" % prior in words and result_line in words)
+				else:
+					assert("Review our fight · Turn %d" % prior in words)
+				if prior < App.Practice.Choice.TURN and not panel._fact.is_empty():
+					assert(panel._fact.id == Rival.ATTACKS and panel._fact.amount >= 3)
 				if turn == stop:
-					assert(prior == 7)
-					assert(panel.size.y == Rival.PLAIN + Rival.EXTRA)
+					assert(prior == 7 and first_scout)
 					if seed_value == 104:
 						assert(seat == 4 and "Dame Hoolet" in words)
 						_gate_warden(panel, words)
@@ -93,6 +102,7 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 	assert(is_instance_valid(_game) and turn == stop and not _game.autoplay)
 	var last := _game._rival._index
 	var fact := _game._rival._fact
+	var clue := _game._rival._recent
 	_game.autoplay = true
 	for frame: int in 1000:
 		if _app.screen is Results:
@@ -109,20 +119,58 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 	await _frames(3)
 	assert(_game._past_boards.size() == stop - 1 and _game._rival._index == last)
 	assert(_game._rival.is_visible_in_tree() and _game._rival._fact == fact)
+	assert(_game._rival._recent == clue)
 	print("Retry on turn ", stop, " recalled ", fact)
+
+
+func _panel_words(panel: Rival) -> Array[String]:
+	var words: Array[String] = []
+	assert(panel.get_rect().end.x < _game.recruit.slot_xy(0).x)
+	var baseline := 0.0
+	for child: Control in panel.get_children():
+		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
+		var label := child as GlassText
+		if label != null:
+			words.append(label.words)
+			assert(label.position.x >= 12 and label.get_rect().end.x <= 336)
+			# The two fonts have different leading. Check the actual baseline spacing.
+			var at := label.position.y + label.baseline()
+			assert(at >= baseline + label.font_px)
+			baseline = at
+			if label.words.begins_with("Turn "):
+				assert(label.font_px >= 20)
+	var last := panel._recent
+	if "Up next" in words:
+		assert(not last.is_empty())
+		var unit := _app.content.library.get_card(StringName(str(last.card.id)))
+		assert("Last turn · %s" % last.line in words)
+		var nameplate := (
+			"%d/%d %s" % [last.card.attack, last.card.health, unit.name.get_slice(",", 0)]
+		)
+		assert(nameplate in words)
+		assert(not last.detail or last.detail in words)
+	return words
 
 
 func _gate_warden(panel: Rival, words: Array[String]) -> void:
 	var fact := panel._fact
 	assert(fact == {"id": Rival.ATTACKS, "unit": "gate-warden", "amount": 6, "uid": 9})
 	assert("6 of your attacks" in words and "hit Gate Warden." in words)
+	assert("26/80 Gate Warden" in words and "Hit back for 27, then 28." in words)
+	var recent := panel._recent
+	panel._recent = {}
+	panel._fill(4, 7)
+	assert("Rematch" in _panel_words(panel))
+	panel._recent = {
+		"card": {"id": "regimental-sergeant-major", "attack": 111, "health": 125},
+		"line": "Their highest Attack.",
+		"detail": ""
+	}
 	panel._fact = {"id": Rival.ATTACKS, "unit": "regimental-sergeant-major", "amount": 12}
 	panel._fill(4, 7)
-	for child: Control in panel.get_children():
-		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
-		if child is GlassText and child.position.y >= 122 and child.position.y < 195:
-			assert(child.position.x >= 12 and child.get_rect().end.y < 195)
+	assert("hit Regimental Sergeant Major." in _panel_words(panel))
 	panel._fact = fact
+	panel._recent = recent
 	panel._fill(4, 7)
 
 

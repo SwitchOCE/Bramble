@@ -5,10 +5,13 @@ const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const Choice := preload("res://tools/shop_trial/grove_keepsake_view.gd")
 const Footnote := preload("res://tools/shop_trial/grove_footnote.gd")
+const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
 const COPPER := Color("f2a77e")
 const GOLD := Color("ffdb91")
 const INK := Color("17191bf5")
-const PLAIN := 166
+const REVIEW := 55
+const HEADER := 78
+const RESULT := 33
 const EXTRA := 84
 const ATTACKS := &"attacks"
 const FELL := &"fell"
@@ -21,6 +24,8 @@ var _turn := -1
 var _shown := -1
 var _index := -1
 var _fact: Dictionary
+var _recent: Dictionary
+var _divider := 0
 var _lit := false
 var _pressed := false
 
@@ -30,7 +35,7 @@ func _init(game: GameController) -> void:
 	_game = game
 	_screen = game.recruit
 	_flow = game.flow as Practice
-	size = Vector2(348, PLAIN)
+	size = Vector2(348, HEADER + RESULT + REVIEW)
 	var x := (L1Layout.middle().position.x + _screen.slot_xy(0).x) * 0.5
 	var y := (_screen.slot_xy(0).y + _screen.slot_xy(4).y + _screen.card_box().y) * 0.5
 	position = (Vector2(x, y) - size * 0.5).round()
@@ -66,8 +71,11 @@ func _process(_delta: float) -> void:
 		_turn = session.round_number
 		var seat := session.opponent_of(GameFlow.HUMAN)
 		_index = last_meeting(session.fights, _game._past_boards, seat, _turn)
+		_recent = Glimpse.last(session.fights, _turn, seat, session.geometry)
 		_fact = {}
 		_shown = -1
+		if _index < 0 and not _recent.is_empty():
+			_fill(seat, -1)
 	if _index >= 0 and _shown != _screen.shown_count():
 		var first := _shown == -1
 		_shown = _screen.shown_count()
@@ -245,8 +253,10 @@ static func _effect(events: Array, side: int) -> Dictionary:
 
 func _available() -> bool:
 	return (
-		_index >= 0
+		(_index >= 0 or not _recent.is_empty())
 		and guidance
+		and not _game.autoplay
+		and not _screen._stage.has_node("ScoutRival")
 		and _game.phase == GameController.Phase.RECRUIT
 		and _flow.keepsake_offers().is_empty()
 		and not _screen.is_discovering()
@@ -263,45 +273,75 @@ func _fill(seat: int, prior: int) -> void:
 	for node: Node in get_children():
 		remove_child(node)
 		node.queue_free()
-	var height := PLAIN if _fact.is_empty() else PLAIN + EXTRA
+	# A personal story from the same fight already describes last turn.
+	# Otherwise give the latest scout its own space above our earlier meeting.
+	var scout := not _recent.is_empty() and (prior != _turn - 1 or _fact.is_empty())
+	var history := prior > 0 and (not scout or not _fact.is_empty())
+	_header(seat, scout)
+	var height := HEADER
+	if scout:
+		_show_recent()
+		height += 106 if _recent.detail else 76
+	_divider = height - 6 if scout and history else 0
+	if history:
+		var outcome := str(_flow.outcomes.get(prior, ""))
+		var result := "Turn %d" % prior
+		_line(result if outcome.is_empty() else result + " · " + outcome, height, GlassUi.MUTED)
+		height += RESULT
+		if not _fact.is_empty():
+			_show_fact(height + 6)
+			height += EXTRA
+	if prior > 0:
+		var action := "Review turn %d" if history else "Review our fight · Turn %d"
+		var link := GlassUi.title(self, action % prior, 192, height + 10, 23, GOLD)
+		var clock := L1ColumnArt.icon(L1ColumnArt.HISTORY, GOLD, 30, 2)
+		clock.position = Vector2(link.position.x - 38, height + 10)
+		add_child(clock)
+		height += REVIEW
+	mouse_filter = MOUSE_FILTER_STOP if prior > 0 else MOUSE_FILTER_IGNORE
 	position.y += (size.y - height) * 0.5
 	size.y = height
-	GlassUi.portrait(self, _flow.portrait_of(seat), Vector2(22, 9), 66, false)
-	var swords := L1ColumnArt.icon(RecruitColumns.SWORDS, COPPER, 28, 2.3)
-	swords.position = Vector2(104, 9)
-	add_child(swords)
-	GlassUi.text_at(self, "Rematch", Vector2(136, 8), 23, COPPER)
-	var title := GlassUi.text_at(self, _flow.name_of(seat), Vector2(106, 38), 27)
-	while title.size.x > 232 and title.font_px > 19:
-		title.font_px -= 1
-		title.refresh()
-	var outcome := str(_flow.outcomes.get(prior, ""))
-	_line("Turn %d · %s" % [prior, outcome], 78, GlassUi.MUTED)
-	if not _fact.is_empty():
-		_show_fact()
-	var link := GlassUi.title(self, "Review turn %d" % prior, 192, height - 45, 25, GOLD)
-	var clock := L1ColumnArt.icon(L1ColumnArt.HISTORY, GOLD, 30, 2)
-	clock.position = Vector2(link.position.x - 38, height - 45)
-	add_child(clock)
 	for child: Control in get_children():
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_highlight(false)
 
 
-func _show_fact() -> void:
+func _header(seat: int, scout: bool) -> void:
+	GlassUi.portrait(self, _flow.portrait_of(seat), Vector2(22, 9), 66, false)
+	var swords := L1ColumnArt.icon(RecruitColumns.SWORDS, COPPER, 28, 2.3)
+	swords.position = Vector2(104, 9)
+	add_child(swords)
+	GlassUi.text_at(self, "Up next" if scout else "Rematch", Vector2(136, 8), 23, COPPER)
+	var title := GlassUi.text_at(self, _flow.name_of(seat), Vector2(106, 38), 27)
+	while title.size.x > 232 and title.font_px > 19:
+		title.font_px -= 1
+		title.refresh()
+
+
+func _show_recent() -> void:
+	var card: Dictionary = _recent.card
+	var unit := _flow.content.library.get_card(StringName(str(card.id)))
+	_line("Last turn · %s" % _recent.line, HEADER, Color("e0d3bc"), 23, true)
+	var fighter := "%d/%d %s" % [card.attack, card.health, unit.name.get_slice(",", 0)]
+	_line(fighter, HEADER + 28, GOLD, 26)
+	if _recent.detail:
+		_line(str(_recent.detail), HEADER + 64, Color("f9eed9"), 24, true)
+
+
+func _show_fact(top: int) -> void:
 	var id: StringName = _fact.id
 	if id == FELL:
 		var unit := _flow.content.library.get_card(StringName(str(_fact.unit)))
-		_line("Your %d-Attack %s" % [_fact.amount, _short(unit.name)], 122, GOLD)
-		_line("fell before its first attack.", 152, GlassUi.MUTED)
+		_line("Your %d-Attack %s" % [_fact.amount, _short(unit.name)], top, GOLD)
+		_line("fell before its first attack.", top + 30, GlassUi.MUTED)
 		return
 	if id == ATTACKS:
 		var unit := _flow.content.library.get_card(StringName(str(_fact.unit)))
-		_line("%d of your attacks" % _fact.amount, 122, GlassUi.MUTED)
-		_line("hit %s." % unit.name.get_slice(",", 0), 152, GOLD)
+		_line("%d of your attacks" % _fact.amount, top, GlassUi.MUTED)
+		_line("hit %s." % unit.name.get_slice(",", 0), top + 30, GOLD)
 		return
 	var badge := Choice.badge(id)
-	badge.position = Vector2(20, 119)
+	badge.position = Vector2(20, top - 3)
 	add_child(badge)
 	var subject := str(Keeps.info(id)["name"])
 	if _fact.has("unit"):
@@ -318,7 +358,7 @@ func _show_fact() -> void:
 			words = "borrowed %d Attack." % _fact.amount
 		Keeps.CREST:
 			words = "gave %d Renown." % _fact.amount
-	var nameplate := GlassUi.text_at(self, subject, Vector2(106, 122), 23, Choice.Art.tint(id))
+	var nameplate := GlassUi.text_at(self, subject, Vector2(106, top), 23, Choice.Art.tint(id))
 	while nameplate.size.x > 232 and nameplate.font_px > 18:
 		nameplate.font_px -= 1
 		nameplate.refresh()
@@ -326,7 +366,7 @@ func _show_fact() -> void:
 		nameplate.family = "body"
 		nameplate.font_px = 17
 		nameplate.refresh()
-	var effect := GlassUi.text_at(self, words, Vector2(106, 152), 23)
+	var effect := GlassUi.text_at(self, words, Vector2(106, top + 30), 23)
 	effect.family = "body"
 	effect.weight = 500
 	effect.refresh()
@@ -368,8 +408,12 @@ func mark_review(screen: FightScreen, turn: int) -> void:
 		return
 
 
-func _line(words: String, y: int, colour: Color) -> void:
-	var label := GlassUi.text_at(self, words, Vector2(0, y), 23, colour)
+func _line(words: String, y: int, colour: Color, px := 23, body := false) -> void:
+	var label := GlassUi.text_at(self, words, Vector2(0, y), px, colour)
+	if body:
+		label.family = "body"
+		label.weight = 700
+		label.refresh()
 	while label.size.x > size.x - 28 and label.font_px > 17:
 		label.font_px -= 1
 		label.refresh()
@@ -385,7 +429,7 @@ func _highlight(on: bool) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+	if _index < 0 or click == null or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
 	if click.pressed:
@@ -412,13 +456,14 @@ func _draw() -> void:
 		]
 	)
 	draw_colored_polygon(border, INK)
-	if not _fact.is_empty():
-		draw_line(Vector2(14, 111), Vector2(334, 111), Color("645240"), 2)
-	var top := size.y - 55
-	var button := PackedVector2Array([Vector2(0, top), Vector2(348, top)])
-	button.append_array(border.slice(4))
-	draw_colored_polygon(button, Color("694635") if _lit else Color("403127"))
-	draw_line(Vector2(1, top), Vector2(347, top), Color("926d49"), 2)
+	if _divider:
+		draw_line(Vector2(14, _divider), Vector2(334, _divider), Color("645240"), 2)
+	if _index >= 0:
+		var top := size.y - REVIEW
+		var button := PackedVector2Array([Vector2(0, top), Vector2(348, top)])
+		button.append_array(border.slice(4))
+		draw_colored_polygon(button, Color("694635") if _lit else Color("403127"))
+		draw_line(Vector2(1, top), Vector2(347, top), Color("926d49"), 2)
 	border.append(border[0])
 	draw_polyline(border, Color("0e0d0a"), 7, true)
 	draw_polyline(border, GOLD if _lit else Color("927251"), 2, true)

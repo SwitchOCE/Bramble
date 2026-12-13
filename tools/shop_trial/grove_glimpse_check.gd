@@ -41,7 +41,7 @@ func _run() -> void:
 	screen.settle()
 	_move(Vector2.ZERO)
 	await _frames(16)
-	assert(not panel.visible and not _game._rival.visible)
+	assert(not panel.visible and _game._rival.visible)
 	await _snap("idle")
 	var here := target.get_global_rect().get_center()
 	_move(here)
