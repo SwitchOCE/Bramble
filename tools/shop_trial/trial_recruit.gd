@@ -9,6 +9,7 @@ const ShiftCards := preload("res://tools/shop_trial/shift_cards.gd")
 const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
 const Graft := preload("res://tools/shop_trial/grove_graft.gd")
 const ShiftRules := preload("res://tools/shop_trial/shift_rules.gd")
+const Trail := preload("res://tools/shop_trial/grove_trail.gd")
 const GroveChoice := preload("res://tools/shop_trial/grove_choice.gd")
 const Ribbon := preload("res://tools/shop_trial/grove_ribbon.gd")
 
@@ -43,7 +44,7 @@ static func economy(game: GameSession, player: PlayerState) -> Dictionary:
 	if rules == null:
 		return {}
 	var savings := rules.state(player)
-	if player.tier in [4, 5]:
+	if not rules is Trail and player.tier in [4, 5]:
 		# The session exposes its recruit phase as the base Recruit type.
 		var offer: Dictionary = game.recruit.call("partner", player)
 		savings["offer_slot"] = offer.get("slot", -1)
@@ -65,7 +66,9 @@ static func install(game: GameSession, variant: String) -> void:
 		var trial := new(game)
 		trial.mode = variant
 		if variant == SHIFT:
-			trial._shift = ShiftRules.new(game.config)
+			trial._shift = (
+				Trail.new(game.config) if Trail.enabled() else ShiftRules.new(game.config)
+			)
 			game.rules = trial._shift
 		game.recruit = trial
 
@@ -91,6 +94,9 @@ static func identity(variant: String) -> Dictionary:
 		if Ribbon.enabled():
 			var ribbon_rules: Script = Ribbon
 			source += FileAccess.get_sha256(ribbon_rules.resource_path)
+		if Trail.enabled():
+			var trail_rules: Script = Trail
+			source += FileAccess.get_sha256(trail_rules.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()
 	return build
 
@@ -120,10 +126,15 @@ func end_turn(player: PlayerState) -> void:
 func _fill_shop(player: PlayerState) -> void:
 	if mode == SHIFT:
 		var before := player.shop_spells.duplicate()
+		var kept: Array[StringName] = []
+		if _opening and _shift is Trail:
+			kept = player.shop_units.duplicate()
 		super(player)
 		if _opening:
 			_opening = false
 			ShiftSpells.offer(player, before, session.round_number)
+			if _shift is Trail:
+				(_shift as Trail).open_shop(session, player, kept)
 		if session.library.has(Graft.ID):
 			Graft.offer(player, before)
 		return
@@ -150,7 +161,15 @@ func _fill_shop(player: PlayerState) -> void:
 func _clear_shop(player: PlayerState) -> void:
 	visitors.erase(player.id)
 	_bought_slots.erase(player.id)
+	if _shift is Trail:
+		(_shift as Trail).expire(player)
 	super(player)
+
+
+func _settle(player: PlayerState) -> void:
+	super(player)
+	if _shift is Trail:
+		(_shift as Trail).discard_taken(player)  # Graft and Bury remove units without a buy.
 
 
 func _gain(player: PlayerState, unit: Unit, target: int = -2) -> bool:
@@ -174,7 +193,7 @@ func _buy(player: PlayerState, spell: bool, index: int, target: int, slot: int) 
 ## The last paid recruit on the board invites a different tribe to its shop slot.
 ## A refresh, earlier upgrade or new turn ends the link to its empty shop slot.
 func partner(player: PlayerState) -> Dictionary:
-	if mode != SHIFT or player.tier not in [4, 5]:
+	if mode != SHIFT or _shift is Trail or player.tier not in [4, 5]:
 		return {}
 	var holes: Dictionary = _bought_slots.get(player.id, {})
 	var bought := holes.keys()
@@ -213,7 +232,9 @@ func _upgrade(player: PlayerState) -> String:
 func _log(player: PlayerState, event: Dictionary) -> void:
 	if mode == SHIFT and event["type"] == "buy" and event["price"] > 0:
 		_shift.purchases[player.id].append(event["uid"])
-		if _buying >= 0 and player.tier in [4, 5]:
+		if _shift is Trail:
+			(_shift as Trail).on_purchase(player, _buying, StringName(str(event["id"])))
+		elif _buying >= 0 and player.tier in [4, 5]:
 			if not _bought_slots.has(player.id):
 				_bought_slots[player.id] = {}
 			_bought_slots[player.id][event["uid"]] = _buying
