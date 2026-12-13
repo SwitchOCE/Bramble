@@ -14,11 +14,14 @@ const DESCRIPTIONS: Array[String] = [
 	"The reward tier locks when you triple.",
 ]
 const Opening := preload("res://tools/shop_trial/opening.gd")
+const FORMATION_TITLE := "The hand-me-down"
 const FIELD_SEED := 700
 
 var _mode := Trial.CONTROL
 var _turn := 2
+var _rematch := false
 var _quiet := false
+var _formation_quiet := true
 var _fields: Dictionary[String, Field] = {}
 
 
@@ -36,7 +39,15 @@ func _ready() -> void:
 			get_tree().quit(2)
 			return
 		_mode = args[at + 1]
-		_turn = 1 if args.has("--full-game") else (4 if args.has("--two-pairs") else 2)
+		if args.has("--formation") or args.has("--rematch"):
+			if _mode != Trial.STAMPED:
+				printerr("Use --trial stamped --formation for The hand-me-down.")
+				get_tree().quit(2)
+				return
+			_turn = Opening.FORMATION
+			_rematch = args.has("--rematch")
+		else:
+			_turn = 1 if args.has("--full-game") else (4 if args.has("--two-pairs") else 2)
 		_headless_autoplay = args.has("--autoplay") and DisplayServer.get_name() == "headless"
 		await start_game(args.has("--autoplay"))
 
@@ -48,16 +59,37 @@ func show_start() -> void:
 	var stage := GlassUi.stage(menu)
 	GlassUi.backdrop(stage)
 	GlassUi.pane(stage, Rect2(290, 105, 1340, 870))
-	GlassUi.title(stage, "Bramble", 960, 144, 76)
-	GlassUi.title(stage, "The third copy", 960, 248, 40, GlassUi.GO)
-	GlassUi.title(
-		stage, "Turn 2   ·   One pair and 8 gold. Buy the third copy or level?", 960, 312, 29
+	GlassUi.title(stage, "Bramble", 960, 121, 70)
+	GlassUi.text_at(stage, FORMATION_TITLE, Vector2(385, 209), 47, GlassUi.GO)
+	GlassUi.text_at(
+		stage, "Spend all 15 gold on a level. Can you still win the fight?", Vector2(385, 270), 30
 	)
+	GlassUi.text_at(
+		stage,
+		"Drag the Hedgerow Scout to see who inherits its Attack.",
+		Vector2(385, 314),
+		25,
+		GlassUi.MUTED
+	)
+	var play := GlassUi.button(
+		stage,
+		"Play turn 5",
+		Vector2(1276, 259),
+		252,
+		_choose.bind(Trial.STAMPED, Opening.FORMATION)
+	)
+	GlassParts.add_lit(play, GlassParts.round_poly(play.box_size))
+	GlassUi.title(stage, "The third copy", 960, 381, 32)
 	GlassUi.title(
-		stage, "Turn 4   ·   Two pairs. Both can triple. What would you sell?", 960, 356, 29
+		stage,
+		"Turn 2   ·   A pair and 8 gold          Turn 4   ·   Two pairs that can both triple",
+		960,
+		428,
+		25,
+		GlassUi.MUTED
 	)
 	for i: int in MODES.size():
-		var y := 430.0 + i * 126.0
+		var y := 486.0 + i * 108.0
 		GlassUi.text_at(stage, TITLES[i], Vector2(385, y), 34)
 		GlassUi.text_at(stage, DESCRIPTIONS[i], Vector2(385, y + 48), 24, GlassUi.MUTED)
 		GlassUi.button(stage, "Turn 2", Vector2(929, y + 10), 172, _choose.bind(MODES[i], 2))
@@ -65,7 +97,7 @@ func show_start() -> void:
 		GlassUi.button(stage, "Full game", Vector2(1305, y + 10), 223, _choose.bind(MODES[i], 1))
 	GlassUi.title(
 		stage,
-		"Esc to replay an opening   ·   G to try quieter glass in the shop",
+		"Esc to replay an opening   ·   H for board hints   ·   G to switch shop glass",
 		960,
 		813,
 		23,
@@ -78,6 +110,7 @@ func show_start() -> void:
 func _choose(mode: String, turn: int) -> void:
 	_mode = mode
 	_turn = turn
+	_rematch = false
 	await start_game()
 
 
@@ -88,7 +121,8 @@ func start_game(autoplay: bool = false) -> void:
 		var stage := GlassUi.stage(loading)
 		GlassUi.backdrop(stage)
 		GlassUi.pane(stage, Rect2(550, 404, 820, 272))
-		GlassUi.title(stage, TITLES[MODES.find(_mode)], 960, 447, 46)
+		var title := FORMATION_TITLE if _turn == Opening.FORMATION else TITLES[MODES.find(_mode)]
+		GlassUi.title(stage, title, 960, 447, 46)
 		var field := Field.new()
 		for seat: int in range(1, 8):
 			var hint := "Preparing opponent %d of 7" % seat
@@ -102,6 +136,8 @@ func start_game(autoplay: bool = false) -> void:
 				return
 		_fields[_mode] = field
 	var value: int = Opening.SEEDS[_turn] if _turn > 1 else _seed()
+	if _rematch:
+		value = Opening.REMATCH_SEED
 	var flow := _fields[_mode].match_game(content, _mode, value)
 	if flow == null:
 		_failed("Incompatible opponents.")
@@ -119,7 +155,7 @@ func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> v
 	game.name = "Game"
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	game.autoplay = autoplay
-	game.quiet = _quiet
+	game.quiet = _formation_quiet if _turn == Opening.FORMATION else _quiet
 	game.game_finished.connect(show_result)
 	game.cards_requested.connect(open_browser)
 	_swap(game)
@@ -181,6 +217,16 @@ func toggle_pause() -> void:
 	if pause != null and _turn > 1:
 		var stage := GlassUi.stage(pause)
 		GlassUi.button(stage, "Replay from turn %d" % _turn, Vector2(750, 905), 420, _restart)
+		if _turn == Opening.FORMATION:
+			var opponent := "the first opponent" if _rematch else "another opponent"
+			GlassUi.button(
+				stage, "Restart turn 5 with %s" % opponent, Vector2(725, 976), 470, _switch_opponent
+			)
+
+
+func _switch_opponent() -> void:
+	_rematch = not _rematch
+	await _restart()
 
 
 func _restart() -> void:
@@ -202,8 +248,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		and browser == null
 		and game.recruit._compost == null
 	):
-		_quiet = not _quiet
-		game.quiet = _quiet
+		game.quiet = not game.quiet
+		if _turn == Opening.FORMATION:
+			_formation_quiet = game.quiet
+		else:
+			_quiet = game.quiet
 		get_viewport().set_input_as_handled()
 		return
 	super(event)
