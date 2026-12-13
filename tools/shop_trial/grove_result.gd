@@ -2,6 +2,7 @@ extends "res://tools/shop_trial/practice_result.gd"
 ## Full games only. Put a fight the player can change alongside the final standings.
 
 const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
+const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 const Framing := preload("res://tools/shop_trial/grove_result_framing.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const MINT := Color("afe5d8")
@@ -76,6 +77,7 @@ func show_board(index: int) -> void:
 	super(index)
 	if opening:
 		FightTable.new().install(_review)
+		_review._stage.add_child(GuardPosts.new(_review))
 
 
 func _watch(index: int) -> void:

@@ -49,6 +49,7 @@ func _run() -> void:
 	await _dwell(target)
 	assert(panel.is_visible_in_tree() and screen._tips.hot == target)
 	assert(panel._fact.card.id == "hedge-knight" and panel._fact.card.attack == 5)
+	assert(panel.find_child("GuardShoulders", true, false) != null)
 	assert(panel._fact.card.health == 8 and panel._fact.detail == "Hit back for 6, then 7.")
 	var plate := screen._tips.tip.get_child(0) as Control
 	assert((plate.get_child(0) as GlassText).words == flow.name_of(seat))
@@ -116,6 +117,7 @@ func _reserve_hover() -> void:
 	await _dwell(_next())
 	var panel := _game._glimpse
 	assert(panel.visible and panel._fact.card.id == "territorial" and panel._fact.card.from_hand)
+	assert(panel.find_child("GuardShoulders", true, false) == null)
 	assert(panel._fact.card.attack == 14 and panel._fact.card.health == 18)
 	assert(panel._fact.line == "Came from hand." and panel._fact.detail == "Attacked for 14.")
 	for child: Control in panel.get_children():

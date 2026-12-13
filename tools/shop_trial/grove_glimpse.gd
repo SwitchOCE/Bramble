@@ -3,6 +3,7 @@ extends Control
 ## portrait recalls one card from their last completed fight.
 
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 const DWELL := 0.24
 const COPPER := Color("ffaf7d")
 const GOLD := Color("ffe0a2")
@@ -283,6 +284,7 @@ func _fill() -> void:
 	var card := _screen._unit_card(shown, 178)
 	card.position = Vector2(15, 14)
 	add_child(card)
+	GuardPosts.dress_card(card, shown, true)
 	_line("Last turn", 20, 23, COPPER)
 	_line(str(shown.name).get_slice(",", 0), 65, 27, GOLD)
 	_line(str(_fact.line), 119 if _fact.detail else 131, 23, Color("f9eed9"), true)
