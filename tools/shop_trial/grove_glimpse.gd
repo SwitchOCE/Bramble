@@ -1,6 +1,6 @@
 extends Control
 ## The crossed swords already mark the next opponent. A short pause on that
-## portrait recalls a single starting card from their last completed fight.
+## portrait recalls one card from their last completed fight.
 
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const DWELL := 0.24
@@ -55,8 +55,7 @@ static func last(fights: Array, turn: int, seat: int, geometry: BoardGeometry) -
 
 
 static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometry) -> Dictionary:
-	var wall := {}
-	var guards := 0
+	var guards: Array[Dictionary] = []
 	var strongest := {}
 	var front: Array[int] = []
 	for unit: Dictionary in board:
@@ -67,12 +66,14 @@ static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometr
 		if geometry.is_front(CoreUtil.to_int(unit.slot)):
 			front.append(CoreUtil.to_int(unit.slot))
 			if "taunt" in unit.keywords:
-				guards += 1
-				if wall.is_empty() or unit.health > wall.health:
-					wall = unit
-	if guards:
-		var words := "Only Guard up front." if guards == 1 else "%d Guards up front." % guards
-		return {"card": wall, "line": words, "detail": _reply(events, side, wall)}
+				guards.append(unit)
+	if strongest.is_empty():
+		return {}
+	if not guards.is_empty():
+		return _guard(events, side, guards)
+	var reserve := _reserve(events, side, CoreUtil.to_int(strongest.attack))
+	if not reserve.is_empty():
+		return reserve
 	var loan := _loan(board, front, geometry)
 	if not loan.is_empty():
 		return loan
@@ -83,9 +84,69 @@ static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometr
 			if event.uid == unit.uid:
 				return {"card": unit, "line": "Led their attack.", "detail": "No Guards up front."}
 		break
-	if strongest.is_empty():
-		return {}
 	return {"card": strongest, "line": "Their highest Attack.", "detail": "No Guards up front."}
+
+
+## Keep the sturdiest Guard unless another one's slot drew repeated relief.
+## Deaths resolve in batches. Match the fallen starter and slot, not the
+## last death before a call. A return in between doesn't count as a call.
+static func _guard(events: Array, side: int, guards: Array[Dictionary]) -> Dictionary:
+	var words := (
+		"Only Guard up front." if guards.size() == 1 else "%d Guards up front." % guards.size()
+	)
+	var wall := guards[0]
+	for guard: Dictionary in guards:
+		if guard.health > wall.health:
+			wall = guard
+		var fallen := false
+		var calls := {}
+		for e: Dictionary in events:
+			if e.get("side") != side or e.get("slot") != guard.slot:
+				continue
+			if e.type == "death" and e.uid == guard.uid:
+				fallen = true
+			elif fallen and e.type == "reserve" and e.from_hand:
+				calls[e.uid] = true
+		if calls.size() >= 2:
+			var detail := "%d reserves took its place." % calls.size()
+			return {"card": guard, "line": words, "detail": detail}
+	return {"card": wall, "line": words, "detail": _reply(events, side, wall)}
+
+
+## A blow from hand as strong as the strongest starter. A waiting card, a
+## created Private and a returned copy never get credit for this exchange.
+static func _reserve(events: Array, side: int, strongest: int) -> Dictionary:
+	var arrivals := {}
+	var strike := {}
+	for e: Dictionary in events:
+		match e.type:
+			"reserve":
+				if e.side == side and e.from_hand:
+					arrivals[e.uid] = e
+			"attack":
+				strike = e
+			"death", "pass", "instead_of_attack":
+				strike = {}
+			"damage":
+				if (
+					strike.is_empty()
+					or not e.from_attack
+					or e.side == side
+					or e.amount < maxi(1, strongest)
+					or not arrivals.has(e.source_uid)
+				):
+					continue
+				var own: bool = strike.side == side
+				var source: int = strike.uid if own else strike.target_uid
+				var target: int = strike.target_uid if own else strike.uid
+				if e.source_uid == source and e.uid == target:
+					var verb := "Attacked" if own else "Hit back"
+					return {
+						"card": arrivals[e.source_uid],
+						"line": "Came from hand.",
+						"detail": "%s for %d." % [verb, e.amount]
+					}
+	return {}
 
 
 ## Both a live lender and a unit directly ahead of it were present at the opening.
@@ -214,11 +275,11 @@ func _fill() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
-	var starter: Dictionary = _fact.card
-	var id := str(starter.id)
+	var unit: Dictionary = _fact.card
+	var id := str(unit.id)
 	var catalog := {id: ViewAdapter.printed_unit(_flow.content, id)}
 	var replay := FightReplay.start({}, catalog)
-	var shown := replay._unit_view(starter, CoreUtil.to_int(starter.side))
+	var shown := replay._unit_view(unit, CoreUtil.to_int(unit.side))
 	var card := _screen._unit_card(shown, 178)
 	card.position = Vector2(15, 14)
 	add_child(card)

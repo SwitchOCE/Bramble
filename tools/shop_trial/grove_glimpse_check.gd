@@ -1,11 +1,13 @@
 extends "res://tools/shop_trial/grove_rival_check.gd"
-## One complete, ordinary opening, followed by a no-purchase formation choice.
+## Two ordinary openings. A no-purchase formation choice and a reserve sighting.
 
 const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
 
 
 func _run() -> void:
 	_history_checks()
+	_reserve_checks()
+	_guard_checks()
 	Sound.table = {}
 	add_child(_app)
 	_app._turn = 1
@@ -94,8 +96,31 @@ func _run() -> void:
 	_game.autoplay = false
 	assert(flow.outcomes[7] == "You dealt 8 damage")
 	await _rematch_check(flow)
-	print("PASS: last fight, nameplate, H, drag, history, rematch and no-purchase win on turn 7")
+	await _reserve_hover()
+	print("PASS: last fight, H, drag, history, rematch, no-purchase win and reserve from hand")
 	get_tree().quit()
+
+
+func _reserve_hover() -> void:
+	_move(Vector2.ZERO)
+	_app._active_field = App.Field.new()
+	assert(_app._active_field.generate(_app.content, App.Trial.SHIFT, 1840) == "")
+	var flow := _app._active_field.match_game(_app.content, App.Trial.SHIFT, 105)
+	_app._begin(flow, true)
+	_game = _app.screen as Game
+	while flow.session.round_number < 8 and _app.screen == _game:
+		await get_tree().process_frame
+	_game.autoplay = false
+	assert(flow.session.round_number == 8 and flow.session.opponent_of(0) == 3)
+	_game.recruit.settle()
+	await _dwell(_next())
+	var panel := _game._glimpse
+	assert(panel.visible and panel._fact.card.id == "territorial" and panel._fact.card.from_hand)
+	assert(panel._fact.card.attack == 14 and panel._fact.card.health == 18)
+	assert(panel._fact.line == "Came from hand." and panel._fact.detail == "Attacked for 14.")
+	for child: Control in panel.get_children():
+		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
+	await _snap("reserve")
 
 
 func _next() -> Control:
@@ -169,6 +194,61 @@ func _history_checks() -> void:
 	starter.side = 1
 	events.pop_back()
 	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
+
+
+func _reserve_checks() -> void:
+	var entry := {"type": "reserve", "side": 1, "uid": 5, "from_hand": true}
+	var attack := {"type": "attack", "side": 1, "uid": 5, "target_side": 0, "target_uid": 3}
+	var hit := {
+		"type": "damage", "side": 0, "uid": 3, "source_uid": 5, "amount": 8, "from_attack": true
+	}
+	var events := [entry, attack, hit]
+	assert(Glimpse._reserve(events, 1, 8).detail == "Attacked for 8.")
+	assert(Glimpse._reserve(events, 1, 9).is_empty())
+	assert(Glimpse._reserve(events, 0, 8).is_empty())
+	assert(Glimpse._reserve([attack, hit, entry], 1, 8).is_empty())
+	assert(Glimpse._reserve([entry, attack, {"type": "death"}, hit], 1, 8).is_empty())
+	entry.from_hand = false
+	assert(Glimpse._reserve(events, 1, 8).is_empty())
+	entry.from_hand = true
+	hit.from_attack = false
+	assert(Glimpse._reserve(events, 1, 8).is_empty())
+	hit.from_attack = true
+	hit.uid = 4  # Cleave
+	assert(Glimpse._reserve(events, 1, 8).is_empty())
+	hit.uid = 3
+	var incoming := {"type": "attack", "side": 0, "uid": 3, "target_side": 1, "target_uid": 5}
+	var trigger := {"type": "trigger", "uid": 5, "side": 1}
+	assert(Glimpse._reserve([entry, incoming, trigger, hit], 1, 8).detail == "Hit back for 8.")
+	var back := {"type": "return", "uid": 6, "from_uid": 5, "side": 1}
+	attack.uid = 6
+	hit.source_uid = 6
+	assert(Glimpse._reserve([entry, back, attack, hit], 1, 8).is_empty())
+
+
+func _guard_checks() -> void:
+	var guards: Array[Dictionary] = [
+		{"slot": 0, "uid": 8, "health": 29}, {"slot": 1, "uid": 9, "health": 30}
+	]
+	var fell := {"type": "death", "side": 1, "slot": 0, "uid": 8}
+	var other := {"type": "death", "side": 1, "slot": 1, "uid": 9}
+	var first := {"type": "reserve", "side": 1, "slot": 0, "uid": 15, "from_hand": true}
+	var second := {"type": "reserve", "side": 1, "slot": 0, "uid": 16, "from_hand": true}
+	var left := {"type": "death", "side": 1, "slot": 0, "uid": 15}
+	var events := [fell, other, first, left, second]
+	var fact := Glimpse._guard(events, 1, guards)
+	assert(fact.card == guards[0] and fact.line == "2 Guards up front.")
+	assert(fact.detail == "2 reserves took its place.")
+	assert(Glimpse._guard([first, fell, second], 1, guards).card == guards[1])
+	assert(Glimpse._guard([fell, first, first], 1, guards).card == guards[1])
+	second.slot = 1
+	assert(Glimpse._guard(events, 1, guards).card == guards[1])
+	second.slot = 0
+	second.side = 0
+	assert(Glimpse._guard(events, 1, guards).card == guards[1])
+	second.side = 1
+	second.from_hand = false
+	assert(Glimpse._guard(events, 1, guards).card == guards[1])
 
 
 func _snap(label: String) -> void:
