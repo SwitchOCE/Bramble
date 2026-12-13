@@ -4,8 +4,6 @@ extends Control
 
 const MINT := Color("b4f3d9")
 const LEAD := Color("0c1619")
-const SLATE := Color("273844")
-const SILVER := Color("9bb2b1")
 
 var _screen: RecruitScreen
 var _roundel := L1Layout.rect("shop.tier")
@@ -15,6 +13,7 @@ var _hint: GlassText
 var _price: GlassText
 var _pane: GlassBox
 var _pending := 0
+var _offer_ready := false
 
 
 func _init(screen: RecruitScreen) -> void:
@@ -23,10 +22,10 @@ func _init(screen: RecruitScreen) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(50, 36)
 	position = _roundel.position + Vector2(_roundel.size.x - 13, -2)
-	_amount = GlassUi.title(self, "?", 25, 3, 24)
+	_amount = GlassUi.title(self, "", 25, 3, 24, MINT)
 	_amount.stroke_width = 2
 	_amount.stroke_colour = LEAD
-	_hint = GlassUi.title(self, "", 0, 0, 23, Color("f4e9ca"))
+	_hint = GlassUi.title(self, "", 0, 0, 23, MINT)
 	_price = GlassUi.title(self, "", 0, 0, 25, MINT)
 	for label: GlassText in [_hint, _price]:
 		label.stroke_width = 4
@@ -48,45 +47,37 @@ func _refresh() -> void:
 		return
 	_update_offer(savings)
 	_pending = savings["pending"]
-	_amount.words = "−%d" % _pending if _pending else "?"
-	_amount.colour = MINT if _pending else Color("f4e9ca")
+	_amount.visible = _pending > 0
+	_amount.words = "−%d" % _pending if _pending else ""
 	_amount.refresh()
 	_amount.position.x = roundf((size.x - _amount.size.x) / 2.0)
 	queue_redraw()
 
 
-## The line sits between shop prices and the front row. Put the purchase price
-## in the empty arch so changing the last recruit visibly moves the offer.
+## A second upgrade is legal if paid for. Use the actual actions rather than
+## checking whether we've levelled. A possible sale belongs in the hover.
 func _update_offer(savings: Dictionary) -> void:
 	_hint.hide()
 	_price.hide()
-	if not savings.has("offer_slot"):
+	var slot: int = savings.get("offer_slot", -1)
+	var actions: Array = _screen.state["legal_actions"]
+	_offer_ready = slot >= 0 and actions.has({"type": "upgrade"})
+	if not _offer_ready:
 		return
 	var level: int = _screen.state["tier"]
-	var slot: int = savings["offer_slot"]
-	if slot < 0:
-		_hint.words = (
-			"Field a new purchase with a tribe. Level for a tier %d offer from another tribe."
-			% (level + 1)
-		)
-		_hint.colour = Color("f4e9ca")
-	else:
-		_hint.words = (
-			"Level this turn for a tier %d unit from another tribe in the marked slot."
-			% (level + 1)
-		)
-		_hint.colour = MINT
-		_price.words = "%d gold" % savings["offer_price"]
-		_price.refresh()
-		var center := _screen.shop_xy(slot) + _screen.card_box() * 0.5
-		_price.position = (center - position - _price.size * 0.5).round()
-		_price.show()
+	_hint.words = (
+		"Level for %d gold. The marked slot gets a tier %d unit from another tribe."
+		% [_screen.state["upgrade_cost"], level + 1]
+	)
+	_price.words = "%d gold" % savings["offer_price"]
+	_price.refresh()
+	var center := _screen.shop_xy(slot) + _screen.card_box() * 0.5
+	_price.position = (center - position - _price.size * 0.5).round()
 	_hint.refresh()
 	var y := (_screen.geom("shopBot") + _screen.slot_xy(0).y) * 0.5
 	_hint.position = (
 		(Vector2(L1Layout.stage_size().x * 0.5, y) - position - _hint.size * 0.5).round()
 	)
-	_hint.show()
 
 
 func _process(_delta: float) -> void:
@@ -96,8 +87,7 @@ func _process(_delta: float) -> void:
 		_refresh()
 	if not visible:
 		return
-	var savings: Dictionary = _screen.state["shift_savings"]
-	if savings.has("offer_slot"):
+	if _offer_ready:
 		var clear := (
 			not _screen.is_discovering()
 			and _screen._compost == null
@@ -107,12 +97,12 @@ func _process(_delta: float) -> void:
 			and _screen._hover_allowed()
 		)
 		_hint.visible = clear
-		_price.visible = clear and savings.has("offer_price")
+		_price.visible = clear
 	var here := _screen._pointer
 	var hover := (
 		(
 			_roundel.grow_side(SIDE_RIGHT, 12).grow_side(SIDE_BOTTOM, 12).has_point(here)
-			or get_rect().has_point(here)
+			or (_amount.visible and get_rect().has_point(here))
 		)
 		and _screen._hover_allowed()
 		and not _screen.is_discovering()
@@ -126,36 +116,61 @@ func _process(_delta: float) -> void:
 			_explain()
 	if _pane != null:
 		_pane.visible = hover
+		if hover:
+			_hint.hide()
+			_price.hide()
 
 
 func _explain() -> void:
 	var savings: Dictionary = _screen.state["shift_savings"]
-	var head := "Save on your next level"
+	var tier := CoreUtil.to_int(_screen.state["tier"]) + 1
+	var cost: int = _screen.state["upgrade_cost"]
+	var shortfall := cost - CoreUtil.to_int(_screen.state["gold"])
+	var price := "Tier %d · %d gold" % [tier, cost]
+	if shortfall > 0:
+		price += " · %d short" % shortfall
+	var lines: Array[String] = [price]
+	if savings.has("offer_price"):
+		var slot := CoreUtil.to_int(savings["offer_slot"]) + 1
+		var extra: int = savings["offer_price"]
+		lines.append("Keep the recruit from shop slot %d on board." % slot)
+		lines.append("Level before refreshing for a unit from another tribe.")
+		lines.append("Buy it for %d more gold (%d in all)." % [extra, cost + extra])
+	elif savings.has("offer_slot"):
+		lines.append("Buy and field a unit with a tribe. If you level")
+		lines.append("before refreshing this turn, its shop slot offers")
+		lines.append("a tier %d unit from another tribe at the usual price." % tier)
+	var saved: int = savings["saved"]
+	var cap: int = savings["cap"]
+	var head := "Level savings · %d of %d gold" % [saved, cap]
 	if savings["levelled"]:
 		head = "You levelled this turn. Save again next turn."
-	elif savings["saved"] == savings["cap"]:
-		head = "You’ve saved the full %d gold." % savings["cap"]
+	elif saved == cap:
+		head = "You’ve saved the full %d gold." % cap
 	elif _pending:
-		head = "End now to save %d more gold next turn." % _pending
+		head = "End now to save %d of %d gold in all." % [saved + _pending, cap]
+	lines.append(head)
+	if not savings["levelled"] and saved < cap:
+		lines.append("Field a new purchase or keep it ready in Reserve.")
+		lines.append("Tier 1 saves 1 gold. Higher tiers save %d. Best only." % savings["step"])
 	_pane = GlassBox.new()
 	_pane.name = "SavingsTip"
 	_pane.z_index = 20
 	_pane.use_css("stage", "#tip .txt")
 	add_child(_pane)
-	var title := GlassUi.text_at(_pane, head, Vector2(20, 13), 26, MINT)
-	var y := title.position.y + title.size.y + 6
-	var width := title.size.x
-	for words: String in [
-		"End your turn with a unit you bought this turn",
-		"on the board or ready in Reserve.",
-		"Tier 1 saves 1 gold. Higher tiers save %d." % savings["step"],
-		"Only the best counts each turn, up to %d in all." % savings["cap"],
-		"Levelling resets your savings."
-	]:
-		var line := GlassUi.text_at(_pane, words, Vector2(20, y), 24)
-		line.family = "body"
-		line.weight = 400
-		line.stroke_width = 0
+	var y := 13.0
+	var width := 0.0
+	for words: String in lines:
+		if words == head:
+			y += 9
+		var title := words == price or words == head
+		var line := GlassUi.text_at(_pane, words, Vector2(20, y), 26 if title else 24)
+		if title:
+			line.colour = MINT
+		else:
+			line.family = "body"
+			line.weight = 400
+			line.stroke_width = 0
 		line.refresh()
 		width = maxf(width, line.size.x)
 		y += line.size.y + 3
@@ -165,6 +180,8 @@ func _explain() -> void:
 
 
 func _draw() -> void:
+	if not _pending:
+		return
 	var box := PackedVector2Array(
 		[
 			Vector2(9, 0),
@@ -175,8 +192,8 @@ func _draw() -> void:
 			Vector2(0, 18)
 		]
 	)
-	var top := Color("2a7569") if _pending else SLATE
+	var top := Color("2a7569")
 	draw_polygon(box, PackedColorArray([top, top, top, LEAD, LEAD, top]))
 	box.append(box[0])
 	draw_polyline(box, LEAD, 7, true)
-	draw_polyline(box, MINT if _pending else SILVER, 2, true)
+	draw_polyline(box, MINT, 2, true)

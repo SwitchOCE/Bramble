@@ -17,6 +17,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	Sound.table = {}
+	assert(_partner_hints())
 	add_child(_app)
 	var menu := _app.screen as Menu
 	await _click("Cards")
@@ -87,8 +88,70 @@ func _run() -> void:
 	await _start("Play Husk Sentry")
 	assert(_app._active_field == guided and _app.content.library.has(Spell.ID))
 	assert(ViewAdapter.recruit_state((_app.screen as Game).flow) == original)
-	print("PASS: home, cards, practice, both guides, full game, retry and isolation.")
+	print("PASS: level offers, home, cards, practice, both guides, full game, retry and isolation.")
 	get_tree().quit()
+
+
+## Controlled shop, then ordinary purchases and sales. A sale can fund the
+## level without funding the extra unit, which can still be frozen.
+func _partner_hints() -> bool:
+	var flow := App.Practice.new()
+	flow.content = App.Trial.content_for(App.Trial.SHIFT)
+	flow.game_seed = 104
+	flow.session = flow.content.new_session(104)
+	App.Trial.install(flow.session, App.Trial.SHIFT)
+	flow.start_round()
+	flow.finish_round()
+	var me := flow.human()
+	me.tier = 4
+	var game := Game.new()
+	add_child(game)
+	game.start(flow)
+	var level := game.recruit._stage.get_node("LevelSaving") as Level
+	me.gold = 20
+	me.shop_units[0] = &"hedgerow-scout"
+	me.shop_units[1] = &"hedge-knight"
+	me.place(flow.session.new_unit(flow.content.library.get_card(&"bumblebee"), false), 3)
+	game._show_recruit("")
+	assert(_savings(game, 0) and not level._amount.visible and not level._hint.visible)
+	assert("another tribe" in _level_words(level))
+	# Isolate the capped presentation, then restore the actual shop for the sale.
+	var capped := game.recruit.state.duplicate(true)
+	capped["shift_savings"]["saved"] = capped["shift_savings"]["cap"]
+	game.recruit.show_state(capped)
+	assert(_savings(game, 0) and "full 4 gold" in _level_words(level))
+	assert("ready in Reserve" not in _level_words(level))
+	game._show_recruit("")
+	game.request({"type": "buy", "index": 0, "slot": 0})
+	assert(_savings(game, 1) and level._amount.visible)
+	assert(not level._hint.visible and not level._price.visible)
+	var words := _level_words(level)
+	assert("19 gold · 1 short" in words and "shop slot 1" in words and "25 in all" in words)
+	assert("1 of 4 gold" in words and "ready in Reserve" in words)
+	game.request({"type": "sell", "slot": 3})
+	assert(_savings(game, 1) and level._hint.visible and level._price.visible)
+	assert("19 gold" in level._hint.words and level._price.words == "6 gold")
+	game.request({"type": "upgrade"})
+	assert(me.gold == 0 and me.tier == 5 and _savings(game, 0))
+	assert("26 gold · 26 short" in _level_words(level) and "Save again" in _level_words(level))
+	assert("ready in Reserve" not in _level_words(level))
+	assert(not level._amount.visible and not level._hint.visible and not level._price.visible)
+	# A fresh purchase can still earn an offer on a second upgrade this turn.
+	me.gold = 28
+	game.request({"type": "buy", "index": 1, "slot": 1})
+	assert(_savings(game, 0) and level._hint.visible and level._price.words == "7 gold")
+	game.request({"type": "upgrade"})
+	level._process(0.0)
+	assert(me.tier == 6 and not level.visible and level._pane == null)
+	game.free()
+	return true
+
+
+func _level_words(level: Level) -> String:
+	var lines := PackedStringArray()
+	for line: GlassText in level._pane.get_children():
+		lines.append(line.words)
+	return " ".join(lines)
 
 
 func _escape() -> void:
