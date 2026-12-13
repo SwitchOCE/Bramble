@@ -8,27 +8,21 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/second-shift`
-- Playable: `73efc8a5`
-- Handoff: The owner asked to “touch base when we've made a significant improvement” across the roadmap. Active interactive work on Second Shift. Astra is leading and integrating. The first group owns the shop economy, a Reserve spell, card redesigns, wording and interface, and playable entry. Animation and independent verification follow as interfaces settle. No scheduled run.
-- Next: Bring one reviewable game and an ordinary full run together. Keep the previous [guided build](orchestration/resume.md) as the comparison. Show what changed, what we can demonstrate and what remains a matter of taste.
-- Proof: [Focused checks](../tools/shop_trial/README.md) covered both turn 5 sequences, moves in either order, replay and all six earlier shops. Optiplex input checks at 1280×720 covered hovering, dragging, folding the guide, Discover and clearing the guide after the opening. The owner has played the original scenario. The new guide has had automated and visual review.
-- Pending: Changes are provisional and local. Check fresh matching opponents, retry, isolation, a competing move and a whole game. No owner decision blocks the experiment.
+- Playable: `87c84ded`
+- Handoff: The owner asked for a single review across the roadmap. [Second Shift](../tools/shop_trial/README.md) brings the shop, four card changes, a spell, two opponents, wording, glass and fight cues together. Local practice only. No scheduled jobs.
+- Next: Open [Play.cmd](../tools/shop_trial/Play.cmd). Try **Play Husk Sentry**, then **Esc → Try Horde-runner instead**. For a fresh start choose **Full game**. [Earlier shops](orchestration/resume.md) and the previous snapshot are still available.
+- Proof: Windows completed both starts and a full game. Replaying a turn restored its shop. Optiplex scripted input at 1280×720 covered the spell, next-turn prices, the book, older shops and the new fight cues. [Choices and counterexamples](design/judgment.md) and [economy evidence](design/shop-experiment.md) give the limits of those results.
+- Pending: No human verdict yet on this build. Pair hoarding and the payoff for levelling are unresolved. No changes to the regular game, public branches or player history.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
-## Next · Make a move worth noticing
+## Next · Would I have spotted that myself?
 
-1. **Make an unfamiliar purchase tempting.** Try the [Reserve opportunity](design/judgment.md) that follows the first fight. Check whether an ordinary player can spot it before buying. A Guard post can serve two units in succession. The risk is another casualty calling the reservist too early.
-2. **Test the choice in an ordinary game.** Check that deploying can be better and that other purchases compete. If the loan plays itself, change its cost or try a different link, such as recovering a sold unit from Compost. Keep the drag and fight telling the same story. The four reminder panels on a busy Guard post still compete for attention.
-3. **Revisit the economy.** Once there are more things worth doing, look again at the price of improving now versus investing for later. Test pair hoarding. If runs still converge, try a less common midgame effect that changes which pieces you want. A choice of three or a new use for slot Renown are possibilities. Drop a system that simply assigns a tribe.
+1. **Find the first unscripted pivot.** Which unit did you nearly pass before something else in the shop made you want it? Try the other move in **Review fights → Retry turn**. If a combination only makes sense with a guide, improve what the shop and board reveal before adding another system.
+2. **Give a late purchase a job.** The post is a promising place for a second occupant. Find an equally concrete reason for a Badger or Briar board to change who it wants. Compare against a strong ordinary buy and a level. Keep the twist scarce enough to surprise.
+3. **Follow the money.** Look at the first turn a real player gives up a purchase for a discount, a third copy or a level. Does the next shop repay the risk? Hoarding got stronger with both guaranteed offers we tried. Keep those out. Revisit the price if saving for the future becomes automatic.
 
-Compare changes separately when possible. Carry promising ideas forward provisionally, then challenge them in an ordinary full game. Change the order if evidence points elsewhere. Preserve a way back.
-
-## Playable comparison
-
-Open [Play.cmd](../tools/shop_trial/Play.cmd) and choose **Play turn 5**. The guide on the left follows the move. Press Esc to replay or try another opponent. H switches the board hints and transfer animation. G switches shop glass. **Review fights** lets you inspect both boards and retry a turn. For the earlier economy decision, try **Fixed rewards → Turn 4**.
-
-The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixed rewards are provisional. Two visitors helped the player hunting triples more than the player developing a board. Set them aside. All three versions remain in the trial. The regular game is unchanged.
+Watch for the player noticing a missed opportunity and wanting another try. If a different move draws that reaction, follow it. No individual card or rule here is permanent.
 
 ## Parked
 

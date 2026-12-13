@@ -8,9 +8,19 @@ Play that position with plain units first. Then try two pairs later, with anothe
 
 In the current pool, 65.6% of fresh tier-one shops contain a duplicate. At tier six, 61.3% of fresh shops have no tier-six unit. Those are different problems. The first makes it easy to start a plan. The second makes it hard to finish one. The figures assume five independent draws with the full pool. The first uses 11 equally likely units. The second uses 112 of 1,202 total weight for tier six.
 
+## 13 December · Pay for progress
+
+[Second Shift](../../tools/shop_trial/README.md) rewards fielding a purchase. Waiting alone earns nothing. Buying a third copy still fixes the reward when the triple forms. These are provisional rules. See [why a tier 1 buy earns less](judgment.md).
+
+On seeds 101–108 the board-first line scored 95%, 64% and 37% against levels-first on turns 4, 8 and 11. That's an interesting reversal. Does the early lead buy enough time to change plans? Across the two late checks it scored 66% against pairs-first, up from 50% with fixed rewards. Hoarding still beat taking thirds on five starts. Four of those eight hoarding runs had already taken lethal by turn 11. These comparisons include the changed cards. The simple policies ignore Second Shift, so they say little about the price of the spell.
+
+Whole games give reason for caution. Against seven opponents regenerated per version with field seed 700, the average finishing position was 3.5 for pairs-first and 4.4 for board-first. Board-first had averaged 3.25 with fixed rewards. The new **Full game** uses a separate field, seed 900. Two buyers there actually cast the spell. Keep that field separate from these comparisons.
+
+**Leave out both guaranteed offers.** In 15 eligible runs across the three main policies, the first fresh shop opening at tier 6 showed a tier 6 unit only three times. We tried filling one fresh slot at the new tier if the shop missed, first for tiers 5 and 6, then only for tier 6. Both versions pushed hoarding to six wins in eight starts against ordinary pairs. That meets our rejection threshold. Try giving the player a reason to change an existing board at high tiers before increasing access again.
+
 ## What happened on 12 December
 
-[Play on Windows](../../tools/shop_trial/Play.cmd) and choose **Fixed rewards → Turn 4**. You can level and buy the cheaper third copy. The other costs one more gold than you have left. Would you sell the spare, take both before levelling, or freeze? Use Esc to try again. [Reproduction steps](../../tools/shop_trial/README.md) cover the game and the screen below.
+[Play on Windows](../../tools/shop_trial/Play.cmd) and choose **Earlier shops → Fixed rewards → Turn 4**. You can level and buy the cheaper third copy. The other costs one more gold than you have left. Would you sell the spare, take both before levelling, or freeze? Use Esc to try again. [Reproduction steps](../../tools/shop_trial/README.md) cover the game and the screen below.
 
 **Take fixed rewards into a human playtest.** In the turn-two position, holding a formed triple through a level now gives a tier-two reward. Freezing and combining after the level still gives tier three. Against the three opponents, freezing left 40, 37 and 34 health after the next two fights. Buying and casting immediately left 40 against all three. The frozen line built the stronger board against immediate casting in each comparison. How much health would you trade for that?
 
