@@ -25,8 +25,76 @@ var _detail: GlassText
 var _gem: Vector2
 var _fade: Tween
 var _order: Order
+var _front_order: FrontOrder
 var _discs: Array[PreviewDisc] = []
 var _carried: Array[PreviewDisc] = []
+
+
+## Keep the slot numbers from Attack order. Light every front ally with
+## Sortie after this drop. Leave empty or ineligible places dark.
+class FrontOrder:
+	extends Control
+	const WIDTH := 280.0
+	const BOX := Vector2(39, 70)
+
+	var _numbers: Array[GlassText] = []
+	var _slots: Array[Vector2] = []
+	var _cut: PackedVector2Array
+	var _rim: PackedVector2Array
+	var _row: Array[int] = []
+
+	func _init(gem: Vector2) -> void:
+		name = "FrontOrder"
+		mouse_filter = MOUSE_FILTER_IGNORE
+		position = (gem - Vector2(WIDTH / 2, 151)).round()
+		size = Vector2(WIDTH, 128)
+		var heading := GlassUi.title(self, "Front row attack order", WIDTH / 2, 0, 25, Order.IVORY)
+		heading.stroke_width = 5
+		heading.stroke_colour = Order.LEAD
+		_cut = Transform2D(0.0, -BOX * 0.5) * L1CardFace.unit_outline(BOX)
+		_rim = _cut.duplicate()
+		_rim.append(_cut[0])
+		var count := GlassScreen.FRONT_SLOTS
+		for i: int in count:
+			var at := Vector2(WIDTH * 0.5 + 56 * (i - (count - 1) * 0.5), 81)
+			_slots.append(at)
+			var number := GlassUi.title(self, str(i + 1), at.x, 0, 29, LIGHT)
+			number.lining = true
+			number.stroke_width = 0
+			number.shadow = {}
+			number.refresh()
+			number.position = (at - number.size * 0.5).round()
+			_numbers.append(number)
+		hide()
+
+	func preview(row: Array[int]) -> void:
+		_row = row
+		for i: int in _numbers.size():
+			var label := _numbers[i]
+			var lit := _row[i] == Links.Front.FLYING
+			label.visible = _row[i] != Links.Front.IDLE
+			label.colour = LEAD if lit else Order.IVORY
+			label.modulate.a = 1.0 if lit else 0.72
+			label.queue_redraw()
+		show()
+		queue_redraw()
+
+	func _draw() -> void:
+		for i: int in _slots.size():
+			draw_set_transform(_slots[i], 0)
+			var lit := _row[i] == Links.Front.FLYING
+			var fill := GLASS if lit else Order.GLASS
+			if _row[i] == Links.Front.IDLE:
+				fill = Order.LEAD
+			draw_colored_polygon(_cut, fill)
+			for n: int in 6:
+				var a := _rim[n]
+				var b := _rim[n + 1]
+				var facet := PackedVector2Array([a, b, (a + b) * 0.31])
+				var colour := fill.lightened(0.18) if n in [0, 4, 5] else fill.darkened(0.32)
+				draw_colored_polygon(facet, colour)
+			draw_polyline(_rim, Order.LEAD, 6, true)
+			draw_polyline(_rim, LIGHT if lit else Color("897668"), 3.0 if lit else 1.5, true)
 
 
 ## Reuse the card's own glass, fitted type and golden rim. This overlay
@@ -106,6 +174,8 @@ func _clear() -> void:
 
 
 func _clear_discs() -> void:
+	if _front_order != null:
+		_front_order.hide()
 	for disc: PreviewDisc in _discs + _carried:
 		if is_instance_valid(disc):
 			disc.get_parent().remove_child(disc)
@@ -247,6 +317,12 @@ func _show_carried(source: GlassCard, totals: Dictionary) -> void:
 
 
 func _show_cue() -> void:
+	if _cue.has("flight"):
+		if _front_order == null:
+			_front_order = FrontOrder.new(_gem)
+			add_child(_front_order)
+		var row: Array[int] = _cue.flight
+		_front_order.preview(row)
 	for change: Dictionary in _cue.get("discs", []):
 		var slot: int = change.slot
 		var source := _screen.node_for("board", slot) as GlassCard

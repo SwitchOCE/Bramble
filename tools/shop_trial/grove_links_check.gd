@@ -610,6 +610,7 @@ func _sortie() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(4)
 	assert(_shows([0, 1], "Can gain Sortie") and _totals().is_empty())
+	assert(links._front_order == null)
 	assert(links._detail.words == "Buy, then swap from hand.")
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
@@ -619,14 +620,19 @@ func _sortie() -> bool:
 	_drag_hand(0)
 	_move(6)
 	assert(_shows([2, 3], "Gain Sortie · +3 Attack"))
+	assert(_front([2, 3]))
 	assert(_totals() == {"2:attack": 9, "2:health": 12, "3:attack": 9, "3:health": 9})
+	_move(3)
+	assert(_shows([]) and not links._front_order.visible)
 	_move(4)
 	assert(_shows([0, 1], "Gain Sortie · +3 Attack"))
+	assert(_front([0, 1]))
 	assert(_totals() == {"0:attack": 9, "1:attack": 7})
 	_toggle()
-	assert(_shows([]))
+	assert(_shows([]) and not links._front_order.is_visible_in_tree())
 	_toggle()
 	assert(_shows([0, 1], "Gain Sortie · +3 Attack"))
+	assert(_front([0, 1]))
 	assert(ViewAdapter.recruit_state(_game.flow) == before and _game.flow.session._next_uid == uid)
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
@@ -636,6 +642,7 @@ func _sortie() -> bool:
 	assert(_shows([]) and links._order.visible)
 	_move(4)
 	assert(_shows([2], "Sortie moves") and links._cue.lost == [0])
+	assert(_front([1, 2]))  # The Knight keeps Sortie.
 	assert(_totals() == {"0:attack": 6, "2:attack": 9} and not links._order.visible)
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
@@ -644,9 +651,22 @@ func _sortie() -> bool:
 	_drag_board(2)
 	_move(0)
 	assert(_shows([2], "Sortie moves") and links._cue.lost == [0])
+	assert(_front([1, 2]))
 	assert(_carried(false).x == 6)
 	_screen._input.focus_lost()
 	_screen.settle()
+	return true
+
+
+func _front(flying: Array, idle: Array = []) -> bool:
+	var panes := _game._links._front_order
+	assert(panes.is_visible_in_tree() and panes.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	assert(panes.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
+	assert(panes.get_rect().end.x < L1Layout.middle().end.x)
+	for i: int in GlassScreen.FRONT_SLOTS:
+		var number := panes._numbers[i]
+		assert(number.visible == (i not in idle) and number.words == str(i + 1))
+		assert((panes._row[i] == Links.Front.FLYING) == (i in flying))
 	return true
 
 
@@ -688,7 +708,17 @@ func _leaders() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(1)
 	assert(_shows([1], "Gain Sortie · +3 Attack"))
+	assert(_front([0, 1], [3]))  # Include printed Sortie, leave an empty slot dark.
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
 	assert(_me.board[1].attack() == 9 and _me.board[1].has_mechanic(Links.SORTIE))
+	_me.place(_unit(&"needle-pikeman"), 3)
+	_refresh()
+	_drag_hand(0)
+	_move(6)
+	assert(_shows([2, 3], "Gain Sortie · +6 Attack"))
+	# The Pikeman can't attack. Every eligible ally has Sortie, so omit the comparison.
+	assert(not _game._links._front_order.is_visible_in_tree())
+	_screen._input.focus_lost()
+	_screen.settle()
 	return true

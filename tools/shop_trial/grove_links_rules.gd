@@ -2,6 +2,8 @@ extends RefCounted
 ## A shop hover asks who could work together. A drag narrows that to one slot.
 ## No fight roll, purchase, heap creation or allocation of a session unit ID.
 
+enum Front { IDLE, ACTIVE, FLYING }
+
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
 const HEDGE := &"thorn_grove_hedge"
 const COLOURS := &"pigeon_shift_colours"
@@ -169,7 +171,32 @@ static func _sortie_shift(
 		if gained.is_empty() or lost.is_empty():
 			var slots: Array[int] = cue.slots
 			cue.title += _attack_change(slots, player, after, moving)
+	if drop >= 0 and not gained.is_empty():
+		var row := _front_order(geometry, after)
+		if Front.ACTIVE in row:
+			for slot: int in geometry.front:
+				if slot in gained and row[slot] == Front.FLYING:
+					cue["flight"] = row
+					break
 	return cue
+
+
+## Front slots in board order, not a roll of the fight. Skip an empty slot or
+## an ally that can't attack. Count old Sortie as well as the new grants.
+static func _front_order(geometry: BoardGeometry, after: PlayerState) -> Array[int]:
+	var row: Array[int] = []
+	for slot: int in geometry.front:
+		var unit := after.board[slot]
+		if unit == null or unit.attack() <= 0:
+			row.append(Front.IDLE)
+			continue
+		var fighter := CombatUnit.from_unit(unit, -1, 0)
+		fighter.aura_mechanics = unit.aura_mechanics
+		if fighter.query(Mechanic.Q_CANT_ATTACK, 0) != 0:
+			row.append(Front.IDLE)
+		else:
+			row.append(Front.FLYING if unit.has_mechanic(SORTIE) else Front.ACTIVE)
+	return row
 
 
 ## A carried card can cover the old numbers. Name the net change only
