@@ -17,6 +17,8 @@ When a familiar rival returns, click **Review turn** beside their portrait to se
 - **Last Standard** marks the first ally to fall each fight. A different unit taking that slot borrows the fallen ally’s own Attack until it falls. A 5-Attack reservist could end up with 8 or 2. Point at the flag to compare possible donors. A summoned unit can take the flag too.
 - **Family Crest** leaves Renown where a Mouse inherits Attack. Can you move the Mouse away and use the improved slot twice next fight?
 
+Drag Sett Shield-bearer or Armsbearer along the back row. The green marks follow the units in front that will borrow Health or Attack. The number shows what this Squire lends. An ally can lose another bonus in the same swap. If the back row is full, buy into hand first and swap from there.
+
 For a Badger, compare the Fury and Grudge columns on hover. The row for one short shows what you get if the other side starts with one more counted unit. A Squire in the back row can fill a space and leave your count unchanged.
 
 Point to Wheat Raider when you have a unit with Root. Its Seed can pay for an ally’s return. The Old Hedge gives Root to the units in front of it. At shop tier 4 or 5, field a new purchase with a tribe and level the same turn. When you can afford to level, the shop shows the level cost and marks the space with a separate price. Levelling puts a unit from a different tribe there at the new tier. You can freeze it if you’re short.

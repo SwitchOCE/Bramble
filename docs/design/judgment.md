@@ -1,9 +1,5 @@
 # What should a player remember?
 
-**A card you sell can change the fight.** In the private Green Recruit sketch, its Hopper claims the last card added to Compost this shop. Bury a 3/10 Scout and the 8/12 Hopper survives Weasel's welcome. Bury a 10/5 Master and the 15/7 Hopper dies on arrival. Against a golden Old Campaigner the Master wins instead. Choosing a meal for a particular fight is the promising part.
-
-Keep this out of ordinary practice for now. A Master sold for a net cost of 2 can also give Gorger the same stats permanently. In 24 games, scripted buyers unaware of the new ability fed a Hopper just once in 2,213 player turns. Test whether a player can tell who eats first when a Root unit competes for the meal. Drop it if the same sale is routine regardless of opponent. See the [private sketch](../orchestration/resume.md).
-
 The owner described the appeal on 12 December as “I made this mistake” and “let me try again”. A player who loses and can name another move has a reason to play again. A player who wins by discovering an unlikely combination might have an even better one. Watch the decisions leading up to the fight.
 
 ## Keep the reason when the answer changes
@@ -27,6 +23,10 @@ Three useful questions from other games on 13 December. [Hollow Palm](https://ww
 A donor returning by Root or Molt leaves the flag waiting. A different unit can claim it once. We tried always flagging the front left starter to let the player choose the donor directly. On the early test field that made only 50 loans across 88 selected placements, down from 88. Often another ally died first and took the only reservist. Keep the first death as the trigger for now. Revisit if players cannot see why one unit fell first.
 
 A regular combat buff leaked into permanent Hand-me-downs. In a constructed fight with Old Mother Needle and Widow Thimble, a Scout passed 10 twice instead of its own 3 twice. The [loan](../../tools/shop_trial/grove_standard.gd) now changes the strike without changing what a Mouse passes on. Renown and auras still apply. If the player can't predict the gift, simplify or drop it. Local research in `.copies/grove-poe/shortlist.md` and `.copies/grove-echo/` contains the sources and disposable drivers. The regular game is unchanged.
+
+**A card you sell can change the fight.** In the private Green Recruit sketch, its Hopper claims the last card added to Compost this shop. Bury a 3/10 Scout and the 8/12 Hopper survives Weasel's welcome. Bury a 10/5 Master and the 15/7 Hopper dies on arrival. Against a golden Old Campaigner the Master wins instead. Choosing a meal for a particular fight is the promising part.
+
+Keep this out of ordinary practice for now. A Master sold for a net cost of 2 can also give Gorger the same stats permanently. In 24 games, scripted buyers unaware of the new ability fed a Hopper just once in 2,213 player turns. Test whether a player can tell who eats first when a Root unit competes for the meal. Drop it if the same sale is routine regardless of opponent. See the [private sketch](../orchestration/resume.md).
 
 **Let movement teach.** “We take math and we turn it into an interactive experience.” The Guard post belongs to the slot. Can a player tell when its occupant leaves? A Mouse passes its own Attack. Can a player see the intended recipient during a drag and recognise the transfer when it happens? Let the action and response carry the explanation. Leave quiet space between them. If everything shines, the decisive moment disappears. Keep the lead and stained glass.
 
