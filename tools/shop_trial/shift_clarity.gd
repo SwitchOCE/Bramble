@@ -5,6 +5,7 @@ extends Node
 const Spell := preload("res://tools/shop_trial/shift_spells.gd")
 const Glass := preload("res://tools/shop_trial/shift_clarity_glass.gd")
 const Grudge := preload("res://tools/shop_trial/grove_grudge.gd")
+const DiscoverFocus := preload("res://tools/shop_trial/grove_discover_focus.gd")
 const PILE_ON := "When a neighbour attacks, strike its target first."
 const COPY := {
 	"mouse_hand_me_down": "On death, pass this unit’s own Attack to your nearest Mouse this fight.",
@@ -33,6 +34,7 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 		table["mouse_pile_on"]["reminder_general"] = PILE_ON
 	var player := flow.human()
 	Grudge.prepare(state, player, flow.session.geometry)
+	_triple_rewards(state, flow)
 	var limit := flow.session.rules.reserve_limit(player)
 	var reserve := (
 		"From hand, fill a slot left open by a friendly death. "
@@ -67,6 +69,37 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 				var copy := CombatUnit.from_unit(unit, -1, 0)
 				entry["shift_first"] = copy.query(Mechanic.Q_RESERVE, 0) != 0
 				entry["shift_loan"] = not copy.has_mechanic(Spell.RESERVE)
+
+
+## The spell is stamped on formation. Give an ordinary third copy the
+## timing note in its own hover, leaving prices and Alt's printed card alone.
+static func _triple_rewards(state: Dictionary, flow: GameFlow) -> void:
+	var marks: Array = RecruitDuplicates.marks(state).shop
+	for i: int in marks.size():
+		if marks[i] != RecruitDuplicates.Mark.TRIPLE:
+			continue
+		if not RecruitActions.allows(state, {"type": "buy", "spell": false, "index": i}):
+			continue
+		var offer: Dictionary = state.shop_units[i]
+		var player := flow.human()
+		var rules := flow.session.rules
+		var tier := rules.triple_reward_tier(player)
+		var notes := ["Triple now for a tier %d reward." % tier]
+		if RecruitActions.allows(state, {"type": "upgrade"}):
+			# A level leaves the occupied offer and the buyer's board in place.
+			# Query the same rules at the next tier without touching the player.
+			var after := PlayerState.new()
+			after.id = player.id
+			after.board = player.board
+			after.tier = player.tier + 1
+			after.gold = player.gold - CoreUtil.to_int(state.upgrade_cost)
+			var next := rules.triple_reward_tier(after)
+			var def := flow.session.library.get_card(StringName(str(offer.id)))
+			if next != tier and after.gold >= rules.unit_price(after, def):
+				notes.append("Tier %d if you level first." % next)
+		var lines: Array = offer.reminders
+		lines.append_array(notes)
+		offer.shift_reward = notes
 
 
 static func refresh(screen: RecruitScreen) -> void:
@@ -148,6 +181,8 @@ func _swap_tab(screen: RecruitScreen) -> void:
 func _present(tips: GlassTips, target: Dictionary) -> void:
 	var terms := _terms(tips)
 	var card: Dictionary = target.get("card", {}) if not tips._previewing else {}
+	if _words != null and card.has("shift_reward"):
+		_emphasise_reward(CoreUtil.to_array(card.shift_reward))
 	var board: bool = target["kind"] == "board" and tips._icon_mark == null and not card.is_empty()
 	# A Reserve reminder mentions the post to break a tie. That doesn't give this
 	# card a post (or replace a Husk Sentry's own Guard).
@@ -176,6 +211,9 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 			}
 	if terms.is_empty():
 		return
+	if target.kind == "discover" and DiscoverFocus.HOLLY in target.card.mechanics:
+		# The printed +1 is a rate. Alt, triples and queued gains have no field preview.
+		DiscoverFocus.describe(terms, card, _screen._display_table())
 	if terms.has("hand-me-down") and card.has("shift_own_attack"):
 		terms["hand-me-down"]["reminder"] = (
 			"On death, pass this unit’s own Attack (%d) to your nearest Mouse this fight."
@@ -200,6 +238,21 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 	tips.details.append(box)
 	if not recruit:
 		tips._layout_details(target)
+
+
+## Keep the two short reminders centred on their own lines in the normal
+## pane. All other text, including the price, retains its original style.
+func _emphasise_reward(notes: Array) -> void:
+	for child: Node in _words.get_children():
+		var line := child as GlassText
+		if line == null or line.words not in notes:
+			continue
+		var height := line.size.y
+		line.font_px = KeywordStyle.BODY_PX
+		line.weight = 700
+		line.colour = KeywordStyle.WORD
+		line.refresh()
+		line.position.y -= (line.size.y - height) * 0.5
 
 
 func _post_marked(tips: GlassTips) -> bool:

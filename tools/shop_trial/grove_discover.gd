@@ -3,6 +3,7 @@ extends Node
 ## where they were, with their normal hover and the picker's input lock.
 
 const Frame := preload("res://tools/shop_trial/grove_result_framing.gd")
+const Focus := preload("res://tools/shop_trial/grove_discover_focus.gd")
 const SPACE := 468.0
 const CAPTION := 302.0
 const CENTER_Y := 201.0
@@ -28,7 +29,7 @@ static func _layout(child: Node, screen: RecruitScreen, flow: GameFlow) -> void:
 		return
 	if offers.any(func(t: Dictionary) -> bool: return not t.node is GlassCard):
 		return
-	_sales(offers, screen.state, flow)
+	_prepare(offers, screen.state, flow)
 	var veil := screen._front.get_node("DiscoverVeil") as ColorRect
 	veil.position = L1Layout.middle().position
 	veil.size = Vector2(L1Layout.middle().size.x, screen.geom("shopBot"))
@@ -38,11 +39,12 @@ static func _layout(child: Node, screen: RecruitScreen, flow: GameFlow) -> void:
 	row._screen = screen
 	veil.add_child(row)
 	row._place(offers)
+	veil.add_child(Focus.new(screen, veil.position))
 
 
-## A pick is Created. Quote only a copy that would join the hand as itself.
-## Detached units use the live sell rule without spending a session ID.
-static func _sales(offers: Array[Dictionary], state: Dictionary, flow: GameFlow) -> void:
+## A pick is Created. Only quote a sale or project an aura for a copy
+## joining the hand as itself. Detached units don't spend a session ID.
+static func _prepare(offers: Array[Dictionary], state: Dictionary, flow: GameFlow) -> void:
 	var game := flow.session
 	var player := flow.human()
 	if game.recruit.gain_waits(player):
@@ -63,6 +65,9 @@ static func _sales(offers: Array[Dictionary], state: Dictionary, flow: GameFlow)
 			var def := game.library.get_card(StringName(str(card.id)))
 			var unit := Unit.create(def, -1, false, game.registry, game.config.stat_max)
 			data.sell_value = game.rules.sell_value(player, unit)
+			for effect: BoundMechanic in unit.mechanics:
+				if effect.id == Focus.HOLLY:
+					data.holly = Focus.holly(game, player, def, effect)
 		offers[i].card = data
 
 
