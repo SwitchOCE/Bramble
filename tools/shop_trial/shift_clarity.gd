@@ -10,6 +10,7 @@ const COPY := {
 	"mouse_hand_me_down": "On death, pass this unit’s own Attack to your nearest Mouse this fight.",
 	"pigeon_guard_post": "This slot gives Guard. Enemies must attack Guards first.",
 	"taunt": "Enemies must attack Guards first.",
+	"venomous": "Destroys the first unit it damages each life.",
 	"renown": "Each point gives +1/+1 to the unit starting here and any reservist who steps in.",
 	"locust_molt":
 	(
@@ -22,6 +23,24 @@ const COPY := {
 var _screen: GlassScreen
 var _layout: Control
 var _words: Control
+
+
+## Past boards and replays have their own tables and no live clarity watcher.
+## The compact marks already hold a copy of the reminder when the layout arrives.
+static func fight_reminder(screen: GlassScreen) -> void:
+	var table := screen._display_table()
+	if not table.has(Spell.LOAN) or not table.has("venomous"):
+		return
+	table.venomous.reminder = COPY.venomous
+	for target: Dictionary in screen.targets_of("board"):
+		var card: Dictionary = target.card
+		if "venomous" not in card.get("keywords", []) and "venomous" not in card.get("spent", []):
+			continue
+		var node: Control = target.node
+		for child: Node in node.get_children():
+			var mark := child as KeywordMark
+			if mark != null and mark.term.get("id") == "venomous":
+				mark.term.reminder = COPY.venomous
 
 
 static func prepare(state: Dictionary, flow: GameFlow) -> void:
