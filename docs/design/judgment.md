@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**A card you sell can change the fight.** In the private Green Recruit sketch, its Hopper claims the last card added to Compost this shop. Bury a 3/10 Scout and the 8/12 Hopper survives Weasel's welcome. Bury a 10/5 Master and the 15/7 Hopper dies on arrival. Against a golden Old Campaigner the Master wins instead. Choosing a meal for a particular fight is the promising part.
+
+Keep this out of ordinary practice for now. A Master sold for a net cost of 2 can also give Gorger the same stats permanently. In 24 games, scripted buyers unaware of the new ability fed a Hopper just once in 2,213 player turns. Test whether a player can tell who eats first when a Root unit competes for the meal. Drop it if the same sale is routine regardless of opponent. See the [private sketch](../orchestration/resume.md).
+
 The owner described the appeal on 12 December as “I made this mistake” and “let me try again”. A player who loses and can name another move has a reason to play again. A player who wins by discovering an unlikely combination might have an even better one. Watch the decisions leading up to the fight.
 
 ## Keep the reason when the answer changes

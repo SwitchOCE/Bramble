@@ -1,5 +1,23 @@
 # What did I give up to buy this?
 
+In another 18 full games on seeds 118–135 with their usual fields, 88 rematches used current-turn recordings. The new panel recalled repeated hits in eight. The unit name returned in seven. The Brock Cub from turn 3 was gone by turn 13 on seed 121. See `.copies/grove-hall/holdout.log` and `pulse.py`.
+
+**What would you still buy on turn 13?** Across the first 18 games (seeds 100–117) and those 18 fresh games, compare autoplay's opening board with its board after each shop from turn 13 on. Of 93 new starters, 89 were tier six and four were tier five, counting newly formed goldens. [SimpleBot](../../src/core/bots/simple_bot.gd) values one tier like 100 printed stat points. This is evidence about the buyer. Challenge it with a cheap purchase that makes sense from the previous fight, then see whether the swap actually helps. See `.copies/grove-hall/twofields.py`.
+
+**Would I lead with Sweetbriar?** In a fresh game on seed 104, field 1832, Dame Hoolet’s Gate Warden took the first six attacks on turn 7. Every hit made it bigger. On turn 11 the panel remembers those attacks. After ordinary autoplay shopping, put golden Sweetbriar in front left and Ironhide Berserker in back middle. The plan was to land one heavy blow before seeing the new enemy board.
+
+The Warden was back, up from 13/41 to 31/95. Sweetbriar dealt 64 on the first hit instead of 11. We drew instead of taking 10, then lived through turn 12 and finished third on turn 14. The original line went out third on turn 12. Across 20 combat seeds in both seat orders the original lost all 40. The swap won four and drew five. See `.copies/grove-invest/REMATCH.md`. Use a past-tense reminder because the rival could have sold the unit.
+
+## 13 December · What did the extra 32 actions buy?
+
+On seed 114, field 1912, turn 13, the buyer ended the shop with 26 gold and the same seven starters. Run that shop again and decline Seek and Forage after the first of either. Nine actions instead of 41. Ten fewer Discover picks and ten fewer sales. The extra sales had paid back all 26 additional gold spent on those spells. The two fight inputs were identical. Both dealt 10, scored 38 wins and two draws over 20 seeds in both seat orders, and finished first. The subsequent games differed.
+
+On 112, field 1896, turn 12, repeating Forage found a Tourney Champion, Briar King and Lone Hawthorn. Taking five Forages dealt 13 and finished first. Taking one cost 13 Health and finished third. The longer line won 18 and drew one in the same 40-fight check. The shorter line lost all 40. A remedy needs to preserve the hope of rebuilding in one shop.
+
+**Why it pays to keep looking.** With the normal 104-unit pool at tier six, pick the highest resale value from each of Forage's two sets of three distinct cards. Sell both. In the absence of triples, modifiers or capacity problems, 73% of casts recover at least the 5 gold spent, including 27% that gain a gold. The mean cost is 0.037 gold. That buys six looks. The same card can turn up in both sets. Selling these created units adds no [Compost](../../src/content/thorn/mechanics/compost.gd). The exact calculation in `.copies/grove-hall/spellmath.py` uses [draw weights](../../src/core/units/shop_odds.gd) and [sale prices](../../src/core/rules/rules.gd).
+
+**Separate the bot from the rules.** On eight more seeds (118–125), leave the game unchanged. Have just our buyer decline repeat Discover spells from turn 9. In 47 shops reached by both buyers from that point, actions fell from 1,592 to 813, direct unit purchases rose from 61 to 86. The shorter policy finished better once, worse three times and tied four. Across all late turns the unrestricted buyer made 173 repeat purchases. In 117 cases it immediately cast, chose and sold the picks. Those sequences alone took 588 commands and recovered 414 of 471 gold. See `.copies/grove-forage/RESULTS.md`. The buyer refreshes at most three times and judges units mainly by tier. A player might spend spare gold very differently.
+
 ## 13 December · Can I actually use both offers?
 
 At `3508acbb`, reach turn 5 on field 1808 with the ordinary autoplay buyer, seeds 101–124. Compared with `bdbd8543`, the same 24 shops, gold, tiers and boards led to all six pairings of four Keepsakes. The new offer checks what can be set up with owned units or bought here. Thirteen shops had two owned routes, up from seven.
@@ -13,6 +31,8 @@ Across six regenerated fields (game seeds 1, 2, 3, 101, 106 and 121), 32 of 42 r
 **A reason to prefer Horn.** In [the film shop](../../tools/shop_trial/README.md), keep Fencing Master in Reserve and open two slots behind the Knight. With Captain on the far right post, fresh combat seeds 221–260 in both seat orders gave Horn 58 wins, 8 draws and 14 losses. Standard went 36/12/32. Leave Captain in front slot three instead and Horn went 52/6/22 against 60/6/14. Both seats mirrored each other, so each set contains 40 distinct seeds. Keeping Green Recruit on the board with just one gap did slightly better again with Horn. See `.copies/grove-loan/qa/banner_hold3.log`.
 
 **Can I undo a close loss?** Full game, seed 104 on field 1800. Autoplay placed second on turn 14. The results featured a turn 9 loss by 10 against a Squadron Leader on 3 Health. Watch it, retry the turn, level and buy Second Shift into hand as before. Just swap Hedge Knight and Thimble Sentinel, the first two units in front. The Knight now has the second slot’s Renown. The same fight deals 10 and the run lasts another turn, still second. This worked with pointer input at `0987f477`. Trying all 21 single swaps in the same position at `3508acbb` found eight wins and two draws. The original actually scored 63.75% over 40 fights. That swap scored 77.5%. An unlucky fight is still worth reviewing. Probes in `.copies/grove-hall/answer1/` and `.copies/grove-lead-stopit.log`.
+
+**A reason to take a tier two.** On 105, field 1840, turn 13, buy Sett Shield-bearer for 3 instead of Briar King for 7. Swap into Widow Thimble’s middle back slot and sell Widow. Shield-bearer lends 8 Health to Swarm-lord and Old Brock. Its Squire also changes Fury. When autoplay later replaced Lone Hawthorn with Air Marshal, Shield won 182 of 200 fights to King's 147 (seeds 600–699, both seat orders). Keep Hawthorn instead and King grows that Guard from 40/56 to 66/82. Now they win 196 and 197. All four lines placed second. Protecting the Guard mattered more than the purchase. See `.copies/grove-invest/LATE.md`.
 
 ## 13 December · Leave the savings for next turn
 
