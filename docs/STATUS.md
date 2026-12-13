@@ -1,16 +1,16 @@
-# Bramble · 12 December 2026
+# Bramble · 13 December 2026
 
 **The next build should make you want another game.** Play a shop, risk something, discover a way to use your formation differently and see why it worked. The previous v0.11 roadmap is suspended. This page is the one place that sets priorities.
 
 The owner's brief on 12 December was to keep “the idea of improving every turn that Galaxy does” and “the depth that having a shop system had”. On direction, “maintaining direction became exhausting”. Bring one playable choice and a recommendation. A reaction tells us what to explore. It doesn't settle a rule.
 
-## Resume · 12 December, evening
+## Resume · 13 December
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
-- Branch: `experiment/shop-visitors`
+- Branch: `experiment/hand-me-down`
 - Playable: `4e89bfa5`
-- Handoff: Setup only tonight. The owner said “we'll start tomorrow”. No schedule or active job. Wait for the owner's start message. A later live instruction supersedes this handoff.
-- Next: Verify the trial still opens and retries, then find a reproducible formation where moving one Mouse changes who inherits its Attack. Capture the original before changing the rendering.
+- Handoff: The owner said “take the reins, go ahead” and asked the lead to orchestrate. Active interactive session on the desktop. The fallback completed a game and the retry check recovered turns 14 and 4. No scheduled run.
+- Next: Build one playable formation where moving a Mouse changes who inherits its Attack. Separate the rules, encounter, animation and verification work. Review the same position with and without guidance.
 - Proof: Show the before and after on the same board. Check a tie, borrowed Attack, a changed death order and an empty Guard post against real combat. Finish a game and use Review fights to try a different move.
 - Pending: No owner decision blocks the first experiment. Coordinate heavy work when the next run starts. Keep the standalone trial intact.
 
