@@ -2,6 +2,7 @@ extends Node
 ## Play the actual combat log on the real screen. Run at --fixed-fps 60 or 15.
 
 const Motion := preload("res://tools/shop_trial/shift_motion.gd")
+const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
 const Flight := preload("res://tools/shop_trial/flight.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Spells := preload("res://tools/shop_trial/shift_spells.gd")
@@ -23,6 +24,7 @@ func _run() -> void:
 	add_child(game)
 	game.fight = _screen
 	game.add_child(_screen)
+	FightTable.new().install(_screen)
 	game.add_child(_motion)
 	_motion.setup(game)
 	game.add_child(_flight)
@@ -69,6 +71,7 @@ func _run() -> void:
 	assert(molt.tab.position.y + molt.tab.size.y < molt.at.y)
 	_screen.skip()
 	assert(not _motion._glass.visible and _motion._arrivals.is_empty())
+	assert(await _replacement_hits(step_in.key, molt.key, molt.frame))
 
 	_screen.speed = 2.0
 	_play(1)
@@ -124,6 +127,36 @@ func _run() -> void:
 func _through(frame: int) -> void:
 	while _screen._clock < frame:
 		await get_tree().process_frame
+
+
+## The same Sentry falls twice. Its first fatal hit must clear for Molt.
+## The second keeps its full hold over the empty slot, even on a replay.
+func _replacement_hits(first: String, returned: String, arrival: int) -> bool:
+	var replay := _screen._replay
+	var before := replay.plan.bursts.duplicate(true)
+	for speed: float in [1.0, 0.5]:
+		_screen.speed = speed
+		_screen.play(replay)
+		await _through(arrival - 16)
+		var hit := _damage_number(first)
+		if hit == null or not hit.visible or hit.modulate.a != 1.0:
+			return false
+		await _through(arrival)
+		if not is_zero_approx(hit.modulate.a):
+			return false
+		await _through(CoreUtil.to_int(replay.plan.single_deaths[returned]) + 15)
+		var last := _damage_number(returned)
+		if last == null or not last.visible or last.modulate.a != 1.0:
+			return false
+		_screen.skip()
+	return replay.plan.bursts == before
+
+
+func _damage_number(key: String) -> Control:
+	for burst: Dictionary in _screen._bursts_on:
+		if burst.key == key:
+			return burst.node
+	return null
 
 
 func _play(you: int, other: bool = false) -> void:

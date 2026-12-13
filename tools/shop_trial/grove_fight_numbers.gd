@@ -7,6 +7,9 @@ const BONE := Color("fff7dc")
 ## Neighbouring Health and Attack discs are just over 64 stage pixels apart.
 const GAIN_SPAN := 62.0
 
+var _plan: FightTimeline
+var _replaced_at: Dictionary[String, int] = {}
+
 
 static func dress(node: Node) -> void:
 	if node.name == &"ResultHit" or str(node.name).begins_with("Hit_"):
@@ -38,17 +41,42 @@ func draw(schedule: FightTimeline, n: float) -> void:
 		_limit_pop(tag)
 	# FightScreen has just posed the bursts. If the same card is hit
 	# again before the last number fades, let the new one take its place.
-	if _screen._bursts_on.size() < 2:
+	if _screen._bursts_on.is_empty():
 		return
+	if _plan != schedule:
+		_read_replacements(schedule)
 	var latest := {}
 	for live: Dictionary in _screen._bursts_on:
 		var hit: Control = live["node"]
 		if not hit.visible or not hit.has_node("Inlay"):
 			continue
-		var previous: Control = latest.get(live["key"])
+		var key: String = live["key"]
+		if _replaced_at.has(key):
+			# Cap this frame's normal opacity. A replay can revisit any frame.
+			var left := (_replaced_at[key] - n) / FightScreen.BURST_FADE_F
+			hit.modulate.a = minf(hit.modulate.a, maxf(0.0, left))
+		var previous: Control = latest.get(key)
 		if previous != null:
 			previous.hide()
-		latest[live["key"]] = hit
+		latest[key] = hit
+
+
+## Leave a fatal hit over the empty slot, but finish its fade before a
+## different fighter steps in. Even a returning unit has a new fight uid.
+func _read_replacements(schedule: FightTimeline) -> void:
+	_plan = schedule
+	_replaced_at.clear()
+	var fallen: Dictionary[Vector2i, String] = {}
+	for i: int in schedule._events.size():
+		var event: Dictionary = schedule._events[i]
+		if event.type not in ["death", "reserve", "return", "summon"]:
+			continue
+		var seat := Vector2i(CoreUtil.to_int(event.side), CoreUtil.to_int(event.slot))
+		if event.type == "death":
+			fallen[seat] = "u%d" % event.uid
+		elif fallen.has(seat):
+			_replaced_at[fallen[seat]] = schedule._reveal[i]
+			fallen.erase(seat)
 
 
 ## Keep a large tally's pop out of the next card, including its lead.
