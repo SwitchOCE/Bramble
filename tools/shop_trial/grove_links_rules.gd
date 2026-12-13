@@ -10,6 +10,9 @@ const SEED := &"thorn_seed"
 const ROOT := &"thorn_root"
 const LEND_HEALTH := &"badger_lend_health"
 const LEND_ATTACK := &"badger_lend_attack"
+const GROW := &"thorn_grow"
+const SELL := -2
+const TO_HAND := -3
 const NO_ROOT := 999999
 
 
@@ -38,31 +41,92 @@ static func preview(
 	var places := _places(game, player, state, want, drop)
 	if places.is_empty() or unit.is_spell():
 		return {}
+	return _placement(game, player, unit, places, drop)
+
+
+static func _placement(
+	game: GameSession, player: PlayerState, unit: Unit, places: Array[int], drop: int
+) -> Dictionary:
+	var proposal := player
+	if drop >= 0:
+		proposal = _project(game, player, unit, drop)
+		var growth := _growth(player, proposal)
+		if not growth.is_empty():
+			return growth
 	if unit.has_mechanic(LEND_HEALTH) or unit.has_mechanic(LEND_ATTACK):
-		var loan := _loan(game, player, unit, places, drop)
+		var loan := _loan(game.geometry, proposal.board, unit, places, drop)
 		if not loan.is_empty():
 			return loan
 	# Other links don't move the second unit in a board swap.
-	if zone == "board" and player.board[drop] != null:
+	if unit.slot >= 0 and player.board[drop] != null:
 		return {}
 	return _links(game.geometry, player, unit, places, drop)
+
+
+static func leaving(flow: GameFlow, state: Dictionary, slot: int, drop: int) -> Dictionary:
+	var want := {"type": "sell" if drop == SELL else "to_hand", "slot": slot}
+	if not RecruitActions.allows(state, want):
+		return {}
+	var player := flow.human()
+	return _growth(player, _project(flow.session, player, player.board[slot], drop))
+
+
+## Grow is hidden in fight-start stats. Price the link at the current heap, before
+## any sale or other effects. Never count the recipient's own printed Grow.
+static func _growth(player: PlayerState, after: PlayerState) -> Dictionary:
+	var heap: CardHeap = player.heaps.get(Compost.HEAP)
+	if heap == null or heap.size() < 2:
+		return {}
+	var loss := _growth_change(player, after, heap.size(), true)
+	return loss if not loss.is_empty() else _growth_change(after, player, heap.size(), false)
+
+
+## Follow each ally through a shuffle. If they leave, see whether their replacement
+## keeps the gift. Show one change, favouring the largest loss.
+static func _growth_change(
+	source: PlayerState, other: PlayerState, compost: int, loss: bool
+) -> Dictionary:
+	var slots: Array[int] = []
+	var largest := 0
+	for ally: Unit in source.board_units():
+		var match_unit := other.find_uid(ally.uid)
+		if match_unit == null or match_unit.slot < 0:
+			match_unit = other.board[ally.slot]
+		var change := _given(ally) - _given(match_unit)
+		if change <= 0 or change < largest:
+			continue
+		if change > largest:
+			largest = change
+			slots.clear()
+		slots.append(ally.slot)
+	if slots.is_empty():
+		return {}
+	@warning_ignore("integer_division")
+	var amount := largest * (compost / 2)
+	var title := ("Lose +%d/+%d" if loss else "Gain +%d/+%d") % [amount, amount]
+	if slots.size() > 1:
+		title += " each"
+	var cue := _cue(slots, title, "Grow at fight start.")
+	cue["loss"] = loss
+	return cue
+
+
+static func _given(unit: Unit) -> int:
+	return 0 if unit == null else Compost.total(unit.aura_mechanics, GROW, &"amount")
 
 
 ## On hover show possible recipients. On a drop use the same two aura passes as
 ## the shop, including the new slot's Renown. A loan is not a net stat change
 ## when the departing unit was also lending.
 static func _loan(
-	game: GameSession, player: PlayerState, unit: Unit, places: Array[int], drop: int
+	geometry: BoardGeometry, board: Array[Unit], unit: Unit, places: Array[int], drop: int
 ) -> Dictionary:
 	var health := unit.has_mechanic(LEND_HEALTH)
 	var stat := "Health" if health else "Attack"
-	var board: Array[Unit] = player.board.duplicate()
-	if drop >= 0 and unit.slot >= 0:
-		board[unit.slot] = board[drop]
 	var slots: Array[int] = []
 	var direct := false
 	for place: int in places:
-		for front: int in game.geometry.in_front_of(place):
+		for front: int in geometry.in_front_of(place):
 			if board[front] == null:
 				continue
 			direct = direct or board[place] == null
@@ -74,7 +138,18 @@ static func _loan(
 		slots.sort()
 		var hint := "Place behind an ally." if direct else "Buy, then swap from hand."
 		return _cue(slots, "Can lend " + stat, hint)
-	board[drop] = unit
+	var lender := board[drop]
+	var amount := lender.health() if health else lender.attack()
+	var detail := "To both units in front." if slots.size() == 2 else "To the unit in front."
+	return _cue(slots, "Lends %d %s" % [amount, stat], detail)
+
+
+static func _project(game: GameSession, player: PlayerState, unit: Unit, drop: int) -> PlayerState:
+	var board: Array[Unit] = player.board.duplicate()
+	if unit.slot >= 0:
+		board[unit.slot] = board[drop] if drop >= 0 else null
+	if drop >= 0:
+		board[drop] = unit
 	var proposal := PlayerState.new()
 	proposal.board.resize(board.size())
 	# refresh_auras reads the player's sources and writes only to units.
@@ -86,10 +161,7 @@ static func _loan(
 		if board[i] != null:
 			proposal.board[i] = FightSnapshot.restore_unit(FightSnapshot.unit(board[i]), game, i)
 	game.recruit.refresh_auras(proposal)
-	var lender := proposal.board[drop]
-	var amount := lender.health() if health else lender.attack()
-	var detail := "To both units in front." if slots.size() == 2 else "To the unit in front."
-	return _cue(slots, "Lends %d %s" % [amount, stat], detail)
+	return proposal
 
 
 static func _places(

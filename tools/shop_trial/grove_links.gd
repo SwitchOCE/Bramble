@@ -7,6 +7,8 @@ const Guidance := preload("res://tools/shop_trial/recruit_guidance.gd")
 const LEAD := Color("0b2019")
 const GLASS := Color("68d8a0")
 const LIGHT := Color("cdffce")
+const AMBER := Color("ffb56d")
+const PALE := Color("ffe5be")
 
 var _screen: RecruitScreen
 var _flow: GameFlow
@@ -70,8 +72,14 @@ func _process(_delta: float) -> void:
 	var drop := -1
 	if input._dragging and input._carry != null:
 		focus = input._carry.node
-		drop = _screen._board.slot_at(input._drop_point(_screen._pointer))
-		if drop < 0 or _screen._pointer.x < 0:
+		var at := input._drop_point(_screen._pointer)
+		drop = _screen._board.slot_at(at)
+		if drop < 0 and input._press.kind == "board":
+			if at.y < _screen.geom("T0"):
+				drop = Links.SELL
+			elif at.y >= _screen.geom("sill"):
+				drop = Links.TO_HAND
+		if drop == -1 or _screen._pointer.x < 0:
 			_clear()
 			return
 	elif not _screen._hover_allowed() or _screen._tips._icon_mark != null:
@@ -86,12 +94,16 @@ func _process(_delta: float) -> void:
 	_drop = drop
 	_shown = _screen.shown_count()
 	_cue = {}
-	for target: Dictionary in _screen._targets:
-		if target.get("node") == focus and (target.kind == "shop" or drop >= 0):
-			var zone: String = target.kind
-			var index: int = target.index
-			_cue = Links.preview(_flow, _screen.state, zone, index, drop)
-			break
+	if drop == Links.SELL or drop == Links.TO_HAND:
+		var origin: int = input._press.index
+		_cue = Links.leaving(_flow, _screen.state, origin, drop)
+	else:
+		for target: Dictionary in _screen._targets:
+			if target.get("node") == focus and (target.kind == "shop" or drop >= 0):
+				var zone: String = target.kind
+				var index: int = target.index
+				_cue = Links.preview(_flow, _screen.state, zone, index, drop)
+				break
 	visible = not _cue.is_empty()
 	if visible:
 		_show_cue()
@@ -99,6 +111,7 @@ func _process(_delta: float) -> void:
 
 func _show_cue() -> void:
 	_title.words = _cue.title
+	_title.colour = PALE if _cue.get("loss", false) else LIGHT
 	_detail.words = _cue.detail
 	for label: GlassText in [_title, _detail]:
 		label.stroke_width = 5.0
@@ -116,20 +129,45 @@ func _show_cue() -> void:
 func _draw() -> void:
 	if _cue.is_empty():
 		return
+	var loss: bool = _cue.get("loss", false)
+	var tint := AMBER if loss else GLASS
 	var box := _screen.card_box()
 	for slot: int in _cue.slots:
 		var center := _screen.slot_xy(slot) + box * 0.5
 		for side: float in [-1.0, 1.0]:
 			# Leave the shoulders clear for the price and the Guard post shield.
 			var at := center + Vector2(side * box.x * 0.5, 12)
+			if loss:
+				# Keep both cuts visible around the hand card covering a swap.
+				_broken(at + Vector2(side * 10, 0) if slot == _drop else at)
+				continue
 			var end := Vector2(0, 41)
 			draw_line(at - end, at + end, Color(GLASS, 0.2), 15, true)
 			draw_line(at - end, at + end, LEAD, 7, true)
 			draw_line(at - end, at + end, GLASS, 4, true)
 			_jewel(at)
 	for side: float in [-1.0, 1.0]:
-		draw_line(_gem, _gem + Vector2(side * 68, 0), Color(GLASS, 0.64), 2.0, true)
-	_jewel(_gem)
+		draw_line(_gem, _gem + Vector2(side * 68, 0), Color(tint, 0.64), 2.0, true)
+	if loss:
+		_broken(_gem, true)
+	else:
+		_jewel(_gem)
+
+
+## The same cut of glass, split in two. Readable even without the colour change.
+func _broken(at: Vector2, caption := false) -> void:
+	for sign_y: float in [-1.0, 1.0]:
+		var tip := at + Vector2(0, sign_y * 18)
+		var base := at + Vector2(0, sign_y * 4)
+		if not caption:
+			var end := at + Vector2(0, sign_y * 41)
+			draw_line(tip, end, LEAD, 8, true)
+			draw_line(tip, end, AMBER, 4, true)
+		var offset := Vector2(10, -3)
+		var shard := PackedVector2Array([tip, base + offset, base - offset])
+		draw_polygon(shard, PackedColorArray([PALE, AMBER, AMBER]))
+		shard.append(tip)
+		draw_polyline(shard, LEAD, 3, true)
 
 
 func _jewel(at: Vector2) -> void:

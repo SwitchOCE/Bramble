@@ -92,9 +92,15 @@ func _run() -> void:
 	_start(Trial.SHIFT)
 	assert(_loans())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_growth())
+	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_stacked())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
-	print("PASS: Grove offers, drops, loans, Root, Seed, Molt, H and older shop isolation.")
+	print("PASS: Grove offers, drops, loans, Grow, Root, Seed, Molt, H and older shop isolation.")
 	get_tree().quit()
 
 
@@ -262,4 +268,98 @@ func _change_loan() -> bool:
 	assert(arms.attack() == 12 and _me.board[6].health() == 9)
 	assert(_me.board[1].stats.aura_attack == 12 and _me.board[2].stats.aura_attack == 12)
 	assert(_me.board[1].health() == 10 and _me.board[2].health() == 29)
+	return true
+
+
+## The Guard post stays even when the Guard goes. The King's Grow does not.
+func _growth() -> bool:
+	var guard := _unit(&"lone-hawthorn")
+	_me.place(guard, 0)
+	_me.slots[0].keywords.append(&"taunt")
+	_me.place(_unit(&"widow-thimble"), 5)
+	_me.hand.append(_unit(&"briar-king"))
+	var heap := _me.heap(Links.Compost.HEAP)
+	for i: int in 25:
+		heap.add(&"hedge-knight", 1)
+	_refresh()
+	_drag_hand(0)
+	_move(5)
+	assert(_shows([0], "Gain +24/+24"))
+	assert(_game._links._detail.words == "Grow at fight start.")
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(Links._given(guard) == 2)
+	_me.hand.append(_unit(&"air-marshal"))
+	_me.hand.append(_unit(&"blackberry-sprawl"))
+	_refresh()
+	var before := ViewAdapter.recruit_state(_game.flow)
+	_drag_hand(2)
+	_move(0)
+	assert(_shows([]))  # Another Briar can keep the gift.
+	_screen._input.focus_lost()
+	_screen.settle()
+	_screen._pointer = _screen.slot_xy(0) + _screen.card_box() * 0.5
+	_screen._input.press(_screen._pointer)
+	_move(1)
+	assert(_shows([]))  # Still in front.
+	_move(4)
+	assert(_shows([0], "Lose +24/+24"))
+	_screen._pointer = _screen.shop_xy(1) + _screen.card_box() * 0.5
+	assert(_screen._input.move(_screen._pointer))
+	assert(_shows([0], "Lose +24/+24") and _game._links._drop == Links.SELL)
+	_screen._pointer.y = _screen.geom("sill") + 40
+	assert(_screen._input.move(_screen._pointer))
+	assert(_shows([0], "Lose +24/+24") and _game._links._drop == Links.TO_HAND)
+	_screen._input.focus_lost()
+	_screen.settle()
+	assert(_shows([]))
+	_drag_hand(1)
+	_move(5)
+	assert(_shows([0], "Lose +24/+24"))  # Taking the King out instead.
+	_move(0)
+	assert(_shows([0], "Lose +24/+24") and _game._links._cue.loss)
+	_toggle()
+	assert(_shows([]) and _screen.is_holding())
+	_toggle()
+	assert(_shows([0], "Lose +24/+24"))
+	assert(ViewAdapter.recruit_state(_game.flow) == before and heap.size() == 25)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and _me.hand[1] == guard and Links._given(guard) == 0)
+	assert(_me.board[0].has_mechanic(&"taunt") and Links._given(_me.board[0]) == 0)
+	return true
+
+
+func _drag_hand(index: int) -> void:
+	var hand := _screen.node_for("hand", index)
+	_screen._pointer = hand.get_transform() * Vector2(hand.size.x * 0.5, 45)
+	_screen._input.press(_screen._pointer)
+	assert(_screen._input._press.index == index and _screen._input._press.kind == "hand")
+
+
+func _stacked() -> bool:
+	var berry := _unit(&"blackberry-sprawl")
+	_me.place(berry, 0)
+	_me.place(_unit(&"lone-hawthorn"), 1)
+	_me.place(_unit(&"ivy-climber"), 4)
+	_me.place(_unit(&"briar-king", true), 5)
+	_me.board[5].worked_this_turn = true
+	_refresh()
+	assert(Links.leaving(_game.flow, _screen.state, 5, Links.SELL).is_empty())
+	assert(not _me.heaps.has(Links.Compost.HEAP))
+	for i: int in 10:
+		_me.heap(Links.Compost.HEAP).add(&"hedge-knight", 1)
+	_refresh()
+	assert(Links._given(berry) == 5)
+	assert(Links.leaving(_game.flow, _screen.state, 5, Links.TO_HAND).is_empty())
+	_screen._pointer = _screen.slot_xy(5) + _screen.card_box() * 0.5
+	_screen._input.press(_screen._pointer)
+	_screen._pointer = _screen.shop_xy(1) + _screen.card_box() * 0.5
+	assert(_screen._input.move(_screen._pointer))
+	assert(_shows([0, 1], "Lose +20/+20 each"))
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and _me.board[5] == null)
+	assert(Links._given(berry) == 1)  # Ivy stays. The Berry's printed Grow is separate.
+	assert(Links.Compost.total(berry.hooks(), Links.GROW, &"amount") == 3)
 	return true
