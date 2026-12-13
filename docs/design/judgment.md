@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**A sale can put a unit where you want it.** In [Eight Attack](shop-experiment.md), we needed one gold to level. Selling Master-at-Arms gave us two. It also meant that when Old Stump traded with a Guard, Master came back out of Compost. The price, the opponent, the Badger’s loan and the Stump all mattered to the same move. Look for more of these. A player could also level and move a different unit to the front for free. Keep that simpler answer.
+
+On 13 December the owner asked for “a small pass at other UI tweaks” to “make everything more coherent”. Keep the lead and glass, change what needs changing. A dragged card hid the new Attack of one of the two allies it helped. Putting the totals on their upper corners keeps both visible and the old numbers available for comparison. Ask what players can see *while making the decision*. A still image after the drop can miss the whole problem.
+
 **A rival can change what you buy.** Dame Hoolet’s Guard kept growing with each hit. The next time we met her, a 4/4 Toad for 5 gold looked better than our 42/50 Sweetbriar. The [rematch](shop-experiment.md) is worth playing because you have to work out *who should kill the Toad*. Left on the right it took out a Locust that came straight back.
 
 Tell players what happened. Let them decide if it will happen again. The amber cuts on the old board point out the exact Guard, even if it had a twin. Watch the old fight from the shop. When you drag a unit, the little glass formation shows which slot acts earlier. During the fight the glass cracks where the Toad’s last hit lands. Keep these cues if someone can make the connection without a guide. Revisit if they think the old board is a forecast or that their side always goes first.

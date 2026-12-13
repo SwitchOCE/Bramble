@@ -4,6 +4,14 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+## Eight Attack and Two Guards
+
+Open [the two challenges](../../docs/orchestration/resume.md) on Windows. Try to win and reach tier 5 in Eight Attack. In Two Guards, you’ve made the final two. Can you get past the rival who beat you last time?
+
+In a full game, hover the portrait beside the crossed swords. From turn 2 you can see a card your rival started with last turn, even if they fought someone else. They might have sold it since.
+
+Try dragging a Badger who lends Attack behind two allies. Look for their new totals at the top of the cards. The current values stay at the bottom. When you swap The Old Hedge with another unit, green gems show who gains Root 1 and broken amber gems show who loses it. Press **H** to hide or restore these hints.
+
 ## Gate Warden
 
 Open the [guided rematch](../../docs/orchestration/resume.md). You have 22 gold. See if you can spend just 5 to get past a Guard that took six attacks last time. **Show hint** gives the next move. **Hide hint** lets you take it from there. After the fight, press **Esc** before acting in the next shop to try again.

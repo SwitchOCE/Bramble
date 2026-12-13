@@ -1,5 +1,39 @@
 # What did I give up to buy this?
 
+## 13 December · Eight Attack
+
+**Can you beat the next rival and still level up?** In a full Forage game, hover the portrait beside the crossed swords. The card comes from that rival’s last fight, even if someone else fought them. Try [turn 7](../orchestration/resume.md) on 103, field 1824. You have 21 gold. A level costs 19.
+
+<details>
+<summary>Two ways to spend the turn</summary>
+
+Old Mother Mousewife had one Guard up front. Her 5/8 Hedge Knight hit back for 6, then 7. Swap the 8/7 Prophet of the Dust into the lead, level and fight. The Knight is still there. Prophet survives on 1 Health. Deal 8 instead of taking 8.
+
+Or leave Old Stump first. Buy Armsbearer for 3 and swap it for Master-at-Arms in back left. The loan takes Stump from 5 Attack to exactly 8. Sell Master for 2 and level. Now Stump dies to the first hit back. Master is the only tier 3 in Compost. Stump summons a fresh copy.
+
+Over 20 combat seeds in both seat orders, Armsbearer won 37 of 40. Moving it to back right with the same sale won 24 and lost the actual fight. Autoplay levelled and bought Second Shift. That won 17, or 30 with Prophet leading. Letting autoplay finish each game, the purchase and the Prophet swap with Second Shift both went on to win at 2 Health. Keeping Master and skipping the level also won this game. On 108, a similar loan improved the turn 4 matchup and cost a future winner the title. On 110, another 3 Attack fell short and Gleaner won 34 against Armsbearer’s eight.
+
+**How stale is the clue?** In 20 full games on seeds 101–120, the same recruit returned in 106 of 119 fights on turns 2–7. Of 58 front Guards, 52 still guarded the front. Only six of 19 clues on turn 7 kept both the same recruit and its numbers. On 103, leading Prophet won 149 of 200 against Stump’s 99. Two other opponents failed to establish a preference for a different opener. These examples came from searching completed games. See `.copies/grove-glimpse/notes.md` and `.copies/grove-frontier/RESULTS.md`.
+
+</details>
+
+## 13 December · Two Guards
+
+**Can you turn second place into first?** Forage 230, field 2840. On turn 11 Little King Wren had Lone Hawthorn with Thorns and a 29/89 Gate Warden. The Warden took three attacks. [Play the final two](../orchestration/resume.md) on turn 13. The trick from Gate Warden rarely wins by itself.
+
+<details>
+<summary>What a refresh and a back-row swap can do</summary>
+
+Refresh once. Buy Thimble Sentinel over Air Marshal in front third, Bitter Toad over Marshal of the Red Mist in front left and The Old Hedge over Ironhide Berserker in back right. Swap Hedge with the golden Parish Standard-bearer in back left. Keep the other three in hand. This leaves 5 gold. The three Standards now have a fourth Mouse. Sentinel grows from 3 Attack to 51. Root protects both Toad and Tourney Champion.
+
+Toad takes Wheat Raider with it, comes back and takes out the 33/101 Warden. Pass next shop and win at 30 Health. Each fight gave 35 wins and five draws over 20 seeds in both seat orders. Omit any one purchase and lose the actual fight. Without Sentinel the first fight gave eight wins, without Hedge 12, without Toad 11. Swap Sentinel and Toad and the fight draws. Leave them there and finish second.
+
+Instead of buying Sentinel, refresh again for Heath Adder. Lead with Adder, then Toad, then Champion, keeping Hedge behind the first two. That won 32 of 40 and the game. Another way to win was to buy Second Shift before rolling and send Adder in from hand instead. That spell expires. Passing still won the actual game but only seven of 40 repeats. Move Adder to the front for the second fight and win 32.
+
+This was the standout in the 24 games below. In seven of 13 rematches where the reminder counted attacks, the shop offered affordable removal within three refreshes. Buying the first answer and putting it in front never changed a losing majority to a winning one. See `.copies/grove-hunt/RESULTS.md` for the three routes and their controls.
+
+</details>
+
 ## 13 December · A Guard worth remembering
 
 **Can I take it down in one attack?** On 104, field 1832, with Graft, use normal autoplay through turn 10. Dame Hoolet’s Gate Warden took six attacks on turn 7. It was the only Guard in front. If she kept it, putting Bitter Toad first could let us choose what kills the Toad. [Play this turn](../orchestration/resume.md) before reading on.
