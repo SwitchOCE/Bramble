@@ -1,6 +1,6 @@
 # Living Grove · desktop run
 
-**Paused for the night on 13 December.** The owner asked to wrap up at a natural resume point. Both wakeups are disabled. The `grove-13dec` reservation ends at this handoff. No automatic restart. On the next owner go-ahead, start from [One Bad Apple](../STATUS.md) and check the live checkout. Keep the original deadline unless the owner changes it.
+**Resumed 14 December.** The owner asked to resume Bramble with a particular focus on sound, texture, UI and balance. The Windows desktop holds `grove-14dec` on `experiment/living-grove`. The original run closed at bedtime. Both existing tasks now reference the new reservation. Their IDs retain the old date. The hourly interval resumed at 09:21 Sydney, with the same Wednesday wind-down at 14:50 and hard stop at 15:30 Sydney on 16 December 2026 (+11).
 
 On 13 December the owner asked for “pretty much continuously with only very, very minimal check-ins from me for the next few days”. Work toward “at least eights on every single one of the criteria”. The owner accepts rework while unavailable to play. Astra leads, delegates bounded work to focused Astra leads and reviews the actual game. Short clips of real gameplay are welcome. No waiting for owner playtests to continue.
 

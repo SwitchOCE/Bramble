@@ -1,18 +1,18 @@
-# Bramble · 13 December 2026
+# Bramble · 14 December 2026
 
 **The next build should make you want another game.** Play a shop, risk something, discover a way to use your formation differently and see why it worked. The previous v0.11 roadmap is suspended. This page is the one place that sets priorities.
 
 The owner's brief on 12 December was to keep “the idea of improving every turn that Galaxy does” and “the depth that having a shop system had”. On direction, “maintaining direction became exhausting”. Bring one playable choice and a recommendation. A reaction tells us what to explore. It doesn't settle a rule.
 
-## Resume · 13 December
+## Resume · 14 December
 
-- Owner: Windows desktop Astra. Paused for the night at the owner's request. Check for a new instruction before starting work.
+- Owner: Windows desktop Astra. The owner resumed on 14 December. Prioritise how the game sounds and looks during ordinary play. Keep working on balance.
 - Branch: `experiment/living-grove`
 - Playable: `ad5f5581`
-- Handoff: [Living Grove](orchestration/grove.md) holds the 14 original criteria. The `grove-13dec` wakeups are both disabled. No automatic restart. The original limit was 16 December 2026 at 15:30 Sydney. Keep the older builds.
+- Handoff: [Living Grove](orchestration/grove.md) holds the 14 original criteria. Desktop run `grove-14dec` owns this branch through 16 December 2026 at 15:30 Sydney. Same hourly and wind-down tasks. Keep the older builds.
 - Next: [Play Trade Routes](orchestration/resume.md) on Windows. Choose **Practice → Play One Bad Apple**. Can you win twice, reach tier 5 and keep 10 gold? **Play** starts a fresh game. The owner wants the economy to get particular attention. [Shop study](design/shop-experiment.md) has the evidence and spoilers.
 - Proof: Windows clean build, 428 matching imports, 81 practice checks, three older launchers and lint and formatting on 22 scripts passed. Verified the Overrun preview from both directions and played three winning lines with scripted input at 1280×720 and 1440×810. Optiplex passed the whole check on `93114f09`, including 1,181 tests. Later edits touch practice presentation, checks and docs. See `.copies/grove-market/RESTORE.md`.
-- Pending: No active playtests or workers. The 8425 follow-up is unrun. The scout test now verifies audio release after a shutdown warning in the earlier package. No human playtest of Trade Routes or speaker check yet.
+- Pending: At 09:22 Sydney acoustics owns combat audio, jeweller the shop sounds, oak the table and leather, lancet the shop stone and side windows. They share separate functions in l1_room.gd. Weight is comparing the two shops on 8425 in .copies/grove-climb. Lead owns .copies/grove-chapel, captures, testing and integration. Inspect workers, jobs and diffs before recovery. No human playtest of Trade Routes yet.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
