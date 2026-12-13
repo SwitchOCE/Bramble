@@ -8,6 +8,7 @@ const Results := preload("res://tools/shop_trial/practice_result.gd")
 const GroveResult := preload("res://tools/shop_trial/grove_result.gd")
 const TrialController := preload("res://tools/shop_trial/trial_controller.gd")
 const Menu := preload("res://tools/shop_trial/shift_menu.gd")
+const MenuSound := preload("res://tools/shop_trial/grove_menu_sound.gd")
 const Challenge := preload("res://tools/shop_trial/grove_challenge.gd")
 const Opening := preload("res://tools/shop_trial/opening.gd")
 const Spell := preload("res://tools/shop_trial/shift_spells.gd")
@@ -26,6 +27,11 @@ var _pending_seed: int
 var _reader := Thread.new()
 var _first_shop := 1
 var _previous_finish := ""
+var _menu_sound := MenuSound.new()
+
+
+func _init() -> void:
+	add_child(_menu_sound)
 
 
 func _ready() -> void:
@@ -76,6 +82,10 @@ func show_start() -> void:
 	_challenge_seed = 0
 	var menu := Menu.new()
 	menu.name = "ShopChoices"
+	# Only button signals. Command-line starts, prepared games and autoplay
+	# also use _choose, start_game and _begin, without a player pressing Play.
+	menu.chosen.connect(_menu_sound.deal.unbind(3))
+	menu.challenge_requested.connect(_menu_sound.deal)
 	menu.chosen.connect(_choose)
 	menu.challenge_seed = Challenge.offered_seed(OS.get_cmdline_user_args())
 	menu.challenge_requested.connect(_choose.bind(Trial.SHIFT, 1, false, menu.challenge_seed))
@@ -294,6 +304,8 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	if result is GroveResult:
 		(result as GroveResult).previous_finish = _previous_finish
 		(result as GroveResult).remember(flow, _first_shop)
+	result.play_again_requested.connect(_menu_sound.deal)
+	result.retry_requested.connect(_menu_sound.retry.unbind(1))
 	result.play_again_requested.connect(
 		_choose.bind(Trial.SHIFT, 1) if _challenge_seed != 0 else start_game
 	)
@@ -320,7 +332,7 @@ func _retry(index: int) -> void:
 		_failed(reason)
 		return
 	if result is GroveResult:
-		_first_shop = mini(_first_shop, turn)
+		_first_shop = turn
 		_previous_finish = (result as GroveResult).finish_label()
 	_begin(flow, false, result.boards.slice(0, index))
 
@@ -363,6 +375,7 @@ func _switch_opponent() -> void:
 
 
 func _restart() -> void:
+	_menu_sound.retry()
 	_close_pause()
 	await start_game()
 

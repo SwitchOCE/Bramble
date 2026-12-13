@@ -16,7 +16,11 @@ var previous_finish := ""
 var _content: GameContent
 var _recordings: Array[Dictionary] = []
 var _rewatch: Rewatch
-var _level_prompt := ""
+var _questions: Dictionary[int, String] = {}
+var _level_prompt: String:
+	get:
+		# A challenge can feature a different loss after the match is complete.
+		return _questions.get(featured, "") if lost else ""
 
 
 ## A first-place finish celebrates the latest win, even if the last fight was a draw.
@@ -39,8 +43,15 @@ func remember(flow: GameFlow, first_shop := 1) -> void:
 		_recordings.append(
 			{"events": fight["events"], "damage": fight["damage"], "loss": flow._loss_parts(fight)}
 		)
+		# Keep the whole match available for review. The next suggestion should
+		# follow the player's latest attempt, even if an earlier loss was closer.
+		var turn := CoreUtil.to_int(boards[i]["turn"])
+		if turn < first_shop and i + 1 < boards.size():
+			continue
 		if fight["loser"] == GameFlow.HUMAN:
 			losses.append(i)
+			if turn >= first_shop:
+				_questions[i] = _level_question(flow.session.events, turn)
 		elif fight["result"]["winner"] == -1:
 			last_draw = i
 		else:
@@ -72,9 +83,6 @@ func remember(flow: GameFlow, first_shop := 1) -> void:
 			least = health
 			featured = i
 			survivors = cards
-	var selected := CoreUtil.to_int(boards[featured]["turn"])
-	if selected >= first_shop:
-		_level_prompt = _level_question(flow.session.events, selected)
 
 
 ## The log records the price actually paid after discounts. Count only paid levels

@@ -49,6 +49,7 @@ func _run() -> void:
 	assert(retried._past_boards.size() == pick)
 	assert(ViewAdapter.recruit_state(retried.flow) == _shops[turn])
 	result = await _finish(retried)
+	assert(result.boards[result.featured]["turn"] >= turn)
 	previous = _check_finish(result, previous)
 	var late := result.round_number
 	result.show_board(result.boards.size() - 1)
@@ -64,6 +65,7 @@ func _run() -> void:
 	assert(not is_instance_valid(result))
 	assert(ViewAdapter.recruit_state(final.flow) == _shops[late])
 	result = await _finish(final)
+	assert(result.boards[result.featured]["turn"] >= late)
 	_check_finish(result, previous)
 	await _click(result._stage, "Play again")
 	assert(not is_instance_valid(result))
@@ -232,6 +234,13 @@ func _matches_fight(result: Grove, session: GameSession) -> bool:
 		var prompt := Grove._level_question(session.events, CoreUtil.to_int(turn["turn"]))
 		if not prompt.is_empty():
 			assert(_shown(result, prompt, 788))
+		var featured := result.featured
+		for i: int in result.boards.size():
+			var at := CoreUtil.to_int(result.boards[i]["turn"])
+			result.featured = i
+			var expected := Grove._level_question(session.events, at) if losses.has(at) else ""
+			assert(result._level_prompt == expected)
+		result.featured = featured
 		for round_id: int in losses:
 			if round_id <= 3 and turn["turn"] > 3:
 				continue
