@@ -1,5 +1,15 @@
 # What did I give up to buy this?
 
+## 14 December · What was a level worth?
+
+On 8425 two routes reached the same turn 9 shop at tier 5 against the same opponent. Levelling on turn 7 left 25 gold and 7 health. Buying Nettle Sprout and Marshal instead left 21 gold, 10 health and a pair of Marshals.
+
+The faster route spent 24 on tier 6, drew and went out sixth. **Swapping Herald and Stag Beetle for free after levelling** won that fight and finished fifth. So did replacing Bugler with Squadron Leader for a net 2 gold, or buying Herald and Major in any of 42 placements. The immediate win made the expensive pair look more important than it was.
+
+With the Marshal pair, you could take the third copy, choose Needle Pikeman, then buy Herald and Major. That left 6 gold and won the lobby under all three turn 10 plans. Either half alone finished fifth with the original continuation. The triple and a free swap of Gorger and Aunt took second with 15 gold left.
+
+Keep prices for now. The earlier choice changed what the same offer was worth. Look for that pattern on other boards before trying to make the pair more powerful. See `.copies/grove-climb/MAJOR_RESULTS.md` for 299 turn 9 lines and 60 follow-ups on one fixed field. They share opponents and use scripted decisions after the intervention.
+
 ## 13 December · One Bad Apple
 
 In [Practice](../../tools/shop_trial/README.md) try to win twice and reach tier 5. Turn 7 starts with 19 gold. The level costs 19. Point at the fourth card before you decide. Play the next shop too.
