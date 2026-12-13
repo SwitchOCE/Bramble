@@ -98,6 +98,11 @@ static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometr
 ## Each new life gets a fresh combat UID. Only its first return can point
 ## back to a starter, even if it changes slots or shares another unit's name.
 static func _returns(board: Array, events: Array, side: int, fallback := "") -> String:
+	var count := _return_count(board, events, side)
+	return "%d starters returned." % count if count >= 2 else fallback
+
+
+static func _return_count(board: Array, events: Array, side: int) -> int:
 	var starters := {}
 	for unit: Dictionary in board:
 		starters[unit.uid] = true
@@ -105,7 +110,7 @@ static func _returns(board: Array, events: Array, side: int, fallback := "") -> 
 	for e: Dictionary in events:
 		if e.type == "return" and e.side == side and starters.erase(e.get("from_uid")):
 			count += 1
-	return "%d starters returned." % count if count >= 2 else fallback
+	return count
 
 
 ## Keep the sturdiest Guard unless another one's slot drew repeated relief.
@@ -131,6 +136,13 @@ static func _guard(events: Array, side: int, guards: Array[Dictionary]) -> Dicti
 		if calls.size() >= 2:
 			var detail := "%d reserves took its place." % calls.size()
 			return {"card": guard, "line": words, "detail": detail}
+	if guards.size() >= 2:
+		var back := _return_count(guards, events, side)
+		if back >= 2:
+			var clue := (
+				"Both Guards returned." if guards.size() == 2 else "%d of them returned." % back
+			)
+			return {"card": wall, "line": words, "detail": _relief(events, side, clue)}
 	var reply := _reply(events, side, wall)
 	if reply.is_empty():
 		reply = _relief(events, side)

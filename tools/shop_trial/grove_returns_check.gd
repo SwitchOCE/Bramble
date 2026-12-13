@@ -51,5 +51,45 @@ func _ready() -> void:
 	assert(Glimpse._pick([a, b], 1, events, geometry).detail == "2 reserves joined in.")
 	b.keywords = []
 	assert(Glimpse._pick([a, b], 1, events, geometry).detail == "2 reserves joined in.")
+	_front_guards()
 	print("PASS: distinct returning starters and priority of Guard and reserve evidence.")
 	get_tree().quit()
+
+
+## 183, turn 7. The sturdiest Guard took three attacks, but both came back.
+func _front_guards() -> void:
+	var geometry := BoardGeometry.standard()
+	var a := {"uid": 1, "side": 1, "slot": 0, "health": 15, "attack": 6, "keywords": ["taunt"]}
+	var b := a.merged({"uid": 2, "slot": 1}, true)
+	var c := a.merged({"uid": 3, "slot": 4}, true)
+	var attack := {"type": "attack", "side": 0, "uid": 7, "target_side": 1, "target_uid": 1}
+	var hit := {
+		"type": "damage", "side": 1, "uid": 1, "source_uid": 7, "amount": 5, "from_attack": true
+	}
+	var events := [
+		attack,
+		hit,
+		attack,
+		hit,
+		attack,
+		hit,
+		{"type": "death", "side": 1, "uid": 1, "slot": 0},
+		{"type": "return", "side": 1, "from_uid": 1, "uid": 8},
+		{"type": "return", "side": 1, "from_uid": 8, "uid": 9},
+		{"type": "return", "side": 0, "from_uid": 2, "uid": 10},
+	]
+	var board := [a, b, c]
+	assert(Glimpse._pick(board, 1, events, geometry).detail == "Took 3 attacks.")
+	events.append({"type": "return", "side": 1, "from_uid": 2, "uid": 11})
+	b.keywords = []
+	assert(Glimpse._pick(board, 1, events, geometry).detail == "Took 3 attacks.")
+	b.keywords = ["taunt"]
+	assert(Glimpse._pick(board, 1, events, geometry).detail == "Both Guards returned.")
+	c.slot = 2
+	assert(Glimpse._pick(board, 1, events, geometry).detail == "2 of them returned.")
+	var arrival := {"type": "reserve", "from_hand": true, "side": 1, "slot": 0, "uid": 12}
+	events.append(arrival)
+	events.append(arrival.merged({"uid": 13}, true))
+	assert(Glimpse._pick(board, 1, events, geometry).detail == "2 reserves took its place.")
+	arrival.slot = 1
+	assert(Glimpse._pick(board, 1, events, geometry).detail == "2 reserves joined in.")
