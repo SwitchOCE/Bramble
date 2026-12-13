@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**The third Aunt can wait.** We set out to find a shop where a player would sell one of a pair instead of buying the third. The best discovery was [selling a different unit](shop-experiment.md). It paid for a Guard, marked the golden Scout already in front and let us freeze the third Aunt for next turn. The rival’s last fight gave us a reason to risk it. Keep looking for decisions where the player can see enough to form a plan and still surprise us.
+
+Keep Black Ribbon private for now. A restriction to units that started the last fight meant two identical copies could behave differently. It still let an unrelated sale undo the plan, and buying a replacement for the old starter could still win. The warning on drag is easier to explain. Revisit if buying cheap copies just to sell them becomes the usual play. See `.copies/grove-ribbon-cost/README.md`.
+
 **The same fighter on 60 Health can be two different plays.** In [One Health](shop-experiment.md), the player can move a golden Lone Hawthorn onto a slot with 16 Renown. Three attackers leave it on 1 Health. When it finally dies, the unit behind it brings it back. Move that neighbour away and the same three hits leave the same 1 Health, but this time the player loses.
 
 That was the strongest argument for a rival that uses its hand. The original opponent lost to every choice we tried in that shop. It also made us check what the player could know. The first scout mentioned two Guards. It had seen two reserves arrive in different slots and left them out. Now it mentions both. A player can plan for a longer fight without knowing where the next hit will land.

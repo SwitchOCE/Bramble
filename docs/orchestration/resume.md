@@ -19,6 +19,8 @@ For a fresh session, ask it to explain the next player decision, what would disp
 
 ## Recovery copy
 
+**The third Aunt can wait.** Open `.copies/grove-aunt/Play Aunt.cmd` for the second private Black Ribbon shop. Aim to win and reach tier 5. Hover Brother Bracken’s portrait by the crossed swords. You can undo moves or retry the shop. Turn 8 of game 12, field 1800 after one paid refresh. The opening comes from seven shops played under the Ribbon rules. See the [comparison](../design/shop-experiment.md) after trying it.
+
 **One Health.** Open `.copies/grove-one-health/One Health.cmd` on Windows. No need to spend the 27 gold. Scout the rival, try a move and watch the first exchange. **Show hint** is optional. **Esc** retries until you act next turn. Turn 12, seed 328, field 3616, Forage with `--understudy`. The launcher needs sibling folders `grove-3f8355e1` and `godot-win`. Its `--check` tries three moves through the real shop. The [results](../design/shop-experiment.md) and 42-second film `.copies/grove-reel/Hawthorn.mp4` give away the turn. The staged film predates the extra scout line and uses slow motion and retimed gameplay sounds.
 
 For the full game use `.copies/grove-3f8355e1/Play Bramble.cmd`. Choose **Practice → Play Eight Attack** there. **Play Reserve Rival.cmd** in the same folder swaps one opponent on fresh fields. **Play Graft.cmd** keeps the separate spell experiment. See `.copies/grove-compass/` for checks and `.copies/grove-private-view/runs/` for `doorFinal` and `hawFinal`. Keep the 13 December Optiplex bundle with its matching playtest zip. The zip includes restoration notes and the challenge launchers.

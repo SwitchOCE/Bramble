@@ -1,5 +1,26 @@
 # What did I give up to buy this?
 
+## 13 December · The third Aunt can wait
+
+**You’re 1 gold short. Who would you sell?** Open the [private Ribbon shop](../orchestration/resume.md) on turn 8 of seed 12, field 1800. A refresh leaves you 23 gold. A level costs 19. Thimble Sentinel costs 5. A third Hayloft Aunt costs 3. The last unit you sell marks its twins. The first marked ally to fall takes its killer with it.
+
+Hover Brother Bracken. In your previous meeting on turn 1 his Husk Sentry was a 3/3. Against another player last turn it was his only Guard up front. It hit back twice for 26. Now there’s a reason to change who goes first.
+
+<details>
+<summary>Three ways to deal 9 and reach tier 5</summary>
+
+| Try | Combat record | What changed |
+|---|---|---|
+| Sell the middle Aunt, level, play Sentinel there and swap the remaining Aunt with the front left | 20 wins | The little Aunt takes down a 31/29 Husk. Leave her at the back and she takes the wrong enemy. |
+| Level, buy the third Aunt and play the golden in the back middle. Choose The Old Hedge for the back right and swap the two Scouts | 20 wins | A good reward and a free move. You can’t see that reward when deciding. |
+| Sell the ordinary Scout in front, put Sentinel there, level and freeze | 17 wins, 2 draws, 1 loss | The golden Scout takes the Husk with it. The third Aunt is still there next turn. |
+
+Each row replays the actual shop to standings. The table counts 20 extra combat seeds with seats fixed. Remove only the mark and both Sentinel boards lose all 20. The immediate triple and the frozen triple each finished second with the continuations we tried. Selling the Aunt finished sixth. Those are individual runs. The Scout sale is the one worth keeping for the next test. The low-tier duplicate, the golden unit, next turn’s shop and the opponent all matter at once.
+
+Buying and fielding Sentinel before levelling also invites a tier 5 unit from a different tribe into its shop slot. In this game that’s Lone Hawthorn, visible before you freeze. Level first and you have an empty slot that fills with Twice-shed Veteran next turn. Both orders drew against Pipkin if we took the frozen Aunt, played The Old Hedge and stopped. The rest of the shop still matters. See `.copies/grove-ribbon-price/README.md` and `.copies/grove-compass/hold/compared.log`.
+
+</details>
+
 ## 13 December · One Health
 
 **Can you win without spending any of your 27 gold?** On turn 12 of 328, field 3616, hover Old Mother Mousewife. Two Guards up front. Two reserves joined in. She used two different slots last turn. How long can you keep a Guard alive this time?
