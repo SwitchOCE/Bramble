@@ -8,21 +8,21 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `6833b142`
+- Playable: `112a395b`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
 - Next: Start with [Last Three](orchestration/resume.md). Win cheaply, then try to win and level in the same turn. The two-shop challenge 21 Gold tests a different route. `--ribbon` adds a possible Keepsake in ordinary practice. No permanent rules have changed.
-- Proof: Windows launcher and clean rebuild, 52 checks, three challenge launchers and 22 scripts through lint and formatting at `6833b142`. Compared all three openings after the practice fingerprint changed. Only recording IDs changed. Linux checks on `1dee3f38` passed except the serial suite, which hit 600 seconds. Repeating on one low-priority core with more time.
-- In flight: The next practice build adds clearer signals for a replacement, Venomous and a sale that feeds a Gorger. Check native workers, the gate and the launchers in `.copies/grove-loom/` before resuming. The tested fallback above has a verified Optiplex bundle. No new human playtest or speaker check.
+- Proof: The Windows launcher, clean rebuild, 56 practice checks, three challenge launchers and lint and formatting for 29 scripts passed. Reviewed the final two challenges at 1280×720. The Linux gate passed on `1dee3f38` after rerunning the 1,180 serial tests with a longer timeout on one low-priority core. Later changes are practice and documentation only.
+- Open: No new human playtest or speaker check. The 54-second film shows the original cheap win before the latest glass and guide changes. The bundle and private playtest zip are on the Optiplex. Earlier playable `6833b142` remains available. No jobs left at handoff.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
 ## Next · What would I do in a fresh game?
 
-1. **Make the first gamble worth taking.** On turn 5 of 308 I’d still take Family Crest. Find a visible reason to take Ribbon and change a purchase *before* knowing the matchup three turns later. Keep the early plan if it can lead to more than one profitable formation. [Hunting cheap twins](design/shop-experiment.md) lost more comparisons than it won against looking for an upgrade.
+1. **Show the clue when it can change a buy.** Last Three gives the left panel to a turn 3 result. A lone Guard took six attacks last turn. That clue is hidden behind a portrait. I prefer the private sketch in `.copies/grove-current-rival/runs/study/shots/02-recent.png` with the earlier fight still one click away. Check it against other rivals, first meetings and the cases where our last encounter matters more. Try `.copies/grove-before-choice/` for scouting before picking a Keepsake. Both sketches are separate from the playable build.
 2. **Give the opponent a plan I can disrupt.** An Adder can beat a huge Guard, but on the ordinary field that same shop meets a ghost. Give a second rival a recognisable plan that asks a different question from the reserve rival. Compare how often the scout actually changes a buy. Keep a field to play against where the same answer fails.
 3. **Make late gold earn its place.** Selling one Mouse a turn earlier can open a new shop or feed a Gorger twice. It matters which card you buy, where you put it and what you sell first. Look for more of these choices in ordinary games. Keep the late rebuild from 112 while cutting the empty actions on 114. Revisit Graft alongside that test.
 
-The strongest decisions still come from selected turns. The gaps to an eight are most obvious in opponent variety, how often a mixed build changes direction, the work of shopping late and what a newcomer can see unaided. [Original criteria](orchestration/grove.md) still apply.
+[Black Ribbon](design/shop-experiment.md) has a case on 560. On 507, both splitting the pair and taking the triple lost. Leave the offer rate alone. The strongest decisions still come from selected turns. The gaps to an eight are most obvious in opponent variety, how often a mixed build changes direction, the work of shopping late and what a newcomer can see unaided. [Original criteria](orchestration/grove.md) still apply.
 
 ## Parked
 

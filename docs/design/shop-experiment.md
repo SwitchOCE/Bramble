@@ -19,7 +19,7 @@ Sell Parish on turn 11 and you can also level immediately and win. You get a tie
 | Widow, Parish on 12 | 26/60 | Beat the ghost | 2 / 0 / 6 |
 | Parish on 11, Widow on 12 | 32/76 | Beat the ghost | 5 / 3 / 0 |
 
-There is a much safer use for the tier 5 shop. See the Skin-shedder line in `.copies/grove-spend-next/README.md`. The openings and control are in `.copies/grove-spend/README.md`. Selected fights and alternate rolls show how the answer can change. They can't tell us how often players will see it.
+Buying Skin-shedder instead won all eight extra rolls. See `.copies/grove-spend-next/README.md` for the moves and `.copies/grove-meal/README.md` for the two sale orders played through the shop. The openings and control are in `.copies/grove-spend/README.md`. Selected fights and alternate rolls show how the answer can change. They can't tell us how often players will see it.
 
 </details>
 
@@ -36,9 +36,15 @@ Level immediately and pass, or just wait and level. Either way you draw then tak
 
 See `.copies/grove-wager/README.md` for the counterexamples and a first screen of 128 starts on one field. In 51 games with the offer, a buyer made 90 extra cheap purchases to sell a duplicate. The mark fired 39 times. Only five hits improved a fight outcome when compared with removing just that mark. One made it worse.
 
-**What if you roll for it?** On 501–572 with fresh opponents per seed, 36 offers allowed a comparison. Play each six ways. The buyer hunting cheap matches spent 432 net gold including 300 refreshes. Of 118 paid sales, 63 killed a unit. Removing just the mark showed ten better fights and one worse. Against a buyer with the same spending limit looking for recruits, the hunter placed higher four times, the same 19 times and lower 13 times. Moving the marked starter to the front helped in some games and cost the fight on turn 11 of 507. A different buyer could do better. Keep the option to sell a fresh purchase. See `.copies/grove-ribbon-hunt/`.
+**What if you roll for it?** On 501–572 with fresh opponents per seed, 36 offers allowed a comparison. We played each six ways after deliberately spending four turns on tier 1. The buyer hunting cheap matches spent 432 net gold including 300 refreshes. Of 118 paid sales, 63 killed a unit. Removing just the mark showed ten better fights and one worse. Against a buyer with the same spending limit looking for recruits, the hunter placed higher four times, the same 19 times and lower 13 times. Moving the marked starter to the front helped in some games and cost the fight on turn 11 of 507. A different buyer could do better. Keep the option to sell a fresh purchase. See `.copies/grove-ribbon-hunt/`.
 
 </details>
+
+**A reason to take Ribbon before seeing the next shop.** On 560, field 5480, you have two Territorials and need 1 more gold to level twice. Last Standard offers a poor loan. The impressive 9-Attack Sentry owns only 4 of it. I’d take Ribbon and sell a Territorial.
+
+That sale was early. Selling Aunt instead keeps a reserve that can help Colour Sergeant build 6 Renown next turn. On 7, the Compost runs out. Now sell the reserve. The sale fuels the Sapling’s Root and lets the remaining Territorial take Sweetbriar down with it. Deal 8. Keeping the reserve lost 8. A different formation with Last Standard dealt 11. The player could see the two Territorials and the price of levelling at the choice. The Sergeant was a surprise. See `.copies/grove-ribbon-hunt/560.md` for all three shops.
+
+**Do you have to camp to see it?** For each fresh field on 501–524, try three openings. At the turn 5 choice, the pairs buyer on tier 1 saw Ribbon 12 times, the board buyer on tier 2 saw it 15 times and the fast leveller on tier 3 saw it 11 times. All 26 offers after levelling had a pair of ordinary copies. On 507 the board buyer could sell a Runner to mark its twin or take Swarm Horn and combine the pair with the third Runner in the shop. Both ended on tier 3 with 11 gold and took 9 damage, even though Ribbon took a Guard and Horn called a Hopper. See `.copies/grove-curve/README.md`. We have little reason to increase the offer rate.
 
 ## 13 December · The third Aunt can wait
 

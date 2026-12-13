@@ -12,7 +12,9 @@ The [Windows challenges](../../docs/orchestration/resume.md) also include Last T
 
 Hover the portrait beside the crossed swords. From turn 2 you can see a fighter from that rival’s last fight, even if they fought someone else. Watch for a reserve who hit hard or a Guard who needed two replacements. They might have sold that card since. To try a rival who plans around reserves, run `Play.cmd --understudy` and choose **Play**. Guided shops and the old field 900 stay the same.
 
-Look for the silver and teal shield edge on Guards. Drag a fighter across the board and watch the numbers on the card. A slot’s Renown or a neighbour’s loan can change them before you let go.
+Look for the silver and teal shield edge on Guards. A green drop between ivory fangs means Venomous is ready. When the bite is spent, the fangs disappear. Drag a fighter across the board and watch the numbers on the card. A slot’s Renown or a neighbour’s loan can change them before you let go.
+
+With Gorger on the board, drag a unit towards the shop. The green edges show who would eat it. The numbers tell you what the meal gives that fighter. Renown stays in the slot. Try two different sales before letting go. Each Gorger gets one meal a turn.
 
 Try dragging a Badger who lends Attack behind two allies. Look for their new totals at the top of the cards. The current values stay at the bottom. When you swap The Old Hedge with another unit, green gems show who gains Root 1 and broken amber gems show who loses it. Press **H** to hide or restore these hints.
 
