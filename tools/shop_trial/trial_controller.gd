@@ -14,6 +14,7 @@ const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
+const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
 
 var quiet := false
 var guidance := true
@@ -27,6 +28,7 @@ var _links: GroveLinks
 var _keepsakes: KeepsakeUI
 var _rival: Rival
 var _welcome: Welcome
+var _shop_sound: ShopSound
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
@@ -39,6 +41,9 @@ func start(matched: GameFlow) -> void:
 	super.start(matched)
 	var trial := matched.session.recruit as Trial
 	if trial != null and trial.mode == Trial.SHIFT:
+		if practice != null:
+			_shop_sound = ShopSound.new()
+			add_child(_shop_sound)
 		ShiftSpells.attach(recruit)
 		Clarity.install(self)
 		recruit._stage.add_child(Level.new(recruit))
@@ -75,6 +80,24 @@ func start(matched: GameFlow) -> void:
 	add_child(_flight)
 	_flight.setup(self)
 	_update_guidance()
+
+
+## Practice records only accepted inputs, including Keepsakes, which emit no core event.
+func request(action: Dictionary) -> void:
+	if (
+		_shop_sound == null
+		or autoplay
+		or phase != Phase.RECRUIT
+		or action.get("type") == "end_turn"
+	):
+		super(action)
+		return
+	var turn: Array = (flow as KeepsakeUI.Practice).turns.back()
+	var before := turn.size()
+	var first := flow.session.events.size()
+	super(action)
+	if turn.size() > before:
+		_shop_sound.accepted(action, flow.session.events.slice(first))
 
 
 func _update_guidance() -> void:

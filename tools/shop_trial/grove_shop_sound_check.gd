@@ -1,0 +1,215 @@
+extends Node
+## Real shop inputs, including a rejected purchase, an instant triple and a Keepsake.
+## Inspect each player immediately. A headless audio driver needn't advance in step with frames.
+
+const Game := preload("res://tools/shop_trial/trial_controller.gd")
+const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+
+var _game: Game
+var _screen: RecruitScreen
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _practice() -> Practice:
+	var flow := Practice.new()
+	flow.content = Trial.content_for(Trial.SHIFT)
+	flow.game_seed = 100
+	flow.session = flow.content.new_session(flow.game_seed)
+	Trial.install(flow.session, Trial.SHIFT)
+	flow.keepsakes_enabled = true
+	return flow
+
+
+func _start(flow: Practice) -> void:
+	_game = Game.new()
+	add_child(_game)
+	_game.start(flow)
+	_screen = _game.recruit
+	_screen.settle()
+	assert(_game._shop_sound._clips.is_empty())
+	_expect("")
+
+
+func _mix(muted: bool, volume: float) -> void:
+	GameSettings.set_muted(muted, false)
+	GameSettings.set_volume(volume, false)
+	Sound.apply_settings()
+	var bus := AudioServer.get_bus_index(&"Sfx")
+	assert(bus >= 0 and AudioServer.is_bus_mute(bus) == (muted or volume == 0.0))
+	if volume > 0.0:
+		assert(is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(volume)))
+
+
+func _expect(cue: String, count := 1) -> void:
+	var sound := _game._shop_sound
+	var starts := 0
+	for voice: AudioStreamPlayer in sound._voices:
+		assert(voice.bus == &"Sfx")
+		if voice.stream == null:
+			continue
+		starts += 1
+		assert(voice.playing and voice.stream == sound._clips.get(cue), cue)
+		var wav := voice.stream as AudioStreamWAV
+		assert(wav.mix_rate == 48000 and wav.get_length() > 0 and wav.get_length() < 1.0)
+		voice.stop()
+		voice.stream = null
+	assert(starts == (0 if cue == "" else count), "Expected '%s', heard %d sounds" % [cue, starts])
+	_screen.settle()
+
+
+func _run() -> void:
+	GameSettings.set_drop_by_middle(false, false)
+	_mix(false, 0.4)
+	var flow := _practice()
+	_start(flow)
+	var me := flow.human()
+	var offer := _center("shop", 0)
+	_move(offer)
+	_expect("")
+	_button(offer, true, true)
+	_button(offer, false)
+	assert(me.hand.size() == 1)
+	_expect("buy")
+	_game.request({"type": "buy", "index": 0})
+	_expect("")
+	var hand := _screen.node_for("hand", 0)
+	_drag(hand.position + Vector2(hand.size.x * 0.5, 45), _center("slot", 1))
+	_expect("place")
+	_drag(_center("shop", 1), _center("slot", 5))
+	assert(me.board_count() == 2)
+	_expect("board")
+	_drag(_center("board", 1), _center("slot", 2))
+	_expect("move")
+	_drag(_center("board", 2), offer)
+	assert(me.board_count() == 1)
+	_expect("sell")
+	me.gold = 50
+	_game._show_recruit("")
+	_expect("")
+	_click(L1Layout.rect("shop.refresh").get_center())
+	_expect("refresh")
+	_click(L1Layout.rect("shop.tier").get_center())
+	assert(me.tier == 2)
+	_expect("upgrade")
+	_quiet_moves(me)
+	_burst(flow)
+	_triple(flow)
+	_game.free()
+	_keepsake_and_retry()
+	print(
+		"PASS: shop gestures, triple, Keepsake, Sfx, mute, zero volume, voice cap, auto and retry."
+	)
+	get_tree().quit()
+
+
+func _quiet_moves(me: PlayerState) -> void:
+	_mix(true, 0.4)
+	_drag(_center("board", 5), _center("slot", 0))
+	assert(me.board[0] != null)
+	_expect("")
+	_mix(false, 0.0)
+	_drag(_center("board", 0), _center("slot", 1))
+	assert(me.board[1] != null)
+	_expect("")
+	_mix(false, 0.7)
+	_game.autoplay = true
+	_game.request({"type": "move", "from": 1, "to": 2})
+	assert(me.board[2] != null)
+	_expect("")
+	_game.autoplay = false
+
+
+func _burst(flow: Practice) -> void:
+	# Six legal moves in one frame still apply in full, with only three voices.
+	var before := flow.turns[0].size()
+	for i: int in 3:
+		_game.request({"type": "move", "from": 2, "to": 3})
+		_game.request({"type": "move", "from": 3, "to": 2})
+	assert(flow.turns[0].size() == before + 6)
+	_expect("move", 3)
+	_game.request({"type": "to_hand", "slot": 2})
+	_expect("move")
+	_game.request({"type": "play", "hand": 0, "slot": 2})
+	_expect("place")
+
+
+func _triple(flow: Practice) -> void:
+	var me := flow.human()
+	var soldier := flow.session.library.get_card(&"hedge-knight")
+	me.place(flow.session.new_unit(soldier, false), 0)
+	me.place(flow.session.new_unit(soldier, false), 1)
+	me.shop_units[2] = soldier.id
+	_game._show_recruit("")
+	_screen.settle()
+	_drag(_center("shop", 2), _center("slot", 3))
+	assert(me.hand[0].golden)
+	_expect("triple")
+	_game._show_recruit("")
+	_expect("")
+	_game.request({"type": "play", "hand": 1, "slot": -1})
+	_expect("move")
+	_game.request({"type": "pick", "index": 0})
+	_expect("move")
+
+
+func _keepsake_and_retry() -> void:
+	var flow := _practice()
+	for i: int in 4:
+		flow.start_round()
+		if i == 0:
+			assert(flow.act({"type": "buy", "index": 0}).is_empty())
+		flow.finish_round()
+	_start(flow)
+	var id := flow.keepsake_offers()[0]
+	var choice := _game._keepsakes._choice
+	var button := choice.find_child("Button_" + String(id), true, false) as Control
+	_click(button.get_global_rect().get_center())
+	assert(Practice.Choice.Keepsakes.chosen(flow.human()) == id)
+	_expect("keepsake")
+	_game.request({"type": "keepsake", "id": id})
+	_expect("")
+	_game.free()
+	flow.finish_round()
+	flow.start_round()
+	var retry := _practice()
+	assert(retry.repeat_before(flow.turns, 6).is_empty())
+	_start(retry)
+	assert(Practice.Choice.Keepsakes.chosen(retry.human()) == id)
+	_click(L1Layout.rect("shop.refresh").get_center())
+	_expect("refresh")
+
+
+func _center(zone: String, index: int) -> Vector2:
+	return _screen.node_for(zone, index).get_global_rect().get_center()
+
+
+func _move(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	get_tree().root.push_input(motion, true)
+
+
+func _button(at: Vector2, down: bool, twice := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = at
+	event.global_position = at
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.double_click = twice
+	get_tree().root.push_input(event, true)
+
+
+func _click(at: Vector2) -> void:
+	_drag(at, at)
+
+
+func _drag(from: Vector2, to: Vector2) -> void:
+	_move(from)
+	_button(from, true)
+	_move(to)
+	_button(to, false)
