@@ -52,9 +52,11 @@ func _expect(cue: String, count := 1, stop := true) -> void:
 		if voice.stream == null:
 			continue
 		starts += 1
-		assert(voice.playing and voice.stream == sound._clips.get(cue), cue)
+		assert(voice.playing and voice.stream.resource_name == cue, cue)
+		assert(sound._clips.find_key(voice.stream) != null)
 		var wav := voice.stream as AudioStreamWAV
-		assert(wav.mix_rate == 48000 and wav.get_length() > 0 and wav.get_length() < 1.0)
+		assert(wav.mix_rate == 48000 and wav.get_length() > 0 and wav.get_length() < 1.5)
+		assert(wav.format == AudioStreamWAV.FORMAT_16_BITS and not wav.stereo)
 		if stop:
 			voice.stop()
 			voice.stream = null
@@ -91,6 +93,12 @@ func _run() -> void:
 	me.gold = 50
 	_game._show_recruit("")
 	_expect("")
+	_click(L1Layout.rect("shop.freeze").get_center())
+	assert(me.frozen)
+	_expect("freeze")
+	_click(L1Layout.rect("shop.freeze").get_center())
+	assert(not me.frozen)
+	_expect("thaw")
 	_click(L1Layout.rect("shop.refresh").get_center())
 	_expect("refresh")
 	_click(L1Layout.rect("shop.tier").get_center())
@@ -102,7 +110,7 @@ func _run() -> void:
 	await close_match(_game)
 	await _keepsake_and_retry()
 	print(
-		"PASS: shop gestures, triple, Keepsake, Sfx, mute, zero volume, cap, auto, retry and disposal."
+		"PASS: shop gestures, freeze, thaw, takes, rapid moves, rewards, Sfx, retry and disposal."
 	)
 	get_tree().quit()
 
@@ -125,13 +133,26 @@ func _quiet_moves(me: PlayerState) -> void:
 
 
 func _burst(flow: Practice) -> void:
-	# Six legal moves in one frame still apply in full, with only three voices.
+	# Every legal move gets a fresh take, even within a single frame.
+	var voices := _game._shop_sound._voices
+	var previous: AudioStream = null
 	var before := flow.turns[0].size()
-	for i: int in 3:
-		_game.request({"type": "move", "from": 2, "to": 3})
-		_game.request({"type": "move", "from": 3, "to": 2})
+	for i: int in 6:
+		_game.request({"type": "move", "from": 2 + i % 2, "to": 3 - i % 2})
+		assert(voices[-1].playing and voices[-1].stream != previous)
+		previous = voices[-1].stream
 	assert(flow.turns[0].size() == before + 6)
 	_expect("move", 3)
+	# Keep the tier melody underneath a quick rearrangement.
+	_game.request({"type": "upgrade"})
+	var reward := voices[-1]
+	assert(reward.stream.resource_name == "upgrade")
+	for i: int in 4:
+		_game.request({"type": "move", "from": 2 + i % 2, "to": 3 - i % 2})
+	assert(reward.playing and reward.stream.resource_name == "upgrade")
+	reward.stop()
+	reward.stream = null
+	_expect("move", 2)
 	_game.request({"type": "to_hand", "slot": 2})
 	_expect("move")
 	_game.request({"type": "play", "hand": 0, "slot": 2})
