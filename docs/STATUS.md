@@ -8,10 +8,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/hand-me-down`
-- Playable: `bd758cd7`
-- Handoff: The owner said “take the reins, go ahead” and asked the lead to orchestrate. Separate Astra workers handled the encounter, rules preview, board art, fight animation and verification. The lead selected the rematch after the first comparison conflated two advantages. Both openings are playable locally. No active jobs or scheduled run.
+- Playable: `73efc8a5`
+- Handoff: The owner liked the Guard posts and the transfer animation once they knew where to look. They asked for reminders in the game. Prepared starts now show a collapsible guide alongside the board. The lead owns the player decision and review, with implementation and verification delegated to focused Astra workers. No active jobs or scheduled run.
 - Next: Give a player a reason to buy a Locust for a board of Mice and Pigeons. Try lending Reserve for one fight. Keep this build available as the comparison.
-- Proof: [Focused checks](../tools/shop_trial/README.md) covered both fights, changed death order, borrowed stats and repeat gifts. Windows autoplay finished from turns 1, 4 and both turn 5 starts. On the Optiplex, scripted input under a virtual display exercised drag, fight, review and exact turn 5 retry. No human playtest of these changes yet.
+- Proof: [Focused checks](../tools/shop_trial/README.md) covered both turn 5 sequences, moves in either order, replay and all six earlier shops. Optiplex input checks at 1280×720 covered hovering, dragging, folding the guide, Discover and clearing the guide after the opening. The owner has played the original scenario. The new guide has had automated and visual review.
 - Pending: Permanent rules, integration with main and release remain open. No owner decision blocks the next experiment.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
@@ -26,7 +26,7 @@ Compare changes separately when possible. Carry promising ideas forward provisio
 
 ## Playable comparison
 
-Open [Play.cmd](../tools/shop_trial/Play.cmd) and choose **Play turn 5**. Spend all 15 gold on a level. Can you still win the fight? Press Esc to replay or try another opponent. H switches the board hints and transfer animation. G switches shop glass. **Review fights** lets you inspect both boards and retry a turn. For the earlier economy decision, try **Fixed rewards → Turn 4**.
+Open [Play.cmd](../tools/shop_trial/Play.cmd) and choose **Play turn 5**. The guide on the left follows the move. Press Esc to replay or try another opponent. H switches the board hints and transfer animation. G switches shop glass. **Review fights** lets you inspect both boards and retry a turn. For the earlier economy decision, try **Fixed rewards → Turn 4**.
 
 The [shop experiment](design/shop-experiment.md) found a price for waiting to combine. Fixed rewards are provisional. Two visitors helped the player hunting triples more than the player developing a board. Set them aside. All three versions remain in the trial. The regular game is unchanged.
 
