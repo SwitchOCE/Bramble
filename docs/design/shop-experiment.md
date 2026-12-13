@@ -2,7 +2,7 @@
 
 ## 13 December · One Health
 
-**Can you win without spending any of your 27 gold?** On turn 12 of 328, field 3616, one of Old Mother Mousewife’s Guards has two reserves behind it. The scout saw two front Guards last turn. It knows nothing of the two replacements. This is a reason to replay a loss, still a poor test of planning for it.
+**Can you win without spending any of your 27 gold?** On turn 12 of 328, field 3616, hover Old Mother Mousewife. Two Guards up front. Two reserves joined in. She used two different slots last turn. How long can you keep a Guard alive this time?
 
 <details>
 <summary>The front corners and the back corners</summary>
@@ -26,7 +26,9 @@ These are combat seeds 401–420 in both seat orders. Removing the opposing hand
 
 **Does this rival stand out?** In 16 pairs of full Forage games on 320–335, replace only the second Relief buyer before shuffling. The other six recordings matched exactly. From turn 4 through the player’s last fight, each version fought 109 times against all opponents excluding ghosts. A reserve entered front left first in 42 with the new buyer and 19 with the old. In actual player encounters that was 8 of 19 and 2 of 19. Territorial arrived first in 10 of those 19 new fights. It’s a recognisable habit that could get repetitive. Keep the comparison available. The apparent purchase reversal on 396, field 2480, disappeared on more fight seeds. See `.copies/grove-compass/compare.py` with `base specialist`.
 
-**What the portrait can tell you.** A powerful strike from hand can now displace an ordinary attack clue. If two reserves took the same Guard’s place, show that Guard. On 327, field 3616, the turn 15 clue picked the correct Group Captain. This time the two reserves went to different slots. The rival had already reached the end of its recording. Across 240 eligible prior fights in 22 ordinary games, 12 clues changed. The rest, including Eight Attack, stayed the same.
+**What the portrait can tell you.** A powerful strike from hand can displace an ordinary attack clue. If two reserves took the same Guard’s place, show that Guard. On 327, field 3616, the turn 15 clue picked the correct Group Captain. This time the two reserves went to different slots. The rival had already reached the end of its recording. Across 240 eligible prior fights in 22 ordinary games, this first change affected 12 clues. The rest, including Eight Attack, stayed the same.
+
+The first scout missed the reverse on 328. The reserves came through separate slots on turn 11 and the same slot on turn 12. We now mention the separate arrivals when there’s room. In 32 further Forage games with the new rival, it changed **one** of 326 available clues, on 356 turn 7. In all 12 encounters where at least two reserves had joined last turn, at least one arrived again. Only four repeated the double. That’s a reason to expect a longer fight. It’s too little evidence to build a strategy around the exact number. See `.copies/grove-compass/reads.py` for 336–367 and the separate, deliberately chosen 328 on 3616.
 
 ## 13 December · Eight Attack
 

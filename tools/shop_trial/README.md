@@ -6,9 +6,13 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 ## Eight Attack and Two Guards
 
-Open [the two challenges](../../docs/orchestration/resume.md) on Windows. Try to win and reach tier 5 in Eight Attack. In Two Guards, you’ve made the final two. Can you get past the rival who beat you last time?
+Choose **Practice → Play Eight Attack**. Can you win and reach tier 5? Try your own move first. **Show hint** offers a lead. Press **Esc** to try again before you act next turn. The challenge needs the ordinary Forage field, so it disappears with Graft, the reserve rival or a different fixed field.
 
-In a full game, hover the portrait beside the crossed swords. From turn 2 you can see a card your rival started with last turn, even if they fought someone else. They might have sold it since.
+The [Windows challenges](../../docs/orchestration/resume.md) also include Two Guards and One Health. In Two Guards, you’ve made the final two. Can you get past the rival who beat you last time?
+
+Hover the portrait beside the crossed swords. From turn 2 you can see a fighter from that rival’s last fight, even if they fought someone else. Watch for a reserve who hit hard or a Guard who needed two replacements. They might have sold that card since. To try a rival who plans around reserves, run `Play.cmd --understudy` and choose **Play**. Guided shops and the old field 900 stay the same.
+
+Look for the silver and teal shield edge on Guards. Drag a fighter across the board and watch the numbers on the card. A slot’s Renown or a neighbour’s loan can change them before you let go.
 
 Try dragging a Badger who lends Attack behind two allies. Look for their new totals at the top of the cards. The current values stay at the bottom. When you swap The Old Hedge with another unit, green gems show who gains Root 1 and broken amber gems show who loses it. Press **H** to hide or restore these hints.
 

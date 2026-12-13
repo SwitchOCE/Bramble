@@ -1,5 +1,15 @@
 # What should a player remember?
 
+**The same fighter on 60 Health can be two different plays.** In [One Health](shop-experiment.md), the player can move a golden Lone Hawthorn onto a slot with 16 Renown. Three attackers leave it on 1 Health. When it finally dies, the unit behind it brings it back. Move that neighbour away and the same three hits leave the same 1 Health, but this time the player loses.
+
+That was the strongest argument for a rival that uses its hand. The original opponent lost to every choice we tried in that shop. It also made us check what the player could know. The first scout mentioned two Guards. It had seen two reserves arrive in different slots and left them out. Now it mentions both. A player can plan for a longer fight without knowing where the next hit will land.
+
+**Let the player decide when a pair is worth breaking.** In the private Black Ribbon trial, the first ally to fall with the name of your last sale this turn takes its killer with it. On turn 6 of 152, field 1800, you own a pair and the third Territorial is for sale. Sell one, lead with the other and leave the slot open. The small Territorial takes a golden Hedge Knight down with it. You gain 1 gold and win. On turn 9 of 45, field 2200, selling a Territorial for the same trick kills the wrong enemy. Make the triple and take Old Brock instead.
+
+Would you really sell on 152? Taking the triple and holding the reward deals the same 7 on the actual roll. Selling wins more of the extra fights we tried, but the player can’t see those rolls. At 38 Health I’d keep the golden unit and reward. Money left over matters when you can name what it buys.
+
+In one test a Brock Cub sold after the Territorial wiped out the mark. Reversing those sales gave the same formation, the same 23 gold and the opposite result. The private build now warns you before you release the card. Watch for buying a cheap duplicate just to sell it becoming routine. See `.copies/grove-last-call/README.md`.
+
 **A sale can put a unit where you want it.** In [Eight Attack](shop-experiment.md), we needed one gold to level. Selling Master-at-Arms gave us two. It also meant that when Old Stump traded with a Guard, Master came back out of Compost. The price, the opponent, the Badger’s loan and the Stump all mattered to the same move. Look for more of these. A player could also level and move a different unit to the front for free. Keep that simpler answer.
 
 On 13 December the owner asked for “a small pass at other UI tweaks” to “make everything more coherent”. Keep the lead and glass, change what needs changing. A dragged card hid the new Attack of one of the two allies it helped. Putting the totals on their upper corners keeps both visible and the old numbers available for comparison. Ask what players can see *while making the decision*. A still image after the drop can miss the whole problem.
