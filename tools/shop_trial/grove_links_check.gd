@@ -132,9 +132,14 @@ func _run() -> void:
 	_start(Trial.SHIFT)
 	assert(_leaders())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_overrun())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
-	print("PASS: Grove offers, swaps, loans, Grow, Root, Renown, Hedges, Sortie, Seed, Molt and H.")
+	print(
+		"PASS: Grove offers, swaps, loans, Grow, Root, Renown, Hedges, Sortie, Overrun, Seed, Molt and H."
+	)
 	get_tree().quit()
 
 
@@ -655,6 +660,55 @@ func _sortie() -> bool:
 	assert(_carried(false).x == 6)
 	_screen._input.focus_lost()
 	_screen.settle()
+	return true
+
+
+## One Bad Apple, turn 7. Either end of the swap should mark the Raider's
+## landing slot. The Berserker already has Overrun of its own.
+func _overrun() -> bool:
+	var raider := _unit(&"wheat-raider")
+	_me.place(_unit(&"ironhide-berserker"), 0)
+	_me.place(_unit(&"greatsword-bearer"), 1)
+	_me.place(_unit(&"hedge-lancer"), 2)
+	_me.place(raider, 4)
+	_me.slots[1].renown = 3
+	_refresh()
+	var before := ViewAdapter.recruit_state(_game.flow)
+	var links := _game._links
+	_drag_board(1)
+	_move(4)
+	assert(_shows([1], "Gain Overrun") and links._cue.lost == [])
+	assert(links._detail.words == "Excess spills to the next foe.")
+	_move(2)
+	assert(_shows([]) and links._order.visible)
+	_screen._input.focus_lost()
+	_screen.settle()
+	assert(ViewAdapter.recruit_state(_game.flow) == before)
+	_drag_board(4)
+	_move(1)
+	assert(_shows([1], "Gain Overrun") and not links._order.visible)
+	var totals := _carried(true)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and _me.board[1] == raider and raider.has_mechanic(Links.OVERRUN))
+	assert(totals == Vector2i(raider.attack(), raider.health()))
+	_drag_board(1)
+	_move(2)
+	assert(_shows([1], "Overrun moves") and links._cue.lost == [2])
+	_move(4)
+	assert(_shows([4], "Lose Overrun") and links._cue.loss)
+	_screen._input.focus_lost()
+	_screen.settle()
+	_me.place(_unit(&"greatsword-bearer"), 5)
+	_refresh()
+	_drag_board(4)
+	_move(6)
+	# The second Bearer covers both 1 and 2. Slot 0 keeps printed Overrun.
+	assert(_shows([]) and links._order.visible)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	for slot: int in [0, 1, 2]:
+		assert(_me.board[slot].has_mechanic(Links.OVERRUN))
 	return true
 
 

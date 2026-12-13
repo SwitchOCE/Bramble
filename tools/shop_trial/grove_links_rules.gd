@@ -9,6 +9,7 @@ const HEDGE := &"thorn_grove_hedge"
 const COLOURS := &"pigeon_shift_colours"
 const LEADER := &"pigeon_squadron_leader"
 const SORTIE := &"pigeon_sortie"
+const OVERRUN := &"badger_overrun"
 const MOLT := &"locust_molt"
 const SEED := &"thorn_seed"
 const ROOT := &"thorn_root"
@@ -92,6 +93,9 @@ static func _placement(
 		var flight := _sortie_shift(game.geometry, player, proposal, unit, drop)
 		if not flight.is_empty():
 			return flight
+		var spill := _overrun_shift(game.geometry, player, proposal, unit)
+		if not spill.is_empty():
+			return spill
 		var growth := _growth(player, proposal)
 		if not growth.is_empty():
 			return growth
@@ -181,6 +185,37 @@ static func _sortie_shift(
 	return cue
 
 
+## Compare the fighter, not the slot. Printed Overrun and overlapping grants
+## keep the keyword even when one source moves away.
+static func _overrun_shift(
+	geometry: BoardGeometry, player: PlayerState, after: PlayerState, moving: Unit
+) -> Dictionary:
+	var gained: Array[int] = []
+	var lost: Array[int] = []
+	for ally: Unit in after.board_units():
+		var before := player.find_uid(ally.uid)
+		if before == null:
+			before = moving
+		var was := before.has_mechanic(OVERRUN)
+		var now := ally.has_mechanic(OVERRUN)
+		if now and not was:
+			gained.append(ally.slot)
+		elif was and not now:
+			lost.append(ally.slot)
+	if gained.is_empty() and lost.is_empty():
+		return {}
+	var cue: Dictionary
+	if gained.is_empty():
+		cue = _cue(lost, "Lose Overrun", "No spill to the next foe.")
+		cue["loss"] = true
+	else:
+		var title := "Gain Overrun" if lost.is_empty() else "Overrun moves"
+		cue = _cue(gained, title, "Excess spills to the next foe.")
+		cue["lost"] = lost
+	cue["discs"] = _loan_discs(geometry, player, after)
+	return cue
+
+
 ## Front slots in board order, not a roll of the fight. Skip an empty slot or
 ## an ally that can't attack. Count old Sortie as well as the new grants.
 static func _front_order(geometry: BoardGeometry, after: PlayerState) -> Array[int]:
@@ -258,7 +293,10 @@ static func leaving(flow: GameFlow, state: Dictionary, slot: int, drop: int) -> 
 	var unit := player.board[slot]
 	var after := _project(flow.session, player, unit, drop)
 	var flight := _sortie_shift(flow.session.geometry, player, after, unit, drop)
-	return _growth(player, after) if flight.is_empty() else flight
+	if not flight.is_empty():
+		return flight
+	var spill := _overrun_shift(flow.session.geometry, player, after, unit)
+	return _growth(player, after) if spill.is_empty() else spill
 
 
 ## Grow is hidden in fight-start stats. Price the link at the current heap, before
