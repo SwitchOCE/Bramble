@@ -1,12 +1,13 @@
 extends RefCounted
 ## One rose window per keepsake, shared by the choice and the small in-game badge.
-## The outer stones are cut from the same pattern. The three objects have their own leadwork.
+## The outer stones are cut from the same pattern. Each object has its own leadwork.
 
 const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const PALETTES := {
 	Keepsakes.HORN: ["#ffb45d", "#da4b2a", "#7e2038", "#40192f"],
 	Keepsakes.SHELL: ["#8deed5", "#228da3", "#22517a", "#17264c"],
 	Keepsakes.CREST: ["#f0acf5", "#9f51b4", "#643979", "#331d4d"],
+	Keepsakes.STANDARD: ["#9cd8ff", "#346cc5", "#263e89", "#191c4a"],
 }
 
 const WINDOW := """
@@ -128,6 +129,36 @@ const SHIELD := """
 <path fill="#fff3a2" stroke-width="2" d="M90 72L95 85 109 90 95 95 90 108 85 95 71 90 85 85Z"/>
 """
 
+## The white sapling on a scarlet swallowtail. One leaf falls beyond the hem.
+const PENNANT := """
+<path fill="url(#gold)" stroke-width="6" d="M105 51L121 53 94 270 74 257Z"/>
+<path fill="#fff2a7" stroke="none" d="M88 191L96 192 82 251Z"/>
+<path fill="#e33637" stroke-width="6" d="M196 66Q249 106 282 72L251 138 281 191
+ Q230 174 195 205Q178 217 158 190Z"/>
+<path fill="#8d1b44" d="M191 158L252 139 280 191Q237 171 195 205Q177 216 158 190Z"/>
+<path fill="url(#gold)" d="M240 89Q265 88 282 72L251 138 281 191 263 187 237 139 264 95Z"/>
+<path fill="#701734" d="M170 150Q153 185 168 200Q182 216 209 185L226 70Z"/>
+<path fill="#e73939" stroke-width="6" d="M111 73C149 87 166 35 226 70L209 185
+ C160 158 129 212 96 191Z"/>
+<path fill="#b11944" d="M111 73L127 78 111 180 96 191Z M176 57L207 63 190 168 167 169Z"/>
+<path fill="#fa6642" d="M127 78Q145 72 157 65L141 175 111 180Z"/>
+<path fill="url(#gold)" d="M111 73C149 87 166 35 226 70L224 83
+ C167 48 142 104 109 86Z M97 178C130 197 162 145 211 172L209 185
+ C160 158 129 212 96 191Z"/>
+<path fill="url(#bone)" d="M136 160Q151 154 151 137Q122 134 118 102Q144 101 154 119
+ L156 112Q138 99 168 74Q189 95 167 113L166 123Q178 97 204 96Q200 127 166 137
+ Q163 149 183 154L160 156 150 165 148 158Z"/>
+<path fill="#ffd057" stroke-width="2" d="M167 83L162 111Q150 102 167 83Z
+ M125 109L152 132Q133 130 125 109Z M197 103L170 132Q191 124 197 103Z"/>
+<path fill="url(#gold)" d="M90 64L128 69 125 82 88 77Z M75 181L111 186 109 200 73 195Z"/>
+<path fill="url(#gold)" stroke-width="5" d="M92 48L117 17 134 54 113 71Z"/>
+<path fill="#bdf5ff" d="M107 49L116 34 121 51 113 60Z"/>
+<path fill="#f05a31" d="M215 214Q208 248 173 242Q174 215 215 214Z"/>
+<path fill="#ffcd5c" d="M215 214Q211 239 176 242L160 252Z"/>
+<path fill="#fffbc0" stroke-width="2"
+ d="M64 102L70 123 88 128 69 133 63 154 58 133 39 127 58 123Z"/>
+"""
+
 static var _cache: Dictionary[StringName, Texture2D] = {}
 
 
@@ -148,6 +179,8 @@ static func texture(id: StringName) -> Texture2D:
 			object = SHELL_BODY % [CASE_HALF, CASE_HALF]
 		elif id == Keepsakes.CREST:
 			object = SHIELD
+		elif id == Keepsakes.STANDARD:
+			object = PENNANT
 		var image := Image.new()
 		var xml := WINDOW % [colours[0], colours[1], colours[3], rim, object]
 		if image.load_svg_from_string(xml) != OK:

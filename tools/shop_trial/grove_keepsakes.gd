@@ -3,10 +3,12 @@ extends RefCounted
 ## FightSide owns the per-fight limits, including on a read-only opponent.
 
 const Locust := preload("res://src/content/locust/lib/locust.gd")
+const Standard := preload("res://tools/shop_trial/grove_standard.gd")
 const HORN := &"core_swarm_horn"
 const SHELL := &"core_spare_shell"
 const CREST := &"core_family_crest"
-const IDS: Array[StringName] = [HORN, SHELL, CREST]
+const STANDARD := Standard.ID
+const IDS: Array[StringName] = [HORN, SHELL, CREST, STANDARD]
 const TOTAL := &"core_keepsake_total"
 const GIFTS := &"core_crest_gifts"
 const CARDS := {
@@ -39,6 +41,17 @@ const CARDS := {
 		"detail": "From the next fight, starters and reservists there get +1/+1 per Renown.",
 		"art": "hedgerow-scout",
 	},
+	STANDARD:
+	{
+		"name": "Last Standard",
+		"text":
+		(
+			"Each fight, your first fallen ally marks its slot. "
+			+ "The next different unit there borrows its Attack."
+		),
+		"detail": "This replaces its own Attack until it falls. Renown and auras still apply.",
+		"art": "toothpick-ballista",
+	},
 }
 
 
@@ -63,6 +76,8 @@ static func progress(player: PlayerState) -> String:
 			return "1 Molt granted" if total == 1 else "%d Molts granted" % total
 		CREST:
 			return "+%d Renown" % total
+		STANDARD:
+			return "1 unit borrowed Attack" if total == 1 else "%d units borrowed Attack" % total
 	return ""
 
 
@@ -82,6 +97,7 @@ static func install(content: GameContent) -> void:
 	registry.register(HORN, Horn.new())
 	registry.register(SHELL, Shell.new())
 	registry.register(CREST, Mechanic.new())
+	registry.register(STANDARD, Standard.new(TOTAL))
 	# Listen to the actual gift recipients in this library. Keep the original
 	# id so printed, granted and ghost mechanics bind alike.
 	registry.get_mechanic(&"mouse_hand_me_down").set_script(Gift)
@@ -181,6 +197,7 @@ class Marshal:
 	) -> void:
 		if entered.side == unit.side:
 			Shell.offer(combat, entered)
+			Standard.offer(combat, entered)
 		super(combat, unit, entered, params)
 
 
@@ -191,6 +208,7 @@ class Drum:
 		combat: Combat, unit: CombatUnit, other: CombatUnit, params: MechanicParams
 	) -> void:
 		Shell.offer(combat, other)
+		Standard.offer(combat, other)
 		super(combat, unit, other, params)
 
 

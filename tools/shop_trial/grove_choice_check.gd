@@ -14,10 +14,13 @@ var field := Field.new()
 
 func _initialize() -> void:
 	assert(content.registry.has(Keepsakes.CREST))
+	assert(content.registry.has(Keepsakes.STANDARD))
 	assert(not Field.has_keepsakes(Trial.SHIFT, 700))
 	assert(not Field.has_keepsakes(Trial.SHIFT, 900))
 	assert(not Field.has_keepsakes(Trial.STAMPED, 1808))
 	assert(_fixtures())
+	assert(_loan())
+	assert(_pivots())
 	var source := Field.full_seed(SEED, PackedStringArray())
 	var problem := field.generate(content, Trial.SHIFT, source)
 	assert(problem == "", problem)
@@ -38,10 +41,11 @@ func _fixtures() -> bool:
 	me.shop_units.assign([&"brock-cub"])
 	var spell := game.rules.spell_price(me, game.library.get_card(Choice.Shift.ID))
 	me.gold = spell + game.rules.unit_price(me, game.library.get_card(&"brock-cub"))
-	assert(Choice._can_hire_reserve(game, me))
-	assert(Keepsakes.SHELL in Choice.offers(game, me))
+	var pair := Choice.offers(game, me)
+	assert(Keepsakes.SHELL in pair and Keepsakes.STANDARD in pair)
+	assert(Choice.pivots(game, me).size() == 2)
 	me.gold -= 1
-	assert(not Choice._can_hire_reserve(game, me))
+	assert(Choice.pivots(game, me).is_empty())
 	me.place(game.new_unit(game.library.get_card(&"needle-page"), false), 1)
 	assert(Choice.readiness(game, me, Keepsakes.CREST) == 2)
 	me.hand.append(game.new_unit(game.library.get_card(Choice.Shift.ID), false))
@@ -63,6 +67,51 @@ func _fixtures() -> bool:
 	assert(Choice.readiness(game, me, Keepsakes.HORN) == 2)
 	me.slots[1].keywords.assign([&"pigeon_guard_post", &"taunt"])
 	assert(Choice.horn_slots(game, me) == [5, 6])
+	return true
+
+
+func _loan() -> bool:
+	var game := content.new_session(SEED)
+	Trial.install(game, Trial.SHIFT)
+	var me := game.player(0)
+	var bee := game.new_unit(game.library.get_card(&"bumblebee"), false)
+	me.place(bee, 0)
+	bee.stats.renown = 10
+	bee.stats.aura_attack = 4
+	bee.stats.turn_attack = 3
+	var spare := game.new_unit(game.library.get_card(&"territorial"), false)
+	me.hand.append(spare)
+	assert(Choice.readiness(game, me, Keepsakes.STANDARD) == 0)
+	var donor := game.new_unit(game.library.get_card(&"toothpick-ballista"), false)
+	me.place(donor, 1)
+	assert(Choice.donor(me, Choice.own(spare)) == donor)
+	assert(Choice.readiness(game, me, Keepsakes.STANDARD) == 2)
+	assert(bee.stats.turn_attack == 3)
+	assert(game.act(0, {"type": "play", "hand": 0, "slot": 2}) == "")
+	assert(Choice.readiness(game, me, Keepsakes.STANDARD) == 1)
+	spare.worked_this_turn = true
+	assert(Choice.readiness(game, me, Keepsakes.STANDARD) == 0)
+	me.place(game.new_unit(game.library.get_card(&"recruiting-sergeant"), false), 6)
+	assert(Choice.readiness(game, me, Keepsakes.STANDARD) == 2)
+	return true
+
+
+func _pivots() -> bool:
+	var game := content.new_session(SEED)
+	Trial.install(game, Trial.SHIFT)
+	var me := game.player(0)
+	me.place(game.new_unit(game.library.get_card(&"hedgerow-scout"), false), 0)
+	me.shop_units.assign([&"hedge-knight", &"needle-page"])
+	me.gold = 10
+	var before := game.view_for(0)
+	var pair := Choice.offers(game, me)
+	assert(Keepsakes.HORN in pair and Keepsakes.CREST in pair)
+	assert(Choice.offers(game, me) == pair and game.view_for(0) == before)
+	me.shop_units.assign([&"territorial"])
+	assert(Choice.pivots(game, me).keys() == [Keepsakes.SHELL])
+	while me.hand.size() < game.rules.hand_limit(me):
+		me.hand.append(game.new_unit(game.library.get_card(&"sp_seek"), false))
+	assert(Choice.pivots(game, me).is_empty())
 	return true
 
 

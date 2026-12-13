@@ -72,7 +72,8 @@ static func identity(variant: String) -> Dictionary:
 			ShiftSpells.WingedGlass,
 			ShiftRules,
 			GroveChoice,
-			GroveChoice.Keepsakes
+			GroveChoice.Keepsakes,
+			GroveChoice.Keepsakes.Standard
 		]:
 			source += FileAccess.get_sha256(script.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()

@@ -1,6 +1,6 @@
 extends RefCounted
-## Each seat has its own bag. Favour a trigger the player can set up with
-## what they already own. Never roll the shop, inspect a future turn or rank tribes.
+## Each seat has its own bag. Try to offer two plays from this formation or
+## this shop. Never roll the shop, inspect a future turn or rank tribes.
 
 const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const Shift := preload("res://tools/shop_trial/shift_spells.gd")
@@ -12,43 +12,73 @@ static func offers(game: GameSession, player: PlayerState) -> Array[StringName]:
 	bag.assign(Keepsakes.IDS)
 	var rng := Rng.derive(game.seed_value, "keepsakes:%d" % player.id)
 	rng.shuffle(bag)
-	var preferred := &""
+	var pair: Array[StringName] = []
 	for id: StringName in bag:
 		if readiness(game, player, id) > 0:
-			preferred = id
-			break
-	if preferred == &"" and _can_hire_reserve(game, player):
-		preferred = Keepsakes.SHELL
-	if preferred != &"":
-		bag.erase(preferred)
-		bag.push_front(preferred)
-	bag.resize(2)
-	rng.shuffle(bag)
-	return bag
+			pair.append(id)
+	if pair.size() < 2:
+		var here := pivots(game, player)
+		for id: StringName in bag:
+			if id in here and id not in pair:
+				pair.append(id)
+		for id: StringName in bag:
+			if id not in pair:
+				pair.append(id)
+	pair.resize(2)
+	rng.shuffle(pair)
+	return pair
 
 
-## When nothing owned can help, look at the opening shop only. Leave room for
-## both purchases. Do not assume a sale, a particular Discover or a refresh.
-static func _can_hire_reserve(game: GameSession, player: PlayerState) -> bool:
-	if player.board_count() == 0 or Shift.ID not in player.shop_spells:
-		return false
+## One visible recruit, Second Shift, or both. Budget both the gold and the
+## hand space. Don't count triples, a sale, a Discover or a future refresh.
+static func pivots(game: GameSession, player: PlayerState) -> Dictionary:
+	var here := {}
 	var room := game.rules.hand_limit(player) - player.hand.size()
-	var cost := game.rules.spell_price(player, game.library.get_card(Shift.ID))
-	if room < 1 or cost > player.gold:
-		return false
-	if not Shift.targets(player).is_empty():
-		return true
-	if room >= 2:
-		for id: StringName in player.shop_units:
-			if id == PlayerState.NO_CARD:
-				continue
-			var card := game.library.get_card(id)
-			if (
-				Shift.RESERVE not in card.keywords
-				and game.rules.unit_price(player, card) + cost <= player.gold
-			):
-				return true
-	return false
+	if room < 1 or player.board_count() == 0:
+		return here
+	var price := game.rules.spell_price(player, game.library.get_card(Shift.ID))
+	var shift := Shift.ID in player.shop_spells and player.gold >= price
+	var held := false
+	var copies := {}
+	var mouse := false
+	var gift := false
+	for unit: Unit in player.all_cards():
+		held = held or unit.def.id == Shift.ID
+		if not unit.golden:
+			copies[unit.def.id] = CoreUtil.to_int(copies.get(unit.def.id, 0)) + 1
+		mouse = mouse or unit.def.has_tribe("Mouse")
+		gift = gift or unit.has_mechanic(&"mouse_hand_me_down")
+	if shift:
+		for uid: int in Shift.targets(player):
+			_reserve_pivots(player, own(player.find_uid(uid)), here)
+	for id: StringName in player.shop_units:
+		if id == PlayerState.NO_CARD or CoreUtil.to_int(copies.get(id, 0)) >= 2:
+			continue
+		var card := game.library.get_card(id)
+		var cost := game.rules.unit_price(player, card)
+		if cost > player.gold:
+			continue
+		if &"taunt" in card.keywords and player.empty_slots().size() + room >= 2:
+			here[Keepsakes.HORN] = true
+		if (gift and card.has_tribe("Mouse")) or (mouse and &"mouse_hand_me_down" in card.keywords):
+			here[Keepsakes.CREST] = true
+		if (
+			held
+			or Shift.RESERVE in card.keywords
+			or (shift and room >= 2 and cost + price <= player.gold)
+		):
+			_reserve_pivots(player, card.attack, here)
+		for spec: MechanicSpec in card.mechanics:
+			if spec.id in [&"pigeon_recruiting_sergeant", &"pigeon_bugler"]:
+				if donor(player, game.library.get_card(&"private").attack) != null:
+					here[Keepsakes.STANDARD] = true
+	return here
+
+
+static func _reserve_pivots(player: PlayerState, attack: int, here: Dictionary) -> void:
+	here[Keepsakes.SHELL] = true
+	if donor(player, attack) != null:
+		here[Keepsakes.STANDARD] = true
 
 
 ## 2 if the current formation can trigger it, 1 if the player can move an
@@ -56,6 +86,8 @@ static func _can_hire_reserve(game: GameSession, player: PlayerState) -> bool:
 static func readiness(game: GameSession, player: PlayerState, id: StringName) -> int:
 	if id == Keepsakes.HORN:
 		return _guard(game, player)
+	if id == Keepsakes.STANDARD:
+		return _standard(game, player)
 	var best := 0
 	var cards := player.all_cards()
 	if id == Keepsakes.SHELL and player.board_count() > 0 and not Shift.targets(player).is_empty():
@@ -67,10 +99,13 @@ static func readiness(game: GameSession, player: PlayerState, id: StringName) ->
 			continue
 		match id:
 			Keepsakes.SHELL:
-				if CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_RESERVE, 0) > 0:
+				if reserve(unit):
 					if unit.slot < 0 and player.board_count() > 0:
 						return 2
-					if player.board_count() > 1 and not unit.worked_this_turn:
+					if (
+						player.board_count() > 1
+						and game.recruit.to_hand_error(player, unit.slot) == ""
+					):
 						best = 1
 			Keepsakes.CREST:
 				if unit.has_mechanic(&"mouse_hand_me_down"):
@@ -78,6 +113,84 @@ static func readiness(game: GameSession, player: PlayerState, id: StringName) ->
 						if heir != unit and not heir.is_spell() and heir.def.has_tribe("Mouse"):
 							best = maxi(best, 2 if unit.slot >= 0 and heir.slot >= 0 else 1)
 	return best
+
+
+## End-of-turn expiry precedes combat. Neither auras nor Renown are lent.
+static func own(unit: Unit) -> int:
+	if unit.stats.turn_attack == 0:
+		return unit.stats.own_attack()
+	var stats := unit.stats.duplicate_block()
+	stats.end_turn()
+	return stats.own_attack()
+
+
+static func reserve(unit: Unit) -> bool:
+	return (
+		not unit.is_spell() and CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_RESERVE, 0) > 0
+	)
+
+
+static func waiting(player: PlayerState, number: int = 1) -> Unit:
+	for unit: Unit in player.hand:
+		if reserve(unit):
+			number -= 1
+			if number <= 0:
+				return unit
+	return null
+
+
+static func donor(player: PlayerState, attack: int, except: Unit = null) -> Unit:
+	var best: Unit = null
+	for unit: Unit in player.board_units():
+		var strength := own(unit)
+		if unit != except and strength > attack:
+			best = unit
+			attack = strength
+	return best
+
+
+static func _standard(game: GameSession, player: PlayerState) -> int:
+	var best := 0
+	var next := waiting(player)
+	var spell := false
+	for unit: Unit in player.hand:
+		spell = spell or unit.def.id == Shift.ID
+	for unit: Unit in player.all_cards():
+		if unit.is_spell():
+			continue
+		if unit.slot < 0 and (reserve(unit) or spell) and donor(player, own(unit)) != null:
+			best = maxi(best, 2 if next == unit else 1)
+		if unit.slot >= 0 and reserve(unit) and game.recruit.to_hand_error(player, unit.slot) == "":
+			if donor(player, own(unit), unit) != null:
+				best = maxi(best, 1)
+		if unit.has_mechanic(&"pigeon_recruiting_sergeant") or unit.has_mechanic(&"pigeon_bugler"):
+			var attack := game.library.get_card(&"private").attack
+			if donor(player, attack, unit) != null:
+				var ready := next == null and _covers(game, player, unit, attack)
+				best = maxi(best, 2 if ready else 1)
+		if summons_heir(game, unit):
+			best = maxi(best, 2 if unit.slot >= 0 else 1)
+	return best
+
+
+static func _covers(game: GameSession, player: PlayerState, unit: Unit, attack: int) -> bool:
+	if unit.slot < 0:
+		return false
+	if unit.has_mechanic(&"pigeon_bugler"):
+		return true
+	for slot: int in game.geometry.in_front_of(unit.slot):
+		var front := player.board[slot]
+		if front != null and own(front) > attack:
+			return true
+	return false
+
+
+static func summons_heir(game: GameSession, unit: Unit) -> bool:
+	if unit.has_mechanic(&"thorn_pip"):
+		return own(unit) > game.library.get_card(&"pip").attack * (2 if unit.golden else 1)
+	if unit.has_mechanic(&"locust_hoppers_on_death") or unit.has_mechanic(&"locust_brood"):
+		return own(unit) > game.library.get_card(&"hopper").attack
+	return false
 
 
 ## CombatUnit.from_unit copies the unit's own Guard. A post grants Guard
@@ -124,6 +237,8 @@ static func pick(game: GameSession, player: PlayerState, pair: Array[StringName]
 		return &""
 	var first := readiness(game, player, pair[0])
 	var second := readiness(game, player, pair[1])
-	if first == 0 and second == 0 and Keepsakes.SHELL in pair and _can_hire_reserve(game, player):
-		return Keepsakes.SHELL
+	if first == 0 and second == 0:
+		var here := pivots(game, player)
+		if pair[1] in here and pair[0] not in here:
+			return pair[1]
 	return pair[1] if second > first else pair[0]

@@ -1,10 +1,21 @@
 extends Node
 ## Real combat, replay and both sides of the table. Run the scene at --fixed-fps 60.
 
+enum Loan { BALLISTA, BEE, MOLT, GIFTS, AURA, HOPPER, REBORN }
+
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Motion := preload("res://tools/shop_trial/shift_motion.gd")
 const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const Flight := preload("res://tools/shop_trial/flight.gd")
+const AMOUNT := {
+	Loan.BALLISTA: 8,
+	Loan.BEE: 2,
+	Loan.MOLT: 3,
+	Loan.GIFTS: 3,
+	Loan.AURA: 8,
+	Loan.HOPPER: 2,
+	Loan.REBORN: 4,
+}
 
 var screen: FightScreen
 var motion: Motion
@@ -47,6 +58,9 @@ func _watch() -> void:
 	for id: StringName in Keeps.IDS:
 		for side: int in 2:
 			screen.speed = 1.0 if side == 0 else 2.0
+			if id == Keeps.STANDARD:
+				await _standard(side)
+				continue
 			_play(id, side, id == Keeps.CREST)
 			var finish := screen._schedule.result_frame
 			await _through(1)
@@ -98,9 +112,53 @@ func _watch() -> void:
 	await _through(1)
 	assert(not flight._gifts.is_empty() and seals.marks.is_empty())
 	screen.skip()
-	print(
-		"PASS: Horn summons, Reserve Molt, both Crest heirs, ghost, pause, speed, toggle and skip"
-	)
+	print("PASS: Horn, Shell, Crest, Standard, ghosts, pause, speed, toggle and skip")
+
+
+func _standard(side: int) -> void:
+	var seals := motion._keepsakes
+	var medal := Motion.KeepsakeMotion.Art.texture(Keeps.STANDARD)
+	assert(medal.get_size() == Vector2(640, 640))
+	for test: Loan in AMOUNT:
+		_play(Keeps.STANDARD, side, false, test)
+		await _through(1)
+		assert(seals.marks.size() == 1 and not seals.visible)
+		var mark := seals.marks[0]
+		assert(mark.id == Keeps.STANDARD and mark.amount == AMOUNT[test])
+		assert(mark.at == screen.unit_xy(side, 2 if test == Loan.REBORN else 0))
+		await _through(mark.frame + 9)
+		assert(mark.is_visible_in_tree() and mark.pose == Transform2D(0.0, mark.at))
+		if test in [Loan.MOLT, Loan.GIFTS]:
+			var back := motion._arrivals[0]
+			assert(back.molt and mark.unit != back.key)
+			await _through(back.frame + 12)
+			assert(mark.is_visible_in_tree() and mark.pose == Transform2D(0.0, mark.at))
+			if test == Loan.MOLT:
+				assert(mark.land == -1 and mark.unit.is_empty())
+				screen.skip()
+				assert(seals.marks.is_empty())
+				continue
+			assert(not flight._gifts.is_empty() and mark.land > back.frame)
+		if test in [Loan.BALLISTA, Loan.BEE]:
+			var reserve := motion._arrivals[0]
+			assert(mark.unit == reserve.key and mark.land >= reserve.frame)
+			assert((mark.land == reserve.frame) == (test == Loan.BEE))
+			assert(screen._schedule.gains.is_empty())
+		await _through(mark.land + 6)
+		var borrower := screen._kept_node(mark.unit) as GlassCard
+		assert(mark.is_visible_in_tree() and mark.pose == borrower.get_transform())
+		assert(mark.z_index == borrower.z_index + 1 and not mark.z_as_relative)
+		assert(borrower.attack == (15 if test == Loan.AURA else mark.amount))
+		if test == Loan.REBORN:
+			assert(borrower.z_index > 0 and mark.pose != Transform2D(0.0, mark.at))
+		motion.enabled = false
+		assert(not mark.is_visible_in_tree())
+		motion.enabled = true
+		assert(mark.is_visible_in_tree())
+		await _through(mark.land + seals.LIFE)
+		assert(not seals.visible)
+		screen.skip()
+		assert(seals.marks.is_empty())
 
 
 func _through(frame: int) -> void:
@@ -118,7 +176,54 @@ func _put(side: PlayerState, id: StringName, slot: int) -> Unit:
 	return unit
 
 
-func _play(id: StringName, side: int, permanent: bool) -> void:
+func _brocks(other: PlayerState) -> void:
+	_put(other, &"old-brock", 0)
+	_put(other, &"old-brock", 1)
+	_put(other, &"thimble-sentinel", 2)
+
+
+func _mice(holder: PlayerState) -> void:
+	_put(holder, &"horde-runner", 0)
+	_put(holder, &"widow-thimble", 4)
+	_put(holder, &"needle-sister", 5)
+
+
+func _loan_board(holder: PlayerState, other: PlayerState, test: Loan) -> void:
+	match test:
+		Loan.BALLISTA, Loan.BEE:
+			_put(other, &"widow-thimble", 0)
+			_put(holder, &"toothpick-ballista", 1 if test == Loan.BEE else 0)
+			_put(holder, &"bumblebee", 0 if test == Loan.BEE else 1)
+			_put(holder, &"territorial", -1)
+		Loan.MOLT, Loan.HOPPER:
+			_brocks(other)
+			_put(holder, &"husk-sentry" if test == Loan.MOLT else &"green-recruit", 0)
+			_put(holder, &"old-brock", 1)
+		Loan.GIFTS:
+			_brocks(other)
+			_mice(holder)
+			_put(holder, &"territorial", -1)
+		Loan.AURA:
+			var wall := _put(other, &"harvest-piper", 0)
+			wall.stats.set_attack = 100
+			wall.stats.set_health = 1000
+			_put(holder, &"toothpick-ballista", 0)
+			_put(holder, &"armsbearer", 4)
+			_put(holder, &"the-colonel", 5)
+			_put(holder, &"territorial", -1)
+			holder.slots[0].renown = 2
+		Loan.REBORN:
+			# Two deaths. The Hopper takes its own slot. The returning Recruit
+			# takes the Page's slot and immediately attacks with its loan.
+			_put(other, &"flying-ace", 0)
+			_put(other, &"old-brock", 1)
+			_put(other, &"old-brock", 2)
+			_put(holder, &"needle-page", 2)
+			var recruit := _put(holder, &"green-recruit", 3)
+			assert(recruit.grant(flow.session.registry, &"reborn"))
+
+
+func _play(id: StringName, side: int, permanent: bool, test := Loan.BALLISTA) -> void:
 	var session := flow.content.new_session(1)
 	flow.session = session
 	Trial.install(session, Trial.SHIFT)
@@ -126,9 +231,8 @@ func _play(id: StringName, side: int, permanent: bool) -> void:
 	var holder := session.player(side)
 	var other := session.player(1 - side)
 	assert(Keeps.grant(session, holder, id))
-	_put(other, &"old-brock", 0)
-	_put(other, &"old-brock", 1)
-	_put(other, &"thimble-sentinel", 2)
+	if id != Keeps.STANDARD:
+		_brocks(other)
 	match id:
 		Keeps.HORN:
 			_put(holder, &"hedge-knight", 1)
@@ -140,9 +244,9 @@ func _play(id: StringName, side: int, permanent: bool) -> void:
 			_put(holder, &"harvest-piper", 5)
 			_put(holder, &"territorial", -1)
 		Keeps.CREST:
-			_put(holder, &"horde-runner", 0)
-			_put(holder, &"widow-thimble", 4)
-			_put(holder, &"needle-sister", 5)
+			_mice(holder)
+		Keeps.STANDARD:
+			_loan_board(holder, other, test)
 	for i: int in 2:
 		session.recruit.refresh_auras(session.player(i))
 		session.end_turn(i)

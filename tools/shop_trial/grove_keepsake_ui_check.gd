@@ -60,8 +60,48 @@ func _run() -> void:
 	assert(Keepsakes.chosen(automatic.human()) == expected)
 	assert(automatic.turns[4][0].type == "keepsake")
 	await _horn()
-	print("PASS: Keepsake choice, board hover, input, progress, pause, retries, autoplay and Horn.")
+	await _standard()
+	print(
+		"PASS: Keepsake choice, board hover, progress, retries, autoplay, Horn and Last Standard."
+	)
 	get_tree().quit()
+
+
+## Two possible first deaths and a reservist. Check the actual offer, then
+## change the formation without triggering a loan or incrementing the total.
+func _standard() -> void:
+	var flow := Practice.new()
+	flow.content = _app.content
+	flow.session = flow.content.new_session(SEED)
+	App.Trial.install(flow.session, App.Trial.SHIFT)
+	flow.keepsakes_enabled = true
+	for i: int in 4:
+		flow.start_round()
+		flow.finish_round()
+	var me := flow.human()
+	var game := flow.session
+	me.place(game.new_unit(game.library.get_card(&"toothpick-ballista"), false), 0)
+	me.place(game.new_unit(game.library.get_card(&"bumblebee"), false), 1)
+	me.hand.append(game.new_unit(game.library.get_card(&"territorial"), false))
+	_app._begin(flow, false)
+	_game = _app.screen as Game
+	_game.recruit.settle()
+	await _take(Keepsakes.STANDARD)
+	var ui := _game._keepsakes
+	await _read_badge()
+	assert(ui._example.contains("Territorial") and ui._example.contains("5 Attack"))
+	assert(ui._example.contains("8 from Toothpick Ballista or 2 from Bumblebee"))
+	var example := ui._example
+	me.board[1].stats.turn_attack = 10
+	me.board[1].stats.renown = 4
+	me.board[0].stats.aura_attack = 8
+	assert(ui._standard_example() == example and me.board[1].stats.turn_attack == 10)
+	_game.request({"type": "to_hand", "slot": 0})
+	assert(not ui._example.contains("Ballista") and ui._example.contains("2 from Bumblebee"))
+	_game.request({"type": "play", "hand": 0, "slot": 2, "target": -1})
+	assert(ui._example.begins_with("A summon or reservist") and me.counter(Keepsakes.TOTAL) == 0)
+	_game.recruit.settle()
+	await _read_badge()
 
 
 ## A fixed Guard and one blocked space. The ordinary run above can offer any pair.
@@ -143,6 +183,7 @@ func _read_badge() -> void:
 	await get_tree().process_frame
 	assert(ui._tip.visible and ui._progress == Keepsakes.progress(_game.flow.human()))
 	assert(ui._tip.get_global_rect().end.x < ui.get_global_rect().position.x)
+	assert(ui._tip.get_global_rect().position.y >= 0)
 	_move(Vector2(365, 720))
 	await get_tree().process_frame
 	assert(not ui._tip.visible)

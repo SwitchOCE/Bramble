@@ -15,6 +15,7 @@ var _choice: Choice
 var _badge: Control
 var _tip: GlassBox
 var _progress := ""
+var _example := ""
 var _hoppers: Dictionary[int, L1CardFace] = {}
 var _open_slots: Array[int] = []
 
@@ -62,8 +63,10 @@ func refresh() -> void:
 			if not _hoppers.has(slot):
 				_hopper(slot)
 	var now := Keepsakes.progress(_flow.human())
-	if _progress != now:
+	var example := _standard_example() if id == Keepsakes.STANDARD else ""
+	if _progress != now or _example != example:
 		_progress = now
+		_example = example
 		_make_tip(id)
 	_update_hover()
 
@@ -111,13 +114,52 @@ func _make_tip(id: StringName) -> void:
 		_tip.queue_free()
 	var card := Keepsakes.info(id)
 	card["kind_line"] = "Keepsake"
-	var earned := GlassParts.SOURCE_MARK + _progress + " this run"
-	_tip = GlassParts.tip_text(card, false, PackedStringArray([card["detail"], earned]))
+	var reminders := PackedStringArray([card["detail"]])
+	if not _example.is_empty():
+		reminders.append(_example)
+	reminders.append(GlassParts.SOURCE_MARK + _progress + " this run")
+	_tip = GlassParts.tip_text(card, false, reminders)
 	# Use the whole Auras column for the small print. Keep the formation uncovered.
 	_tip.scale = Vector2.ONE * (L1Layout.number("panel.w") / _tip.size.x)
 	var top := size.y - _tip.size.y * _tip.scale.y
 	_tip.position = Vector2(L1Layout.number("panel.x") - position.x, top).round()
 	add_child(_tip)
+
+
+## Compare two possible first deaths. Neither death order nor the reservist's
+## destination is known yet. Read the hand order already shown by Second Shift.
+func _standard_example() -> String:
+	var me := _flow.human()
+	var high: Unit = null
+	var low: Unit = null
+	for unit: Unit in me.board_units():
+		if high == null or _own(unit) > _own(high):
+			high = unit
+		if low == null or _own(unit) < _own(low):
+			low = unit
+	if high == null:
+		return "A summon or reservist can take the marked slot."
+	var loan := "%d from %s" % [_own(high), high.def.name]
+	if _own(low) < _own(high):
+		loan += " or %d from %s" % [_own(low), low.def.name]
+	if _screen.state.has("shift_next"):
+		for i: int in me.hand.size():
+			var held: Dictionary = _screen.state["hand"][i]
+			if held.get("shift_order") == 1:
+				var next := me.hand[i]
+				return (
+					"%s could borrow %s in place of its %d Attack."
+					% [next.def.name, loan, _own(next)]
+				)
+	return "A summon or reservist could borrow %s." % loan
+
+
+## Project only the recruit bonuses which survive into combat. Auras and Renown
+## may change the number on a card, but the loan replaces its own Attack.
+static func _own(unit: Unit) -> int:
+	var stats := unit.stats.duplicate_block()
+	stats.end_turn()
+	return stats.own_attack()
 
 
 func _process(_delta: float) -> void:
