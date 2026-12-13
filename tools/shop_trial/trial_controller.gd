@@ -11,6 +11,7 @@ const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
 const Level := preload("res://tools/shop_trial/shift_play_level.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
+const Meal := preload("res://tools/shop_trial/grove_meal.gd")
 const GraftView := preload("res://tools/shop_trial/grove_graft_view.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
@@ -31,6 +32,7 @@ var _scenario: ScenarioGuide
 var _flight: Flight
 var _shift_motion: ShiftMotion
 var _links: GroveLinks
+var _meal: Meal
 var _keepsakes: KeepsakeUI
 var _rival: Rival
 var _glimpse: Glimpse
@@ -70,6 +72,8 @@ func start(matched: GameFlow) -> void:
 	if trial != null and trial.mode == Trial.SHIFT:
 		_links = GroveLinks.new(self, _guide)
 		recruit._stage.add_child(_links)
+		_meal = Meal.new(self)
+		recruit._stage.add_child(_meal)
 		if matched.content.library.has(Trial.Graft.ID):
 			recruit._stage.add_child(GraftView.new(self))
 		if practice != null and opening == 1:
@@ -120,6 +124,7 @@ func _update_guidance() -> void:
 	_guide.set_enabled(guidance)
 	if _links != null:
 		_links.set_enabled(guidance)
+		_meal.set_enabled(guidance)
 	if _keepsakes != null:
 		_keepsakes.guidance = guidance
 	if _rival != null:
