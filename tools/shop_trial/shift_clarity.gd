@@ -6,6 +6,7 @@ const Spell := preload("res://tools/shop_trial/shift_spells.gd")
 const Glass := preload("res://tools/shop_trial/shift_clarity_glass.gd")
 const Grudge := preload("res://tools/shop_trial/grove_grudge.gd")
 const DiscoverFocus := preload("res://tools/shop_trial/grove_discover_focus.gd")
+const Inheritance := preload("res://tools/shop_trial/inheritance.gd")
 const PILE_ON := "When a neighbour attacks, strike its target first."
 const COPY := {
 	"mouse_hand_me_down": "On death, pass this unit’s own Attack to your nearest Mouse this fight.",
@@ -61,7 +62,7 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 	for unit: Unit in player.board_units():
 		var entry: Dictionary = state["board"][unit.slot]
 		if unit.has_mechanic(&"mouse_hand_me_down"):
-			entry["shift_own_attack"] = unit.stats.own_attack()
+			_hand_me_down(entry, flow, unit)
 		if Spell.loaned(unit) or unit.has_mechanic(Spell.RESERVE):
 			entry["shift_deployed"] = true
 			if count == 0 and flow.session.config.reserve_limit > 0:
@@ -69,6 +70,59 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 				var copy := CombatUnit.from_unit(unit, -1, 0)
 				entry["shift_first"] = copy.query(Mechanic.Q_RESERVE, 0) != 0
 				entry["shift_loan"] = not copy.has_mechanic(Spell.RESERVE)
+
+
+## The board marks and the reminder read one snapshot. Never project a start-of-fight
+## buff, the order of deaths or who might survive to receive a second gift.
+static func _hand_me_down(card: Dictionary, flow: GameFlow, giver: Unit) -> void:
+	var gift := Inheritance.preview(flow, giver.slot, giver.slot)
+	card["shift_gift"] = gift
+	var own := giver.stats.own_attack()
+	if gift.is_empty():
+		card["shift_inheritance"] = (
+			"On death, pass this unit’s own Attack (%d) to your nearest Mouse this fight." % own
+		)
+		return
+	var heirs: Array[int] = gift.heirs
+	var extra: int = gift.attack - own
+	var player := flow.human()
+	var when := "this fight"
+	var bells := PackedStringArray()
+	var widow := ""
+	# Attribute only effects on survivors, as in MouseRules.hand_me_down.
+	# The gift, never this explanation, determines the amount and recipients.
+	for friend: Unit in player.board_units():
+		if friend == giver:
+			continue
+		for effect: BoundMechanic in friend.mechanics:
+			match effect.id:
+				&"mouse_bell_ringer":
+					bells.append(friend.def.name)
+				&"mouse_widow":
+					if effect.params.num(&"heirs") >= heirs.size():
+						widow = friend.def.name
+				&"mouse_old_mother":
+					if effect.params.num(&"limit") > 0:
+						when = "permanently"
+	var who := "the nearest Mouse gains"
+	if heirs.size() > 1:
+		who = "the %d nearest Mice each gain" % heirs.size()
+		# Runner's printed shorthand describes the unmodified gift. Alt still shows it.
+		card["text"] = str(card.text).replace("Hand-me-down to the nearest Mouse.", "Hand-me-down.")
+	elif extra == 0:
+		who = "the nearest Mouse (%s) gains" % player.board[heirs[0]].def.name
+	var amount := "this unit’s own Attack (%d)" % own
+	if extra > 0:
+		amount = "%d Attack" % gift.attack
+	if gift.has("times"):
+		when += " from the first gift"
+	var words := "If this dies now, %s %s %s." % [who, amount, when]
+	if extra > 0 and not bells.is_empty():
+		var source := bells[0] if bells.size() == 1 else "%d Bell-ringers" % bells.size()
+		words += "\n%d from this unit + %d from %s." % [own, extra, source]
+	if heirs.size() > 1 and not widow.is_empty():
+		words += "\n%s shares the gift." % widow
+	card["shift_inheritance"] = words
 
 
 ## The spell is stamped on formation. Give an ordinary third copy the
@@ -214,11 +268,8 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 	if target.kind == "discover" and DiscoverFocus.HOLLY in target.card.mechanics:
 		# The printed +1 is a rate. Alt, triples and queued gains have no field preview.
 		DiscoverFocus.describe(terms, card, _screen._display_table())
-	if terms.has("hand-me-down") and card.has("shift_own_attack"):
-		terms["hand-me-down"]["reminder"] = (
-			"On death, pass this unit’s own Attack (%d) to your nearest Mouse this fight."
-			% card["shift_own_attack"]
-		)
+	if terms.has("hand-me-down") and card.has("shift_inheritance"):
+		terms["hand-me-down"]["reminder"] = card.shift_inheritance
 	if terms.has("reserve"):
 		_reserve(CoreUtil.to_dict(terms["reserve"]), card)
 		if card.has("shift_order"):

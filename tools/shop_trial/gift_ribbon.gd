@@ -5,7 +5,10 @@ const LEAD := Color("442414")
 const HONEY := Color("ffb738")
 const CORE := Color("fff4b8")
 const INK := Color("21160f")
+const DWELL := 0.18
+const REVEAL := 0.12
 
+var inspecting := false
 var _screen: RecruitScreen
 var _from: int
 var _heirs: Array[int]
@@ -20,6 +23,16 @@ func show_gift(screen: RecruitScreen, source: int, destination: int, gift: Dicti
 	_screen = screen
 	_from = gift.get("giver", destination)
 	_heirs = gift["heirs"]
+	var times: int = gift.get("times", 1)
+	var cue := "First of %d gifts" % times if times > 1 else "If this dies now"
+	_caption(_from, cue, 23 if inspecting else 21, Color("ffe7bb"))
+	for heir: int in _heirs:
+		_caption(heir, "+%d Attack" % gift["attack"], 26, CORE)
+	# Reading a card never starts a looping flight. The same numbers stay put
+	# when the player picks up the giver and the thread takes over.
+	if inspecting:
+		modulate.a = 0.0
+		return
 	# The proposed slot, under the carry. The thread stays in front of it.
 	var rims := Node2D.new()
 	rims.z_index = -2
@@ -27,11 +40,7 @@ func show_gift(screen: RecruitScreen, source: int, destination: int, gift: Dicti
 	add_child(rims)
 	if source != destination and screen._board.has_unit(destination):
 		_swap(source, destination)
-	var times: int = gift.get("times", 1)
-	var cue := "First of %d gifts" % times if times > 1 else "If this dies now"
-	_caption(_from, cue, 21, Color("ffe7bb"))
 	for heir: int in _heirs:
-		_caption(heir, "+%d Attack" % gift["attack"], 26, CORE)
 		_paths.append(_path(_center(_from), _center(heir)))
 		var bead := Node2D.new()
 		bead.draw.connect(_draw_bead.bind(bead))
@@ -116,6 +125,11 @@ func _path(a: Vector2, b: Vector2) -> Curve2D:
 
 func _process(delta: float) -> void:
 	_age += delta
+	if inspecting:
+		modulate.a = smoothstep(DWELL, DWELL + REVEAL, _age)
+		if _age >= DWELL + REVEAL:
+			set_process(false)
+		return
 	for i: int in _paths.size():
 		var path := _paths[i]
 		var distance := path.get_baked_length()
@@ -126,6 +140,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if inspecting:
+		for heir: int in _heirs:
+			_light_attack(heir)
+		return
 	for path: Curve2D in _paths:
 		var points := path.get_baked_points()
 		draw_polyline(points, Color(HONEY, 0.15), 17, true)
@@ -139,6 +157,30 @@ func _draw() -> void:
 		draw_polyline(arrow, LEAD, 9, true)
 		draw_polyline(arrow, CORE, 5, true)
 		draw_set_transform(Vector2.ZERO)
+
+
+## Follow the lead into the Attack disc. Leave the number, the keyword pills
+## and the space between ranks (including Renown) unobscured.
+func _light_attack(slot: int) -> void:
+	var origin := _screen.slot_xy(slot)
+	var disc := GlassCard.stat_disc("attack")
+	var center := origin + Vector2(disc.x, disc.y)
+	var radius := disc.z + 8.0
+	var at := Vector2(center.x - radius, center.y - 57.0)
+	var cut := PackedVector2Array([at - Vector2(0, 56), center - Vector2(radius, 0)])
+	for i: int in range(1, 49):
+		cut.append(center + Vector2.from_angle(PI + TAU * i / 48.0) * radius)
+	draw_polyline(cut, Color(HONEY, 0.25), 16, true)
+	draw_polyline(cut, LEAD, 9, true)
+	draw_polyline(cut, HONEY, 5, true)
+	draw_polyline(cut, CORE, 2, true)
+	var gem := PackedVector2Array(
+		[at - Vector2(0, 20), at + Vector2(11, 0), at + Vector2(0, 20), at - Vector2(11, 0)]
+	)
+	draw_polygon(gem, PackedColorArray([CORE, HONEY, Color("b0520f"), CORE]))
+	gem.append(gem[0])
+	draw_polyline(gem, LEAD, 3, true)
+	draw_line(at - Vector2(0, 12), at + Vector2(0, 12), CORE, 3, true)
 
 
 func _draw_rims(rims: Node2D) -> void:

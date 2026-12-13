@@ -39,15 +39,22 @@ func _sync() -> void:
 		_clear()
 		_shown = _screen.shown_count()
 	var next := _proposal()
-	if next != _move:
+	var inspecting := not _screen._input.is_busy()
+	if next != _move or (_gift != null and _gift.inspecting != inspecting):
 		_clear()
 		_move = next
 		if next != NONE:
-			var gift := Inheritance.preview(_flow, next.x, next.y)
+			var card: Dictionary = _screen.state.board[next.x]
+			var gift: Dictionary
+			if next.x == next.y and card.has("shift_gift"):
+				gift = card.shift_gift
+			else:
+				gift = Inheritance.preview(_flow, next.x, next.y)
 			if gift.is_empty() and next.x != next.y:
 				gift = Inheritance.incoming(_flow, next.x, next.y)
 			if not gift.is_empty():
 				_gift = Ribbon.new()
+				_gift.inspecting = inspecting
 				add_child(_gift)
 				_gift.show_gift(_screen, next.x, next.y, gift)
 	# Crossing a card's keyword can replace the hover detail without changing the move.
@@ -56,13 +63,27 @@ func _sync() -> void:
 
 
 func _proposal() -> Vector2i:
-	if _screen.is_discovering() or _screen.is_aiming() or _screen._compost != null:
+	if (
+		not _screen.is_visible_in_tree()
+		or _screen.is_discovering()
+		or _screen.is_aiming()
+		or _screen._compost != null
+		or _screen._auras != null
+		or _screen._triple.active()
+	):
 		return NONE
 	var input := _screen._input
 	if input.is_busy():
 		return _carried(input)
-	var hot := _screen._tips.hot
-	if not is_instance_valid(hot) or _screen._tips._previewing or not _screen._hover_allowed():
+	var tips := _screen._tips
+	var hot := tips.hot
+	if (
+		not is_instance_valid(hot)
+		or not tips.tip.visible
+		or tips._previewing
+		or not _screen._hover_allowed()
+		or (tips._icon_mark != null and tips._icon_mark.term.get("id") != "mouse_hand_me_down")
+	):
 		return NONE
 	for target: Dictionary in _screen._targets:
 		if target["kind"] == "board" and target["node"] == hot:
