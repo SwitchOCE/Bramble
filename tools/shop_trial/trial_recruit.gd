@@ -8,6 +8,7 @@ const SHIFT := "shift"
 const ShiftCards := preload("res://tools/shop_trial/shift_cards.gd")
 const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
 const ShiftRules := preload("res://tools/shop_trial/shift_rules.gd")
+const GroveChoice := preload("res://tools/shop_trial/grove_choice.gd")
 
 var mode: String
 var visitors: Dictionary[int, Array] = {}
@@ -22,6 +23,7 @@ static func content_for(variant: String) -> GameContent:
 	if variant == SHIFT:
 		ShiftCards.install(content)
 		ShiftSpells.install(content)
+		GroveChoice.Keepsakes.install(content)
 	return content
 
 
@@ -64,7 +66,13 @@ static func identity(variant: String) -> Dictionary:
 	var source := FileAccess.get_sha256("res://tools/shop_trial/trial_recruit.gd")
 	if variant == SHIFT:
 		for script: Script in [
-			ShiftCards, ShiftCards.GroveCards, ShiftSpells, ShiftSpells.WingedGlass, ShiftRules
+			ShiftCards,
+			ShiftCards.GroveCards,
+			ShiftSpells,
+			ShiftSpells.WingedGlass,
+			ShiftRules,
+			GroveChoice,
+			GroveChoice.Keepsakes
 		]:
 			source += FileAccess.get_sha256(script.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()

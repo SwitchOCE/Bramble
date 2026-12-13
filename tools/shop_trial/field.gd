@@ -2,6 +2,7 @@ extends RefCounted
 ## Generate the opponents locally, once per matchup. No shipped runs and no persistent store.
 
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Choice := preload("res://tools/shop_trial/grove_choice.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Buyer := preload("res://tools/shop_trial/buyer.gd")
 const ShiftBuyer := preload("res://tools/shop_trial/shift_buyer.gd")
@@ -13,6 +14,10 @@ const FULL_SHIFT_SEED := 900
 var runs: Dictionary[int, GhostRun] = {}
 var signature := ""
 var source_seed := -1
+
+
+static func has_keepsakes(variant: String, field_seed: int) -> bool:
+	return variant == Trial.SHIFT and field_seed not in [GUIDED_SEED, FULL_SHIFT_SEED]
 
 
 ## Reserve a separate block of seven opponent streams for a full game.
@@ -76,9 +81,18 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	while not game.over:
 		game.start_round()
 		for p: PlayerState in game.alive_players():
+			# Give the recorded buyer and its sparring partners the same opportunity.
+			var pick := &""
+			if game.round_number == Choice.TURN and has_keepsakes(variant, field_seed):
+				pick = Choice.pick(game, p, Choice.offers(game, p))
+				if not Choice.Keepsakes.grant(game, p, pick):
+					return "Could not give a practice opponent its Keepsake."
 			var active := recorded if p.id == 0 else buyer
 			active.take_turn(game, p, policy if p.id == 0 else LINES[p.id % 3])
 			if p.id == 0:
+				if pick != &"":
+					var action := {"type": "keepsake", "id": String(pick)}
+					active.acts.push_front({"action": action, "result": ""})
 				turns.append(
 					{
 						"turn": game.round_number,
@@ -95,6 +109,10 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	var metadata := {"label": policy, "player": "trial", "made": "local-trial"}
 	var trace := GhostJson.encode(turns).sha256_text()
 	var cut := GhostRunWriter._encode(header, trace, turns, game, metadata)
+	return _load_run(content, seat, cut)
+
+
+func _load_run(content: GameContent, seat: int, cut: Dictionary) -> String:
 	if not cut["ok"]:
 		return str(cut["message"])
 	var data: PackedByteArray = cut["bytes"]
@@ -113,6 +131,7 @@ func match_game(content: GameContent, variant: String, game_seed: int) -> Practi
 	if runs.size() != 7 or signature != Trial.identity(variant)["rules_hash"]:
 		return null
 	var flow := Practice.new()
+	flow.keepsakes_enabled = has_keepsakes(variant, source_seed)
 	flow.content = content
 	flow.game_seed = game_seed
 	flow.session = content.new_async_session(game_seed, runs)
