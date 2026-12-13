@@ -6,9 +6,6 @@ const Game := preload("res://tools/shop_trial/trial_controller.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
 const Results := preload("res://tools/shop_trial/practice_result.gd")
 const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
-const SEED := 105
-const FIELD := 1800
-const TURN := 12
 
 var _app := App.new()
 var _game: Game
@@ -21,20 +18,29 @@ func _ready() -> void:
 func _run() -> void:
 	_history()
 	_effects()
+	_attacks()
 	Sound.table = {}
 	add_child(_app)
 	_app._turn = 1
 	_app.content = App.Trial.content_for(App.Trial.SHIFT)
+	await _match(105, 1800, 12)
+	await _match(104, 1832, 11)
+	print("PASS: rival rewards and attacks, privacy, review, Escape, H, hover, drag and retry")
+	get_tree().quit()
+
+
+func _match(seed_value: int, field: int, stop: int) -> void:
+	_move(Vector2.ZERO)
 	_app._active_field = App.Field.new()
-	assert(_app._active_field.generate(_app.content, App.Trial.SHIFT, FIELD) == "")
-	var flow := _app._active_field.match_game(_app.content, App.Trial.SHIFT, SEED)
+	assert(_app._active_field.generate(_app.content, App.Trial.SHIFT, field) == "")
+	var flow := _app._active_field.match_game(_app.content, App.Trial.SHIFT, seed_value)
 	_app._begin(flow, true)
 	_game = _app.screen as Game
 	var session := flow.session
 	var seen := {}
 	var turn := -1
 	for frame: int in 1000:
-		if not is_instance_valid(_game) or _app.screen != _game or session.round_number > TURN:
+		if not is_instance_valid(_game) or _app.screen != _game or session.round_number > stop:
 			break
 		if turn != session.round_number:
 			turn = session.round_number
@@ -55,21 +61,28 @@ func _run() -> void:
 						assert((child as Control).get_rect().end.x <= panel.size.x)
 				assert(flow.name_of(seat) in words and flow.outcomes[prior] in words)
 				if prior < App.Practice.Choice.TURN:
-					assert(panel._fact.is_empty() and panel.size.y == Rival.PLAIN)
-				if turn == TURN:
+					if panel._fact.is_empty():
+						assert(panel.size.y == Rival.PLAIN)
+					else:
+						assert(panel._fact.id == Rival.ATTACKS and panel._fact.amount >= 3)
+				if turn == stop:
 					assert(prior == 7)
+					assert(panel.size.y == Rival.PLAIN + Rival.EXTRA)
+					if seed_value == 104:
+						assert(seat == 4 and "Dame Hoolet" in words)
+						_gate_warden(panel, words)
+						break
 					assert(
 						panel._fact == {"id": Keeps.STANDARD, "unit": "territorial", "amount": 6}
 					)
 					assert("Their Territorial" in words and "borrowed 6 Attack." in words)
 					assert(panel.has_node(String(Keeps.STANDARD)))
-					assert(panel.size.y == Rival.PLAIN + Rival.EXTRA)
 					await _inspect(panel, prior)
 					break
 			seen[seat] = turn
 			_game.autoplay = true
 		await get_tree().process_frame
-	assert(is_instance_valid(_game) and turn == TURN and not _game.autoplay)
+	assert(is_instance_valid(_game) and turn == stop and not _game.autoplay)
 	var last := _game._rival._index
 	var fact := _game._rival._fact
 	_game.autoplay = true
@@ -86,12 +99,23 @@ func _run() -> void:
 	_game = _app.screen as Game
 	_game.recruit.settle()
 	await _frames(3)
-	assert(_game._past_boards.size() == TURN - 1 and _game._rival._index == last)
+	assert(_game._past_boards.size() == stop - 1 and _game._rival._index == last)
 	assert(_game._rival.is_visible_in_tree() and _game._rival._fact == fact)
-	print(
-		"PASS: rival's last visible reward, quiet rematches, review, Escape, H, hover, drag and retry"
-	)
-	get_tree().quit()
+	print("Retry on turn ", stop, " recalled ", fact)
+
+
+func _gate_warden(panel: Rival, words: Array[String]) -> void:
+	var fact := panel._fact
+	assert(fact == {"id": Rival.ATTACKS, "unit": "gate-warden", "amount": 6})
+	assert("Last time, 6 of your attacks" in words and "hit Gate Warden." in words)
+	panel._fact = {"id": Rival.ATTACKS, "unit": "regimental-sergeant-major", "amount": 12}
+	panel._fill(4, 7)
+	for child: Control in panel.get_children():
+		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
+		if child is GlassText and child.position.y >= 122 and child.position.y < 195:
+			assert(child.position.x >= 12 and child.get_rect().end.y < 195)
+	panel._fact = fact
+	panel._fill(4, 7)
 
 
 func _history() -> void:
@@ -146,6 +170,62 @@ func _effects() -> void:
 	assert(Rival._effect(crest, 1).is_empty())
 	crest[1]["permanent"] = true
 	assert(Rival._effect(crest, 1) == {"id": Keeps.CREST, "amount": 2})
+
+
+func _strike(uid: int) -> Array:
+	return [
+		{"type": "attack", "side": 1, "uid": 2, "target_side": 0, "target_uid": uid},
+		{"type": "damage", "side": 0, "uid": uid, "source_uid": 2, "from_attack": true, "amount": 1}
+	]
+
+
+func _attacks() -> void:
+	var first := {"uid": 9, "id": "gate-warden", "health": 19}
+	var other := {"uid": 10, "id": "gate-warden", "health": 30}
+	var start := {"type": "combat_start", "boards": [[first, other], []]}
+	var a := _strike(9)
+	var b := _strike(10)
+	var events := [start] + a + a + b + b
+	# Same name, separate targets. An interrupted attack, Cleave, an extra hit
+	# and a strike back cannot make either unit the focus of a third attack.
+	(
+		events
+		. append_array(
+			[
+				a[0],
+				{"type": "prevented", "side": 0, "uid": 9, "source_uid": 2},
+				b[1],
+				{"type": "damage", "side": 0, "uid": 9, "source_uid": 2, "from_attack": false},
+				{"type": "attack", "side": 0, "uid": 9, "target_side": 1, "target_uid": 2},
+				a[1],
+			]
+		)
+	)
+	assert(Rival._target(events, 0, false).is_empty())
+	events.append_array(a)
+	assert(Rival._target(events, 0, false).is_empty())
+	first.health = 20
+	assert(Rival._target(events, 0, false).amount == 3)
+	assert(Rival._target(events + b, 0, false).is_empty())
+	first.health = 19
+	events.append_array(a)
+	var old := {"round": 2, "players": [3, 0], "events": events}
+	var fights := [
+		old,
+		{"round": 3, "players": [3, 1], "events": events},
+		{"round": 4, "players": [3, 0], "events": [start] + a},
+		{"round": 6, "players": [3, 0], "events": events}
+	]
+	var boards := [{"turn": 2}, {"turn": 4}, {"turn": 6}]
+	assert(Rival.recall(fights, 3, 2).amount == 4)
+	assert(Rival.recall(fights, 3, 3).is_empty())
+	var latest := Rival.last_meeting(fights, boards, 3, 5)
+	assert(latest == 1 and Rival.recall(fights, 3, 4).is_empty())
+	var extra := {"type": "return", "side": 0, "uid": 11, "id": first.id, "health": 12}
+	assert(Rival._target(events, 0, true).amount == 4)
+	events += [extra] + _strike(11) + _strike(11)
+	assert(Rival._target(events, 0, true).is_empty())
+	assert(Rival._target(events, 0, false).amount == 4)
 
 
 func _inspect(panel: Rival, prior: int) -> void:

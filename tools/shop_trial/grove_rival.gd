@@ -9,6 +9,7 @@ const GOLD := Color("ffdb91")
 const INK := Color("17191bf5")
 const PLAIN := 166
 const EXTRA := 84
+const ATTACKS := &"attacks"
 
 var guidance := true
 var _game: GameController
@@ -70,16 +71,71 @@ func _process(_delta: float) -> void:
 	visible = _available()
 
 
-## Only the other side of this exact fight. An uneventful rematch replaces
-## any earlier story, even if they triggered the same Keepsake before.
+## Only this encounter. An uneventful rematch replaces any earlier story.
 static func recall(fights: Array, seat: int, prior: int) -> Dictionary:
 	if seat <= GameFlow.HUMAN:
 		return {}
 	for fight: Dictionary in fights:
 		var pair: Array = fight["players"]
 		if fight.round == prior and GameFlow.HUMAN in pair and seat in pair:
-			return _effect(CoreUtil.to_array(fight.get("events", [])), pair.find(seat))
+			var events := CoreUtil.to_array(fight.get("events", []))
+			var side := pair.find(seat)
+			var reward := _effect(events, side)
+			var target := _target(events, side, not reward.is_empty())
+			return reward if target.is_empty() else target
 	return {}
+
+
+## Count a landed attack once. The declaration can be interrupted, and from_attack
+## alone includes Cleave and the defender's strike back. A return has a new uid.
+static func _target(events: Array, side: int, has_reward: bool) -> Dictionary:
+	var units := {}
+	var hits: Dictionary[int, int] = {}
+	var total := 0
+	var pending := {}
+	for event: Dictionary in events:
+		match event.type:
+			"combat_start":
+				for unit: Variant in event.boards[side]:
+					if unit is Dictionary:
+						units[unit.uid] = unit
+			"reserve", "summon", "return":
+				if event.side == side:
+					units[event.uid] = event
+			"attack":
+				pending = event if event.side != side and event.target_side == side else {}
+			"pass", "death":
+				pending = {}
+			"damage":
+				if (
+					pending.is_empty()
+					or event.side != side
+					or not event.from_attack
+					or event.source_uid != pending.uid
+					or event.uid != pending.target_uid
+					or event.amount <= 0
+				):
+					continue
+				var uid := CoreUtil.to_int(event.uid)
+				hits[uid] = hits.get(uid, 0) + 1
+				total += 1
+				pending = {}
+	# Only a clear leader, and only a majority displaces a Keepsake reward.
+	var most := 2
+	var leader := -1
+	for uid: int in hits:
+		if hits[uid] > most:
+			most = hits[uid]
+			leader = uid
+		elif hits[uid] == most:
+			leader = -1
+	if not units.has(leader) or (has_reward and most * 2 <= total):
+		return {}
+	# Three attacks often pick out a small early Guard. Save those for sturdy units.
+	var target: Dictionary = units[leader]
+	if most == 3 and CoreUtil.to_int(target.get("health", 0)) < 20:
+		return {}
+	return {"id": ATTACKS, "unit": target.id, "amount": most}
 
 
 ## Match the visible rewards in grove_keepsake_motion. A mark alone, a
@@ -169,6 +225,11 @@ func _fill(seat: int, prior: int) -> void:
 
 func _show_fact() -> void:
 	var id: StringName = _fact.id
+	if id == ATTACKS:
+		var unit := _flow.content.library.get_card(StringName(str(_fact.unit)))
+		_line("Last time, %d of your attacks" % _fact.amount, 122, GlassUi.MUTED)
+		_line("hit %s." % unit.name.get_slice(",", 0), 152, GOLD)
+		return
 	var badge := Choice.badge(id)
 	badge.position = Vector2(20, 119)
 	add_child(badge)
@@ -199,6 +260,14 @@ func _show_fact() -> void:
 	effect.family = "body"
 	effect.weight = 500
 	effect.refresh()
+
+
+func _line(words: String, y: int, colour: Color) -> void:
+	var label := GlassUi.text_at(self, words, Vector2(0, y), 23, colour)
+	while label.size.x > size.x - 28 and label.font_px > 17:
+		label.font_px -= 1
+		label.refresh()
+	label.position.x = roundf((size.x - label.size.x) * 0.5)
 
 
 func _highlight(on: bool) -> void:

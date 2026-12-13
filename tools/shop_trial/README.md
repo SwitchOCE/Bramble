@@ -10,7 +10,7 @@ Drag a unit from the shop straight onto an empty slot, or double-click to buy in
 
 At the start of turn 5, take one of two keepsakes. Choose **View board** to read your cards and check the shop. Point at either medallion there to compare the effects before choosing. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
 
-When a familiar rival returns, click **Review turn** beside their portrait to see the last fight you had together. **Esc** brings you back to the same shop. If one of their Keepsakes paid off, the panel recalls what you saw then. It knows nothing about their new formation.
+When a familiar rival returns, click **Review turn** beside their portrait to see the last fight you had together. **Esc** brings you back to the same shop. The panel may recall a Keepsake paying off or a unit that drew several of your attacks. They could have changed their formation since then.
 
 - **Swarm Horn** calls Hoppers into empty spaces behind the first front-row Guard attacked. A middle position touches two spaces. Is one of them worth giving up?
 - **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.
@@ -19,7 +19,7 @@ When a familiar rival returns, click **Review turn** beside their portrait to se
 
 For a Badger, compare the Fury and Grudge columns on hover. The row for one short shows what you get if the other side starts with one more counted unit. A Squire in the back row can fill a space and leave your count unchanged.
 
-Point to Wheat Raider when you have a unit with Root. Its Seed can pay for an ally’s return. The Old Hedge gives Root to the units in front of it. At shop tier 4 or 5, field a new purchase with a tribe and level the same turn. The marked space offers a unit from a different tribe at the new tier. You still have to pay for it. You can freeze the offer.
+Point to Wheat Raider when you have a unit with Root. Its Seed can pay for an ally’s return. The Old Hedge gives Root to the units in front of it. At shop tier 4 or 5, field a new purchase with a tribe and level the same turn. When you can afford to level, the shop shows the level cost and marks the space with a separate price. Levelling puts a unit from a different tribe there at the new tier. You can freeze it if you’re short.
 
 <details>
 <summary>How a Mouse borrowed the Knight’s last blow</summary>
@@ -28,9 +28,9 @@ Open Last Standard from [recovery](../../docs/orchestration/resume.md). This is 
 
 1. Pick Swarm Horn. Leave Hedge Knight at the front left. Drag Fencing Master to the middle of the back row and Gleaner to its right. Click the swords with 5 gold left. Both back slots filled. There’s no room behind the Knight for the Horn.
 2. Before spending anything on turn 6, press **Esc** and choose **Replay turn 5**. Take Last Standard and repeat the two buys. Watch the Knight fall. Thimble Captain calls a Cousin into its place. The Cousin takes the Knight’s 4 Attack in place of its own 2.
-3. Try making space for the Horn. Buy Fencing Master into hand and give it Second Shift. Return Green Recruit to hand. Buy Gleaner into the far right back slot and Territorial into hand. Swap the first two front units, then the last two. The Knight now has two openings behind it.
+3. Press **Esc** and choose **Try two Hoppers**. Take Swarm Horn again. Buy Fencing Master into hand and give it Second Shift. Return Green Recruit to hand. Buy Gleaner into the far right back slot and Territorial into hand. Swap the first two front units, then the last two. The Knight now has two openings behind it.
 
-The first try costs 6 Health. The second deals 6 damage. Repeating those boards over 20 fight seeds and both seat orders gave each choice 28 wins out of 40. Standard drew six and Horn drew four. With the same automated continuation both finished third. The film shows how one hit changed the rest of this fight.
+The first try costs 6 Health. The second deals 6 damage. Making space for the Horn also deals 6. Repeating the original full boards over 20 fight seeds and both seat orders gave each choice 28 wins out of 40. Standard drew six and Horn drew four. With the same automated continuation both finished third. The film shows how one hit changed the rest of this fight.
 
 </details>
 
