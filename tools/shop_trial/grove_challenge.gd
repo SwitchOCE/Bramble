@@ -21,6 +21,7 @@ static func available() -> bool:
 	return (
 		not Field.Trial.Graft.enabled()
 		and "--understudy" not in args
+		and "--procession" not in args
 		and "--ribbon" not in args
 		and Field.full_seed(SEED, args) == 1824
 	)

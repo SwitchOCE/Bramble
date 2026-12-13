@@ -8,6 +8,7 @@ const Buyer := preload("res://tools/shop_trial/buyer.gd")
 const ShiftBuyer := preload("res://tools/shop_trial/shift_buyer.gd")
 const GroveBuyer := preload("res://tools/shop_trial/grove_field_buyer.gd")
 const Understudy := preload("res://tools/shop_trial/grove_understudy.gd")
+const Procession := preload("res://tools/shop_trial/grove_procession.gd")
 const Formation := preload("res://tools/shop_trial/grove_field_formation.gd")
 const LINES: Array[String] = [Buyer.BOARD, Buyer.PAIRS, Buyer.LEVELS]
 const GUIDED_SEED := 700
@@ -61,9 +62,12 @@ static func lineup(variant: String, field_seed: int) -> Array[String]:
 	buyers[6] = ShiftBuyer.LINE
 	if field_seed != FULL_SHIFT_SEED:
 		buyers[4] = GroveBuyer.LINE
-		# Keep the other six opponents on their original shop streams.
+		# Replace one Relief or Levels buyer independently, before shuffling.
+		# Unchanged opponents keep their original shop streams.
 		if "--understudy" in OS.get_cmdline_user_args():
 			buyers[6] = Understudy.POLICY
+		if "--procession" in OS.get_cmdline_user_args():
+			buyers[5] = Procession.POLICY
 		Rng.derive(field_seed, "practice-seats").shuffle(buyers)
 	return buyers
 
@@ -184,6 +188,8 @@ static func _cut(
 		)
 	elif policy == GroveBuyer.LINE:
 		recorded = Formation.Compost.new()
+	elif policy == Procession.POLICY:
+		recorded = Procession.new()
 	elif policy == Understudy.POLICY:
 		recorded = Understudy.new()
 	elif has_keepsakes(variant, field_seed):
