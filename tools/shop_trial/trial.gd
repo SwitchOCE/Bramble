@@ -75,7 +75,7 @@ func show_start() -> void:
 	var menu := Menu.new()
 	menu.name = "ShopChoices"
 	menu.chosen.connect(_choose)
-	menu.challenge_seed = Challenge.offered(OS.get_cmdline_user_args())
+	menu.challenge_seed = Challenge.offered_seed(OS.get_cmdline_user_args())
 	menu.challenge_requested.connect(_choose.bind(Trial.SHIFT, 1, false, menu.challenge_seed))
 	menu.cards_requested.connect(_browse_full_game)
 	menu.quit_requested.connect(quit)

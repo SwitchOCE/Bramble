@@ -19,7 +19,7 @@ var _flank := Flank.new()
 
 
 ## The prepared shops depend on both the field and the policies in its seats.
-static func offered(args: PackedStringArray) -> int:
+static func offered_seed(args: PackedStringArray) -> int:
 	if "--graft" in args or "--ribbon" in args:
 		return 0
 	if "--understudy" in args and "--procession" in args:

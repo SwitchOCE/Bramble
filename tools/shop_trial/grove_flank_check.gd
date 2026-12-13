@@ -13,15 +13,15 @@ var _opening := {}
 
 func _ready() -> void:
 	var both := PackedStringArray(["--procession", "--understudy"])
-	assert(Challenge.offered([]) == Challenge.SEED)
-	assert(Challenge.offered(["--field", "1824"]) == Challenge.SEED)
-	assert(Challenge.offered(both) == Flank.SEED)
-	assert(Challenge.offered(both + PackedStringArray(["--field", "2464"])) == Flank.SEED)
+	assert(Challenge.offered_seed([]) == Challenge.SEED)
+	assert(Challenge.offered_seed(["--field", "1824"]) == Challenge.SEED)
+	assert(Challenge.offered_seed(both) == Flank.SEED)
+	assert(Challenge.offered_seed(both + PackedStringArray(["--field", "2464"])) == Flank.SEED)
 	for flag: String in ["--procession", "--understudy", "--graft", "--ribbon"]:
-		assert(Challenge.offered([flag]) == 0)
+		assert(Challenge.offered_seed([flag]) == 0)
 	for extra: PackedStringArray in [["--graft"], ["--ribbon"], ["--field", "1824"], ["--field"]]:
-		assert(Challenge.offered(both + extra) == 0)
-	if Challenge.offered(OS.get_cmdline_user_args()) == Flank.SEED:
+		assert(Challenge.offered_seed(both + extra) == 0)
+	if Challenge.offered_seed(OS.get_cmdline_user_args()) == Flank.SEED:
 		assert(_field.generate(_content, Trial.SHIFT, 2464) == "")
 		assert(_play(0, -1, -1, 16, "You took 8 damage", "Both Husk Sentries"))
 		assert(_play(1, 0, 4, 11, "You dealt 8 damage", "Sword-heir reached 43"))
