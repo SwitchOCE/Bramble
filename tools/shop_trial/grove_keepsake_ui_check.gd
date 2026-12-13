@@ -6,6 +6,7 @@ const Game := preload("res://tools/shop_trial/trial_controller.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Results := preload("res://tools/shop_trial/practice_result.gd")
 const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const ShopSoundCheck := preload("res://tools/shop_trial/grove_shop_sound_check.gd")
 const SEED := 100
 
 var _app := App.new()
@@ -61,6 +62,8 @@ func _run() -> void:
 	assert(automatic.turns[4][0].type == "keepsake")
 	await _horn()
 	await _standard()
+	_app.screen = null
+	await ShopSoundCheck.close_match(_game)
 	print(
 		"PASS: Keepsake choice, board hover, progress, retries, autoplay, Horn and Last Standard."
 	)
