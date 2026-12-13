@@ -25,6 +25,8 @@ var _cue: Dictionary
 var _title: GlassText
 var _detail: GlassText
 var _gem: Vector2
+var _caption: Vector2
+var _shares: Array[GlassText] = []
 var _fade: Tween
 var _order: Order
 var _front_order: FrontOrder
@@ -177,6 +179,10 @@ func _clear() -> void:
 
 
 func _clear_discs() -> void:
+	for label: GlassText in _shares:
+		remove_child(label)
+		label.queue_free()
+	_shares.clear()
 	if is_instance_valid(_exchange):
 		_exchange.queue_free()
 		_screen._front.remove_child(_exchange)
@@ -242,7 +248,7 @@ func _process(_delta: float) -> void:
 				continue
 			if target.kind == "hand" and drop < 0:
 				_cue = _inspect_sale(target)
-			elif target.kind == "shop" or drop >= 0:
+			if _cue.is_empty() and target.kind in ["board", "hand", "shop"]:
 				var zone: String = target.kind
 				var index: int = target.index
 				_cue = Links.preview(_flow, _screen.state, zone, index, drop)
@@ -373,6 +379,9 @@ func _show_carried(source: GlassCard, totals: Dictionary) -> void:
 
 
 func _show_cue() -> void:
+	_caption = _gem
+	if _cue.has("shares"):
+		_show_shares()
 	if _cue.has("flight"):
 		if _front_order == null:
 			_front_order = FrontOrder.new(_gem)
@@ -394,13 +403,46 @@ func _show_cue() -> void:
 		label.stroke_width = 5.0
 		label.stroke_colour = Color("140f0c")
 		label.refresh()
-		label.position.x = roundf(_gem.x - label.size.x * 0.5)
+		label.position.x = roundf(_caption.x - label.size.x * 0.5)
 	queue_redraw()
 	if _fade != null:
 		_fade.kill()
 	modulate.a = 0.0
 	_fade = create_tween()
 	_fade.tween_property(self, "modulate:a", 1.0, 0.14)
+
+
+## Keep each conditional gain attached to its source, clear of the actual stats.
+## On a board hover the enlarged card takes one wing and the caption the other.
+func _show_shares() -> void:
+	if _drop < 0 and _guide._move != Guidance.NONE:
+		_guide._place_detail()
+		var centre := L1Layout.middle().get_center().x
+		if _screen._tips.tip.position.x > centre:
+			_caption.x = 2.0 * centre - _gem.x
+	var shares: Array[String] = _cue.shares
+	if shares.is_empty():
+		return
+	for i: int in shares.size():
+		var slot: int = _cue.slots[i]
+		var at := _screen.slot_xy(slot) + Vector2(_screen.card_box().x * 0.5, -34)
+		var label := GlassUi.title(self, shares[i], at.x, at.y, 25, LIGHT)
+		label.family = "body"
+		label.weight = 700
+		label.stroke_width = 5.0
+		label.stroke_colour = LEAD
+		label.refresh()
+		var width := _screen.card_box().x + 4.0
+		label.scale = Vector2.ONE * minf(1.0, width / label.size.x)
+		label.position.x = roundf(at.x - label.size.x * label.scale.x * 0.5)
+		label.z_index = 2
+		_shares.append(label)
+	var note := GlassUi.title(self, "No loans, auras or Renown.", _caption.x, _gem.y + 81, 21, PALE)
+	note.family = "body"
+	note.weight = 500
+	note.refresh()
+	note.position.x = roundf(_caption.x - note.size.x * 0.5)
+	_shares.append(note)
 
 
 func _draw() -> void:
@@ -427,11 +469,11 @@ func _draw() -> void:
 			draw_line(at - end, at + end, GLASS, 4, true)
 			_jewel(at)
 	for side: float in [-1.0, 1.0]:
-		draw_line(_gem, _gem + Vector2(side * 68, 0), Color(tint, 0.64), 2.0, true)
+		draw_line(_caption, _caption + Vector2(side * 68, 0), Color(tint, 0.64), 2.0, true)
 	if loss:
-		_broken(_gem, true)
+		_broken(_caption, true)
 	else:
-		_jewel(_gem)
+		_jewel(_caption)
 
 
 ## The same cut of glass, split in two. Readable even without the colour change.

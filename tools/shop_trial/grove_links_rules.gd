@@ -5,6 +5,8 @@ extends RefCounted
 enum Front { IDLE, ACTIVE, FLYING }
 
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
+const Badger := preload("res://src/content/badger/lib/badger_rules.gd")
+const SWORD := &"badger_sword_heir"
 const HEDGE := &"thorn_grove_hedge"
 const COLOURS := &"pigeon_shift_colours"
 const LEADER := &"pigeon_squadron_leader"
@@ -57,11 +59,15 @@ static func preview(
 			if index >= player.hand.size():
 				return {}
 			unit = player.hand[index]
+			if drop < 0 and not unit.has_mechanic(SWORD):
+				return {}
 			want = {"type": "play", "hand": index}
 		"board":
 			if index >= player.board.size():
 				return {}
 			unit = player.board[index]
+			if drop < 0 and unit != null and unit.has_mechanic(SWORD):
+				return _sword(game.geometry, player, unit)
 			want = {"type": "move", "from": index}
 		_:
 			return {}
@@ -95,6 +101,8 @@ static func _placement(
 	var swap := unit.slot >= 0 and drop >= 0 and player.board[drop] != null
 	if drop < 0 and unit.has_mechanic(LEADER):
 		return _sortie_offer(game.geometry, player, places)
+	if drop < 0 and unit.has_mechanic(SWORD):
+		return _sword_offer(game.geometry, player, places, unit.uid < 0)
 	if drop >= 0:
 		var flight := _sortie_shift(game.geometry, player, proposal, unit, drop)
 		if not flight.is_empty():
@@ -115,10 +123,68 @@ static func _placement(
 			if drop >= 0:
 				loan["discs"] = _loan_discs(game.geometry, player, proposal)
 			return loan
+	if drop >= 0 and unit.has_mechanic(SWORD):
+		return _sword(game.geometry, proposal, proposal.board[drop])
+	if swap and proposal.board[unit.slot].has_mechanic(SWORD):
+		return _sword(game.geometry, proposal, proposal.board[unit.slot])
 	# Other links don't move the second unit in a board swap.
 	if swap:
 		return {}
 	return _links(game.geometry, player, unit, places, drop)
+
+
+## A shelf or hand can offer several different seats. No gift until we know which.
+static func _sword_offer(
+	geometry: BoardGeometry, player: PlayerState, places: Array[int], shop: bool
+) -> Dictionary:
+	var slots: Array[int] = []
+	var direct := false
+	for place: int in places:
+		for front: int in geometry.in_front_of(place):
+			if player.board[front] == null:
+				continue
+			direct = direct or player.board[place] == null
+			if front not in slots:
+				slots.append(front)
+	if slots.is_empty():
+		return {}
+	slots.sort()
+	var hint := "Place behind a marked ally."
+	if not direct:
+		hint = "Buy, then swap into the back row." if shop else "Swap in behind a marked ally."
+	return _cue(slots, "Sword-heir can inherit", hint)
+
+
+## One independent snapshot per ally. Attack gained in the fight can change what
+## is inherited later. A golden Sword-heir multiplies both stats but never Fury.
+static func _sword(geometry: BoardGeometry, player: PlayerState, heir: Unit) -> Dictionary:
+	var times := 0
+	for effect: BoundMechanic in heir.hooks():
+		if effect.id == SWORD:
+			times = effect.params.num(&"times")
+			break
+	var slots: Array[int] = []
+	var shares: Array[String] = []
+	for front: int in geometry.in_front_of(heir.slot):
+		var ally := player.board[front]
+		if ally == null:
+			continue
+		var copy := CombatUnit.from_unit(ally, -1, 0)
+		copy.stats.end_turn()
+		var attack := copy.stats.own_attack() * times
+		var health := copy.stats.own_health() * times
+		var fury := Badger.own_fury(copy)
+		var bonus := "+%d/+%d" % [attack, health]
+		if fury > 0:
+			bonus += " · Fury %d" % fury
+		slots.append(front)
+		shares.append(bonus)
+	var when := "If either ally dies now." if slots.size() > 1 else "If this ally dies now."
+	var cue := _cue(slots, "Sword-heir’s gain", when)
+	if slots.is_empty():
+		cue = _cue(slots, "No ally in front", "Place Sword-heir behind one.")
+	cue["shares"] = shares
+	return cue
 
 
 static func _sortie_offer(

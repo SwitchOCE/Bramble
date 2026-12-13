@@ -139,6 +139,9 @@ func _run() -> void:
 	assert(_gift_exchange())
 	_game.queue_free()
 	_start(Trial.SHIFT)
+	assert(_sword_heir())
+	_game.queue_free()
+	_start(Trial.SHIFT)
 	assert(_post_exchange())
 	_game.queue_free()
 	_start(Trial.STAMPED)
@@ -147,6 +150,87 @@ func _run() -> void:
 		"PASS: Grove offers, swaps, gifts, loans, Grow, Root, Renown, Sortie, Overrun, Seed, Molt and H."
 	)
 	get_tree().quit()
+
+
+## A Knight with printed, granted and borrowed Fury. Neither the Shield-bearer's
+## loan nor Renown goes to Sword-heir, even though both are on the Knight's face.
+func _sword_heir() -> bool:
+	var knight := _unit(&"hedge-knight")
+	knight.stats.perm_attack = 3
+	knight.stats.perm_health = 3
+	knight.stats.turn_attack = 4
+	assert(knight.grant_effect(_game.flow.session.registry, &"badger_fury", {"fury": 2}))
+	_me.place(knight, 1)
+	_me.slots[1].renown = 5
+	_me.place(_unit(&"dame-of-the-old-sett"), 2)
+	_me.place(_unit(&"harvest-piper"), 4)
+	_me.place(_unit(&"sett-shield-bearer"), 5)
+	_me.place(_unit(&"needle-sister"), 6)
+	_me.shop_units[0] = &"sword-heir"
+	_me.gold = 0
+	_refresh()
+	_offer(0)
+	assert(_shows([]))
+	_me.gold = 12
+	var heir := _unit(&"sword-heir", true)
+	_me.hand.append(heir)
+	_refresh()
+	assert(knight.attack() == 14 and knight.health() == 24)
+	var before := RecordState.state_hash(_game.flow.session)
+	var links := _game._links
+	_offer(0)
+	assert(_shows([1, 2], "Sword-heir can inherit") and links._shares.is_empty())
+	assert(Links.preview(_game.flow, _screen.state, "shop", 0, 4).is_empty())
+	_screen.forget_pointer()
+	_drag_hand(0)
+	_move(4)
+	assert(_shows([1], "Sword-heir’s gain"))
+	assert(links._cue.shares == ["+10/+22 · Fury 3"])
+	_move(5)
+	assert(_shows([1, 2], "Sword-heir’s gain"))
+	assert(links._cue.shares == ["+10/+22 · Fury 3", "+12/+32"])
+	for i: int in 2:
+		var label := links._shares[i]
+		var pos := _screen.slot_xy(i + 1)
+		assert(label.words == links._cue.shares[i])
+		assert(label.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+		var box := Rect2(label.position, label.size * label.scale)
+		assert(box.end.y < pos.y)
+		assert(absf(box.get_center().x - pos.x - _screen.card_box().x / 2) < 1)
+	_move(0)
+	links._process(0)
+	assert(links._title.words == "No ally in front" and links._shares.is_empty())
+	assert(RecordState.state_hash(_game.flow.session) == before)
+	_move(4)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_me.board[4] == heir)
+	_screen._pointer = _screen.slot_xy(4) + _screen.card_box() * 0.5
+	_screen._tips.hover(_screen._pointer)
+	_game._guide._sync()
+	var rest := _screen._tips.tip.position
+	assert(_shows([1], "Sword-heir’s gain") and _screen._tips.tip.position != rest)
+	_toggle()
+	assert(_shows([]) and links._shares.is_empty() and _screen._tips.tip.position == rest)
+	_toggle()
+	assert(_shows([1], "Sword-heir’s gain"))
+	# Lift the other half of a swap. Only the Dame is in front of the new seat.
+	_drag_board(6)
+	_move(4)
+	_game._guide._sync()
+	assert(_shows([2], "Sword-heir’s gain") and links._cue.shares == ["+12/+32"])
+	assert(_displaced() == Vector2i(6, 18))
+	_screen._input.focus_lost()
+	_screen.settle()
+	_me.place(_unit(&"hedgerow-scout"), 0)
+	_refresh()
+	_drag_board(0)
+	_move(4)
+	_game._guide._sync()
+	assert(_game._guide._gift != null and _shows([]) and links._shares.is_empty())
+	_screen._input.focus_lost()
+	_screen.settle()
+	return _me.board[4] == heir
 
 
 func _offer_and_buy() -> bool:
