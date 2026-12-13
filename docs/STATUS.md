@@ -8,19 +8,19 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `a58a2af1`
+- Playable: `ed44b07b`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Check whether the rivals can use the same turn 5 choice. Chances owns their formation, Afterglow the last meeting shortcut, Glazier the turn 5 counterexample, Reel the Swarm Horn clip. Lead owns integration and evidence. [Recovery](orchestration/resume.md) has the build paths.
-- Proof: Windows tested a full game, both turn 7 starts, turn 5 choice and retries, pinned and rotating fields, both new card interactions and the late shop. Optiplex rendered turn 5 with two predicted Hoppers and both arrivals, a live retry and all three combat cues. See [judgment](design/judgment.md) and [shop evidence](design/shop-experiment.md).
-- Pending: No human verdict yet. Too few offers had two obvious routes. Opponents leave Keepsakes idle, fresh starts take seconds, pairs can still beat buying now. No changes to the regular game, public branches or player history.
+- Next: Can a usually weak purchase be worth more than a late unit for a reason you can see? Try the Attack loan below. In parallel improve the first minute and the cost of a new run. Keep work local, give each file one owner, and check for the latest owner steer. [Recovery](orchestration/resume.md) has the film, playable turn and launch paths.
+- Proof: 16 focused Windows checks on the snapshot plus launcher, full games, retry and three opponent fields. Optiplex rendered the film guide, Horn preview, three Keepsake effects, late shop offer and four rematches. [The film turn](../tools/shop_trial/README.md) has a one-survivor win and a full-board loss with the same purchases. [Shop evidence](design/shop-experiment.md) covers the losing alternatives.
+- Pending: No human verdict yet. Only seven of 24 sampled shops offered two routes with owned pieces. Some rivals still waste their Keepsakes. Generating a field takes around eight seconds here. Hoarding pairs is still strong. No changes to the regular game, public branches or player history.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
-## Next · Would I have spotted that myself?
+## Next · What did I suddenly want to buy?
 
-1. **Find the first unscripted pivot.** Which unit did you nearly pass before something else in the shop made you want it? Try the other move in **Review fights → Retry turn**. If a combination only makes sense with a guide, improve what the shop and board reveal before adding another system.
-2. **Give a late purchase a job.** The post is a promising place for a second occupant. Find an equally concrete reason for a Badger or Briar board to change who it wants. Compare against a strong ordinary buy and a level. Keep the twist scarce enough to surprise.
-3. **Follow the money.** Look at the first turn a real player gives up a purchase for a discount, a third copy or a level. Does the next shop repay the risk? Hoarding got stronger with both guaranteed offers we tried. Keep those out. Revisit the price if saving for the future becomes automatic.
+1. **Change what a card is for.** The owner asked for “different trigger conditions with different payoffs”. Fury and every prototype here can go. [Design judgment](design/judgment.md) covers the reasoning, including the Attack loan test. Try the idea in ordinary shops, challenge it with a strong competing purchase, then decide whether it earns a place. Avoid another permanent bonus for playing as usual.
+2. **Make choosing and starting faster.** Test what a newcomer can learn on the first three turns. Preserve the quiet glass and accessible card detail. Profile the pause before the first action. Check real input and sound, then play through the end. Leave unseen opponent boards private. A rematch can show the last fight you actually had.
+3. **Give levelling a credible rival.** Compare filling an expensive gap now with taking the paid higher-tier offer or holding a pair. Can the first move be right for what it sets up two turns later? The earlier automatic offers made hoarding stronger. Keep testing the price of committing, especially in the middle turns.
 
 Watch for the player noticing a missed opportunity and wanting another try. If a different move draws that reaction, follow it. No individual card or rule here is permanent.
 

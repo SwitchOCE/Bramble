@@ -8,11 +8,26 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 At the start of turn 5, take one of two keepsakes. **View board** lets you check the shop and read your cards first. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
 
+When a familiar rival returns, click **Review turn** beside their portrait to see the last fight you had together. **Esc** brings you back to the same shop. You can see only their old formation.
+
 - **Swarm Horn** calls Hoppers into empty spaces behind the first front-row Guard attacked. A middle position touches two spaces. Is one of them worth giving up?
 - **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.
 - **Family Crest** leaves Renown where a Mouse inherits Attack. Can you move the Mouse away and use the improved slot twice next fight?
 
 Point to Wheat Raider when you have a unit with Root. Its Seed can pay for an ally’s return. The Old Hedge gives Root to the units in front of it. At shop tier 4 or 5, field a new purchase with a tribe and level the same turn. The marked space offers a unit from a different tribe at the new tier. You still have to pay for it. You can freeze the offer.
+
+<details>
+<summary>How the second Hopper won the film turn</summary>
+
+Use the local film launcher from [recovery](../../docs/orchestration/resume.md). This is the ordinary shop at `a58a2af1`, seed 100, field 1800, after four turns of autoplay. The film shows two different ways of spending that turn.
+
+1. Take Swarm Horn. Swap the first and third units in front. Point at the Horn. The two open spaces behind Hedge Knight can both call Hoppers. Ending the turn here loses.
+2. Sell Shrew Cutpurse on the far right and put Prophet of the Dust in its place. Buy the second Hedge Knight. Give it Second Shift and leave it in hand.
+3. Refresh once. Buy Territorial into hand and play Sharpen on the new Prophet. End with 5 gold. Both reserves relieve the Guard in the same slot. All five starters and both reserves die. One Hopper survives. You deal 6 damage.
+
+Keep the purchases and fill the two gaps with the reserves instead. You take 6. Over the same 20 combat seeds in both seat orders, leaving the spaces free won 14, drew 4 and lost 22. Filling them lost all 40. Keeping the spaces but leaving Hedge Knight in the first slot drew 4 and lost 36. The move gave us a chance. It didn't guarantee a win.
+
+</details>
 
 ## Second Shift
 
@@ -49,6 +64,7 @@ timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 1400 res://tools/
 timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2400 res://tools/shop_trial/grove_keepsake_ui_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 3000 res://tools/shop_trial/grove_keepsake_motion_check.tscn
 timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2100 res://tools/shop_trial/grove_result_check.tscn -- --seed 100 --field 900
+timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2300 res://tools/shop_trial/grove_rival_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 20 res://tools/shop_trial/grove_links_check.tscn
 for feature in cards shop field keepsakes choice; do
   timeout -k 10 240 godot --headless --quit-after 5 -s "res://tools/shop_trial/grove_${feature}_check.gd"

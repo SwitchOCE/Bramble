@@ -19,7 +19,9 @@ For a fresh session, ask it to explain the next player decision, what would disp
 
 ## Recovery copy
 
-For the first Keepsakes build, run `.copies/grove-a58a2af1/Play Bramble.cmd` on Windows. To play without Keepsakes, use `.copies/grove-332b7132/Play Bramble.cmd`. The two local films are in `.copies/grove-reel/`. The first tests a turn 7 decision in Second Shift. The other follows Swarm Horn in a normal game. See [Living Grove](grove.md) for the time window and original assessment.
+On Windows each Grove checkpoint lives at `.copies/grove-<playable commit>/Play Bramble.cmd`. The build in [STATUS](../STATUS.md) includes the most recent verified changes. To replay [the film turn](../../tools/shop_trial/README.md) open `.copies/grove-horn-turn/Play the film turn.cmd`. Keep its matching snapshot `.copies/grove-a58a2af1/` and the sibling Godot runtime intact. The launcher replays four shops from seed 100 on field 1800 and hands off before the turn 5 choice. The clips and capture recipes are in `.copies/grove-reel/`. The last build before Keepsakes is `332b7132`. See [Living Grove](grove.md) for the run window and original assessment.
+
+The local scripts `.copies/grove-hall/package.ps1` and `backup.ps1` capture the current Git commit. Check the archive covers any new dependencies first. The launcher check covers the guided Sentry shop. Also run a fresh full game, the changed feature checks and a retry from the snapshot. Keep the launch excerpt, proof and cutoff current after compaction.
 
 On Windows, `.copies/second-shift/Play Bramble.cmd` opens Second Shift at `87c84ded`. For the previous guided build use `.copies/guided-practice/Play Bramble.cmd` at `73efc8a5`. The original at `bd758cd7` remains in `.copies/hand-me-down/` and the 12 December trial at `4e89bfa5` remains in `.copies/third-copy/`. All use the sibling Godot runtime. Keep these fallbacks intact. Use the [tracked launcher](../../tools/shop_trial/README.md) for the evolving trial.
 
