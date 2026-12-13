@@ -42,7 +42,10 @@ func _run() -> void:
 	assert(gain.amount == 3 and gain.land >= step_in.end)
 	assert(gain.at.x == step_in.at.x and gain.from.size() == 1)
 	assert(gain.from[0].x == _screen.unit_xy(0, 1).x + _screen.card_box().x / 2.0)
+	await _through(step_in.start + 1)
+	var near_start := step_in.tab.position.y
 	await _through(step_in.frame + 4)
+	assert(step_in.tab.position.y < near_start)
 	assert(_motion._glass.visible and step_in.tab.is_visible_in_tree())
 	assert(step_in.tab.modulate.a > 0.9)
 	var stopped := _screen._clock
@@ -73,25 +76,37 @@ func _run() -> void:
 	var far := _motion._arrivals[0]
 	assert(_motion._awards.is_empty())
 	assert(not far.ours and far.at.y < step_in.at.y)
+	await _through(far.start + 1)
+	var far_start := far.tab.position.y
 	await _through(far.frame + 1)
 	assert(far.tab.is_visible_in_tree() and _motion._active == [far])
+	assert(far.tab.position.y > far_start)
+	assert(not far.tab.z_as_relative and far.tab.z_index < lunge_z)
 	await _through(_screen._schedule.result_frame)
 	assert(not _motion._glass.visible and _motion._arrivals.is_empty())
 
 	# A summon and a Root return share the engine's drop motion. Only Root gets the clasps.
+	_screen.speed = 1.0
 	_play(0, true)
 	await _through(1)
 	assert(_motion._arrivals.size() == 1 and _motion._arrivals[0].root)
 	assert(_motion._grove._counter == null and _motion._grove.transfers.size() >= 2)
-	await _through(_motion._arrivals[0].frame + 1)
+	var root := _motion._arrivals[0]
+	assert(root.start < root.frame)
+	await _through(root.frame + 1)
 	assert(_motion._grove._counter == null and _screen.targets_of("counter").size() == 1)
+	var anchored := root.tab.position
+	assert(anchored.x > root.at.x + _screen.card_box().x / 2)
+	assert(not root.tab.z_as_relative and root.tab.z_index < lunge_z)
+	await _through(root.frame + 12)
+	assert(root.tab.is_visible_in_tree() and root.tab.position == anchored)
+	assert(root.tab.modulate.a > 0.7)
 	_screen.skip()
 	_play(1, true)
 	await _through(1)
 	assert(_motion._arrivals[0].root and not _motion._arrivals[0].ours)
 	assert(_motion._grove.transfers.is_empty() and _motion._grove._counter == null)
 	_screen.skip()
-	_screen.speed = 1.0
 	await _toad()
 	_raider(true)
 	await _through(1)
@@ -123,7 +138,7 @@ func _play(you: int, other: bool = false) -> void:
 	them.place(wall, 0)
 	if other:
 		us.place(game.new_unit(game.library.get_card(&"crab-apple"), false), 1)
-		us.place(game.new_unit(game.library.get_card(&"blackthorn-sapling"), false), 2)
+		us.place(game.new_unit(game.library.get_card(&"blackthorn-sapling"), false), 3)
 		for i: int in 4:
 			us.heap(&"thorn_compost").add(&"pip", 1)
 	else:

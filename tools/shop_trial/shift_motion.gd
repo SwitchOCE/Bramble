@@ -152,12 +152,15 @@ func _sync() -> void:
 ## arrival has died, even in a chain of replacements in the same slot.
 func _read_arrivals() -> void:
 	var empty := {}
+	var roots := {}
 	var live := {}
 	var last := {}
 	var rewards := {}
 	for i: int in _plan._events.size():
 		var event: Dictionary = _plan._events[i]
 		var kind: String = event["type"]
+		if kind == "trigger" and event.mechanic == "thorn_root":
+			roots[event.uid] = _plan._reveal[i]
 		if kind not in ["reserve", "return", "death", "renown"]:
 			continue
 		var here := Vector2i(CoreUtil.to_int(event["side"]), CoreUtil.to_int(event["slot"]))
@@ -185,7 +188,10 @@ func _read_arrivals() -> void:
 		cue.frame = frame
 		cue.start = maxi(frame - int(CALL), CoreUtil.to_int(empty.get(here, frame)))
 		if cue.root:
-			cue.start = frame
+			# The returning fighter can trigger Thorns almost at once. Open the
+			# clasp on Root's own beat, but only for a confirmed return.
+			var trigger: int = roots.get(event.from_uid, frame)
+			cue.start = maxi(cue.start, trigger)
 		cue.end = frame + int(SETTLE)
 		for segment: Dictionary in _plan.segments.get(key, []):
 			if segment["kind"] == "attack" and segment["launch"] >= frame:
@@ -252,8 +258,11 @@ func _make_tab(cue: Arrival) -> Tab:
 	if cue.root:
 		words = "Root"
 		ink = Grove.Links.LIGHT
+		tab.self_modulate = Color("95ffac")
+	if not cue.molt:
 		tab.z_as_relative = false
 		tab.z_index = 1
+		tab.draw.connect(_draw_inlay.bind(cue))
 	var title := GlassUi.title(tab, words, 0, 3, 24, ink)
 	tab.size = Vector2(ceilf(title.size.x) + 30, 36)
 	tab.pivot_offset = tab.size / 2.0
@@ -262,18 +271,46 @@ func _make_tab(cue: Arrival) -> Tab:
 	return tab
 
 
-## The teal shop tab follows the call from its own side. Molt opens in place.
-## Both sit in the upper part of the window, clear of the two discs.
+## At the ends of either row the bare table lets the title stay beside a
+## turning card. Between neighbours keep it on the card, above its discs.
+func _anchor(cue: Arrival) -> Vector2:
+	var dx := cue.at.x - _fight._stage.size.x * 0.5
+	var width := _fight.card_box().x
+	if absf(dx) < width:
+		for mark: RibbonBeat.Mark in _ribbon.marks:
+			if cue.key in mark.units:
+				return Vector2.UP * 23
+		return Vector2.UP * 68
+	var offset := Vector2(signf(dx) * (_outline[1].x + 54 + cue.tab.size.x / 2), -32)
+	# Black Ribbon writes on the oak beside the front left slot. Reserve
+	# that space for the whole arrival, even if the caption starts mid-call.
+	if cue.at.x == _fight.unit_xy(_fight._you(), 0).x + width / 2:
+		for mark: RibbonBeat.Mark in _ribbon.marks:
+			if mark.ours != cue.ours or mark.death < 0:
+				continue
+			var start := maxi(mark.death, mark.land)
+			if start < cue.end and start + RibbonBeat.HOLD > cue.start:
+				offset.y = 158 if cue.ours else -158
+	return offset
+
+
 func _pose_tab(cue: Arrival, age: float) -> void:
 	var tab := cue.tab
-	var rise := GlassMotion.bezier(GlassMotion.OUT, (age + 5.0) / 13.0)
-	var tail := _fade(cue)
-	var y := -68.0
-	if not cue.molt and not cue.root:
-		y += (48.0 if cue.ours else -25.0) * (1.0 - rise)
-	tab.position = (cue.at + Vector2(0, y) - tab.pivot_offset).round()
-	tab.scale = Vector2.ONE * lerpf(0.72 if cue.molt else 0.90, 1.0, rise)
-	tab.modulate.a = smoothstep(-5.0, 1.0, age) * tail
+	var center := cue.at + Vector2.UP * 68
+	if cue.molt:
+		var rise := GlassMotion.bezier(GlassMotion.OUT, (age + 5.0) / 13.0)
+		tab.scale = Vector2.ONE * lerpf(0.72, 1.0, rise)
+		tab.modulate.a = smoothstep(-5.0, 1.0, age) * _fade(cue)
+	else:
+		var offset := _anchor(cue)
+		center = cue.at + offset
+		if not cue.root:
+			var travel := 124.0 if offset.x != 0 else 28.0
+			var run := GlassMotion.bezier(GlassMotion.INOUT, (age + CALL) / (CALL + CATCH))
+			center.y += (1 if cue.ours else -1) * travel * (1.0 - run)
+		tab.modulate.a = smoothstep(cue.start, cue.start + 4.0, _fight._clock) * _fade(cue)
+		tab.queue_redraw()
+	tab.position = (center - tab.pivot_offset).round()
 	tab.show()
 
 
@@ -283,16 +320,13 @@ func _fade(cue: Arrival) -> float:
 
 func _draw_glass() -> void:
 	for cue: Arrival in _active:
+		if not cue.molt:
+			continue
 		var age := _fight._clock - cue.frame
 		var alpha := smoothstep(cue.start, cue.start + 4.0, _fight._clock) * _fade(cue)
 		_glass.draw_set_transform(cue.at)
 		for side: float in [-1.0, 1.0]:
-			if cue.root:
-				_sprout(age, side, alpha)
-			elif cue.molt:
-				_shed(age, side, alpha)
-			else:
-				_call(age, side, cue.ours, alpha)
+			_shed(age, side, alpha)
 	_glass.draw_set_transform(Vector2.ZERO)
 	for award: Award in _lit:
 		var age := _fight._clock - award.land
@@ -319,8 +353,51 @@ func _glint(origin: Vector2, goal: Vector2, t: float) -> void:
 	_glass.draw_set_transform(Vector2.ZERO)
 
 
+## Draw on the tab's own layer so even the bright lines pass under a lunge.
+func _draw_inlay(cue: Arrival) -> void:
+	var tab := cue.tab
+	var age := _fight._clock - cue.frame
+	var offset := _anchor(cue)
+	if cue.root:
+		# A pair of glass leaves opens where the call would have its arrow.
+		var bud := Vector2(tab.size.x / 2, -1)
+		var spread := lerpf(0.3, 1.0, smoothstep(-CALL, 3.0, age))
+		for side: float in [-1, 1]:
+			var leaf := PackedVector2Array(
+				[Vector2(0, 0), Vector2(5, -14), Vector2(23, -19), Vector2(16, -5)]
+			)
+			var growth := Vector2(side * spread, 1.0)
+			leaf = Transform2D.IDENTITY.scaled(growth).translated(bud) * leaf
+			tab.draw_colored_polygon(leaf, Grove.Links.LIGHT)
+			tab.draw_line(bud, leaf[2], Grove.Links.GLASS, 4.0, true)
+			leaf.append(bud)
+			tab.draw_polyline(leaf, Grove.Links.LEAD, 3.0, true)
+	else:
+		var way := -1.0 if cue.ours else 1.0
+		var center := tab.pivot_offset + Vector2.DOWN * way * (tab.size.y / 2 + 5)
+		var arrow := PackedVector2Array(
+			[center + Vector2(-18, 0), center + Vector2(0, 12 * way), center + Vector2(18, 0)]
+		)
+		_trace(tab, arrow, Post.TEAL, 1.0)
+	tab.draw_set_transform(cue.at - tab.position)
+	if offset.x != 0:
+		var edge := signf(offset.x)
+		var at := Vector2(edge * _outline[1].x, clampf(offset.y, -82, 82))
+		var tip := offset - Vector2(edge * tab.size.x / 2, 0)
+		var bend := tip + Vector2(-edge * 36, 0)
+		var tint := Grove.Links.GLASS if cue.root else Post.TEAL
+		var lit := 1.0 if cue.root else smoothstep(-1.0, CATCH, age)
+		_trace(tab, PackedVector2Array([at, bend, tip]), tint, lit)
+	for side: float in [-1.0, 1.0]:
+		if cue.root:
+			_sprout(tab, age, side)
+		else:
+			_call(tab, age, side, cue.ours)
+	tab.draw_set_transform(Vector2.ZERO)
+
+
 ## Two silver edges run in from the owner's side. The beams meet at the tip.
-func _call(age: float, side: float, ours: bool, alpha: float) -> void:
+func _call(tab: Tab, age: float, side: float, ours: bool) -> void:
 	var head := GlassMotion.bezier(GlassMotion.INOUT, (age + CALL) / (CALL + CATCH))
 	var tail := GlassMotion.bezier(GlassMotion.IN, (age - 1.0) / (SETTLE - 1.0))
 	if head - tail < 0.001:
@@ -334,10 +411,10 @@ func _call(age: float, side: float, ours: bool, alpha: float) -> void:
 		if t < 0.68:
 			point.y = lerpf(-edge.y, edge.y, t / 0.68)
 		path.append(point * Vector2(side, 1 if ours else -1))
-	_trace(path, Post.TEAL, alpha)
+	_trace(tab, path, Post.TEAL, 1.0)
 	if head < 1.0:
-		_glass.draw_circle(path[-1], 9.0, Color(Post.TEAL, 0.35 * alpha), true, -1, true)
-		_glass.draw_circle(path[-1], 4.0, Color(Post.LIGHT, alpha), true, -1, true)
+		tab.draw_circle(path[-1], 9.0, Color(Post.TEAL, 0.35), true, -1, true)
+		tab.draw_circle(path[-1], 4.0, Post.LIGHT, true, -1, true)
 
 
 ## The two old shoulders hinge apart and fade. A smaller, brighter frame
@@ -350,31 +427,31 @@ func _shed(age: float, side: float, alpha: float) -> void:
 	var elbow := _outline[1] * Vector2(side, 1)
 	var opened := Transform2D(side * split * 0.115, hinge)
 	var old := PackedVector2Array([hinge, opened * (elbow - hinge), opened * (crown - hinge)])
-	_trace(old, Post.SILVER, (1.0 - split * 0.8) * alpha)
+	_trace(_glass, old, Post.SILVER, (1.0 - split * 0.8) * alpha)
 	if seal > 0.0:
 		var edge := PackedVector2Array([hinge, elbow, crown])
 		var scale_to_fit := Vector2.ONE * lerpf(0.80, 1.0, seal)
-		_trace(Transform2D.IDENTITY.scaled(scale_to_fit) * edge, SHELL, seal * alpha)
+		_trace(_glass, Transform2D.IDENTITY.scaled(scale_to_fit) * edge, SHELL, seal * alpha)
 
 
 ## The shop's two green clasps grow up the jambs as Root brings the unit back.
-func _sprout(age: float, side: float, alpha: float) -> void:
-	var t := GlassMotion.bezier(GlassMotion.OUT, age / 15.0)
+func _sprout(tab: Tab, age: float, side: float) -> void:
+	var t := GlassMotion.bezier(GlassMotion.OUT, (age + CALL) / (CALL + 12.0))
 	var x := _outline[1].x * side
 	var tip := Vector2(x, lerpf(46, -67, t))
 	var foot := Vector2(x, 48)
-	_trace(PackedVector2Array([foot, tip]), Grove.Links.GLASS, alpha)
+	_trace(tab, PackedVector2Array([foot, tip]), Grove.Links.GLASS, 1.0)
 	var at := foot.lerp(tip, 0.40)
 	var leaf := PackedVector2Array(
 		[at + Vector2(0, -15), at + Vector2(10, 0), at + Vector2(0, 15), at - Vector2(10, 0)]
 	)
-	_glass.draw_colored_polygon(leaf, Color(Grove.Links.LIGHT, alpha))
+	tab.draw_colored_polygon(leaf, Grove.Links.LIGHT)
 	leaf.append(leaf[0])
-	_glass.draw_polyline(leaf, Color(Grove.Links.LEAD, alpha), 3, true)
+	tab.draw_polyline(leaf, Grove.Links.LEAD, 3, true)
 
 
-func _trace(path: PackedVector2Array, tint: Color, alpha: float) -> void:
-	_glass.draw_polyline(path, Color(tint, 0.22 * alpha), 18.0, true)
-	_glass.draw_polyline(path, Color(DEPTH, alpha), 9.0, true)
-	_glass.draw_polyline(path, Color(tint, alpha), 6.0, true)
-	_glass.draw_polyline(path, Color(Post.LIGHT, 0.9 * alpha), 2.0, true)
+func _trace(canvas: CanvasItem, path: PackedVector2Array, tint: Color, alpha: float) -> void:
+	canvas.draw_polyline(path, Color(tint, 0.22 * alpha), 18.0, true)
+	canvas.draw_polyline(path, Color(DEPTH, alpha), 9.0, true)
+	canvas.draw_polyline(path, Color(tint, alpha), 6.0, true)
+	canvas.draw_polyline(path, Color(Post.LIGHT, 0.9 * alpha), 2.0, true)
