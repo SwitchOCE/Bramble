@@ -79,6 +79,7 @@ var _running: bool = false
 var _step_due: int = 0
 var _burst_due: int = 0
 var _cue_due: int = 0
+var _lift_due: int = 0
 ## key -> where the card stands (its slot), from the state shown
 var _rest_at: Dictionary = {}
 ## [{node, key, recipient, offset, from, merge}]: the bursts showing
@@ -166,6 +167,7 @@ func play(replay: FightReplay) -> void:
 	_step_due = 0
 	_burst_due = 0
 	_cue_due = 0
+	_lift_due = 0
 	_glow_on.clear()
 	_strike_drawer().end()
 	_health_landed = false
@@ -202,6 +204,7 @@ func skip() -> void:
 	_drop_bursts()
 	_gain_pieces().clear()
 	_burst_due = _schedule.bursts.size()
+	_lift_due = _schedule.attacks.size()
 	_shown_splashes = []
 	# what was still to sound is skipped; the result's cue plays
 	while _cue_due < _schedule.cues.size() and _i(_schedule.cues[_cue_due]["frame"]) < _clock:
@@ -244,7 +247,7 @@ func _process(delta: float) -> void:
 	_age_bursts()
 	_glow_cards()
 	_gain_pieces().draw(_schedule, _clock)
-	_play_cues()
+	_play_cues(frames)
 	if _strike_drawer().playing():
 		_strike.age = _clock - _schedule.result_frame
 	_strike.draw()
@@ -519,11 +522,20 @@ func _glow_cards() -> void:
 
 
 ## The sound cues whose frame has come, each on the moment it belongs to (FightTimeline cues).
-func _play_cues() -> void:
+func _play_cues(frames: float = 0.0) -> void:
 	var cues: Array[Dictionary] = _schedule.cues
 	while _cue_due < cues.size() and _i(cues[_cue_due]["frame"]) <= _clock:
-		Sound.fight_cue(cues[_cue_due])
+		Sound.fight_cue(cues[_cue_due], SoundCues.accent_gain(cues, _cue_due, speed))
 		_cue_due += 1
+	# Never replay an earlier lift after a pause, jump or skip.
+	var moving := frames > 0.0 and frames <= 6.0 and is_processing() and can_process()
+	while _lift_due < _schedule.attacks.size():
+		var attack: Dictionary = _schedule.attacks[_lift_due]
+		if _i(attack["lift"]) > _clock:
+			break
+		_lift_due += 1
+		if moving and SoundCues.audible_lift(attack, _schedule, _cue_due, _clock, speed):
+			Sound.play("fight.lift")
 
 
 ## The stat gains' pieces, made on first use.

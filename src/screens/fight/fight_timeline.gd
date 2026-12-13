@@ -192,8 +192,8 @@ const KILL_FADE: int = 8
 var steps: Array[Dictionary] = []
 ## key ("u<uid>") -> [{kind, from, ...}]: every motion of a card, by frame.
 var segments: Dictionary = {}
-## [{frame, key, side, slot, amount, dealt, blocked, taken, merge}], by frame. amount is what the
-## burst shows (a combo's running total), dealt the hit's own damage.
+## [{frame, key, side, slot, amount, dealt, blocked, ability, taken, merge}], by frame.
+## amount is what the burst shows (a combo's running total), dealt the hit's own damage.
 var bursts: Array[Dictionary] = []
 ## [{key, from, to}]: the attacker's (and a trigger's) glow.
 var glows: Array[Dictionary] = []
@@ -203,7 +203,7 @@ var attacks: Array[Dictionary] = []
 ## [{key, frame, frames}]: every fall.
 var falls: Array[Dictionary] = []
 ## [{frame, kind, ...}]: the sound cues, by frame (SoundCues.for_fight_cue reads them): "trigger"
-## (a source pulses), "hit" (bursts show: splashes [{side, slot, amount, blocked}]), "death"
+## (a source pulses), "hit" (splashes [{side, slot, amount, blocked, ability}]), "death"
 ## (count units start to fall), "summon" (a unit arrives), "result" (winner, you_side).
 var cues: Array[Dictionary] = []
 ## The result's frame, and the end of its hold.
@@ -1598,6 +1598,7 @@ func _make_cues() -> void:
 					"slot": burst["slot"],
 					"amount": amount,
 					"blocked": burst["blocked"],
+					"ability": burst["ability"],
 				}
 			)
 		)
@@ -1851,6 +1852,7 @@ func _burst(event: Dictionary, at: int, blocked: bool) -> void:
 				"amount": amount,
 				"dealt": dealt,
 				"blocked": blocked,
+				"ability": dealt > 0 and event.get("from_attack", true) == false,
 				"taken": key == _attacker,
 				"merge": merge,
 			}

@@ -1,9 +1,63 @@
 class_name SoundCues
 extends RefCounted
-## Turns a fight screen step into the cues it sounds, by the rules in Neon's table
-## (assets/audio/cues.json, docs/workstreams/sound/audio-spec.md). It reads only the steps the
-## screen shows, never the rules core, so sound can't change a fight.
+## Turns a fight screen step into the cues it sounds, by the rules in assets/audio/cues.json.
+## It reads only the steps the screen shows, never the rules core, so sound can't change a fight.
 ## Each cue asked for is {cue, delay_s, gain_db}; SoundPlayer picks the take and plays it.
+
+
+## Ignore missed starts and attackers whose target died before they could strike.
+static func audible_lift(
+	attack: Dictionary, plan: FightTimeline, due: int, clock: float, speed: float
+) -> bool:
+	var lift: int = CoreUtil.to_int(attack["lift"])
+	if CoreUtil.to_int(attack["launch"]) < 0 or clock >= lift + FightTimeline.LIFT:
+		return false
+	return lift_fits(lift, speed * plan.speed_at(lift), plan.cues, due)
+
+
+## At the faster replay setting let the impacts carry the rhythm. Else the card can rustle
+## if its lift is clear of the cues on either side by at least 150 ms (nine frames at 60 Hz).
+static func lift_fits(lift: int, rate: float, cues: Array[Dictionary], due: int) -> bool:
+	if rate <= 0.0 or rate > 1.5:
+		return false
+	for i: int in [due - 1, due]:
+		if i >= 0 and i < cues.size() and absi(CoreUtil.to_int(cues[i]["frame"]) - lift) < 9 * rate:
+			return false
+	return true
+
+
+## Give the exchange priority over an ability on nearly the same frame. Multiple falls in
+## quick succession sound like one break with quieter debris. Work in the fight's clock so
+## playback speed and where a drawn frame happened to land don't change priorities.
+static func accent_gain(cues: Array[Dictionary], at: int, speed: float) -> float:
+	var cue: Dictionary = cues[at]
+	var rate: float = speed * _num(cue.get("speed", 1.0))
+	var frame: int = CoreUtil.to_int(cue["frame"])
+	match str(cue["kind"]):
+		"trigger":
+			for i: int in [at - 1, at + 1]:
+				if i < 0 or i >= cues.size():
+					continue
+				var gap: int = absi(CoreUtil.to_int(cues[i]["frame"]) - frame)
+				if gap <= 4 * rate and cues[i]["kind"] != "trigger":
+					return -INF
+				# A pluck already tells us the ability landed. Leave space for it.
+				if i > at and gap <= 14 * rate and _ability_follows(cues[i]):
+					return -INF
+		"death":
+			for i: int in range(at - 1, -1, -1):
+				if frame - CoreUtil.to_int(cues[i]["frame"]) >= 13 * rate:
+					break
+				if cues[i]["kind"] == "death":
+					return -6.0
+	return 0.0
+
+
+static func _ability_follows(cue: Dictionary) -> bool:
+	for splash: Dictionary in CoreUtil.to_array(cue.get("splashes", [])):
+		if CoreUtil.to_bool(splash.get("ability", false)):
+			return true
+	return false
 
 
 ## The cues of one FightReplay step ({state, hold, kind}); before is the step shown just before it
@@ -77,16 +131,16 @@ static func _cue_of(cue: Dictionary, table: Dictionary) -> Array[Dictionary]:
 
 static func _hits(moment: Dictionary, table: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var hits: Array[int] = []
+	var hits: Array[Dictionary] = []
 	var blocked: int = 0
 	for value: Variant in CoreUtil.to_array(moment.get("splashes", [])):
 		var splash: Dictionary = CoreUtil.to_dict(value)
 		if CoreUtil.to_bool(splash.get("blocked", false)):
 			blocked += 1
 		else:
-			hits.append(CoreUtil.to_int(splash.get("amount", 0)))
+			hits.append(splash)
 	# heaviest first; a destroy (no number) outranks any hit
-	hits.sort_custom(func(a: int, b: int) -> bool: return _rank(a) > _rank(b))
+	hits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rank(a) > _rank(b))
 	var rules: Dictionary = CoreUtil.to_dict(table.get("simultaneous_hits", {}))
 	var weights: Dictionary = CoreUtil.to_dict(table.get("hit_weights", {}))
 	var cleave_min: int = CoreUtil.to_int(rules.get("cleave_min_hits", 3))
@@ -97,11 +151,11 @@ static func _hits(moment: Dictionary, table: Dictionary) -> Array[Dictionary]:
 			hits.size(), mini(CoreUtil.to_int(rules.get("cleave_max_played", 3)), staggers.size())
 		)
 		for i: int in played:
-			out.append(_cue(hit_cue(hits[i], weights), _num(staggers[i]), _gain(gains, i)))
+			out.append(_strike(hits[i], weights, _num(staggers[i]), _gain(gains, i)))
 		return out
 	if not hits.is_empty():
 		# one or two normal hits: the heaviest once (two at once sounded like a flam)
-		out.append(_cue(hit_cue(hits[0], weights), 0.0, 0.0))
+		out.append(_strike(hits[0], weights, 0.0, 0.0))
 		if blocked > 0:
 			var stagger: float = _num(rules.get("blocked_companion_stagger_s", 0.015))
 			out.append(
@@ -148,8 +202,19 @@ static func _deaths(count: int, table: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-static func _rank(damage: int) -> int:
+static func _rank(hit: Dictionary) -> int:
+	var damage: int = CoreUtil.to_int(hit.get("amount", 0))
 	return 1 << 30 if damage <= 0 else damage
+
+
+## A pulse of damage between attacks plucks a string. Use this particular hit's damage,
+## even when the number on the card is a running total. Leave destroys and blocks distinct.
+static func _strike(hit: Dictionary, weights: Dictionary, delay: float, gain: float) -> Dictionary:
+	var damage: int = CoreUtil.to_int(hit.get("amount", 0))
+	if damage > 0 and CoreUtil.to_bool(hit.get("ability", false)):
+		var bite: float = clampf((damage - 3) * 1.5, -3.0, 3.0)
+		return _cue("fight.ability", delay, gain + bite)
+	return _cue(hit_cue(damage, weights), delay, gain)
 
 
 ## The hit cue for damage dealt. A destroy (a splash with no number) has its own cue.

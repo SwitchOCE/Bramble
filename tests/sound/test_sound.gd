@@ -8,6 +8,8 @@ const CoreKit := preload("res://tests/core/core_kit.gd")
 const SCREEN: PackedScene = preload("res://src/screens/fight/fight_screen.tscn")
 
 const FIGHT_CUES: Array[String] = [
+	"fight.lift",
+	"fight.ability",
 	"fight.hit.light",
 	"fight.hit.medium",
 	"fight.hit.heavy",
@@ -28,6 +30,12 @@ func before_all() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SoundPlayer.TABLE_PATH))
 	assert_true(parsed is Dictionary, "the cue table reads")
 	_table = parsed if parsed is Dictionary else {}
+
+
+func after_each() -> void:
+	# A headless run can end with the pause panel's volume preview still playing.
+	for voice: Node in Sound.get_children():
+		(voice as AudioStreamPlayer).stop()
 
 
 func _splash(splashes: Array) -> Dictionary:
@@ -174,6 +182,75 @@ func test_a_second_start_inside_the_gap_is_dropped() -> void:
 	assert_eq(str(player.heard[1]["dropped"]), "gap", "the same cue twice in one moment")
 
 
+func test_a_lift_only_sounds_in_the_space_between_events() -> void:
+	var cues: Array[Dictionary] = [{"frame": 17}, {"frame": 40}]
+	assert_true(SoundCues.lift_fits(30, 1.0, cues, 1))
+	assert_false(SoundCues.lift_fits(20, 1.0, cues, 1), "still hearing the previous cue")
+	assert_false(SoundCues.lift_fits(30, 1.5, cues, 1), "next cue too close at FAST")
+	assert_false(SoundCues.lift_fits(30, 2.0, [], 0), "double speed")
+	var plan := FightTimeline.new()
+	var attack := {"lift": 30, "launch": -1}
+	assert_false(SoundCues.audible_lift(attack, plan, 0, 30.0, 1.0), "unstruck")
+	attack["launch"] = 56
+	assert_false(SoundCues.audible_lift(attack, plan, 0, 45.0, 1.0), "jumped past lift")
+	assert_true(SoundCues.audible_lift(attack, plan, 0, 31.0, 1.0))
+
+
+func test_ability_damage_has_its_own_voice_and_grows_with_each_hit() -> void:
+	# The Eighth Plague's first and fifth hits in One Bad Apple. Ordinary melee damage
+	# of those same amounts retains the two original weights, even from the same source.
+	var plan := FightTimeline.new()
+	for n: int in 5:
+		var event := {"type": "damage", "uid": 8, "source_uid": 6, "amount": n + 1}
+		event["from_attack"] = false
+		plan._burst(event, 12 * n, false)
+		event["from_attack"] = true
+		plan._burst(event, 60 + 12 * n, false)
+	plan._burst({"type": "prevented", "from_attack": false}, 140, true)
+	plan._burst({"type": "destroy", "from_attack": false}, 150, false)
+	plan._burst({"type": "damage", "amount": 1}, 160, false)
+	plan._make_cues()
+	var names: Array[String] = []
+	var previous: float = -INF
+	for cue: Dictionary in plan.cues:
+		var asked := SoundCues.for_fight_cue(cue, _table)
+		assert_eq(asked.size(), 1)
+		if names.size() < 5:
+			var gain: float = SoundPlayer._num(asked[0]["gain_db"])
+			assert_gt(gain, previous)
+			previous = gain
+		names.append_array(_names(asked))
+	assert_eq(names.count("fight.ability"), 5)
+	assert_eq(names.count("fight.hit.light"), 5)
+	assert_eq(names.count("fight.hit.medium"), 1)
+	assert_eq(names.count("fight.hit.blocked"), 1)
+	assert_eq(names.count("fight.destroy"), 1)
+	var pair: Array[Dictionary] = [{"kind": "trigger", "frame": -12}, plan.cues[0]]
+	assert_eq(SoundCues.accent_gain(pair, 0, 1.0), -INF, "only the pluck")
+	pair[0]["frame"] = 48
+	pair[1] = plan.cues[5]
+	assert_eq(SoundCues.accent_gain(pair, 0, 1.0), 0.0, "ordinary attack after trigger")
+
+
+func test_a_trigger_beside_a_fall_yields_and_the_next_fall_is_quieter() -> void:
+	var cues: Array[Dictionary] = [
+		{"kind": "death", "frame": 217},
+		{"kind": "trigger", "frame": 220},
+		{"kind": "death", "frame": 227},
+		{"kind": "trigger", "frame": 245},
+	]
+	assert_eq(SoundCues.accent_gain(cues, 0, 1.0), 0.0)
+	assert_eq(SoundCues.accent_gain(cues, 1, 1.0), -INF)
+	assert_eq(SoundCues.accent_gain(cues, 2, 1.0), -6.0)
+	assert_eq(SoundCues.accent_gain(cues, 3, 1.0), 0.0)
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	player.keep_log = true
+	player.fight_cue(cues[1], SoundCues.accent_gain(cues, 1, 1.0))
+	assert_eq(str(player.heard[0]["dropped"]), "masked")
+	assert_eq(player._voices_of("fight.trigger"), 0)
+
+
 func test_a_real_fight_through_the_screen_asks_for_its_cues() -> void:
 	var content: GameContent = GameContent.load_default()
 	if content.tribe_name("badger") == "" or content.tribe_name("mouse") == "":
@@ -222,14 +299,22 @@ func test_a_real_fight_through_the_screen_asks_for_its_cues() -> void:
 	var asked: Array[String] = []
 	for entry: Dictionary in Sound.heard:
 		asked.append(str(entry["cue"]))
+	# Each of the two attacks has space for a lift. Skip must never play either.
+	expected.append_array(["fight.lift", "fight.lift"])
 	# staggered cues land after the steps that follow them, so compare as sets with counts
 	asked.sort()
 	expected.sort()
 	assert_eq(asked, expected, "the log holds exactly the cues the fight's steps call for")
 	Sound.heard.clear()
-	# headless sound never finishes: leave nothing playing when the run quits
-	for voice: Node in Sound.get_children():
-		(voice as AudioStreamPlayer).stop()
+	Sound.keep_log = true
+	screen.play(replay)
+	screen.skip()
+	screen._process(0.1)
+	Sound.keep_log = false
+	assert_eq(Sound.heard.size(), 1)
+	assert_eq(str(Sound.heard[0]["cue"]), "fight.lose")
+	Sound.heard.clear()
+	await get_tree().process_frame
 
 
 func test_the_rules_core_never_refers_to_sound() -> void:
@@ -269,3 +354,4 @@ func test_the_pause_panel_sets_volume_and_mute_and_they_reach_the_bus() -> void:
 	GameSettings.forget()
 	assert_almost_eq(GameSettings.volume(), 0.5, 0.0001, "saved")
 	panel.set_volume(GameSettings.DEFAULT_VOLUME)
+	await get_tree().process_frame

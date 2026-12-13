@@ -1,15 +1,13 @@
 class_name SoundPlayer
 extends Node
-## The game's sound, as the autoload `Sound`. It plays the cues in Neon's table
-## (assets/audio/cues.json; how they are meant to be used: docs/workstreams/sound/audio-spec.md),
+## The game's sound, as the autoload `Sound`. It plays the cues in assets/audio/cues.json,
 ## on its own bus with a limiter, at the player's volume (GameSettings).
 ##
 ## Sound must never change a fight: this reads only what the screens show, never the rules core,
 ## and its random source is its own. Per cue the table gives the takes, loudness, pitch range,
 ## gain jitter, how many may sound at once (max_voices) and the shortest gap between two starts
 ## (min_gap_s). A take is never the same as the one before it, nor one already used in the same
-## step. A cue the table doesn't have yet stays silent: Neon's set grows in batches, so this is
-## normal and not warned about; with keep_log on it is logged as dropped "missing".
+## step. A cue the table doesn't have yet stays silent and logs as dropped "missing".
 
 const TABLE_PATH: String = "res://assets/audio/cues.json"
 const BUS: StringName = &"Sfx"
@@ -18,7 +16,7 @@ const LIMIT_CEILING_DB: float = -1.0
 const VOICES: int = 16
 
 ## Every cue asked for, while keep_log is on: {cue, file, at_ms, gain_db, pitch, dropped}.
-## dropped is "" when it played, else why not (missing, voices, gap, busy).
+## dropped is "" when it played, else why not (missing, voices, gap, busy, masked).
 var heard: Array[Dictionary] = []
 var keep_log: bool = false
 var table: Dictionary = {}
@@ -78,10 +76,10 @@ func fight_step(step: Dictionary, before: Dictionary = {}) -> void:
 
 
 ## The fight screen calls this as each moment of a fight's schedule comes (FightTimeline cues).
-func fight_cue(cue: Dictionary) -> void:
+func fight_cue(cue: Dictionary, gain_db: float = 0.0) -> void:
 	_step_takes.clear()
 	for each: Dictionary in SoundCues.for_fight_cue(cue, table):
-		play(str(each["cue"]), _num(each["delay_s"]), _num(each["gain_db"]))
+		play(str(each["cue"]), _num(each["delay_s"]), gain_db + _num(each["gain_db"]))
 
 
 ## Plays a cue now, or after delay_s, with gain_db on top of the table's loudness.
@@ -108,6 +106,9 @@ func _process(_delta: float) -> void:
 
 func _start(cue: String, gain_db: float) -> void:
 	var entry: Dictionary = {"cue": cue, "file": "", "at_ms": Time.get_ticks_msec(), "dropped": ""}
+	if gain_db == -INF:
+		_note(entry, "masked")
+		return
 	var cues: Dictionary = CoreUtil.to_dict(table.get("cues", {}))
 	var spec: Dictionary = CoreUtil.to_dict(cues.get(cue, {}))
 	var files: Array = CoreUtil.to_array(spec.get("files", []))
@@ -175,8 +176,13 @@ func _pick(cue: String, files: Array) -> String:
 
 func _stream(file: String) -> AudioStream:
 	if not _streams.has(file):
-		var loaded: Resource = load(file) if ResourceLoader.exists(file) else null
-		_streams[file] = loaded as AudioStream
+		# Practice can reuse an older import cache. Exports only have imported resources.
+		var loaded: AudioStream
+		if file.ends_with(".wav") and FileAccess.file_exists(file):
+			loaded = AudioStreamWAV.load_from_file(file)
+		elif ResourceLoader.exists(file):
+			loaded = load(file) as AudioStream
+		_streams[file] = loaded
 	var stream: AudioStream = _streams[file]
 	return stream
 

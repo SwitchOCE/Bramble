@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "loudness_standard": {
     "meter": "M400_max (ungated ITU-R BS.1770 K-weighted 400 ms sliding window max)",
     "true_peak_ceiling_dbtp": -1.2,
@@ -38,6 +38,32 @@
     }
   },
   "cues": {
+    "fight.ability": {
+      "files": [
+        "res://assets/audio/sfx/ability_01.wav",
+        "res://assets/audio/sfx/ability_02.wav",
+        "res://assets/audio/sfx/ability_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.997, 1.003],
+      "gain_jitter_db": 0.2,
+      "max_voices": 3,
+      "min_gap_s": 0.025,
+      "target_m400_lufs": -20.5
+    },
+    "fight.lift": {
+      "files": [
+        "res://assets/audio/sfx/lift_01.wav",
+        "res://assets/audio/sfx/lift_02.wav",
+        "res://assets/audio/sfx/lift_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.93, 1.07],
+      "gain_jitter_db": 1.0,
+      "max_voices": 1,
+      "min_gap_s": 0.45,
+      "target_m400_lufs": -31.0
+    },
     "fight.hit.light": {
       "files": [
         "res://assets/audio/sfx/hit_light_01.wav",
@@ -51,7 +77,7 @@
       "gain_jitter_db": 0.5,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -17.0
+      "target_m400_lufs": -17.5
     },
     "fight.hit.medium": {
       "files": [
@@ -66,7 +92,7 @@
       "gain_jitter_db": 0.5,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -16.0
+      "target_m400_lufs": -15.0
     },
     "fight.hit.heavy": {
       "files": [
@@ -81,7 +107,7 @@
       "gain_jitter_db": 0.5,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -15.0
+      "target_m400_lufs": -12.8
     },
     "fight.hit.blocked": {
       "files": [
@@ -104,11 +130,12 @@
         "res://assets/audio/sfx/death_04.wav"
       ],
       "volume_db": 0.0,
-      "pitch": [0.975, 1.025],
+      "pitch": [0.935, 1.065],
       "gain_jitter_db": 0.5,
       "max_voices": 6,
       "min_gap_s": 0.045,
-      "target_m400_lufs": -16.5
+      "target_m400_lufs": -23.0,
+      "soft_take_m400_lufs": -25.5
     },
     "fight.destroy": {
       "files": [
@@ -120,7 +147,7 @@
       "gain_jitter_db": 0.4,
       "max_voices": 2,
       "min_gap_s": 0.060,
-      "target_m400_lufs": -15.0
+      "target_m400_lufs": -14.0
     },
     "fight.summon": {
       "files": [
@@ -133,7 +160,7 @@
       "gain_jitter_db": 0.4,
       "max_voices": 3,
       "min_gap_s": 0.050,
-      "target_m400_lufs": -18.0
+      "target_m400_lufs": -19.0
     },
     "fight.trigger": {
       "files": [
@@ -144,9 +171,9 @@
       "volume_db": 0.0,
       "pitch": [0.990, 1.010],
       "gain_jitter_db": 0.4,
-      "max_voices": 6,
-      "min_gap_s": 0.080,
-      "target_m400_lufs": -21.0
+      "max_voices": 3,
+      "min_gap_s": 0.180,
+      "target_m400_lufs": -27.0
     },
     "fight.win": {
       "files": [
@@ -168,7 +195,7 @@
       "gain_jitter_db": 0.0,
       "max_voices": 1,
       "min_gap_s": 0.500,
-      "target_m400_lufs": -17.5
+      "target_m400_lufs": -18.0
     },
     "fight.tie": {
       "files": [
@@ -179,7 +206,7 @@
       "gain_jitter_db": 0.0,
       "max_voices": 1,
       "min_gap_s": 0.500,
-      "target_m400_lufs": -18.5
+      "target_m400_lufs": -19.0
     }
   }
 }
