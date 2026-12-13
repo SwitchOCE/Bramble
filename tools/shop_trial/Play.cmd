@@ -18,11 +18,11 @@ if not exist ".godot\global_script_class_cache.cfg" (
   if errorlevel 1 goto failed
 )
 if /i "%~1"=="--check" (
-  "%LIMIT%" -k 10 120 "%GODOT%" --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --formation --autoplay
+  "%LIMIT%" -k 10 120 "%GODOT%" --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --relief --autoplay
   if errorlevel 1 exit /b 1
   exit /b 0
 )
-"%LIMIT%" -k 10 43200 "%GODOT%" --windowed --resolution 1440x810 res://tools/shop_trial/trial.tscn
+"%LIMIT%" -k 10 43200 "%GODOT%" --windowed --resolution 1440x810 res://tools/shop_trial/trial.tscn -- %*
 if errorlevel 1 goto failed
 exit /b 0
 :failed

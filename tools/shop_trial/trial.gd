@@ -6,122 +6,113 @@ const Field := preload("res://tools/shop_trial/field.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Results := preload("res://tools/shop_trial/practice_result.gd")
 const TrialController := preload("res://tools/shop_trial/trial_controller.gd")
-const MODES: Array[String] = [Trial.CONTROL, Trial.VISITORS, Trial.STAMPED]
-const TITLES: Array[String] = ["Original shop", "Two visitors", "Fixed rewards"]
-const DESCRIPTIONS: Array[String] = [
-	"Level before casting for a higher reward.",
-	"Two offers rise a tier every other turn.",
-	"The reward tier locks when you triple.",
-]
+const Menu := preload("res://tools/shop_trial/shift_menu.gd")
 const Opening := preload("res://tools/shop_trial/opening.gd")
-const FORMATION_TITLE := "The hand-me-down"
+const Spell := preload("res://tools/shop_trial/shift_spells.gd")
 const FIELD_SEED := 700
 
-var _mode := Trial.CONTROL
-var _turn := 2
+var _mode := Trial.SHIFT
+var _turn := Opening.RELIEF
 var _rematch := false
 var _quiet := false
 var _formation_quiet := true
 var _fields: Dictionary[String, Field] = {}
+var _active_field: Field
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	content = GameContent.load_default()
 	_make_cog()
 	show_start()
 	var args := OS.get_cmdline_user_args()
 	var at := args.find("--trial")
-	if at >= 0:
-		if at + 1 >= args.size() or args[at + 1] not in MODES:
-			printerr("Choose control, visitors or stamped.")
+	if at < 0:
+		return
+	if at + 1 >= args.size() or (args[at + 1] != Trial.SHIFT and args[at + 1] not in Menu.EARLIER):
+		printerr("Choose shift, control, visitors or stamped.")
+		get_tree().quit(2)
+		return
+	_mode = args[at + 1]
+	_rematch = args.has("--rematch")
+	if _mode == Trial.SHIFT:
+		if (
+			args.has("--formation")
+			or args.has("--two-pairs")
+			or (args.has("--full-game") and (_rematch or args.has("--relief")))
+		):
+			printerr("Use --trial shift --relief [--rematch] or --trial shift --full-game.")
 			get_tree().quit(2)
 			return
-		_mode = args[at + 1]
-		if args.has("--formation") or args.has("--rematch"):
-			if _mode != Trial.STAMPED:
-				printerr("Use --trial stamped --formation for The hand-me-down.")
-				get_tree().quit(2)
-				return
-			_turn = Opening.FORMATION
-			_rematch = args.has("--rematch")
-		else:
-			_turn = 1 if args.has("--full-game") else (4 if args.has("--two-pairs") else 2)
-		_headless_autoplay = args.has("--autoplay") and DisplayServer.get_name() == "headless"
-		await start_game(args.has("--autoplay"))
+		_turn = 1 if args.has("--full-game") else Opening.RELIEF
+	elif args.has("--relief"):
+		printerr("Use --trial shift --relief for Second Shift.")
+		get_tree().quit(2)
+		return
+	elif args.has("--formation") or _rematch:
+		if _mode != Trial.STAMPED:
+			printerr("Use --trial stamped --formation for The hand-me-down.")
+			get_tree().quit(2)
+			return
+		_turn = Opening.FORMATION
+	else:
+		_turn = 1 if args.has("--full-game") else (4 if args.has("--two-pairs") else 2)
+	_headless_autoplay = args.has("--autoplay") and DisplayServer.get_name() == "headless"
+	await start_game(args.has("--autoplay"))
 
 
 func show_start() -> void:
-	var menu := Control.new()
+	var menu := Menu.new()
 	menu.name = "ShopChoices"
+	menu.chosen.connect(_choose)
+	menu.quit_requested.connect(quit)
 	_swap(menu)
-	var stage := GlassUi.stage(menu)
-	GlassUi.backdrop(stage)
-	GlassUi.pane(stage, Rect2(290, 105, 1340, 870))
-	GlassUi.title(stage, "Bramble", 960, 121, 70)
-	GlassUi.text_at(stage, FORMATION_TITLE, Vector2(385, 209), 47, GlassUi.GO)
-	GlassUi.text_at(
-		stage, "Spend all 15 gold on a level. Can you still win the fight?", Vector2(385, 270), 30
-	)
-	GlassUi.text_at(
-		stage,
-		"Drag the Hedgerow Scout to see who inherits its Attack.",
-		Vector2(385, 314),
-		25,
-		GlassUi.MUTED
-	)
-	var play := GlassUi.button(
-		stage,
-		"Play turn 5",
-		Vector2(1276, 259),
-		252,
-		_choose.bind(Trial.STAMPED, Opening.FORMATION)
-	)
-	GlassParts.add_lit(play, GlassParts.round_poly(play.box_size))
-	GlassUi.title(stage, "The third copy", 960, 381, 32)
-	GlassUi.title(
-		stage,
-		"Turn 2   ·   A pair and 8 gold          Turn 4   ·   Two pairs that can both triple",
-		960,
-		428,
-		25,
-		GlassUi.MUTED
-	)
-	for i: int in MODES.size():
-		var y := 486.0 + i * 108.0
-		GlassUi.text_at(stage, TITLES[i], Vector2(385, y), 34)
-		GlassUi.text_at(stage, DESCRIPTIONS[i], Vector2(385, y + 48), 24, GlassUi.MUTED)
-		GlassUi.button(stage, "Turn 2", Vector2(929, y + 10), 172, _choose.bind(MODES[i], 2))
-		GlassUi.button(stage, "Turn 4", Vector2(1117, y + 10), 172, _choose.bind(MODES[i], 4))
-		GlassUi.button(stage, "Full game", Vector2(1305, y + 10), 223, _choose.bind(MODES[i], 1))
-	GlassUi.title(
-		stage,
-		"Esc to replay an opening   ·   H for board hints   ·   G to switch shop glass",
-		960,
-		813,
-		23,
-		GlassUi.MUTED
-	)
-	GlassUi.button(stage, "Quit", Vector2(850, 866), 220, quit)
-	GlassUi.vignette(stage)
 
 
-func _choose(mode: String, turn: int) -> void:
+func _choose(mode: String, turn: int, other: bool = false) -> void:
 	_mode = mode
 	_turn = turn
-	_rematch = false
+	_rematch = other
 	await start_game()
 
 
+func _title() -> String:
+	if _mode == Trial.SHIFT:
+		return "Second Shift"
+	return "The hand-me-down" if _turn == Opening.FORMATION else str(Menu.EARLIER[_mode][0])
+
+
+func open_browser() -> void:
+	if browser != null:
+		return
+	super()
+	if browser == null or _mode != Trial.SHIFT:
+		return
+	# A scheduled offer is absent from the ordinary random pool. List it in the
+	# book without making it a random draw or touching the match's definitions.
+	var card := ViewAdapter.card_from_id(content, content.new_session(0), String(Spell.ID))
+	card["token"] = false
+	card["tribe"] = ""
+	card["types"] = []
+	var reminders: Array = card["reminders"]
+	reminders.append("Look for it on odd turns from tier 3.")
+	browser.catalog.cards.append(card)
+	browser.catalog.cards.sort_custom(BrowserCatalog._before)
+
+
 func start_game(autoplay: bool = false) -> void:
-	if not _fields.has(_mode):
+	# Opponents can be reused by variant. The card library belongs to this start alone.
+	content = Trial.content_for(_mode)
+	var full_shift := _mode == Trial.SHIFT and _turn == 1
+	var field_seed := Field.FULL_SHIFT_SEED if full_shift else FIELD_SEED
+	var key := "%s-%d" % [_mode, field_seed]
+	if not _fields.has(key):
 		var loading := Control.new()
 		_swap(loading)
 		var stage := GlassUi.stage(loading)
 		GlassUi.backdrop(stage)
 		GlassUi.pane(stage, Rect2(550, 404, 820, 272))
-		var title := FORMATION_TITLE if _turn == Opening.FORMATION else TITLES[MODES.find(_mode)]
+		var title := _title()
 		GlassUi.title(stage, title, 960, 447, 46)
 		var field := Field.new()
 		for seat: int in range(1, 8):
@@ -129,16 +120,17 @@ func start_game(autoplay: bool = false) -> void:
 			var line := GlassUi.title(stage, hint, 960, 561, 29, GlassUi.MUTED)
 			await get_tree().process_frame
 			await get_tree().process_frame
-			var problem := field.add_run(content, _mode, FIELD_SEED, seat)
+			var problem := field.add_run(content, _mode, field_seed, seat)
 			line.queue_free()
 			if not problem.is_empty():
 				_failed(problem)
 				return
-		_fields[_mode] = field
+		_fields[key] = field
+	_active_field = _fields[key]
 	var value: int = Opening.SEEDS[_turn] if _turn > 1 else _seed()
 	if _rematch:
 		value = Opening.REMATCH_SEED
-	var flow := _fields[_mode].match_game(content, _mode, value)
+	var flow := _active_field.match_game(content, _mode, value)
 	if flow == null:
 		_failed("Incompatible opponents.")
 		return
@@ -157,7 +149,7 @@ func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> v
 	game.name = "Game"
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	game.autoplay = autoplay
-	game.quiet = _formation_quiet if _turn == Opening.FORMATION else _quiet
+	game.quiet = _formation_quiet if _turn >= Opening.FORMATION or _mode == Trial.SHIFT else _quiet
 	game.game_finished.connect(show_result)
 	game.cards_requested.connect(open_browser)
 	_swap(game)
@@ -190,7 +182,7 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 
 func _retry(index: int) -> void:
 	var result := screen as Results
-	var flow := _fields[_mode].match_game(content, _mode, result.game_seed)
+	var flow := _active_field.match_game(content, _mode, result.game_seed)
 	if flow == null:
 		_failed("Incompatible opponents.")
 		return
@@ -212,6 +204,9 @@ func _failed(problem: String) -> void:
 
 
 func toggle_pause() -> void:
+	if screen is Menu and (screen as Menu).comparing:
+		(screen as Menu).home()
+		return
 	if screen is Results:
 		(screen as Results).close_review()
 		return
@@ -219,7 +214,10 @@ func toggle_pause() -> void:
 	if pause != null and _turn > 1:
 		var stage := GlassUi.stage(pause)
 		GlassUi.button(stage, "Replay from turn %d" % _turn, Vector2(750, 905), 420, _restart)
-		if _turn == Opening.FORMATION:
+		if _turn == Opening.RELIEF:
+			var next := "Husk Sentry" if _rematch else "Horde-runner"
+			GlassUi.button(stage, "Try %s instead" % next, Vector2(750, 976), 420, _switch_opponent)
+		elif _turn == Opening.FORMATION:
 			var opponent := "the first opponent" if _rematch else "another opponent"
 			GlassUi.button(
 				stage, "Restart turn 5 with %s" % opponent, Vector2(725, 976), 470, _switch_opponent
@@ -251,7 +249,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		and game.recruit._compost == null
 	):
 		game.quiet = not game.quiet
-		if _turn == Opening.FORMATION:
+		if _turn == Opening.FORMATION or _mode == Trial.SHIFT:
 			_formation_quiet = game.quiet
 		else:
 			_quiet = game.quiet

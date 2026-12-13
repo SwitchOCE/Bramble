@@ -4,9 +4,21 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 The guide beside the board shows what to try and where to look. You can fold it away and open it again. It only appears in the starting shop of a prepared scenario. Choose **Full game** to play without it.
 
+## Second Shift
+
+**Play Husk Sentry.** Follow the turn 7 guide. Buy the Sentry and the winged hourglass, drag the spell onto the Sentry in hand and leave it there. Watch the Scout's post. Press **Esc** to play it again with the Sentry on the board or switch to **Horde-runner**. Try that Locust in the empty front slot. Which Mouse gets its Attack?
+
+**Full game** starts on turn 1. From tier 3 the first open spell space on odd turns offers Second Shift for 2 gold. A freeze keeps what you saved. Refreshing cannot bring the spell back. Point at the level button to see what changes its price. End a turn without levelling with a new purchase on the board or ready in Reserve. Save 1 gold for a tier 1 unit or 2 for a higher tier. Only the best counts each turn, up to 4 gold. Levelling spends the savings. Making a triple fixes its reward tier.
+
+The book shows all four reworked units. Horde-runner can give Attack to a Mouse twice. Colour Sergeant rewards the slot when a neighbour returns or steps in. Drill-sergeant lets neighbours join attacks. War-drummer can trigger a death effect while its owner is still alive. All four keep their usual art, stats and prices.
+
+**H** toggles board hints and fight cues. **G** switches shop glass. With quieter glass, third copies stay in full colour. Point to a card to light its matches.
+
+## Earlier shops
+
 **The hand-me-down · Play turn 5.** Spend all 15 gold on a level. Can you win the fight with the four units you already have? Drag the Hedgerow Scout. The gold thread shows who would inherit its Attack if it died here now. Someone else might die first. In the fight, watch where the spark lands.
 
-Press **Esc** to replay the opening or restart turn 5 against another opponent. Each start has its own shop. Either one can continue to a full game. **H** switches board hints and the transfer animation. **G** switches shop glass. Turn 5 starts with quieter glass. Other openings start with the original art. With quieter glass, the shop leaves third copies in full colour. Point to a card to light its matches.
+Press **Esc** to replay the opening or restart turn 5 against another opponent. Each start has its own shop. Either one can continue to a full game.
 
 **The third copy · Fixed rewards, Turn 4.** You have 11 gold. A level costs 9. Two cards can make triples, one costs 2 and the other 3. Would you sell anything to level first? Choose Quit to start to switch rules. Turn 2 starts with one pair. Full game starts from scratch.
 
@@ -20,6 +32,15 @@ From an imported project, with Godot on PATH, use the following commands. For a 
 
 ```sh
 timeout -k 10 43200 godot res://tools/shop_trial/trial.tscn
+timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --relief --autoplay
+timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --relief --rematch --autoplay
+timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --full-game --seed 101 --autoplay
+timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 1400 res://tools/shop_trial/shift_play_check.tscn -- --seed 101
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 1800 res://tools/shop_trial/shift_motion_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 8 res://tools/shop_trial/shift_clarity/check.tscn
+for feature in cards economy spells buyer; do
+  timeout -k 10 150 godot --headless --fixed-fps 60 --quit-after 5 -s "res://tools/shop_trial/shift_${feature}_check.gd"
+done
 timeout -k 10 120 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --formation --autoplay
 timeout -k 10 120 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --rematch --autoplay
 timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/encounter_check.gd
@@ -31,12 +52,12 @@ timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 800 res://tools/s
 timeout -k 10 60 godot --headless --quit-after 1 -s res://tools/shop_trial/checks.gd
 timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/smoke.gd
 timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/fork.gd
-for variant in control visitors stamped; do
+for variant in control visitors stamped shift; do
   timeout -k 10 600 godot --headless --quit-after 1 -s res://tools/shop_trial/compare.gd -- "$variant" 101 108
 done
 ```
 
-Check logs for script errors and the expected pass or finish line as well as exit status. The scene accepts `--trial control`, `--trial visitors` or `--trial stamped` after `--`. Use `--formation` or `--rematch` with stamped for turn 5, `--two-pairs` for turn 4 or `--full-game` for turn 1. Without an opening flag it starts on turn 2. On Windows, `Play.cmd --check` runs the headless fixed-reward game from turn 5.
+Check logs for script errors and the expected pass or finish line as well as exit status. On Windows, `Play.cmd --check` runs the Husk Sentry opening headlessly. Guided games use field 700. A fresh Second Shift game uses field 900 with two opponents who shop for reinforcements. For earlier shops pass `--trial control`, `--trial visitors` or `--trial stamped` after `--`. Use `--formation` or `--rematch` with stamped for turn 5, `--two-pairs` for turn 4 or `--full-game` for turn 1. Earlier shops default to turn 2.
 
 The [shop test plan](../../docs/design/shop-experiment.md) defines the rejection criteria. The comparison prints JSON lines with action summaries and scores in turn 4, 8, 11 order. Each buying line grows against a levels-first sparring partner. Health can fall below zero because these board comparisons continue after lethal. Full games use normal elimination. All field data is generated from the chosen rules and validated before use. Nothing is written to a player's match history.
 

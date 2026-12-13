@@ -6,6 +6,10 @@ const ScenarioGuide := preload("res://tools/shop_trial/scenario_guide.gd")
 const Steps := preload("res://tools/shop_trial/guide_steps.gd")
 const Flight := preload("res://tools/shop_trial/flight.gd")
 const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
+const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
+const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
+const Level := preload("res://tools/shop_trial/shift_play_level.gd")
+const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 
 var quiet := false
 var guidance := true
@@ -14,6 +18,7 @@ var rematch := false
 var _guide: Guidance
 var _scenario: ScenarioGuide
 var _flight: Flight
+var _shift_motion: ShiftMotion
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
@@ -21,6 +26,16 @@ var _active := false
 
 func start(matched: GameFlow) -> void:
 	super.start(matched)
+	var trial := matched.session.recruit as Trial
+	if trial != null and trial.mode == Trial.SHIFT:
+		ShiftSpells.attach(recruit)
+		Clarity.install(self)
+		recruit._stage.add_child(Level.new(recruit))
+		recruit._tips.content = matched.content
+		fight._tips.content = matched.content
+		_shift_motion = ShiftMotion.new()
+		add_child(_shift_motion)
+		_shift_motion.setup(self)
 	for screen: GlassScreen in [recruit, fight]:
 		var posts := GuardPosts.new(screen)
 		screen._stage.add_child(posts)
@@ -40,6 +55,8 @@ func start(matched: GameFlow) -> void:
 
 func _update_guidance() -> void:
 	_flight.enabled = guidance
+	if _shift_motion != null:
+		_shift_motion.enabled = guidance
 	_guide.set_enabled(guidance)
 	for posts: GuardPosts in _posts:
 		posts.set_enabled(guidance)
@@ -76,6 +93,7 @@ func _show_recruit(message: String, events: Array = []) -> void:
 	var trial := flow.session.recruit as Trial
 	if trial == null:
 		recruit.show_state(state)
+		_refresh_scenario()
 		return
 	var display: Dictionary = state["display"]
 	if display.has("mouse_hand_me_down"):
@@ -83,7 +101,7 @@ func _show_recruit(message: String, events: Array = []) -> void:
 			"On death, this gives its Attack to the nearest friendly Mouse for this fight. "
 			+ "Renown and borrowed Attack stay behind."
 		)
-	if trial.mode == Trial.STAMPED:
+	if trial.mode in [Trial.STAMPED, Trial.SHIFT]:
 		for zone: String in ["hand", "waiting_pile"]:
 			var cards: Array = state[zone]
 			var units := flow.human().hand if zone == "hand" else flow.human().waiting_pile
@@ -99,7 +117,14 @@ func _show_recruit(message: String, events: Array = []) -> void:
 			if offers[i] != null:
 				var tips: Array = offers[i]["reminders"]
 				tips.append("Visitor: Refresh replaces this with a regular offer.")
+	if trial.mode == Trial.SHIFT:
+		var savings := Trial.economy(flow.session, flow.human())
+		state["shift_savings"] = savings
+		state["tier_up_drop"] = savings["pending"]
+		Clarity.prepare(state, flow)
 	recruit.show_state(state)
+	if trial.mode == Trial.SHIFT:
+		Clarity.refresh(recruit)
 	_refresh_scenario()
 	for zone: String in ["shop", "hand"]:
 		var cards: Array = state["shop_units" if zone == "shop" else "hand"]

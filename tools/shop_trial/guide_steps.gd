@@ -4,6 +4,7 @@ extends RefCounted
 const Opening := preload("res://tools/shop_trial/opening.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const ShiftPlay := preload("res://tools/shop_trial/shift_play.gd")
 const GuardPost := preload("res://src/content/pigeon/mechanics/guard_post.gd")
 const LEVEL := "Click the top blue button beside the shop to level up for 15 gold."
 const FIGHT := "Click the crossed swords at bottom right to fight."
@@ -18,6 +19,15 @@ static func current(flow: GameFlow, opening: int, rematch: bool, hints: bool) ->
 		return {}
 	var me := flow.human()
 	if not me.alive or me.turn_ended or me.discover_options or me.recruit_choices:
+		return {}
+	var trial := flow.session.recruit as Trial
+	if trial != null and trial.mode == Trial.SHIFT:
+		if opening != Opening.RELIEF:
+			return {}
+		var guide := ShiftPlay.current(flow, rematch)
+		guide["foot"] = "Esc to replay or switch shops"
+		return guide
+	if opening == Opening.RELIEF:
 		return {}
 	var step: Dictionary
 	if opening == Opening.FORMATION:
