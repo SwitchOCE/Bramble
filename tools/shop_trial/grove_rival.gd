@@ -4,18 +4,21 @@ extends Control
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const Choice := preload("res://tools/shop_trial/grove_keepsake_view.gd")
+const Footnote := preload("res://tools/shop_trial/grove_footnote.gd")
 const COPPER := Color("f2a77e")
 const GOLD := Color("ffdb91")
 const INK := Color("17191bf5")
 const PLAIN := 166
 const EXTRA := 84
 const ATTACKS := &"attacks"
+const FELL := &"fell"
 
 var guidance := true
 var _game: GameController
 var _screen: RecruitScreen
 var _flow: Practice
 var _turn := -1
+var _shown := -1
 var _index := -1
 var _fact: Dictionary
 var _lit := false
@@ -64,15 +67,21 @@ func _process(_delta: float) -> void:
 		var seat := session.opponent_of(GameFlow.HUMAN)
 		_index = last_meeting(session.fights, _game._past_boards, seat, _turn)
 		_fact = {}
-		if _index >= 0:
-			var prior := CoreUtil.to_int(_game._past_boards[_index]["turn"])
-			_fact = recall(session.fights, seat, prior)
+		_shown = -1
+	if _index >= 0 and _shown != _screen.shown_count():
+		var first := _shown == -1
+		_shown = _screen.shown_count()
+		var seat := session.opponent_of(GameFlow.HUMAN)
+		var prior := CoreUtil.to_int(_game._past_boards[_index]["turn"])
+		var fact := recall(session.fights, seat, prior, _flow.human())
+		if first or _fact != fact:
+			_fact = fact
 			_fill(seat, prior)
 	visible = _available()
 
 
 ## Only this encounter. An uneventful rematch replaces any earlier story.
-static func recall(fights: Array, seat: int, prior: int) -> Dictionary:
+static func recall(fights: Array, seat: int, prior: int, player: PlayerState = null) -> Dictionary:
 	if seat <= GameFlow.HUMAN:
 		return {}
 	for fight: Dictionary in fights:
@@ -82,8 +91,64 @@ static func recall(fights: Array, seat: int, prior: int) -> Dictionary:
 			var side := pair.find(seat)
 			var reward := _effect(events, side)
 			var target := _target(events, side, not reward.is_empty())
-			return reward if target.is_empty() else target
+			if not target.is_empty():
+				return target
+			if not reward.is_empty() or player == null or fight.get("loser") != GameFlow.HUMAN:
+				return reward
+			return _missed(events, pair.find(GameFlow.HUMAN), player)
 	return {}
+
+
+## A chance to change the order: another ally took a regular turn first.
+## Track the opening Attack leader by combat uid, then check the same recruit
+## still occupies the player's board. A fresh copy can't inherit this story.
+static func _missed(events: Array, side: int, player: PlayerState) -> Dictionary:
+	if events.is_empty() or events[0].type != "combat_start":
+		return {}
+	var leader := {}
+	var best := 0
+	for unit: Variant in events[0].boards[side]:
+		if not unit is Dictionary or CoreUtil.to_dict(unit).get("attack", 0) < best:
+			continue
+		leader = {} if unit.attack == best else unit
+		best = unit.attack
+	if best < 12 or leader.is_empty() or leader.get("side") != side or "taunt" in leader.keywords:
+		return {}
+	var held := player.find_uid(CoreUtil.to_int(leader.recruit_uid))
+	if (
+		held == null
+		or held not in player.board
+		or held.def.id != leader.id
+		or held.has_death_effect()
+		or held.has_mechanic(&"mouse_pikeman")
+	):
+		return {}
+	if not _fell_before_turn(events, side, leader):
+		return {}
+	return {"id": FELL, "unit": leader.id, "amount": best, "uid": leader.uid}
+
+
+static func _fell_before_turn(events: Array, side: int, leader: Dictionary) -> bool:
+	var earlier := false
+	var fell := false
+	for event: Dictionary in events:
+		if event.get("side") != side:
+			continue
+		if event.type == "return" and event.from_uid == leader.uid:
+			return false
+		if event.type == "attack" and not event.out_of_turn and event.slot < leader.slot:
+			earlier = true
+		if event.get("uid") != leader.uid:
+			continue
+		# Even an interrupted or out-of-turn attack counts. A strike back doesn't.
+		if event.type in ["attack", "instead_of_attack"]:
+			return false
+		# Only quote the opening number if it still held when the unit fell.
+		if event.type in ["stats", "buff"] and event.attack != leader.attack:
+			return false
+		if event.type == "death":
+			fell = earlier and not event.has("standard_attack")
+	return fell
 
 
 ## Count a landed attack once. The declaration can be interrupted, and from_attack
@@ -135,7 +200,7 @@ static func _target(events: Array, side: int, has_reward: bool) -> Dictionary:
 	var target: Dictionary = units[leader]
 	if most == 3 and CoreUtil.to_int(target.get("health", 0)) < 20:
 		return {}
-	return {"id": ATTACKS, "unit": target.id, "amount": most}
+	return {"id": ATTACKS, "unit": target.id, "amount": most, "uid": leader}
 
 
 ## Match the visible rewards in grove_keepsake_motion. A mark alone, a
@@ -225,6 +290,11 @@ func _fill(seat: int, prior: int) -> void:
 
 func _show_fact() -> void:
 	var id: StringName = _fact.id
+	if id == FELL:
+		var unit := _flow.content.library.get_card(StringName(str(_fact.unit)))
+		_line("Your %d-Attack %s" % [_fact.amount, _short(unit.name)], 122, GOLD)
+		_line("fell before its first attack.", 152, GlassUi.MUTED)
+		return
 	if id == ATTACKS:
 		var unit := _flow.content.library.get_card(StringName(str(_fact.unit)))
 		_line("Last time, %d of your attacks" % _fact.amount, 122, GlassUi.MUTED)
@@ -260,6 +330,42 @@ func _show_fact() -> void:
 	effect.family = "body"
 	effect.weight = 500
 	effect.refresh()
+
+
+static func _short(title: String) -> String:
+	return title.trim_prefix("The ").get_slice(",", 0)
+
+
+## Use the very same fact as the shop. No mark on other turns, later arrivals,
+## or a namesake on either board. The card's normal hover is still available.
+func mark_review(screen: FightScreen, turn: int) -> void:
+	var old := screen._stage.get_node_or_null("Footnote")
+	if old != null:
+		screen._stage.remove_child(old)
+		old.queue_free()
+	if (
+		not guidance
+		or _index < 0
+		or _game._past_boards[_index]["turn"] != turn
+		or _fact.get("id") not in [ATTACKS, FELL]
+	):
+		return
+	var own: bool = _fact.id == FELL
+	var side := CoreUtil.to_int(screen.state.you_side)
+	if not own:
+		side = 1 - side
+	for card: Variant in screen.state.boards[side]:
+		if not card is Dictionary or card.uid != _fact.uid or card.id != _fact.unit:
+			continue
+		if not own and "taunt" not in card.keywords:
+			return
+		var title := ("Your " if own else "Their ") + _short(str(card.name))
+		var detail := (
+			"fell before its first attack." if own else "took %d of your attacks." % _fact.amount
+		)
+		var at := screen.unit_xy(side, CoreUtil.to_int(card.slot)) + screen.card_box() * 0.5
+		screen._stage.add_child(Footnote.new(screen, at, title, detail))
+		return
 
 
 func _line(words: String, y: int, colour: Color) -> void:

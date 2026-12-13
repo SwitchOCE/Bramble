@@ -8,9 +8,20 @@ const Flight := preload("res://tools/shop_trial/flight.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 
+## A shop review can go straight back to recruiting. Only Results can retry a turn.
+var back_to_shop: Callable
 var _buttons: Control
 var _replay: FightReplay
 var _back: String
+
+
+## Leave the controls clear of the back rank, including its keyword icons.
+static func fit(screen: FightScreen, content: GameContent) -> void:
+	screen.pivot_offset = Vector2(960, 0)
+	screen.scale = Vector2(0.91, 0.91)
+	screen.position.y = 10
+	screen._tips.content = content
+	screen._stage.add_child(GuardPosts.new(screen))
 
 
 func watch(opening: Dictionary, record: Dictionary, content: GameContent, reviewing: bool) -> void:
@@ -27,10 +38,7 @@ func watch(opening: Dictionary, record: Dictionary, content: GameContent, review
 	)
 	fight = FIGHT_SCENE.instantiate()
 	add_child(fight)
-	fight.pivot_offset = Vector2(960, 0)
-	fight.scale = Vector2(0.91, 0.91)
-	fight._tips.content = content
-	fight._stage.add_child(GuardPosts.new(fight))
+	fit(fight, content)
 	var shift := ShiftMotion.new()
 	add_child(shift)
 	shift.setup(self)
@@ -73,7 +81,7 @@ func _controls(done: bool = false) -> void:
 		_buttons.queue_free()
 	_buttons = GlassUi.stage(self)
 	_buttons.z_index = 8
-	GlassUi.title(_buttons, "Replay", 960, 14, 24)
+	GlassUi.title(_buttons, "Replay", 960, 8, 26)
 	GlassUi.button(_buttons, _back, Vector2(386, 997), 260, back_requested.emit)
 	if done:
 		GlassUi.button(_buttons, "Watch again", Vector2(830, 997), 260, _play)
@@ -83,8 +91,11 @@ func _controls(done: bool = false) -> void:
 		var speed := "½" if fight.speed < 1.0 else str(int(fight.speed))
 		GlassUi.button(_buttons, "Speed %s×" % speed, Vector2(848, 997), 200, _speed)
 		GlassUi.button(_buttons, "Skip", Vector2(1064, 997), 162, _skip)
-	var retry := "Retry turn %d" % fight.state["turn"]
-	GlassUi.button(_buttons, retry, Vector2(1242, 997), 292, retry_requested.emit)
+	if back_to_shop.is_valid():
+		GlassUi.button(_buttons, "Back to shop", Vector2(1242, 997), 292, back_to_shop)
+	else:
+		var retry := "Retry turn %d" % fight.state["turn"]
+		GlassUi.button(_buttons, retry, Vector2(1242, 997), 292, retry_requested.emit)
 
 
 func _pause() -> void:

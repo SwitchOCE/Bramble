@@ -14,6 +14,7 @@ const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
 const GraftView := preload("res://tools/shop_trial/grove_graft_view.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
+const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
 
@@ -28,6 +29,7 @@ var _shift_motion: ShiftMotion
 var _links: GroveLinks
 var _keepsakes: KeepsakeUI
 var _rival: Rival
+var _rewatch: Rewatch
 var _welcome: Welcome
 var _shop_sound: ShopSound
 var _posts: Array[GuardPosts] = []
@@ -130,6 +132,102 @@ func _refresh_scenario() -> void:
 		_scenario = null
 		return
 	_scenario.refresh(Steps.current(flow, opening, rematch, guidance))
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), GlassScreen.SURROUND)
+
+
+## Both the history clock and the rematch link use the same completed fights.
+func _show_past_board(index: int) -> void:
+	var practice := flow as KeepsakeUI.Practice
+	if practice == null:
+		super(index)
+		return
+	if _past_controls == null:
+		Rewatch.fit(_past_screen, flow.content)
+	else:
+		remove_child(_past_controls)
+		_past_controls.queue_free()
+	var board := _past_boards[index]
+	var turn := CoreUtil.to_int(board["turn"])
+	_past_screen.show_state(board)
+	_past_screen.settle()
+	if _rival != null:
+		_rival.mark_review(_past_screen, turn)
+	_past_controls = GlassUi.stage(self)
+	_past_controls.z_index = 8
+	var heading := "Starting boards   ·   %s" % practice.outcomes[turn]
+	GlassUi.title(_past_controls, heading, 960, 8, 26)
+	if index > 0:
+		GlassUi.button(
+			_past_controls, "Previous", Vector2(386, 997), 206, _show_past_board.bind(index - 1)
+		)
+	if index + 1 < _past_boards.size():
+		GlassUi.button(
+			_past_controls, "Next", Vector2(608, 997), 206, _show_past_board.bind(index + 1)
+		)
+	var record := _recording(turn)
+	if not record.is_empty():
+		var watch := GlassUi.button(
+			_past_controls, "Watch fight", Vector2(978, 997), 248, _watch_past.bind(record)
+		)
+		GlassParts.add_lit(watch, GlassParts.round_poly(watch.box_size))
+	GlassUi.button(_past_controls, "Back to shop", Vector2(1242, 997), 292, _close_past_boards)
+
+
+## A retry rebuilt this session up to the shop. Never consult the field or a previous run.
+func _recording(turn: int) -> Dictionary:
+	if turn >= flow.session.round_number:
+		return {}
+	for played: Dictionary in flow.session.fights:
+		if played["round"] == turn and GameFlow.HUMAN in played["players"]:
+			return {
+				"events": played["events"],
+				"damage": played["damage"],
+				"loss": flow._loss_parts(played)
+			}
+	return {}
+
+
+func _watch_past(record: Dictionary) -> void:
+	_past_screen.hide()
+	_past_screen.process_mode = Node.PROCESS_MODE_DISABLED
+	_past_controls.hide()
+	_rewatch = Rewatch.new()
+	add_child(_rewatch)
+	_rewatch.back_requested.connect(_back_to_boards)
+	_rewatch.back_to_shop = _back_to_shop
+	_rewatch.watch(_past_screen.state, record, flow.content, true)
+
+
+func _back_to_boards() -> void:
+	remove_child(_rewatch)
+	_rewatch.queue_free()
+	_rewatch = null
+	_past_screen.process_mode = Node.PROCESS_MODE_INHERIT
+	_past_screen.show()
+	_past_controls.show()
+
+
+func _back_to_shop() -> void:
+	_back_to_boards()
+	_close_past_boards()
+
+
+func _input(event: InputEvent) -> void:
+	if phase != Phase.PAST_BOARDS:
+		super(event)
+		return
+	# The shop is asleep, including its debug autoplay toggle.
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or key.keycode != KEY_ESCAPE:
+		return
+	get_viewport().set_input_as_handled()
+	if _rewatch != null:
+		_back_to_boards()
+	else:
+		_close_past_boards()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

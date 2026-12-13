@@ -23,9 +23,10 @@ func _run() -> void:
 	add_child(_app)
 	_app._turn = 1
 	_app.content = App.Trial.content_for(App.Trial.SHIFT)
+	_first_attack()
 	await _match(105, 1800, 12)
 	await _match(104, 1832, 11)
-	print("PASS: rival rewards and attacks, privacy, review, Escape, H, hover, drag and retry")
+	print("PASS: rival rewards, attacks, first attack, privacy, review, H, hover, drag and retry")
 	get_tree().quit()
 
 
@@ -71,6 +72,7 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 					if seed_value == 104:
 						assert(seat == 4 and "Dame Hoolet" in words)
 						_gate_warden(panel, words)
+						await _marker(panel)
 						break
 					assert(
 						panel._fact == {"id": Keeps.STANDARD, "unit": "territorial", "amount": 6}
@@ -106,7 +108,7 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 
 func _gate_warden(panel: Rival, words: Array[String]) -> void:
 	var fact := panel._fact
-	assert(fact == {"id": Rival.ATTACKS, "unit": "gate-warden", "amount": 6})
+	assert(fact == {"id": Rival.ATTACKS, "unit": "gate-warden", "amount": 6, "uid": 9})
 	assert("Last time, 6 of your attacks" in words and "hit Gate Warden." in words)
 	panel._fact = {"id": Rival.ATTACKS, "unit": "regimental-sergeant-major", "amount": 12}
 	panel._fill(4, 7)
@@ -116,6 +118,92 @@ func _gate_warden(panel: Rival, words: Array[String]) -> void:
 			assert(child.position.x >= 12 and child.get_rect().end.y < 195)
 	panel._fact = fact
 	panel._fill(4, 7)
+
+
+func _marker(panel: Rival) -> void:
+	await _click(panel.get_global_rect().get_center())
+	var screen := _game._past_screen
+	var mark := screen._stage.get_node("Footnote") as Rival.Footnote
+	var guard := screen.node_for("board", GlassScreen.BOARD_SLOTS + 1)
+	assert(mark._center.is_equal_approx(guard.get_rect().get_center()))
+	assert(mark.visible and mark.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_move(guard.get_global_rect().get_center())
+	await _frames(10)
+	assert(screen._tips.tip.visible and not mark.visible)
+	_move(Vector2.ZERO)
+	await _frames(10)
+	assert(mark.visible)
+	_game._show_past_board(panel._index - 1)
+	assert(not screen._stage.has_node("Footnote"))
+	_key(KEY_ESCAPE)
+	assert(_game.phase == GameController.Phase.RECRUIT)
+
+
+func _first_attack() -> void:
+	var game := _app.content.new_session(1)
+	var player := game.player(GameFlow.HUMAN)
+	var held := game.new_unit(game.library.get_card(&"war-drummer"), false)
+	player.place(held, 4)
+	var unit := {
+		"id": "war-drummer",
+		"uid": 8,
+		"recruit_uid": held.uid,
+		"attack": 18,
+		"slot": 4,
+		"side": 1,
+		"keywords": []
+	}
+	var start := {"type": "combat_start", "boards": [[], [unit]]}
+	var first := {
+		"type": "attack",
+		"side": 1,
+		"slot": 0,
+		"uid": 7,
+		"out_of_turn": false,
+		"target_side": 0,
+		"target_uid": 1
+	}
+	var death := {"type": "death", "side": 1, "uid": 8}
+	# A strike back dealt damage. An earlier summon with the same name died too.
+	var events := [
+		start,
+		first,
+		{"type": "summon", "side": 1, "id": unit.id, "uid": 11},
+		{"type": "death", "side": 1, "uid": 11},
+		{"type": "damage", "side": 0, "source_uid": 8, "uid": 2, "from_attack": true},
+		death,
+	]
+	var fight := {"round": 4, "players": [3, 0], "events": events, "loser": 0}
+	var fact := {"id": Rival.FELL, "unit": unit.id, "amount": 18, "uid": 8}
+	assert(Rival.recall([fight], 3, 4, player) == fact)
+	assert(Rival.recall([fight], 3, 5, player).is_empty())
+	fight.loser = 3
+	assert(Rival.recall([fight], 3, 4, player).is_empty())
+	assert(Rival._missed(events.slice(0, -1), 1, player).is_empty())
+	assert(Rival._missed([start, death, first], 1, player).is_empty())
+	for extra: Dictionary in [
+		{"type": "attack", "side": 1, "uid": 8, "slot": 4, "out_of_turn": true},
+		{"type": "instead_of_attack", "side": 1, "uid": 8},
+		{"type": "buff", "side": 1, "uid": 8, "attack": 21},
+	]:
+		assert(Rival._missed([start, first, extra, death], 1, player).is_empty())
+	var back := {"type": "return", "side": 1, "uid": 10, "from_uid": 8}
+	assert(Rival._missed(events + [back], 1, player).is_empty())
+	death.standard_attack = 18
+	assert(Rival._missed(events, 1, player).is_empty())
+	death.erase("standard_attack")
+	unit.keywords = ["taunt"]
+	assert(Rival._missed(events, 1, player).is_empty())
+	unit.keywords = []
+	player.remove_from_board(held)
+	for id: StringName in [&"war-drummer", &"hedgerow-scout", &"needle-pikeman"]:
+		var other := game.new_unit(game.library.get_card(id), false)
+		player.place(other, 4)
+		if id != &"war-drummer":
+			unit.id = id
+			unit.recruit_uid = other.uid
+		assert(Rival._missed(events, 1, player).is_empty())
+		player.remove_from_board(other)
 
 
 func _history() -> void:
