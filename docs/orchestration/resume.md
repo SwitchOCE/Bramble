@@ -19,6 +19,10 @@ For a fresh session, ask it to explain the next player decision, what would disp
 
 ## Recovery copy
 
+**Past the Guard.** Open `.copies/grove-play-5729afc2/Play New Rivals.cmd` and choose **Play** for a full game with seven different buyers. For the turn on film choose **Practice → Play Past the Guard**. Try to win with 6 gold including refreshes. **Esc** lets you replay before acting on turn 8. The [comparison](../design/shop-experiment.md) and 52-second film `.copies/grove-reel/Past the Guard.mp4` give away two attempts on 183, field 2464. The film uses the actual fights with cuts, retiming and captions. It predates the final guide and placement preview.
+
+The same folder has the three earlier challenges and the original field in `Play Bramble.cmd`. For this version keep `grove-5729afc2` and `godot-win` beside it. Recheck with `python -B .copies/grove-lantern/verify.py 5729afc2`. See `.copies/grove-lantern/RESTORE.md` in the matching Optiplex playtest zip. The practice signature changed when Venomous got its new reminder. Regenerate opponents on this version. The shipping rules hash is unchanged. The 607 shop is an internal comparison without a guide in `.copies/grove-second-life`.
+
 **Last Three.** Start with `.copies/grove-play-112a395b/Last Three.cmd` on Windows. Hover the portrait with crossed swords. See if 3 gold can save you. **Esc** lets you try another plan before you act in the next shop. The guide offers a second challenge if you win cheaply. Turn 11 of 619 on 5952 with `--understudy`. The 54-second film `.copies/grove-reel/Last Three.mp4` gives away one answer. It uses real fights, cuts, slow motion and retimed game sounds. It predates the latest visual cues.
 
 **21 Gold.** In the same folder, try `21 Gold.cmd`. Win turn 9 on tier 5 with 21 gold left. The first decision is on turn 8. Point at the level button before and after you buy. Turn 8 of 308 on 3400 with `--ribbon`. **Show hint** offers a clue, **Next hint** offers a move. See [what we learned from both shops](../design/shop-experiment.md) after trying them.

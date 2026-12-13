@@ -8,19 +8,19 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `112a395b`
+- Playable: `5729afc2`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Active at 22:13 Sydney. Keep [Last Three](orchestration/resume.md) playable while packaging [Past the Guard](design/shop-experiment.md). Fix the practice display changing on opening an old fight and check all three challenge launchers again.
-- Proof: The Windows launcher, clean rebuild, 56 practice checks, three challenge launchers and lint and formatting for 29 scripts passed. Reviewed the final two challenges at 1280×720. The Linux gate passed on `1dee3f38` after rerunning the 1,180 serial tests with a longer timeout on one low-priority core. Later changes are practice and documentation only.
-- Pending: First Windows suite in `.copies/grove-lantern` and low priority Optiplex Linux check on CPU 0, `code/Bramble/.copies/lantern-13-7e17768e`. The film is complete. Check the review_path fix and private studies of Sortie, Discover and 607 before resuming. No new human playtest or speaker check.
+- Next: [Play New Rivals](orchestration/resume.md) on Windows. Choose **Play** or **Practice → Play Past the Guard**. Test whether an early Guard that grows on every attack crowds out the more interesting reserve choice. Try the opposite on another field before changing it.
+- Proof: Clean Windows build, 428 matching imports, 67 practice checks, three older challenges and lint and formatting for 30 practice scripts passed. Reviewed 183, 607 and late Discover at 1280×720. The Optiplex passed all steps including 1,181 tests on `7e17768e` with a longer timeout on one low-priority core. Later changes are practice and documentation only.
+- Pending: At 22:26 Sydney the packaged game is ready. Two private desktop studies on 607 and 524 are finishing. Check jobs before continuing. No new human playtest or speaker check.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
 ## Next · What would I do in a fresh game?
 
-1. **Can I read my own formation?** The same purchase on 183 can deal 8 or cost 8. An independent reader favoured the bigger green number on the right. Show why the fighter on the left could matter before anyone attacks. Keep the uncertainty about targets.
-2. **Make benching someone tempting.** The [six-gold swap](design/shop-experiment.md) on 607 can make a starter worth more in hand and save the price of a spell. Make that visible during the swap. See whether it pays to keep that reserve into the next shops. Find a comparable reason to break up a strong board in ordinary games with other Keepsakes.
-3. **Make late gold earn its place.** A cheaper resale made an empty search more expensive. The new Discover shows the formation while picking. Show which card changes the plan. On 112 look at the leftmost Briar. On 766 try buying the cheap triple before casting Graft. Look for a way to preserve those pivots while making a low-value search easier to pass up.
+1. **Will I ever pass up Gate Warden?** The [six-gold swap](design/shop-experiment.md) on 607 makes a starter useful in hand and saves the price of a spell. It also competes with a cheaper Guard that can grow to 26/80 by turn 8. Keep the joy of watching a wall grow. Find a visible reason to risk breaking one up.
+2. **What will this find do for me?** The new Discover shows the formation while picking. On 112, Holly Knight says +1 per three in Compost. The player has 18. The reminder reads the rate as the damage. See `.copies/grove-options/FOCUS.md` for a private comparison showing +6 on the two actual recipients. Keep the rules query and replace the duplicate panel. Check unrelated long cards too. On 766, try buying the cheap triple before casting Graft.
+3. **Can I follow the first attack?** On 183 the same purchase can deal 8 or cost 8. An independent reader favoured the bigger green number on the right. Four panes now show attack order during the swap. In the [film](orchestration/resume.md) the Lancer flies past both Guards. Try carrying the same glass into the actual strike without the caption. Keep the uncertainty about targets.
 
 [Black Ribbon](design/shop-experiment.md) has a case on 560. On 507, both splitting the pair and taking the triple lost. Leave the offer rate alone. The strongest decisions still come from selected turns. The gaps to an eight are most obvious in opponent variety, how often a mixed build changes direction, the work of shopping late and what a newcomer can see unaided. [Original criteria](orchestration/grove.md) still apply.
 
