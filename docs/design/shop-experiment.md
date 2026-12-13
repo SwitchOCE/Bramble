@@ -1,5 +1,35 @@
 # What did I give up to buy this?
 
+## 13 December · Past the Guard
+
+Turn 7 on 183, field 2464, with `--understudy --procession`. Take over after six ordinary autoplay shops. You have 16 gold. The rival had two Guards up front and both came back. Can you win for 6 gold or less, including refreshes?
+
+<details>
+<summary>Two answers and a bad habit from Last Three</summary>
+
+| Move | Gold left | Actual fight | Extra fights, wins / draws / losses |
+| --- | ---: | --- | --- |
+| Keep the board | 16 | Take 8 | 2 / 1 / 21 |
+| Refresh once, Sword-heir back left | 11 | Deal 8 | 12 / 4 / 8 |
+| Refresh twice, Heath Adder front left | 11 | Take 11 | 0 / 1 / 23 |
+| Same shop, Squadron Leader back left | 10 | Deal 8 | 10 / 2 / 12 |
+| Same Leader back middle | 10 | Deal 8 | 0 / 1 / 23 |
+| Same Leader back right | 10 | Take 8 | 1 / 1 / 22 |
+
+The Adder kills a Sentry. It comes back on 3 Health. Replace Hayloft Aunt with Squadron Leader and Hedge Lancer can attack past the Sentries. It deals 11 to Fencing Master. Move the Pigeon one slot and a different Lancer gets that chance. The middle win on the actual roll was lucky. The 24 extra combat seeds use the same pair of boards. A player gets one roll.
+
+Remove only Procession and the same inputs through turn 6 give the same shop against a Levels opponent. Passing now deals 11. Every line above wins all 24 extra fights. This is a selected shop where the rival matters. We don't yet know how often someone sees an answer unaided.
+
+</details>
+
+**A field with seven different buyers.** Procession replaces one of the two Levels buyers. It tries to lead with fighters who return and to put a Colour Sergeant or the Old Hedge behind them. Understudy replaces one of the two Relief buyers. Both compete for real offers in their own shops. On seeds 181–192 with Understudy, the new rival had two or more returns in 12 of 21 meetings, against one of 16 for the replaced buyer. It finished first three times and last three times. Pairings change with eliminations. The scout counts distinct opening fighters who returned in the last completed fight, a stricter measure than counting return events. See `.copies/grove-procession/RESULTS.md` and `183.json` for the comparison and replay inputs.
+
+**What the scout cannot tell you.** On 518, field 5144, turn 5 with Ribbon and the Board opening, the last fight had no front Guard. A Home Guard appeared for ours. Sell the ordinary Hedge Knight, level and replace it with Heath Adder. Leave the Adder fourth and take 6. Swap it to the front left and deal 6. Old Campaigner in fourth draws for the same price. All three have 9 gold left. These three scripted continuations lost the game. On 516, field 5128, Levels opening, the last fight showed two Guards. Take Spare Shell and use Second Shift on Heath Adder in hand. Its fresh life spent a second Venomous charge and we still took 9. See `.copies/grove-lantern/forks.log` and `events0.json`.
+
+**Let the buyer stop.** In the late shop on 114, stop searching this turn once a Discover spell leaves you keeping none of the finds. The scripted buyer took 9 actions instead of 41 with the same fight input and 26 gold. On 112 the first four Forages all found keepers. The same policy preserved the whole six-starter rebuild. Reducing a find's sale price to 1 left the buyer on 114 doing all 41 actions for 17 less gold. Leave the price alone.
+
+On eight fresh games (761–768), stopping after a miss cut 614 actions to 474 across the 22 late shops reached by all eleven policies. The scripted player placed better twice and worse once. Only the player's choices and experimental offers changed from turn 9. The seven recordings were the same. This compares shopping habits and can't settle the strength of a new spell economy. See `.copies/grove-late-choice/README.md`.
+
 ## 13 December · Last Three
 
 **Can 3 gold save you?** In [the playable turn](../orchestration/resume.md) you have 3 Health and 22 gold, exactly enough for tier 6. Hover Brother Bracken. His only front Guard in the last fight took six hits. How much do you have to change?

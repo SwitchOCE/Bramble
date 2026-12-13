@@ -1,5 +1,11 @@
 # What should a player remember?
 
+**Let yesterday's answer get you into trouble.** In Last Three a 1/1 Adder could fell the only Guard. In [Past the Guard](shop-experiment.md) there are two, and both got back up last turn. This time I'd try to get *past* them. A Pigeon behind a Lancer lets it strike the back row. The player can see the reason to try that before the fight, even though they can't know who the Lancer will hit. Don't spoil the rival's current board.
+
+The cheap counter is only half the story. In the same shop a Sword-heir can win for less. If every twin Guard board sends players rolling for the same Pigeon, we have replaced one shopping list with another. Keep the other answer. Check which route a player would actually want to carry into the next shop.
+
+**When the fight surprises you, check the glass.** A reserve Adder bit twice. Spare Shell had brought it back with fresh venom. The reminder said once per fight and the replay still showed a spent charge. Now the practice reminder describes a life and the fangs return only when the new unit has Venomous. This can make a 1/1 worth borrowing back. On 516 both bites still lost the fight.
+
 **A win can be the reason to retry.** In [Last Three](shop-experiment.md) a 1/1 can kill the giant Guard in three different formations. Two lose anyway. Saving the ally who can finish the job felt like the answer. Then we noticed the fighter sitting in hand. Selling it pays for a level and feeds Gorger. Saving the sale for tomorrow can cost Gorger a whole meal. Let the player discover the bigger question after the first win. A guide that scolds them for spending more than 3 gold misses the best move we found.
 
 **Can you justify the gamble when you take it?** In [21 Gold](shop-experiment.md) selling a reserve can win the fight for free across two shops. Three turns earlier, I’d have taken Family Crest. Two Pipers could inherit the golden Scout’s Attack immediately. The future reserve and its matchup were invisible. Keep Black Ribbon optional until there’s a good reason to bet on a sale with the information in front of you.

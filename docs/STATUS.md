@@ -10,9 +10,9 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 - Branch: `experiment/living-grove`
 - Playable: `112a395b`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Start with [Last Three](orchestration/resume.md). Win cheaply, then try to win and level in the same turn. The two-shop challenge 21 Gold tests a different route. `--ribbon` adds a possible Keepsake in ordinary practice. No permanent rules have changed.
+- Next: Active at 21:59 Sydney. Keep [Last Three](orchestration/resume.md) playable. Candidate `a9e43436` adds a second rival and pre-choice scouting. Test the two rivals together on 183. See [Past the Guard](design/shop-experiment.md).
 - Proof: The Windows launcher, clean rebuild, 56 practice checks, three challenge launchers and lint and formatting for 29 scripts passed. Reviewed the final two challenges at 1280×720. The Linux gate passed on `1dee3f38` after rerunning the 1,180 serial tests with a longer timeout on one low-priority core. Later changes are practice and documentation only.
-- Pending: No new human playtest or speaker check. The 54-second film shows the original cheap win before the latest glass and guide changes. The bundle and private playtest zip are on the Optiplex. Earlier playable `6833b142` remains available. No jobs left at handoff.
+- Pending: Live work includes the new Practice turn (flank), Discover (choice), returning Guards (before), a private film (flypast) and 607 (second_life). Verify jobs and edits before resuming. Desktop staging in `.copies/grove-lantern`. Wait until 22:10 Sydney for the low-priority Linux check on CPU 0. No new human playtest or speaker check.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
