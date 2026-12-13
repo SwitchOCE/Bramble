@@ -59,6 +59,8 @@ func _run() -> void:
 	await _through(gain.land + 1)
 	assert(not step_in.tab.is_visible_in_tree())
 	assert(gain.plate.is_visible_in_tree() and gain.plate.modulate.a > 0.9)
+	var lunge_z := GlassPieces.as_int(GlassPieces.rule("fight", ".card.lunge", "z-index"))
+	assert(not gain.plate.z_as_relative and gain.plate.z_index < lunge_z)
 	await _through(molt.frame + 5)
 	assert(_motion._active == [molt] and molt.tab.is_visible_in_tree())
 	assert(molt.tab.position.y + molt.tab.size.y < molt.at.y)

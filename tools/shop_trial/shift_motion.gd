@@ -10,7 +10,8 @@ const CALL := 11.0
 const CATCH := 9.0
 const SETTLE := 24.0
 const GLINT := 12
-const HOLD := 26
+## Allow a lunge to cross the post, then leave the payout readable on the beam.
+const HOLD := 44
 const CREAM := Color("fff2cb")
 
 
@@ -183,7 +184,7 @@ func _record_award(i: int, here: Vector2i, cue: Arrival, rewards: Dictionary) ->
 		award.at = _fight.unit_xy(here.x, here.y) + _fight.card_box() / 2.0
 		# The front post meets the transom. A back post's tip would touch
 		# the front row's stat discs, so keep its plate inside its own pane.
-		award.at.y += -68.0
+		award.at.y -= 68.0
 		if here.y < GlassScreen.FRONT_SLOTS:
 			award.at.y = (_fight.geom("T0") + _fight.geom("T1")) / 2.0
 		rewards[here] = award
@@ -197,6 +198,10 @@ func _record_award(i: int, here: Vector2i, cue: Arrival, rewards: Dictionary) ->
 func _pose_award(award: Award, age: float) -> void:
 	if award.plate == null:
 		award.plate = GlassParts.counter_plate("+%d" % award.amount, "Renown", "")
+		# Sit just above resting cards. A lunging card takes its own two
+		# stat discs with it and must pass in front of the entire plaque.
+		award.plate.z_as_relative = false
+		award.plate.z_index = 1
 		award.plate.pivot_offset = award.plate.size / 2.0
 		award.plate.position = (award.at - award.plate.pivot_offset).round()
 		_glass.add_child(award.plate)
