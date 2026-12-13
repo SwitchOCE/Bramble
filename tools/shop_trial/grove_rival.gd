@@ -6,9 +6,11 @@ const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const Choice := preload("res://tools/shop_trial/grove_keepsake_view.gd")
 const Footnote := preload("res://tools/shop_trial/grove_footnote.gd")
 const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
+const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 const COPPER := Color("f2a77e")
 const GOLD := Color("ffdb91")
-const INK := Color("17191bf5")
+const IVORY := Color("f9eed9")
+const CAPTION := 112
 const REVIEW := 55
 const HEADER := 78
 const RESULT := 33
@@ -29,6 +31,18 @@ var _count := -1
 var _divider := 0
 var _lit := false
 var _pressed := false
+
+
+## Scale a board-size card down, but keep its discs and type at reading size.
+## Enlarging text from a miniature card instead would magnify 10px glyphs.
+## The larger hover has room for the keyword row too.
+class LastCard:
+	extends GlassCard
+
+	func _draw_stat(value: int, disc: Vector3, red: bool, pop: float, green: bool) -> void:
+		disc.z /= scale.x
+		var fit := minf(1.0, 3.0 / str(value).length())
+		super._draw_stat(value, disc, red, pop * maxf(1.0, fit / scale.x), green)
 
 
 func _init(game: GameController) -> void:
@@ -319,36 +333,55 @@ func _fill(seat: int, prior: int) -> void:
 
 
 func _header(seat: int, scout: bool) -> void:
-	GlassUi.portrait(self, _flow.portrait_of(seat), Vector2(22, 9), 66, false)
-	var swords := L1ColumnArt.icon(RecruitColumns.SWORDS, COPPER, 28, 2.3)
-	swords.position = Vector2(104, 9)
+	var port := Vector2(CAPTION, 10) if scout else Vector2(22, 9)
+	GlassUi.portrait(self, _flow.portrait_of(seat), port, 48 if scout else 66, false)
+	var x := 169 if scout else 106
+	var swords := L1ColumnArt.icon(RecruitColumns.SWORDS, COPPER, 23 if scout else 28, 2.3)
+	swords.position = Vector2(x - 2, 8)
 	add_child(swords)
-	GlassUi.text_at(self, "Up next" if scout else "Rematch", Vector2(136, 8), 23, COPPER)
-	var title := GlassUi.text_at(self, _flow.name_of(seat), Vector2(106, 38), 27)
-	while title.size.x > 232 and title.font_px > 19:
-		title.font_px -= 1
-		title.refresh()
+	var cue := "Up next" if scout else "Rematch"
+	GlassUi.text_at(self, cue, Vector2(x + swords.size.x + 2, 5), 21 if scout else 23, COPPER)
+	var title := GlassUi.text_at(self, _flow.name_of(seat), Vector2(x, 0), 25 if scout else 27)
+	_fit(title, size.x - x - 14)
+	title.position.y = roundf((53 if scout else 63) - title.baseline())
+
+
+## Use the same opening (or arrival) and printed card as the hover. Never
+## rebuild a rival's board from the live session to draw the miniature.
+func _window(data: Dictionary, height: int) -> String:
+	var id := str(data.id)
+	var catalog := {id: ViewAdapter.printed_unit(_flow.content, id)}
+	var replay := FightReplay.start({}, catalog)
+	var shown := replay._unit_view(data, CoreUtil.to_int(data.get("side", 0)))
+	var card := LastCard.new()
+	card.name = "LastCard"
+	card.art = GlassPieces.art(str(shown.art))
+	card.golden = shown.golden
+	card.scale = Vector2.ONE * (height - 26) / card.card_height
+	card.base_attack = shown.base_attack
+	card.base_health = shown.base_health
+	card.max_health = shown.max_health
+	card.set_numbers(CoreUtil.to_int(shown.attack), CoreUtil.to_int(shown.health))
+	add_child(card)
+	card.position = Vector2(roundf(59 - card.get_rect().size.x * 0.5), 10)
+	GuardPosts.dress_card(card, shown, true)
+	return str(shown.name).get_slice(",", 0)
 
 
 func _show_recent() -> int:
-	var card: Dictionary = _recent.card
-	var unit := _flow.content.library.get_card(StringName(str(card.id)))
-	_line("Last turn · %s" % _recent.line, HEADER, Color("e0d3bc"), 23, true)
-	var fighter := "%d/%d %s" % [card.attack, card.health, unit.name.get_slice(",", 0)]
-	_line(fighter, HEADER + 28, GOLD, 26)
-	if _recent.detail:
-		_line(str(_recent.detail), HEADER + 64, Color("f9eed9"), 24, true)
 	var span := 106 if _recent.detail else 76
+	var fighter := _window(CoreUtil.to_dict(_recent.card), HEADER + span)
+	_line("Last turn", 62, COPPER, 21, true, CAPTION)
+	_line(fighter, 84, GOLD, 27, false, CAPTION)
+	_line(str(_recent.line), 117, IVORY, 23, true, CAPTION)
+	if _recent.detail:
+		_line(str(_recent.detail), 144, IVORY, 23, true, CAPTION)
 	if _recent.has("fury") and _count >= 0:
 		var fury: Dictionary = _recent.fury
 		var y := HEADER + span - 10
 		_line("Outnumbered %d to %d." % [fury.count, fury.against], y, COPPER, 24, true)
 		_line(
-			"Fury gave +%d Attack instead of +%d." % [fury.gain, fury.base],
-			y + 30,
-			Color("f9eed9"),
-			23,
-			true
+			"Fury gave +%d Attack instead of +%d." % [fury.gain, fury.base], y + 30, IVORY, 23, true
 		)
 		_line("Your count now · %d" % _count, y + 64, GOLD)
 		span += 96
@@ -435,16 +468,24 @@ func mark_review(screen: FightScreen, turn: int) -> void:
 		return
 
 
-func _line(words: String, y: int, colour: Color, px := 23, body := false) -> void:
+func _line(words: String, y: int, colour: Color, px := 23, body := false, left := 14) -> void:
 	var label := GlassUi.text_at(self, words, Vector2(0, y), px, colour)
 	if body:
 		label.family = "body"
 		label.weight = 700
 		label.refresh()
-	while label.size.x > size.x - 28 and label.font_px > 17:
+	var width := size.x - left - 14
+	_fit(label, width)
+	label.position.x = roundf(left + (width - label.get_rect().size.x) * 0.5)
+	label.position.y += roundf((px - label.font_px) * 0.5)
+
+
+## A slightly narrower title keeps the cap height of the longest names.
+func _fit(label: GlassText, width: float) -> void:
+	while label.size.x > width and label.font_px > 21:
 		label.font_px -= 1
 		label.refresh()
-	label.position.x = roundf((size.x - label.size.x) * 0.5)
+	label.scale.x = minf(1.0, width / maxf(1, label.size.x))
 
 
 func _highlight(on: bool) -> void:
@@ -482,7 +523,34 @@ func _draw() -> void:
 			Vector2(0, size.y - 17)
 		]
 	)
-	draw_colored_polygon(border, INK)
+	var uv := PackedVector2Array()
+	for point: Vector2 in border:
+		uv.append(point / 512.0)
+	draw_polygon(
+		border,
+		PackedColorArray(
+			[
+				Color("464441"),
+				Color("454040"),
+				Color("302f33"),
+				Color("292b30"),
+				Color("181b20"),
+				Color("171a1e"),
+				Color("181a1e"),
+				Color("1b1d22")
+			]
+		),
+		uv,
+		GlassPieces.texture("ui/pane.jpg")
+	)
+	if has_node("LastCard"):
+		# Let a little of the leaderboard's blue glass show through behind the fighter.
+		var tint := PackedColorArray()
+		for point: Vector2 in border:
+			tint.append(Color(1, 1, 1, 0.26 if point.x < CAPTION else 0.0))
+		draw_polygon(border, tint, uv, GlassPieces.texture("l1/l1z-quarry-slate.jpg"))
+		for x: int in [115, 270]:
+			draw_line(Vector2(x, 75), Vector2(x + 61, 75), Color("a27b55"), 1.5, true)
 	if _divider:
 		draw_line(Vector2(14, _divider), Vector2(334, _divider), Color("645240"), 2)
 	if _index >= 0:

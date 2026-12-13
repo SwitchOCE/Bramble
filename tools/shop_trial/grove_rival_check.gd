@@ -125,10 +125,15 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 
 func _panel_words(panel: Rival) -> Array[String]:
 	var words: Array[String] = []
+	assert(panel.size.x == 348)
 	assert(panel.get_rect().end.x < _game.recruit.slot_xy(0).x)
+	var card := panel.get_node_or_null("LastCard") as GlassCard
 	var baseline := 0.0
 	for child: Control in panel.get_children():
 		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
+		assert(child.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+		if card != null and child != card:
+			assert(not card.get_rect().grow(4).intersects(child.get_rect()))
 		var label := child as GlassText
 		if label != null:
 			words.append(label.words)
@@ -137,18 +142,22 @@ func _panel_words(panel: Rival) -> Array[String]:
 			var at := label.position.y + label.baseline()
 			assert(at >= baseline + label.font_px)
 			baseline = at
-			if label.words.begins_with("Turn "):
-				assert(label.font_px >= 20)
+			if label.words.begins_with("Turn ") or card != null and at < 145:
+				assert(label.font_px >= 21 and label.scale.x >= 0.8)
 	var last := panel._recent
 	if "Up next" in words:
-		assert(not last.is_empty())
-		var unit := _app.content.library.get_card(StringName(str(last.card.id)))
-		assert("Last turn · %s" % last.line in words)
-		var nameplate := (
-			"%d/%d %s" % [last.card.attack, last.card.health, unit.name.get_slice(",", 0)]
-		)
-		assert(nameplate in words)
+		assert(not last.is_empty() and card != null)
+		var seen: Dictionary = last.card
+		var unit := _app.content.library.get_card(StringName(str(seen.id)))
+		assert("Last turn" in words and last.line in words)
+		assert(unit.name.get_slice(",", 0) in words)
+		assert(card.art == GlassPieces.art(CardArt.of(_app.content, str(seen.id))))
+		assert(card.attack == seen.attack and card.health == seen.health)
+		assert(card.golden == seen.get("golden", false))
+		assert(card.has_node("GuardShoulders") == ("taunt" in seen.get("keywords", [])))
 		assert(not last.detail or last.detail in words)
+	else:
+		assert(card == null)
 	return words
 
 
@@ -156,26 +165,50 @@ func _gate_warden(panel: Rival, words: Array[String]) -> void:
 	var fact := panel._fact
 	assert(fact == {"id": Rival.ATTACKS, "unit": "gate-warden", "amount": 6, "uid": 9})
 	assert("6 of your attacks" in words and "hit Gate Warden." in words)
-	assert("26/80 Gate Warden" in words and "Hit back for 27, then 28." in words)
+	assert("Gate Warden" in words and "Hit back for 27, then 28." in words)
+	var guard := panel.get_node("LastCard") as GlassCard
+	assert(guard.attack == 26 and guard.health == 80 and guard.has_node("GuardShoulders"))
 	var recent := panel._recent
+	# Same-fight personal stories replace the scout, even with a valid recent card.
+	panel._fill(4, panel._turn - 1)
+	assert("Rematch" in _panel_words(panel))
 	panel._recent = {}
 	panel._fill(4, 7)
 	assert("Rematch" in _panel_words(panel))
+	# Synthetic stress cases. Keep the longest names and the fullest history in bounds.
 	panel._recent = {
-		"card": {"id": "regimental-sergeant-major", "attack": 111, "health": 125},
+		"card": {"id": "regimental-sergeant-major", "attack": 111, "health": 125, "golden": true},
 		"line": "Their highest Attack.",
 		"detail": ""
 	}
 	panel._fact = {"id": Rival.ATTACKS, "unit": "regimental-sergeant-major", "amount": 12}
-	panel._fill(4, 7)
-	assert("hit Regimental Sergeant Major." in _panel_words(panel))
+	panel._fill(7, 7)
+	words = _panel_words(panel)
+	assert("Old Mother Mousewife" in words and "hit Regimental Sergeant Major." in words)
+	var count := panel._count
+	panel._count = 7
+	panel._recent = {
+		"card": {"id": "hedge-knight", "attack": 4, "health": 16, "keywords": ["taunt"]},
+		"line": "Only Guard up front.",
+		"detail": "Took 3 attacks.",
+		"fury": {"count": 6, "against": 7, "base": 2, "gain": 4}
+	}
+	panel._fill(7, 7)
+	words = _panel_words(panel)
+	assert("Your count now · 7" in words and "Review turn 7" in words)
+	assert(panel.get_rect().position.y > _game.recruit.slot_xy(0).y)
+	assert(panel.get_rect().end.y < _game.recruit.slot_xy(4).y + _game.recruit.card_box().y)
+	panel._count = count
 	panel._fact = fact
 	panel._recent = recent
 	panel._fill(4, 7)
+	words = _panel_words(panel)
+	assert("Gate Warden" in words and "Your count now · 7" not in words)
 
 
 func _marker(panel: Rival) -> void:
-	await _click(panel.get_global_rect().get_center())
+	var last := panel.get_node("LastCard") as GlassCard
+	await _click(last.get_global_rect().get_center())
 	var screen := _game._past_screen
 	var mark := screen._stage.get_node("Footnote") as Rival.Footnote
 	var guard := screen.node_for("board", GlassScreen.BOARD_SLOTS + 1)
