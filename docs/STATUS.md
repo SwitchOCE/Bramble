@@ -8,11 +8,11 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `332b7132`
+- Playable: `a58a2af1`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Test a turn 5 Keepsake that changes a purchase or formation. Canopy owns effects, Chances the offer and saved decisions, Glazier controls, Afterglow choice art, Reel the Second Shift film. Lead integrates and checks against unselected shops. [Second Shift](orchestration/resume.md) remains the fallback.
-- Proof: Windows verified Play from an isolated snapshot, a full game, three rotating fields with retries and the late shop offer. Optiplex rendered the start, purchase previews, Compost and results. The selected Raider fork changes with the opponent. The result screen returns a losing board to its shop.
-- Pending: No human verdict yet. Check how often a choice has two plausible routes. Pair hoarding, repeated strategies and downtime before a fresh run remain concerns. No changes to the regular game, public branches or player history.
+- Next: Check whether the rivals can use the same turn 5 choice. Chances owns their formation, Afterglow the last meeting shortcut, Glazier the turn 5 counterexample, Reel the Swarm Horn clip. Lead owns integration and evidence. [Recovery](orchestration/resume.md) has the build paths.
+- Proof: Windows tested a full game, both turn 7 starts, turn 5 choice and retries, pinned and rotating fields, both new card interactions and the late shop. Optiplex rendered turn 5 with two predicted Hoppers and both arrivals, a live retry and all three combat cues. See [judgment](design/judgment.md) and [shop evidence](design/shop-experiment.md).
+- Pending: No human verdict yet. Too few offers had two obvious routes. Opponents leave Keepsakes idle, fresh starts take seconds, pairs can still beat buying now. No changes to the regular game, public branches or player history.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 

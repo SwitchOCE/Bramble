@@ -19,6 +19,8 @@ For a fresh session, ask it to explain the next player decision, what would disp
 
 ## Recovery copy
 
+For the first Keepsakes build, run `.copies/grove-a58a2af1/Play Bramble.cmd` on Windows. To play without Keepsakes, use `.copies/grove-332b7132/Play Bramble.cmd`. The two local films are in `.copies/grove-reel/`. The first tests a turn 7 decision in Second Shift. The other follows Swarm Horn in a normal game. See [Living Grove](grove.md) for the time window and original assessment.
+
 On Windows, `.copies/second-shift/Play Bramble.cmd` opens Second Shift at `87c84ded`. For the previous guided build use `.copies/guided-practice/Play Bramble.cmd` at `73efc8a5`. The original at `bd758cd7` remains in `.copies/hand-me-down/` and the 12 December trial at `4e89bfa5` remains in `.copies/third-copy/`. All use the sibling Godot runtime. Keep these fallbacks intact. Use the [tracked launcher](../../tools/shop_trial/README.md) for the evolving trial.
 
 Git bundles of unpublished work are held separately from the checkout on the Optiplex in dated directories under `~/backups/bramble/`. They require the December dev and main commits in [the transition notes](restart.md). Verify the chosen bundle with `git bundle verify` and inspect its heads before restoring onto a separate branch. A bundle is a snapshot. Check for newer work.

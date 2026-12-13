@@ -2,7 +2,17 @@
 
 On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GODOT` to the Godot 4.7.2 editor executable. The launcher uses Git for Windows for its timeout. This is a standalone practice scene. The standard game and its ghost store stay untouched.
 
-The guide beside the board shows what to try and where to look. You can fold it away and open it again. It only appears in the starting shop of a prepared scenario. Choose **Full game** to play without it.
+**Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
+
+## Living Grove
+
+At the start of turn 5, take one of two keepsakes. **View board** lets you check the shop and read your cards first. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
+
+- **Swarm Horn** calls Hoppers into empty spaces behind the first front-row Guard attacked. A middle position touches two spaces. Is one of them worth giving up?
+- **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.
+- **Family Crest** leaves Renown where a Mouse inherits Attack. Can you move the Mouse away and use the improved slot twice next fight?
+
+Point to Wheat Raider when you have a unit with Root. Its Seed can pay for an ally’s return. The Old Hedge gives Root to the units in front of it. At shop tier 4 or 5, field a new purchase with a tribe and level the same turn. The marked space offers a unit from a different tribe at the new tier. You still have to pay for it. You can freeze the offer.
 
 ## Second Shift
 
@@ -10,7 +20,7 @@ The guide beside the board shows what to try and where to look. You can fold it 
 
 **Full game** starts on turn 1. From tier 3 the first open spell space on odd turns offers Second Shift for 2 gold. A freeze keeps what you saved. Refreshing cannot bring the spell back. Point at the level button to see what changes its price. End a turn without levelling with a new purchase on the board or ready in Reserve. Save 1 gold for a tier 1 unit or 2 for a higher tier. Only the best counts each turn, up to 4 gold. Levelling spends the savings. Making a triple fixes its reward tier.
 
-The book shows all four reworked units. Horde-runner can give Attack to a Mouse twice. Colour Sergeant rewards the slot when a neighbour returns or steps in. Drill-sergeant lets neighbours join attacks. War-drummer can trigger a death effect while its owner is still alive. All four keep their usual art, stats and prices.
+The book shows the four Second Shift units. Horde-runner can give Attack to a Mouse twice. Colour Sergeant rewards the slot when a neighbour returns or steps in. Drill-sergeant lets neighbours join attacks. War-drummer can trigger a death effect while its owner is still alive. All four keep their usual art, stats and prices.
 
 **H** toggles board hints and fight cues. **G** switches shop glass. With quieter glass, third copies stay in full colour. Point to a card to light its matches.
 
@@ -35,7 +45,14 @@ timeout -k 10 43200 godot res://tools/shop_trial/trial.tscn
 timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --relief --autoplay
 timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --relief --rematch --autoplay
 timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --full-game --seed 101 --autoplay
-timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 1400 res://tools/shop_trial/shift_play_check.tscn -- --seed 101
+timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 1400 res://tools/shop_trial/shift_play_check.tscn -- --seed 101 --field 900
+timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2400 res://tools/shop_trial/grove_keepsake_ui_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 3000 res://tools/shop_trial/grove_keepsake_motion_check.tscn
+timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2100 res://tools/shop_trial/grove_result_check.tscn -- --seed 100 --field 900
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 20 res://tools/shop_trial/grove_links_check.tscn
+for feature in cards shop field keepsakes choice; do
+  timeout -k 10 240 godot --headless --quit-after 5 -s "res://tools/shop_trial/grove_${feature}_check.gd"
+done
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 1800 res://tools/shop_trial/shift_motion_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 8 res://tools/shop_trial/shift_clarity/check.tscn
 for feature in cards economy spells buyer; do
@@ -57,7 +74,7 @@ for variant in control visitors stamped shift; do
 done
 ```
 
-Check logs for script errors and the expected pass or finish line as well as exit status. On Windows, `Play.cmd --check` runs the Husk Sentry opening headlessly. Guided games use field 700. A fresh Second Shift game uses field 900 with two opponents who shop for reinforcements. For earlier shops pass `--trial control`, `--trial visitors` or `--trial stamped` after `--`. Use `--formation` or `--rematch` with stamped for turn 5, `--two-pairs` for turn 4 or `--full-game` for turn 1. Earlier shops default to turn 2.
+Check logs for script errors and the expected pass or finish line as well as exit status. On Windows, `Play.cmd --check` runs the Husk Sentry opening headlessly. Guided games use field 700. A fresh game derives a field from the game seed. Pass `--field 900` to pin the older reinforcement lineup. Neither 700 nor 900 includes keepsakes. For earlier shops pass `--trial control`, `--trial visitors` or `--trial stamped` after `--`. Use `--formation` or `--rematch` with stamped for turn 5, `--two-pairs` for turn 4 or `--full-game` for turn 1. Earlier shops default to turn 2.
 
 The [shop test plan](../../docs/design/shop-experiment.md) defines the rejection criteria. The comparison prints JSON lines with action summaries and scores in turn 4, 8, 11 order. Each buying line grows against a levels-first sparring partner. Health can fall below zero because these board comparisons continue after lethal. Full games use normal elimination. All field data is generated from the chosen rules and validated before use. Nothing is written to a player's match history.
 

@@ -8,6 +8,16 @@ Play that position with plain units first. Then try two pairs later, with anothe
 
 In the current pool, 65.6% of fresh tier-one shops contain a duplicate. At tier six, 61.3% of fresh shops have no tier-six unit. Those are different problems. The first makes it easy to start a plan. The second makes it hard to finish one. The figures assume five independent draws with the full pool. The first uses 11 equally likely units. The second uses 112 of 1,202 total weight for tier six.
 
+## 13 December · Buying into a different plan
+
+[Living Grove](../../tools/shop_trial/README.md) tries one paid offer from a different tribe at the new tier. It requires fielding a new recruit with a tribe before levelling from tier 4 or 5. A same-tribe offer made boards more alike. In the comparison on field 700, turn 10, seed 101, fielding Leafmould Carter then levelling put a Regimental Sergeant Major within reach. Buying it dealt 10 instead of taking a lethal 13. On seed 102 the ordinary Dormouse Cook saved the run where the offered Old Mother Midden lost. Check whether the shop gives the player more than one meaningful way to spend the gold.
+
+In the turn 5 test at `a58a2af1`, a simple buyer reached 24 shops on field 1808 with seeds 101–124. Twelve had a trigger set up, nine more had a route by moving or casting and the other three could buy a unit and Second Shift. Only seven had routes to both effects with what they already owned. The buyer filled vacant slots and played its reserves. None of its Horn or Shell picks fired by turn 8. A possible move isn't necessarily one a player will notice.
+
+Try seed 106 on its own field 1848 after four turns of autoplay. Buy Brood Mother, cast Second Shift on her in hand, then field Colour Sergeant and Sett Shield-bearer in the last two back slots. Spare Shell dealt 6 and Swarm Horn took 6. The difference nearly disappeared over 40 matched fights (20% against 15%, counting draws as half). Reserving Colour Sergeant instead scored 38.75% with Shell. Look for a reason to reconsider who should start.
+
+**Parked idea.** Borrow the first remaining frozen offer as a reservist and lose it from tomorrow’s shop. In a scratch simulation on field 1808 this supplied a body in 21 of 24 shops without the buyer changing its plan. Seven of those even drew the same five unit offers next turn. Deliberately buying and burying cards to change the loan could help, but so could buying as usual and borrowing whatever was left. A better version needs a cost you feel before the fight.
+
 ## 13 December · Pay for progress
 
 [Second Shift](../../tools/shop_trial/README.md) rewards fielding a purchase. Waiting alone earns nothing. Buying a third copy still fixes the reward when the triple forms. These are provisional rules. See [why a tier 1 buy earns less](judgment.md).
