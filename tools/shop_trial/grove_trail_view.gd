@@ -11,6 +11,7 @@ const GOLD := Color("ffda88")
 var _screen: RecruitScreen
 var _game: GameController
 var _marker: GlassText
+var _tier := 0
 var _panel: Control
 var _shown := -1
 var _golden := false
@@ -25,7 +26,7 @@ func _init(screen: RecruitScreen) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	process_priority = 2
 	z_index = RecruitInput.CARRIED_Z - 1
-	_marker = GlassUi.title(self, "Next", 0, 0, 23, MINT)
+	_marker = GlassUi.title(self, "", 0, 0, 22, MINT)
 	_marker.stroke_width = 2
 	_marker.stroke_colour = LEAD
 	hide()
@@ -62,9 +63,13 @@ func _process(_delta: float) -> void:
 		hide()
 		return
 	var center := _screen.shop_xy(slot) + Vector2(_screen.card_box().x * 0.5, 20)
+	if _tier != offer.tier:
+		_tier = offer.tier
+		_marker.words = "Tier %d next" % _tier
+		_marker.refresh()
+		_marker.position = (-_marker.size * 0.5).round()
 	if position != center:
 		position = center
-		_marker.position = (-_marker.size * 0.5).round()
 		_clear()
 	visible = reading or CoreUtil.to_bool(_game.get("guidance"))
 	if reading and (_panel == null or _golden != tips._previewing):
@@ -149,12 +154,12 @@ func _line(text: String, y: float, px: float, colour: Color, center: float, widt
 func _draw() -> void:
 	var pane := PackedVector2Array(
 		[
-			Vector2(-55, 0),
-			Vector2(-36, -17),
-			Vector2(36, -17),
-			Vector2(55, 0),
-			Vector2(36, 17),
-			Vector2(-36, 17)
+			Vector2(-81, 0),
+			Vector2(-62, -17),
+			Vector2(62, -17),
+			Vector2(81, 0),
+			Vector2(62, 17),
+			Vector2(-62, 17)
 		]
 	)
 	var deep := Color("123836")
@@ -164,6 +169,6 @@ func _draw() -> void:
 	draw_polyline(pane, LEAD, 7, true)
 	draw_polyline(pane, EDGE, 2, true)
 	for side: float in [-1, 1]:
-		var at := Vector2(side * 37, 0)
+		var at := Vector2(side * 64, 0)
 		draw_line(at - Vector2(4, 7), at + Vector2(3, 0), MINT, 3, true)
 		draw_line(at + Vector2(3, 0), at - Vector2(4, -7), MINT, 3, true)

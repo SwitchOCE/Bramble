@@ -28,8 +28,8 @@ func _ready() -> void:
 	var seed_to_play := Challenge.offered_seed(OS.get_cmdline_user_args())
 	if seed_to_play == Challenge.Apple.SEED:
 		assert(_field.generate(_content, Trial.SHIFT, 2536) == "")
-		assert(_apple(true) and _apple(false))
-		print("PASS One Bad Apple · level or buy both in the same shop")
+		assert(_apple(true) and _apple(false) and _apple(true, true))
+		print("PASS One Bad Apple · level, buy both or swap Wheat Raider")
 	elif seed_to_play == Flank.SEED:
 		assert(_field.generate(_content, Trial.SHIFT, 2464) == "")
 		assert(_play(0, -1, -1, 16, "You took 8 damage", "Both Husk Sentries"))
@@ -42,7 +42,7 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func _apple(level: bool) -> bool:
+func _apple(level: bool, swap_raider := false) -> bool:
 	var flow := _field.match_game(_content, Trial.SHIFT, Challenge.Apple.SEED)
 	assert(Challenge.prepare(flow, []) == "")
 	flow.start_round()
@@ -55,6 +55,10 @@ func _apple(level: bool) -> bool:
 	if level:
 		assert(flow.act({"type": "upgrade"}) == "")
 		assert(Trial.economy(flow.session, me).trail == trail and me.gold == 0)
+		assert("Swapping" in Challenge.Apple.current(flow, false).watch)
+		assert("Wheat Raider" in Challenge.Apple.current(flow, true).watch)
+		if swap_raider:
+			assert(flow.act({"type": "move", "from": 4, "to": 1}) == "")
 	else:
 		for slot: int in [3, 5]:
 			assert(flow.act({"type": "buy", "index": 3}) == "")
@@ -67,6 +71,11 @@ func _apple(level: bool) -> bool:
 	flow.finish_round()
 	flow.start_round()
 	var report := Challenge.Apple.report(flow, 7)
+	if swap_raider:
+		assert(report.outcome == "You dealt 8 damage" and "Needle Page" in report.seen)
+		assert("Regimental Sergeant Major" in report.tip and "level" not in report.next)
+		assert(flow.act({"type": "refresh"}) == "")
+		return "Needle Page" not in Challenge.Apple.follow_up(flow, report, true).watch
 	if level:
 		return report.outcome == "You took 8 damage" and not report.won
 	assert(report.outcome == "You dealt 8 damage" and "Pip fell" in report.seen)
@@ -75,10 +84,13 @@ func _apple(level: bool) -> bool:
 	for index: int in 2:
 		assert(flow.act({"type": "buy", "spell": true, "index": index}) == "")
 		assert(flow.act({"type": "play", "hand": 2, "target": me.board[5].uid}) == "")
+	assert("7 gold left" in Challenge.Apple.follow_up(flow, report, false).watch)
+	assert("Sharpen" not in Challenge.Apple.follow_up(flow, report, true).watch)
 	assert(flow.act({"type": "end_turn"}) == "")
 	flow.finish_round()
 	flow.start_round()
 	var finish := Challenge.Apple.report(flow, 8)
+	assert("You kept 7 gold." in finish.next and me.gold != 7)
 	return finish.outcome == "You dealt 9 damage" and finish.seen == "Two wins and tier 5."
 
 

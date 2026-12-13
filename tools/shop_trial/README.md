@@ -4,6 +4,14 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+## One Bad Apple
+
+Run `Play.cmd --understudy --procession --trail` and choose **Practice → Play One Bad Apple**. You have exactly enough for tier 5. Can you win the next two fights and reach that tier? **Show hint** follows your choices. Press **Esc → Replay turn 7** before your first move on turn 9 to try the other way.
+
+Choose **Play** for a fresh game with the same shop. When you start a turn on tiers 3–5, look for a teal tab on a new recruit. Point there to see the next unit, its price and the cost of both. Buy the first recruit and the other goes on sale in its place. You can keep the first in hand, field it or sell it.
+
+Levelling leaves the offer alone. Refreshing or ending the turn loses the tab. Freezing keeps the cards you can see in the shop. To keep the second unit, buy the first one before freezing. There's at most one tab each turn. This experiment replaces the extra offer for levelling described below.
+
 ## Past the Guard
 
 Run `Play.cmd --understudy --procession` to meet seven different buyers. Choose **Play** for a full game or **Practice → Play Past the Guard** for one of its shops. Try to win with 6 gold, counting refreshes. The scout on the left remembers how many Guards got back up in the rival’s last fight. Their board can change.

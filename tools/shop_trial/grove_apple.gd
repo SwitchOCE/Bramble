@@ -12,6 +12,11 @@ const TIP := "Try Crab-apple in the front right and The Eighth Plague in the bac
 
 static func current(flow: Practice, hint: bool) -> Dictionary:
 	var me := flow.human()
+	if me.tier >= 5 and me.gold == 0:
+		var watch := "Swapping fighters costs no gold."
+		if hint and me.board[4] != null and me.board[4].def.id == &"wheat-raider":
+			watch = "Try Wheat Raider in the second slot up front."
+		return Steps.page("Tier 5", "Can this formation hold?", watch)
 	if hint:
 		return Steps.page(
 			"One Bad Apple",
@@ -50,12 +55,23 @@ static func current(flow: Practice, hint: bool) -> Dictionary:
 
 static func follow_up(flow: Practice, result: Dictionary, hint: bool) -> Dictionary:
 	if result.turn == 7 and not flow.turns[-1].is_empty():
+		var me := flow.human()
 		var goal := "Can you win this fight too?" if result.won else "Can you win this fight?"
-		if flow.human().tier < 5:
+		if me.tier < 5:
 			goal = "Can you win and reach tier 5?"
-		return Steps.page(
-			"Turn 8", goal, str(result.tip) if hint else "Press Esc to replay from turn 7."
-		)
+		var watch := "%d gold left. How much can you keep?" % me.gold
+		if me.gold == 0:
+			watch = "Swapping fighters costs no gold."
+		if hint:
+			watch = str(result.tip)
+			if (
+				(result.get("sharpen", false) and &"sp_sharpen" not in me.shop_spells)
+				or (
+					result.get("linked", false) and not Trial.economy(flow.session, me).has("trail")
+				)
+			):
+				watch = "Who should strike first? You can still swap fighters."
+		return Steps.page("Turn 8", goal, watch)
 	return Steps.page(
 		str(result.outcome), str(result.seen), str(result.tip if hint else result.next)
 	)
@@ -92,7 +108,15 @@ static func report(flow: Practice, turn: int) -> Dictionary:
 			result.seen = "You won %d of 2 fights." % wins
 			if wins == 2 and flow.human().tier >= 5:
 				result.seen = "Two wins and tier %d." % flow.human().tier
-				result.next = "Keep playing or replay from turn 7. Can you win for less?"
+				result.next = "Can you win both fights for less?"
+				for event: Dictionary in flow.session.events:
+					if (
+						event.type == "turn_end"
+						and event.round == turn
+						and event.player == GameFlow.HUMAN
+					):
+						result.next = "You kept %d gold. Can you keep more?" % event.gold
+						break
 			else:
 				result.next = "Keep playing or replay to win both fights and reach tier 5."
 			result.tip = (
@@ -102,17 +126,31 @@ static func report(flow: Practice, turn: int) -> Dictionary:
 			)
 			break
 		var seen := _volley(events, side)
-		if won and flow.human().tier < 5:
+		var me := flow.human()
+		var route: Dictionary = Trial.economy(flow.session, me).get("trail", {})
+		if won and me.tier < 5:
 			result.next = "Can you level and win again?"
-		if not seen.is_empty():
+		if (
+			won
+			and me.tier >= 5
+			and route.get("id") == "regimental-sergeant-major"
+			and route.get("slot") == 1
+			and me.shop_units[1] == &"needle-page"
+		):
+			result.seen = "You won on tier 5. Who comes after Needle Page?"
+			result.next = "Can you win again?"
+			result.tip = "Buy Needle Page. Where would you put Regimental Sergeant Major?"
+			result["linked"] = true
+		elif not seen.is_empty():
 			result.seen = seen
-			if &"sp_sharpen" in flow.human().shop_spells:
+			if &"sp_sharpen" in me.shop_spells:
 				result.tip = "Try Sharpen on The Eighth Plague. Who survives one more hit?"
+				result["sharpen"] = true
 		elif won and gleaner:
-			var route: Dictionary = Trial.economy(flow.session, flow.human()).get("trail", {})
 			if route.get("id") == "parish-standard-bearer" and route.get("slot") == 0:
 				result.seen = "You won with Gleaner. Who comes after Sentry?"
 				result.tip = "Buy Sentry. Try the next recruit in the second slot up front."
+				result["linked"] = true
 		break
 	return result
 

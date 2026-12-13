@@ -61,6 +61,7 @@ func _savings() -> String:
 
 func _level_and_refresh() -> void:
 	var offer: Dictionary = _table.state.shift_savings.trail
+	assert(_view._marker.words == "Tier 6 next")
 	var text := await _savings()
 	assert("Level savings" in text and "Levelling keeps" in text and "extra offer" not in text)
 	assert(not _level._hint.visible and not _level._price.visible)
@@ -70,6 +71,7 @@ func _level_and_refresh() -> void:
 	await _frames(4)
 	assert(_game.flow.human().tier == 6 and not _level.visible)
 	assert(_table.state.shift_savings.trail == offer and _view.visible)
+	assert(_view._marker.words == "Tier 6 next")
 	_move(_view.global_position)
 	await _frames(3)
 	assert(_view._panel.is_visible_in_tree())
@@ -83,6 +85,7 @@ func _level_and_refresh() -> void:
 func _read() -> void:
 	var before := RecordState.state_hash(_game.flow.session)
 	assert(_table.state.shift_savings.trail.id == &"hawthorn-warden")
+	assert(_view._marker.words == "Tier 4 next" and _view._marker.size.x <= 116)
 	assert(
 		_view.visible and _view._panel == null and _view.mouse_filter == Control.MOUSE_FILTER_IGNORE
 	)
