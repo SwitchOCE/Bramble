@@ -10,9 +10,9 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 - Branch: `experiment/living-grove`
 - Playable: `b4dd3b22`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Try [Eight Attack and Two Guards](orchestration/resume.md). Desktop Astra and two workers are bringing the table into fights and Results. Keep their edits separate from the verified challenges.
-- Proof: Both Windows challenge launchers passed, including retries and full games. All 34 practice checks passed at `0f521ed8`. Five including full play passed again with the new loan preview. Linux last passed at `bf9a0102`. Since then only practice and documentation changed.
-- Pending: No human playtest yet. Rival history can go stale. Watching the last fight cannot tell us what a new player will notice. Hoarding, newcomer setup and listening on speakers remain open.
+- Next: Try [Eight Attack and Two Guards](orchestration/resume.md). Desktop lead is testing `64dcce3c` in `.copies/grove-hall/` and the private viewport. The film worker owns `.copies/grove-reel/eight/`. No other writer.
+- Proof: Both challenge launchers passed with the loan preview. All 34 practice checks passed at `0f521ed8`. Five including full play passed again at `b4dd3b22`. Linux last passed at `bf9a0102`. Since then only practice and documentation changed.
+- Pending: No human playtest yet. Rival history can go stale. Hoarding, newcomer setup and listening on speakers remain open. Verify the new wood and glass across live combat, review, and Results before repinning.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
