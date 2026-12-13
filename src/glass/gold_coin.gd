@@ -119,6 +119,8 @@ static func _painted_texture(dull: bool) -> Texture2D:
 				var pixel: Color = image.get_pixel(x, y)
 				var grey: float = (pixel.get_luminance() * brightness - 0.5) * contrast + 0.5
 				image.set_pixel(x, y, Color(grey, grey, grey, pixel.a))
+		# The small tags on shop cards sample the lower resolutions of the coin.
+		image.generate_mipmaps()
 		_pewter = ImageTexture.create_from_image(image)
 	return _pewter
 

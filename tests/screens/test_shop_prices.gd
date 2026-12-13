@@ -78,6 +78,23 @@ func test_shop_shows_core_prices_for_every_unit_tier_and_every_spell() -> void:
 		_screen.hide()
 
 
+func test_small_unaffordable_price_tags_lose_their_gold_too() -> void:
+	# At table size the unit card uses a lower resolution than the shop buttons.
+	# The tag can report poor=true and still display the original gold artwork.
+	for poor: bool in [false, true]:
+		var image := GoldCoin._painted_texture(poor).get_image()
+		var level := 0
+		while level < image.get_mipmap_count() and (image.get_width() >> level) > 40:
+			level += 1
+		var w := image.get_width() >> level
+		var h := image.get_height() >> level
+		var pixels := image.get_data().slice(image.get_mipmap_offset(level))
+		var tag := Image.create_from_data(w, h, true, image.get_format(), pixels)
+		var centre := tag.get_pixel(w >> 1, h >> 1)
+		assert_gt(centre.a, 0.5)
+		assert_eq(centre.r - centre.b > 0.3, not poor, "Only affordable tags stay gold")
+
+
 func test_a_bought_spell_changes_from_shop_coin_to_the_l1_hand_disc() -> void:
 	var flow: GameFlow = _flow()
 	var me: PlayerState = flow.human()
