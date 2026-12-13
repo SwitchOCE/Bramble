@@ -19,6 +19,9 @@ var _quiet := false
 var _formation_quiet := true
 var _fields: Dictionary[String, Field] = {}
 var _active_field: Field
+var _pending: Field
+var _pending_seed: int
+var _reader := Thread.new()
 
 
 func _ready() -> void:
@@ -29,6 +32,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var at := args.find("--trial")
 	if at < 0:
+		# The first content read loads every mechanic script. Keep the opening fan moving.
+		if is_processing() and OS.get_processor_count() >= 2:
+			_reader.start(GameContent.load_default)
 		return
 	if at + 1 >= args.size() or (args[at + 1] != Trial.SHIFT and args[at + 1] not in Menu.EARLIER):
 		printerr("Choose shift, control, visitors or stamped.")
@@ -69,10 +75,52 @@ func show_start() -> void:
 	menu.cards_requested.connect(_browse_full_game)
 	menu.quit_requested.connect(quit)
 	_swap(menu)
+	# An embedded trial may be driving a specific match of its own.
+	set_process(get_tree().current_scene == self)
+
+
+## Reserve just the next Play seed. Neither Cards nor Practice needs to wait for a field.
+func _process(_delta: float) -> void:
+	if _reader.is_alive() or not screen is Menu or browser != null or (screen as Menu).practicing:
+		return
+	if _pending == null:
+		_finish_read()
+		_pending_seed = _seed()
+		var source := Field.full_seed(_pending_seed, OS.get_cmdline_user_args())
+		if source < 0:
+			set_process(false)
+			return
+		content = Trial.content_for(Trial.SHIFT)
+		_pending = _fields.get("shift-full")
+		if _pending == null or _pending.source_seed != source:
+			_pending = Field.new()
+			_pending.prepare(Trial.SHIFT, source)
+	_pending.advance(content)
+	if _pending.finished():
+		set_process(false)
+
+
+func _exit_tree() -> void:
+	_finish_read()
+	_cancel_pending()
+
+
+## Join before any other content read. Retain the loaded scripts until Trial.content_for
+## installs the chosen rules and art on the main thread. If unavailable, load normally.
+func _finish_read() -> void:
+	if _reader.is_started():
+		content = _reader.wait_to_finish()
+
+
+func _cancel_pending() -> void:
+	if _pending != null and not _pending.finished():
+		_pending.cancel()
+	_pending = null
 
 
 func _browse_full_game() -> void:
 	_mode = Trial.SHIFT
+	_finish_read()
 	content = Trial.content_for(_mode)
 	open_browser()
 
@@ -108,13 +156,24 @@ func open_browser() -> void:
 	browser.catalog.cards.sort_custom(BrowserCatalog._before)
 
 
+func _game_seed() -> int:
+	if _rematch:
+		return Opening.REMATCH_SEED
+	if _turn > 1:
+		return Opening.SEEDS[_turn]
+	return _pending_seed if _pending != null else _seed()
+
+
 func start_game(autoplay: bool = false) -> void:
 	# Cache the latest full field separately so replaying a guide is still instant.
-	content = Trial.content_for(_mode)
-	var value: int = Opening.SEEDS[_turn] if _turn > 1 else _seed()
-	if _rematch:
-		value = Opening.REMATCH_SEED
+	set_process(false)
+	_finish_read()
 	var full_shift := _mode == Trial.SHIFT and _turn == 1
+	if not full_shift:
+		_cancel_pending()
+	if _pending == null:
+		content = Trial.content_for(_mode)
+	var value := _game_seed()
 	var field_seed := (
 		Field.full_seed(value, OS.get_cmdline_user_args()) if full_shift else FIELD_SEED
 	)
@@ -123,25 +182,18 @@ func start_game(autoplay: bool = false) -> void:
 		return
 	var key := "shift-full" if full_shift else _mode
 	if not _fields.has(key) or _fields[key].source_seed != field_seed:
-		var loading := Control.new()
-		_swap(loading)
-		var stage := GlassUi.stage(loading)
-		GlassUi.backdrop(stage)
-		GlassUi.pane(stage, Rect2(550, 404, 820, 272))
-		var title := _title()
-		GlassUi.title(stage, title, 960, 447, 46)
-		var field := Field.new()
-		for seat: int in range(1, 8):
-			var hint := "Preparing opponent %d of 7" % seat
-			var line := GlassUi.title(stage, hint, 960, 561, 29, GlassUi.MUTED)
-			await get_tree().process_frame
-			await get_tree().process_frame
-			var problem := field.add_run(content, _mode, field_seed, seat)
-			line.queue_free()
-			if not problem.is_empty():
-				_failed(problem)
-				return
-		_fields[key] = field
+		if _pending == null:
+			_pending = Field.new()
+			_pending.prepare(_mode, field_seed)
+		if not _pending.finished():
+			await _load_field()
+		if not _pending.problem.is_empty():
+			var problem := _pending.problem
+			_cancel_pending()
+			_failed(problem)
+			return
+		_fields[key] = _pending
+	_pending = null
 	_active_field = _fields[key]
 	var flow := _active_field.match_game(content, _mode, value)
 	if flow == null:
@@ -152,6 +204,24 @@ func start_game(autoplay: bool = false) -> void:
 		_failed(reason)
 		return
 	_begin(flow, autoplay)
+
+
+func _load_field() -> void:
+	var loading := Control.new()
+	_swap(loading)
+	var stage := GlassUi.stage(loading)
+	GlassUi.backdrop(stage)
+	GlassUi.pane(stage, Rect2(550, 404, 820, 272))
+	GlassUi.title(stage, _title(), 960, 447, 46)
+	var line := GlassUi.title(stage, "", 960, 561, 29, GlassUi.MUTED)
+	while not _pending.finished():
+		var hint := "%d of 7 opponents ready" % _pending.runs.size()
+		if line.words != hint:
+			line.words = hint
+			line.refresh()
+			line.position.x = roundf(960 - line.size.x / 2.0)
+		await get_tree().process_frame
+		_pending.advance(content, true)
 
 
 func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> void:

@@ -14,6 +14,8 @@ var effects := {}
 
 func _initialize() -> void:
 	assert(_formation())
+	assert(_standard())
+	assert(_officer())
 	var pin := PackedStringArray(["--field", "900"])
 	assert(Field.full_seed(101, pin) == 900 and Field.full_seed(104, pin) == 900)
 	assert(Field.full_seed(101, PackedStringArray(["--field"])) == -1)
@@ -90,6 +92,52 @@ func _formation() -> bool:
 	assert(Formation.arrange(game, me).is_empty())
 	me.slots[1].renown = 0
 	assert(Formation.arrange(game, me) == [{"type": "move", "from": 5, "to": 1}])
+	return true
+
+
+## Keep the stronger of two reservists on the board. Leave Renown intact.
+func _standard() -> bool:
+	var game := content.new_session(1)
+	Trial.install(game, Trial.SHIFT)
+	var me := game.player(0)
+	assert(Keepsakes.grant(game, me, Keepsakes.STANDARD))
+	var card := game.library.get_card(&"territorial")
+	var large := game.new_unit(card, true)
+	var small := game.new_unit(card, false)
+	me.place(large, 0)
+	me.place(small, 1)
+	for slot: int in [2, 3, 4]:
+		me.place(game.new_unit(game.library.get_card(&"bumblebee"), false), slot)
+	var plan := Formation.arrange(game, me)
+	assert(plan == [{"type": "to_hand", "slot": 1}])
+	assert(game.act(0, plan[0]).is_empty())
+	assert(me.board[0] == large and me.hand[0] == small)
+	assert(Formation.arrange(game, me).is_empty())
+	assert(game.act(0, {"type": "move", "from": 0, "to": 2}).is_empty())
+	me.slots[2].renown = 1
+	assert(Formation.arrange(game, me).is_empty())
+	me.slots[2].renown = 0
+	assert(Formation.arrange(game, me) == [{"type": "move", "from": 2, "to": 0}])
+	return true
+
+
+## The advance swaps the Sergeant out of the lead. Move it from its new
+## slot so the Private can step in when the Ballista falls.
+func _officer() -> bool:
+	var game := content.new_session(1)
+	Trial.install(game, Trial.SHIFT)
+	var me := game.player(0)
+	assert(Keepsakes.grant(game, me, Keepsakes.STANDARD))
+	var officer := game.new_unit(game.library.get_card(&"recruiting-sergeant"), false)
+	var ballista := game.new_unit(game.library.get_card(&"toothpick-ballista"), false)
+	me.place(officer, 0)
+	me.place(ballista, 2)
+	var plan := Formation.arrange(game, me)
+	assert(plan.size() == 2)
+	for step: Dictionary in plan:
+		assert(game.act(0, step).is_empty())
+	assert(me.board[0] == ballista and officer.slot in game.geometry.behind(0))
+	assert(Formation.arrange(game, me).is_empty())
 	return true
 
 

@@ -11,10 +11,25 @@ const Formation := preload("res://tools/shop_trial/grove_field_formation.gd")
 const LINES: Array[String] = [Buyer.BOARD, Buyer.PAIRS, Buyer.LEVELS]
 const GUIDED_SEED := 700
 const FULL_SHIFT_SEED := 900
+const MAX_WORKERS := 3
+const DIFFERENT_RULES := "Cannot build practice opponents with different card rules."
 
 var runs: Dictionary[int, GhostRun] = {}
 var signature := ""
 var source_seed := -1
+var problem := ""
+var _workers: Array[Worker] = []
+var _limit := 0
+var _next_seat := 1
+var _variant: String
+var _build: Dictionary
+
+
+class Worker:
+	var thread := Thread.new()
+	var stop := Semaphore.new()
+	var cards: GameContent
+	var seat: int
 
 
 static func has_keepsakes(variant: String, field_seed: int) -> bool:
@@ -50,23 +65,107 @@ static func lineup(variant: String, field_seed: int) -> Array[String]:
 
 
 func generate(content: GameContent, variant: String, field_seed: int) -> String:
-	runs.clear()
+	cancel()
 	for seat: int in range(1, 8):
-		var problem := add_run(content, variant, field_seed, seat)
+		problem = add_run(content, variant, field_seed, seat)
 		if not problem.is_empty():
-			return problem
-	return ""
+			break
+	return problem
+
+
+## Only the launcher uses background work. Keep art and the cached build identity on
+## the main thread. Each worker owns a separate library, registry and simulation.
+func prepare(variant: String, field_seed: int, workers: int = MAX_WORKERS) -> void:
+	cancel()
+	problem = ""
+	_next_seat = 1
+	_variant = variant
+	source_seed = field_seed
+	_build = Trial.identity(variant)
+	signature = _build["rules_hash"]
+	_limit = clampi(workers, 0, mini(MAX_WORKERS, OS.get_processor_count() >> 1))
+
+
+func finished() -> bool:
+	return runs.size() == 7 or not problem.is_empty()
+
+
+## The menu never waits. Unpaced headless scenes can wait for one completion per frame
+## on the loading screen. Only the main thread validates and publishes the finished seats.
+func advance(content: GameContent, foreground: bool = false) -> void:
+	if finished():
+		return
+	if not Trial.compatible(content, _variant):
+		problem = DIFFERENT_RULES
+		cancel()
+		return
+	if _limit == 0:
+		if foreground:
+			problem = add_run(content, _variant, source_seed, runs.size() + 1)
+		return
+	var wait := foreground and _workers.size() == _limit and DisplayServer.get_name() == "headless"
+	if _workers.size() < _limit and _next_seat <= 7:
+		var fresh := Worker.new()
+		fresh.cards = Trial.content_for(_variant)
+		_workers.append(fresh)
+	for worker: Worker in _workers:
+		if worker.thread.is_started():
+			if worker.thread.is_alive() and not wait:
+				continue
+			var cut := CoreUtil.to_dict(worker.thread.wait_to_finish())
+			wait = false
+			problem = _load_run(content, worker.seat, cut)
+			if not problem.is_empty():
+				cancel()
+				return
+		if _next_seat <= 7:
+			worker.seat = _next_seat
+			var task := _cut.bind(
+				worker.cards, _variant, source_seed, worker.seat, _build.duplicate(), worker.stop
+			)
+			if worker.thread.start(task) != OK:
+				# No threads available. Start over on the normal serial path when requested.
+				cancel()
+				return
+			_next_seat += 1
+	if finished():
+		_workers.clear()
+		runs.sort()
+
+
+func cancel() -> void:
+	for worker: Worker in _workers:
+		worker.stop.post()
+	for worker: Worker in _workers:
+		if worker.thread.is_started():
+			worker.thread.wait_to_finish()
+	_workers.clear()
+	_limit = 0
+	runs.clear()
 
 
 func add_run(content: GameContent, variant: String, field_seed: int, seat: int) -> String:
 	if not Trial.compatible(content, variant):
-		return "Cannot build practice opponents with different card rules."
+		return DIFFERENT_RULES
 	var build := Trial.identity(variant)
 	if runs.is_empty():
 		source_seed = field_seed
 		signature = build["rules_hash"]
 	elif source_seed != field_seed or signature != build["rules_hash"]:
 		return "Cannot mix practice fields or rules."
+	return _load_run(content, seat, _cut(content, variant, field_seed, seat, build))
+
+
+static func _cut(
+	content: GameContent,
+	variant: String,
+	field_seed: int,
+	seat: int,
+	build: Dictionary,
+	stop: Semaphore = null
+) -> Dictionary:
+	if not Trial.compatible(content, variant):
+		return {"ok": false, "message": DIFFERENT_RULES}
 	var game := content.new_session(field_seed + seat)
 	var recipe := game.record_recipe
 	Trial.install(game, variant)
@@ -76,12 +175,17 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	var policy := lineup(variant, field_seed)[seat - 1]
 	var recorded := buyer
 	if policy == ShiftBuyer.LINE:
-		recorded = ShiftBuyer.new()
+		recorded = (
+			Formation.Relief.new() if has_keepsakes(variant, field_seed) else ShiftBuyer.new()
+		)
 	elif policy == GroveBuyer.LINE:
-		recorded = GroveBuyer.new()
+		recorded = Formation.Compost.new()
 	elif has_keepsakes(variant, field_seed):
 		recorded = Formation.new()
-	while not game.over:
+	# Once the recorded player is eliminated its placement and complete history are final.
+	while not game.over and game.player(0).alive:
+		if stop != null and stop.try_wait():
+			return {}
 		game.start_round()
 		for p: PlayerState in game.alive_players():
 			# Give the recorded buyer and its sparring partners the same opportunity.
@@ -89,7 +193,9 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 			if game.round_number == Choice.TURN and has_keepsakes(variant, field_seed):
 				pick = Choice.pick(game, p, Choice.offers(game, p))
 				if not Choice.Keepsakes.grant(game, p, pick):
-					return "Could not give a practice opponent its Keepsake."
+					return {
+						"ok": false, "message": "Could not give a practice opponent its Keepsake."
+					}
 			var active := recorded if p.id == 0 else buyer
 			active.take_turn(game, p, policy if p.id == 0 else LINES[p.id % 3])
 			if p.id == 0:
@@ -111,13 +217,12 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	var header := {"recipe": recipe, "build": build, "mode": "live", "seed": str(game.seed_value)}
 	var metadata := {"label": policy, "player": "trial", "made": "local-trial"}
 	var trace := GhostJson.encode(turns).sha256_text()
-	var cut := GhostRunWriter._encode(header, trace, turns, game, metadata)
-	return _load_run(content, seat, cut)
+	return GhostRunWriter._encode(header, trace, turns, game, metadata)
 
 
 func _load_run(content: GameContent, seat: int, cut: Dictionary) -> String:
-	if not cut["ok"]:
-		return str(cut["message"])
+	if not cut.get("ok", false):
+		return str(cut.get("message", "Could not prepare a practice opponent."))
 	var data: PackedByteArray = cut["bytes"]
 	var parsed := GhostRun.parse(data, content.library, content.registry)
 	if not parsed["ok"]:
