@@ -4,6 +4,7 @@ extends Control
 
 const Links := preload("res://tools/shop_trial/grove_links_rules.gd")
 const Guidance := preload("res://tools/shop_trial/recruit_guidance.gd")
+const Order := preload("res://tools/shop_trial/grove_order.gd")
 const LEAD := Color("0b2019")
 const GLASS := Color("68d8a0")
 const LIGHT := Color("cdffce")
@@ -21,6 +22,7 @@ var _title: GlassText
 var _detail: GlassText
 var _gem: Vector2
 var _fade: Tween
+var _order: Order
 
 
 func _init(game: GameController, guide: Guidance) -> void:
@@ -51,6 +53,8 @@ func set_enabled(on: bool) -> void:
 func _clear() -> void:
 	_focus = null
 	_cue.clear()
+	if _order != null:
+		_order.hide()
 	hide()
 
 
@@ -107,6 +111,28 @@ func _process(_delta: float) -> void:
 	visible = not _cue.is_empty()
 	if visible:
 		_show_cue()
+	_preview_order(input, drop)
+
+
+func _preview_order(input: RecruitInput, drop: int) -> void:
+	if not visible and drop >= 0 and input._press.get("kind") == "board":
+		var from: int = input._press.index
+		var move := {"type": "move", "from": from, "to": drop}
+		var unit := _flow.human().board[from]
+		if (
+			from != drop
+			and unit.attack() > 0
+			and RecruitActions.allows(_screen.state, move)
+			and CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_CANT_ATTACK, 0) == 0
+		):
+			# A sibling in the same space as the link caption. Never show both.
+			if _order == null:
+				_order = Order.new(_screen, _gem.x)
+				_screen._stage.add_child(_order)
+			_order.preview(from, drop, input._carry.get_instance_id())
+			return
+	if _order != null:
+		_order.hide()
 
 
 func _show_cue() -> void:
