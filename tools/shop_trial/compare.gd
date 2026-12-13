@@ -16,12 +16,15 @@ const MATCHES := [
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 3 or args[0] not in [Trial.CONTROL, Trial.VISITORS, Trial.STAMPED]:
+	if (
+		args.size() != 3
+		or args[0] not in [Trial.CONTROL, Trial.VISITORS, Trial.STAMPED, Trial.SHIFT]
+	):
 		printerr("Expected variant, first seed and last seed.")
 		quit(1)
 		return
-	var content := GameContent.load_default()
 	var variant := args[0]
+	var content := Trial.content_for(variant)
 	for value: int in range(args[1].to_int(), args[2].to_int() + 1):
 		var rows: Dictionary = {}
 		var snapshots: Dictionary = {}
