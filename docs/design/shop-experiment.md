@@ -1,5 +1,24 @@
 # What did I give up to buy this?
 
+## 14 December · Pass It On
+
+**Can you win twice with Hand-me-down?** On 8431 the first window offers a Locust for 3, with a Mouse behind it for 6. Tier 5 costs 19 of your 20 gold. The scout can tell you what March Hare did last turn. It can't tell you which ally is going to die first.
+
+<details>
+<summary>What you can see on turn 7, and why the biggest hit drew on turn 8</summary>
+
+Horde-runner can already come back once. Skin-shedder can give it another life. Bell-ringer can both catch and pass on Attack. Leave Parish Standard-bearer farther away to collect the last gift. Buy those three in place of Lance Corporal, Bramble-runner and Hedge Lancer. Put Runner first beside Skin-shedder and keep both Guards up front. The back row is Blackberry Sprawl, Bell, Parish. Runner falls three times. Bell hits for 31 and Parish for 43.
+
+That plan won all 96 reruns with different targets. Selling Runner and keeping Corporal won 56. A cheap Nettle Skirmisher alone won 93. The second shop is a reason to try the elaborate line again. You couldn't have counted on it.
+
+On 8 buy Padre, sell it and take Widow Thimble in place of Sprawl. Level. With 2 Renown in the back left, Widow hits for 80 four times and the fight draws. Swap her with the third fighter up front. She hits for 78, comes back thanks to Skin-shedder and trades with the returning Sapling. Parish lives on 7 and you deal 9. In both fights Runner happened to attack the same Sapling three times. Changing only the targeting produced 2 wins in 96 at the back and 12 in 96 at the front. The swap helps, and you got lucky.
+
+On 8441 you can stop after the first purchase. Dormouse Cook grows Needle Page to 11 Attack. Page piles on and Territorial steps in to borrow the 11. If you want Quartermaster instead, selling Page and buying a different reserve also works.
+
+These are selected fields, 68448 and 68528. See `.copies/grove-thread/README.md` for the histories and controls. The 404 full runs include repeats. The 3,264 targeting checks cover 34 fixed fights on those paths. Keep the offer optional. The next question is how often a player can spot an unexpected partner in an ordinary shop.
+
+</details>
+
 ## 14 December · What was a level worth?
 
 On 8425 two routes reached the same turn 9 shop at tier 5 against the same opponent. Levelling on turn 7 left 25 gold and 7 health. Buying Nettle Sprout and Marshal instead left 21 gold, 10 health and a pair of Marshals.
