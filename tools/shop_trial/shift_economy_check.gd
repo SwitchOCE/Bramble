@@ -12,6 +12,7 @@ func _initialize() -> void:
 	assert(_opening())
 	assert(_churn())
 	assert(_reserve())
+	assert(_best_recruit())
 	assert(_cap())
 	assert(_isolation())
 	print("PASS: Second Shift prices, paid tiers, deployment, Reserve, triples and isolation")
@@ -27,11 +28,16 @@ func _game(tier: int = 1) -> GameSession:
 
 
 func _pending(game: GameSession) -> int:
-	return Trial.economy(game, game.player(0))["pending"]
+	var state := Trial.economy(game, game.player(0))
+	var pending: int = state["pending"]
+	assert(state.has("recruit") == (pending > 0) and state.has("in_reserve") == (pending > 0))
+	return pending
 
 
 func _next(game: GameSession) -> void:
 	game.end_turn(0)
+	if game.rules is Trial.ShiftRules:
+		assert(_pending(game) == 0)
 	game.finish_round()  # Ends all open turns. An already-ended turn must not pay twice.
 	game.start_round()
 
@@ -96,6 +102,41 @@ func _reserve() -> bool:
 	assert(_pending(game) == 0)  # Outside the available calls.
 	assert(game.act(0, {"type": "sell", "hand": 0}) == "")
 	assert(_pending(game) == 1)
+	_next(game)
+	assert(game.rules.upgrade_cost(me) == 15 and _pending(game) == 0)
+	return true
+
+
+func _best_recruit() -> bool:
+	var game := _game(4)
+	var me := game.player(0)
+	me.gold = 100
+	me.shop_units[0] = SCOUT
+	me.shop_units[1] = &"husk-sentry"
+	me.shop_units[2] = &"home-guard"
+	me.shop_units[3] = &"armsbearer"
+	for i: int in 2:
+		assert(game.act(0, {"type": "buy", "index": i, "slot": i}) == "")
+		assert(_pending(game) == 1 and Trial.economy(game, me)["recruit"] == "Hedgerow Scout")
+	# A better Reserve saving can coexist with an offer from a different board unit.
+	assert(game.act(0, {"type": "buy", "index": 2}) == "")
+	var state := Trial.economy(game, me)
+	assert(state["recruit"] == "Home Guard" and state["in_reserve"] and state["pending"] == 2)
+	assert(state["offer_slot"] == 1)
+	assert(game.act(0, {"type": "buy", "index": 3, "slot": 2}) == "")
+	state = Trial.economy(game, me)
+	assert(state["recruit"] == "Armsbearer" and not state["in_reserve"] and state["pending"] == 2)
+	assert(game.act(0, {"type": "sell", "slot": 2}) == "")
+	assert(Trial.economy(game, me)["recruit"] == "Home Guard")
+	_next(game)
+	assert(game.rules.upgrade_cost(me) == 17 and _pending(game) == 0)
+	me.shop_units[0] = SCOUT
+	assert(game.act(0, {"type": "buy", "index": 0, "slot": 2}) == "")
+	_next(game)
+	# One gold of room remains. The source and the displayed amount must agree.
+	me.shop_units[0] = &"armsbearer"
+	assert(game.act(0, {"type": "buy", "index": 0, "slot": 3}) == "")
+	assert(_pending(game) == 1 and Trial.economy(game, me)["recruit"] == "Armsbearer")
 	_next(game)
 	assert(game.rules.upgrade_cost(me) == 15 and _pending(game) == 0)
 	return true

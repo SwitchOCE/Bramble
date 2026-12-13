@@ -142,20 +142,28 @@ func _explain() -> void:
 		)
 	var lines: Array[String] = [price, head]
 	if not savings["levelled"] and saved < cap:
-		lines.append("Field a new purchase or keep it ready in Reserve.")
-		lines.append("Best tier only. Tier 1 saves 1 gold, higher tiers %d." % savings["step"])
-	var offer := "Extra offer · Level before refreshing"
+		if _pending:
+			var where := "in Reserve" if savings["in_reserve"] else "on the board"
+			lines.append("%s %s saves %d gold." % [savings["recruit"], where, _pending])
+		else:
+			lines.append("Field a new purchase or keep it ready in Reserve.")
+		lines.append(
+			"Only the best counts each turn. Tier 1 saves 1 gold, others %d." % savings["step"]
+		)
+	var offer := "Extra offer · Level this turn before refreshing"
 	if savings.has("offer_price"):
 		var slot := CoreUtil.to_int(savings["offer_slot"]) + 1
 		var extra: int = savings["offer_price"]
 		lines.append(offer)
-		lines.append("Keep the recruit from shop slot %d on board." % slot)
+		lines.append("Keep the recruit from shop slot %d on the board." % slot)
 		lines.append("That slot gets a tier %d unit from another tribe." % tier)
 		lines.append("Buy it for %d more gold (%d in all)." % [extra, cost + extra])
 	elif savings.has("offer_slot"):
+		offer = "No extra offer if you level now"
 		lines.append(offer)
-		lines.append("Buy and field a unit with a tribe. Its shop slot")
-		lines.append("will offer a tier %d unit from another tribe." % tier)
+		lines.append("Keep a new recruit with a tribe on the board.")
+		lines.append("Level this turn before refreshing. Its shop slot")
+		lines.append("gets a tier %d unit from another tribe." % tier)
 	_pane = GlassBox.new()
 	_pane.name = "SavingsTip"
 	_pane.z_index = 20

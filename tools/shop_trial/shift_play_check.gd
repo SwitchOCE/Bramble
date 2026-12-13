@@ -112,13 +112,14 @@ func _partner_hints() -> bool:
 	add_child(game)
 	game.start(flow)
 	var level := game.recruit._stage.get_node("LevelSaving") as Level
-	me.gold = 20
 	me.shop_units[0] = &"hedgerow-scout"
 	me.shop_units[1] = &"hedge-knight"
 	me.place(flow.session.new_unit(flow.content.library.get_card(&"bumblebee"), false), 3)
+	assert(_reserve_offer(game, level))
+	me.gold = 20
 	game._show_recruit("")
 	assert(_savings(game, 0) and not level._amount.visible and not level._hint.visible)
-	assert("another tribe" in _level_words(level))
+	assert("ready in Reserve" in _level_words(level) and "saves 2 gold" not in _level_words(level))
 	# Isolate the capped presentation, then restore the actual shop for the sale.
 	var capped := game.recruit.state.duplicate(true)
 	capped["shift_savings"]["saved"] = capped["shift_savings"]["cap"]
@@ -131,7 +132,8 @@ func _partner_hints() -> bool:
 	assert(not level._hint.visible and not level._price.visible)
 	var words := _level_words(level)
 	assert("19 gold · 1 short" in words and "shop slot 1" in words and "25 in all" in words)
-	assert("Next turn · 18 gold (1 of 4 gold saved)" in words and "ready in Reserve" in words)
+	assert("Next turn · 18 gold (1 of 4 gold saved)" in words)
+	assert("Hedgerow Scout on the board saves 1 gold." in words)
 	game.request({"type": "sell", "slot": 3})
 	assert(_savings(game, 1) and level._hint.visible and level._price.visible)
 	assert("19 gold" in level._hint.words and level._price.words == "6 gold")
@@ -148,6 +150,33 @@ func _partner_hints() -> bool:
 	level._process(0.0)
 	assert(me.tier == 6 and not level.visible and level._pane == null)
 	game.free()
+	return true
+
+
+## The same purchase earns the same saving in both places. Only one fills its shop slot.
+func _reserve_offer(game: Game, level: Level) -> bool:
+	var me := game.flow.human()
+	me.gold = 22
+	me.shop_units[2] = &"home-guard"
+	game._show_recruit("")
+	game.request({"type": "buy", "index": 2})
+	assert(_savings(game, 2))
+	var words := _level_words(level)
+	assert("19 gold · 1 short" in words and "Next turn · 17 gold (2 of 4 gold saved)" in words)
+	assert(
+		"Home Guard in Reserve saves 2 gold." in words and "Only the best counts each turn" in words
+	)
+	assert("No extra offer if you level now" in words and "with a tribe on the board" in words)
+	assert(
+		"Level this turn before refreshing" in words and "tier 5 unit from another tribe" in words
+	)
+	assert("shop slot 3" not in words and "in all" not in words)
+	game.request({"type": "play", "hand": 0, "slot": 2})
+	assert(_savings(game, 2))
+	words = _level_words(level)
+	assert("Home Guard on the board saves 2 gold." in words and "No extra offer" not in words)
+	assert("shop slot 3" in words and "6 more gold (25 in all)" in words)
+	game.request({"type": "sell", "slot": 2})
 	return true
 
 
@@ -239,6 +268,9 @@ func _opening(game: Game, other: bool) -> bool:
 	assert(_savings(game, 2 if other else 1))
 	var level := game.recruit._stage.get_node("LevelSaving") as Level
 	assert("Next turn · %d gold" % (15 if other else 16) in _level_words(level))
+	assert(
+		"%s in Reserve saves %d gold." % [unit.def.name, 2 if other else 1] in _level_words(level)
+	)
 	game.request({"type": "play", "hand": 0, "slot": 0})
 	assert("board" in _step(game)["title"])
 	game.request({"type": "to_hand", "slot": 0})
@@ -267,6 +299,8 @@ func _savings(game: Game, pending: int) -> bool:
 	level._process(0.0)
 	assert(screen.state["tier_up_drop"] == pending and level._pending == pending)
 	assert(level._pane.visible and level._pane.get_rect().end.x < 0.0)
+	var pane := Rect2(level.position + level._pane.position, level._pane.size)
+	assert(pane.position.x >= screen.geom("shopL") and pane.end.y <= screen.geom("shopBot"))
 	screen.forget_pointer()
 	level._process(0.0)
 	assert(not level._pane.visible)
