@@ -39,9 +39,11 @@ func _run() -> void:
 	_screen.skip()
 	assert(not _flight._glass.visible and _flight._gifts.is_empty())
 	assert(_screen.state["boards"][0][4]["attack"] == 5)
+	await _mixed_landing()
 	var double := _play({0: "cousin", 1: "hedgerow-scout", 4: "widow-thimble", 6: "dirge-singer"})
 	await _midway(double, [1, 4, 1, 4])
 	assert(_flight._active[2].repeat == 1)
+	assert(_flight._active[2].bow != _flight._active[0].bow)
 	var land := _flight._active[0].land
 	while _screen._clock < land + 2:
 		await get_tree().process_frame
@@ -70,8 +72,54 @@ func _run() -> void:
 	get_tree().quit()
 
 
+## Brock's own two gains land four frames before the fork. All four discs are counting.
+func _mixed_landing() -> void:
+	var combat := _play({0: "cousin", 1: "hedgerow-scout", 4: "widow-thimble", 6: "old-brock"})
+	var plan := _screen._schedule
+	var before := [plan._events, plan._reveal, plan.gains, plan.tallies, plan.result_frame]
+	before = before.duplicate(true)
+	await _midway(combat, [1, 4])
+	var land := _flight._active[0].land
+	while _screen._clock < land:
+		await get_tree().process_frame
+	var gains := _screen._gains
+	var brock := "u%d" % Kit.uid_at(combat, 0, 6)
+	var other: FightGainDisc = gains._discs[brock]
+	for stat: String in ["attack", "health"]:
+		assert(other.discs[stat] == plan.disc_at(brock, stat, _screen._clock))
+	assert(gains._rings.size() == 4 and gains._tags.size() == 4)
+	for held: Dictionary in gains._tags.values():
+		var total: Control = held["node"]
+		assert(total.visible)
+	var hidden := 0
+	for ring: Node2D in gains._rings.values():
+		if not ring.visible:
+			hidden += 1
+	assert(hidden == 2)
+	for gift in _flight._gifts:
+		var overlay: FightGainDisc = gains._discs[gift.heir]
+		var flare: Node2D = gains._rings[gift.flare]
+		var native := plan.disc_at(gift.heir, "attack", _screen._clock)
+		var shown: Dictionary = overlay.discs["attack"]
+		assert(not flare.visible and shown["value"] == native["value"])
+		assert(shown["scale"] < native["scale"])
+		_flight.enabled = false
+		assert(flare.visible and overlay.discs["attack"] == native)
+		_flight.enabled = true
+		assert(not flare.visible and shown["scale"] < native["scale"])
+	while _screen._clock < land + FightTimeline.SWELL_BACK:
+		await get_tree().process_frame
+	assert(_flight._glass.visible and gains._rings.is_empty())
+	for gift in _flight._gifts:
+		var heir := _screen._kept_node(gift.heir) as GlassCard
+		assert(heir.attack == gift.attack)
+	_screen.skip()
+	assert(not _flight._glass.visible and _flight._active.is_empty())
+	assert(before == [plan._events, plan._reveal, plan.gains, plan.tallies, plan.result_frame])
+
+
 func _play(board: Dictionary, you_side: int = 0) -> Combat:
-	var game := CoreKit.content(["mouse", "locust"], false).session(1)
+	var game := CoreKit.content(["mouse", "locust", "badger"], false).session(1)
 	game.start_round()
 	for slot: int in board:
 		CoreKit.put(game, game.player(0), str(board[slot]), slot)
@@ -91,6 +139,7 @@ func _midway(combat: Combat, slots: Array[int], source: int = 0) -> void:
 	assert(_flight._glass.visible and _flight._active.size() == slots.size())
 	for i: int in slots.size():
 		var gift := _flight._active[i]
+		assert(gift.donor_slot == source and gift.heir_slot == slots[i])
 		assert(gift.source == "u%d" % Kit.uid_at(combat, 0, source))
 		assert(gift.slot == _screen.unit_xy(0, source))
 		assert(gift.heir == "u%d" % Kit.uid_at(combat, 0, slots[i]))
