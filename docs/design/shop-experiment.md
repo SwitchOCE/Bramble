@@ -1,5 +1,22 @@
 # What did I give up to buy this?
 
+## 13 December · Who wants the seventh fighter?
+
+On 524, field 5192, play four Levels shops against both new rivals. Take Spare Shell. Put Hedge Lancer over Territorial and Gate Warden over Hedge Knight. Play the Knight in the empty back right. You deal 6 on turn 5. Next turn the scout shows a golden 4/16 Hedge Knight. Three attacks went into it last time. Level. Would you move anything?
+
+<details>
+<summary>Same money, one fewer starter</summary>
+
+The rival counts six. With seven starters we give their Knight extra Fury. Its first two triggers take it to 8 and 12 Attack. Their reservist finishes our Warden. Take 7. Return our back-right Knight to hand instead. Their Knight reaches 6 and 8. Our Warden survives the same 12 damage on 1 Health. Deal 7. Level again on 7 and the difference is another 8 either way. A Squire in the back also works. Nothing in the scout tells you how many they will field.
+
+Don't turn this into advice to always go short. On turn 5, buy Warden over Territorial, put Sett Shield-bearer behind it and move the displaced Prophet to the back right. Keep the front Knight. It draws three attacks and Territorial steps into the borrowed Health. Deal 9. Bench the Knight and the Shield-bearer falls first. Territorial comes in behind with 7 Health. Take 6.
+
+**Try passing up Warden.** With the same Shield-bearer and Prophet move, put Territorial in hand. Refresh twice. Buy the two Husk Sentries and play them in the first two slots. The Knight goes to hand. Spend 9. Level on 6 and 7, then pass on 8. Deal 9, 7, 8 and 12. The 7-gold Warden and Shield-bearer deal 9, 7, 11 and 12. The Sentries are a lucky find, invisible in the opening shop. Both formations bought several turns without another recruit. See `.copies/grove-524/matrix.jsonl` (S_afterK, S_afterKT, S_add, S_bench) and `reroll.jsonl` (S_hold2). These are selected lines through the same rolls.
+
+**A reason to stop levelling.** On 8 the two Sentries can keep fighting. Two Hedge Knights appear. The one you put in hand on 5 makes a triple. Take Regimental Sergeant Major, put it over Sweetbriar on the right and leave the golden Knight in hand. This line finished second. Passing finished third. Both levelled on 9, then handed off to Levels. See `.copies/grove-524/proof.jsonl` (pair and triple). Only the ten lines marked verified finished. Four exploratory Prophet lines ran out of gold.
+
+</details>
+
 ## 13 December · The six-gold swap
 
 Turn 5 on 607, field 5856. Play the first four shops with Levels and both new rivals. You have 13 gold. Before picking a Keepsake, look at the shop and scout. Last turn a single Guard took three attacks. Second Shift would let a new fighter step in from hand. Who can already do that?
@@ -11,9 +28,13 @@ Take Spare Shell. Swap Hedgerow Scout with Lance Corporal behind it. Buy Sett Sh
 
 The Corporal falls. Territorial steps in, hits for 5, falls and comes back to finish the Guard for 7. Horde-runner feeds the Scout twice. Deal 6 and keep a 7/9 Territorial in hand. With Last Standard, Territorial inherits the Corporal’s 3 Attack. Take 6 and keep a 5/7. The comparison holds on the original field too, with or without Ribbon.
 
-On the original field with Ribbon, you can also buy Gate Warden for the empty back right, swap it with the Shield-bearer in front and win with either Keepsake. That leaves 9 gold. A player trying to level might prefer that. The longer line gives us a reason to keep the starter. Check whether that matters in later shops.
+**Then we beat it for four.** With the same two rivals and Spare Shell, put the rightmost Shield-bearer in the empty space behind it. Slide Old Campaigner right. Buy Gate Warden for the 2 Renown it left behind. Return Territorial to hand and leave the gap. You keep 9 gold. Now the Corporal falls in the back row. Territorial comes in there and saves Brock Cub. Deal 9 and still keep the 7/9 Territorial. Starting it, putting Warden on the right or taking Last Standard each deals 6.
 
-See `.copies/grove-second-life/README.md`, `focused.jsonl` and `check-rivals.log`. The 32 additional rolls in the study used the original field with Ribbon. The two-rival comparison uses the actual fight. Scripted examples, no player verdict.
+Buy just the level on turns 6 and 7. Pass on 8. The four-gold formation deals 10, 11 and 12. Warden starts turn 8 at 24/88 including the loan. The six-gold swap deals 10 and 11, then takes 12. The same shops and scouts let us see what the extra gold bought. We didn't even need to spend it.
+
+**A reason to take the longer route.** With the original swap, level on 6. On 7 sell the Corporal, put Wheat Raider in the front left and level. On 8 sell the Cub for Twice-shed Veteran in the back middle. Three returns leave the Veteran standing alone. Deal 9. With Last Standard take 9. With Shell but missing either purchase, take 12. It’s a lovely rescue. On turn 5 we couldn't know either would appear.
+
+See `.copies/grove-second-life/README.md` for the first swap. Its 32 additional rolls used the original field with Ribbon. See `.copies/grove-tomorrow/README.md` for the follow-ups on the two-rival field. Five scripted buyers all lost turn 8 with the original swap. With Warden, starting or holding Territorial made no difference to those buyers' final placements. One opening, many branches, no player verdict.
 
 </details>
 
