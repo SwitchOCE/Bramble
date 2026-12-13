@@ -55,12 +55,18 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 			else:
 				var prior: int = seen[seat]
 				assert(panel.visible and _game._past_boards[panel._index]["turn"] == prior)
+				var result_line := "Turn %d · %s" % [prior, flow.outcomes[prior]]
 				var words: Array[String] = []
 				for child: Node in panel.get_children():
-					if child is GlassText:
-						words.append((child as GlassText).words)
-						assert((child as Control).get_rect().end.x <= panel.size.x)
-				assert(flow.name_of(seat) in words and flow.outcomes[prior] in words)
+					var label := child as GlassText
+					if label != null:
+						words.append(label.words)
+						assert(label.get_rect().end.x <= panel.size.x)
+						if label.words == result_line:
+							assert(label.font_px >= 20 and label.get_rect().end.y < 111)
+							assert(label.position.x >= 12 and label.get_rect().end.x <= 336)
+				assert(flow.name_of(seat) in words and "Review turn %d" % prior in words)
+				assert(result_line in words)
 				if prior < App.Practice.Choice.TURN:
 					if panel._fact.is_empty():
 						assert(panel.size.y == Rival.PLAIN)
@@ -109,7 +115,7 @@ func _match(seed_value: int, field: int, stop: int) -> void:
 func _gate_warden(panel: Rival, words: Array[String]) -> void:
 	var fact := panel._fact
 	assert(fact == {"id": Rival.ATTACKS, "unit": "gate-warden", "amount": 6, "uid": 9})
-	assert("Last time, 6 of your attacks" in words and "hit Gate Warden." in words)
+	assert("6 of your attacks" in words and "hit Gate Warden." in words)
 	panel._fact = {"id": Rival.ATTACKS, "unit": "regimental-sergeant-major", "amount": 12}
 	panel._fill(4, 7)
 	for child: Control in panel.get_children():

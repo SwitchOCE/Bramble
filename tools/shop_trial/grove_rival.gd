@@ -266,7 +266,7 @@ func _fill(seat: int, prior: int) -> void:
 	var height := PLAIN if _fact.is_empty() else PLAIN + EXTRA
 	position.y += (size.y - height) * 0.5
 	size.y = height
-	GlassUi.portrait(self, _flow.portrait_of(seat), Vector2(15, 18), 78, false)
+	GlassUi.portrait(self, _flow.portrait_of(seat), Vector2(22, 9), 66, false)
 	var swords := L1ColumnArt.icon(RecruitColumns.SWORDS, COPPER, 28, 2.3)
 	swords.position = Vector2(104, 9)
 	add_child(swords)
@@ -276,7 +276,7 @@ func _fill(seat: int, prior: int) -> void:
 		title.font_px -= 1
 		title.refresh()
 	var outcome := str(_flow.outcomes.get(prior, ""))
-	GlassUi.text_at(self, outcome, Vector2(106, 74), 23, GlassUi.MUTED)
+	_line("Turn %d · %s" % [prior, outcome], 78, GlassUi.MUTED)
 	if not _fact.is_empty():
 		_show_fact()
 	var link := GlassUi.title(self, "Review turn %d" % prior, 192, height - 45, 25, GOLD)
@@ -297,7 +297,7 @@ func _show_fact() -> void:
 		return
 	if id == ATTACKS:
 		var unit := _flow.content.library.get_card(StringName(str(_fact.unit)))
-		_line("Last time, %d of your attacks" % _fact.amount, 122, GlassUi.MUTED)
+		_line("%d of your attacks" % _fact.amount, 122, GlassUi.MUTED)
 		_line("hit %s." % unit.name.get_slice(",", 0), 152, GOLD)
 		return
 	var badge := Choice.badge(id)

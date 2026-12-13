@@ -21,6 +21,7 @@ static func available() -> bool:
 	return (
 		not Field.Trial.Graft.enabled()
 		and "--understudy" not in args
+		and "--ribbon" not in args
 		and Field.full_seed(SEED, args) == 1824
 	)
 
@@ -122,7 +123,7 @@ func _process(_delta: float) -> void:
 			_report = Steps.report(flow, TURN)
 		refresh(
 			Steps.page(
-				flow.outcomes[TURN],
+				str(_report.outcome),
 				str(_report.seen),
 				str(_report.tip if _coaching else _report.next)
 			)

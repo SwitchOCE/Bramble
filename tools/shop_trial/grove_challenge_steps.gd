@@ -121,6 +121,7 @@ static func _formation(me: PlayerState) -> String:
 
 static func report(flow: Practice, turn: int) -> Dictionary:
 	var result := {
+		"outcome": flow.outcomes[turn],
 		"seen": "Review the fight or try another formation.",
 		"next": "Replay before you act or keep playing.",
 		"tip": "Replay and try Prophet of the Dust in the first slot."
@@ -129,7 +130,14 @@ static func report(flow: Practice, turn: int) -> Dictionary:
 		var seats: Array = fight.players
 		if fight.round == turn and GameFlow.HUMAN in seats:
 			var events: Array = fight.events
-			_first_hit(flow, result, events, seats.find(GameFlow.HUMAN))
+			var side := seats.find(GameFlow.HUMAN)
+			var other := CoreUtil.to_int(seats[1 - side])
+			if other != Matchmaking.GHOST and fight.damage > 0:
+				var title := (
+					"You took %d from" if fight.loser == GameFlow.HUMAN else "You dealt %d to"
+				)
+				result.outcome = title % fight.damage + "\n" + flow.name_of(other)
+			_first_hit(flow, result, events, side)
 			break
 	if flow.human().tier < 5:
 		result.next = "Can you win and reach tier 5 this time?"
