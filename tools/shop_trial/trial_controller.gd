@@ -21,6 +21,7 @@ const Scout := preload("res://tools/shop_trial/grove_signal.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
+const RoomTone := preload("res://tools/shop_trial/grove_room_tone.gd")
 const Toolbar := preload("res://tools/shop_trial/grove_result_framing.gd")
 const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
 
@@ -56,6 +57,8 @@ func start(matched: GameFlow) -> void:
 			FightTable.new().install(fight)
 			_shop_sound = ShopSound.new()
 			add_child(_shop_sound)
+			if RoomTone.enabled():
+				add_child(RoomTone.new(self))
 		ShiftSpells.attach(recruit)
 		Clarity.install(self)
 		recruit._stage.add_child(Level.new(recruit))

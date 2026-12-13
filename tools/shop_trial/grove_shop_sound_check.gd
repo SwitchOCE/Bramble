@@ -207,14 +207,17 @@ func _keepsake_and_retry() -> void:
 	await close_match(_game)
 
 
-## Match Main._swap while a sound may still be playing. The audio thread can
-## hold the last references for a mix after the scene's nodes have gone.
+## Match Main._swap while a gesture or the room may still be playing. The audio
+## thread can hold the last references for a mix after the scene's nodes have gone.
 static func close_match(game: Game) -> void:
 	var tree := game.get_tree()
 	var sound := game._shop_sound
 	var ids: Array[int] = [sound.get_instance_id()]
-	for voice: AudioStreamPlayer in sound._voices:
+	for child: Node in game.find_children("*", "AudioStreamPlayer", true, false):
+		var voice := child as AudioStreamPlayer
 		ids.append(voice.get_instance_id())
+		if voice.stream != null:
+			ids.append(voice.stream.get_instance_id())
 		if voice.has_stream_playback():
 			ids.append(voice.get_stream_playback().get_instance_id())
 	for cue: String in sound._clips:
