@@ -1,8 +1,10 @@
 # Living Grove · desktop run
 
+**Paused for the night on 13 December.** The owner asked to wrap up at a natural resume point. Both wakeups are disabled. The `grove-13dec` reservation ends at this handoff. No automatic restart. On the next owner go-ahead, start from [One Bad Apple](../STATUS.md) and check the live checkout. Keep the original deadline unless the owner changes it.
+
 On 13 December the owner asked for “pretty much continuously with only very, very minimal check-ins from me for the next few days”. Work toward “at least eights on every single one of the criteria”. The owner accepts rework while unavailable to play. Astra leads, delegates bounded work to focused Astra leads and reviews the actual game. Short clips of real gameplay are welcome. No waiting for owner playtests to continue.
 
-**Window.** Desktop reservation `grove-13dec` on `experiment/living-grove` from 13 December through 16 December 2026 at 15:30 Sydney (+11). Check latest instructions first. [Recovery](resume.md) applies. A closed reservation stays closed. The matching T3 thread has an hourly continuation at :35 and a final wind-down on Wednesday at 14:50. An offline desktop can miss work. Don't overlap jobs, create another run, or extend the window.
+**Original window.** Desktop reservation `grove-13dec` on `experiment/living-grove` from 13 December through 16 December 2026 at 15:30 Sydney (+11). Check latest instructions first. [Recovery](resume.md) applies. A closed reservation stays closed. The original wakeups were an hourly continuation at :35 and a final wind-down on Wednesday at 14:50.
 
 - Hourly task `scheduled-task:command:mcp:a1dc0f1e-d161-4db0-a6b9-2c0cbeffe0eb:schedule-task:grove-13dec-lead-work`
 - Wind-down `scheduled-task:command:mcp:a1dc0f1e-d161-4db0-a6b9-2c0cbeffe0eb:schedule-task:grove-13dec-finish`

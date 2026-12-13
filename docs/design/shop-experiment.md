@@ -1,5 +1,52 @@
 # What did I give up to buy this?
 
+## 13 December · One Bad Apple
+
+In [Practice](../../tools/shop_trial/README.md) try to win twice and reach tier 5. Turn 7 starts with 19 gold. The level costs 19. Point at the fourth card before you decide. Play the next shop too.
+
+<details>
+<summary>Three ways through the same two shops</summary>
+
+Seed 192, field 2536, Shift with `--understudy --procession --trail`. All three lines dealt 8. Leave the displaced fighters in hand.
+
+* **Spend 10.** Buy Crab-apple, then The Eighth Plague in its place. Replace the front-right and back-centre Relic Seekers respectively. When the Pip falls, Plague hits Grenadier Guard for 5. Reversing the two wins too. The difference comes on 8. Level for 17. Replace Greatsword Bearer with Nettle Skirmisher and move the Guard post there. The front right takes 13. With Plague in back it survives on 1 and fires a ninth time, killing Drill-sergeant. Deal 9. Put Plague up front instead on 7 and that same 13 kills it. Take 9.
+* **Spend 4.** Gleaner over the back Seeker works. Over the front Seeker it loses. Next turn level and buy Sentry into hand. Buy the Parish Standard-bearer that follows and put it over Greatsword Bearer. Deal 9 with 9 gold left. A spell that saves Plague on the first line won't save Gleaner here.
+* **Spend all 19.** Levelling alone costs 8 Health. Swap Wheat Raider with Greatsword Bearer for free. Raider spills 15 past Hedge Knight. On 8 buy Needle Page in the second shop slot, then the Regimental Sergeant Major behind it. Play the Major over the back Seeker. All seven slots gain 4 Renown. Deal 12. The next six fights were wins too.
+
+How much can you keep? On the Apple line, level and use both Sharpen spells on Plague instead of buying Nettle. That's 7 gold left, against 9 with Gleaner and 11 with the Major. The guide checks what you kept before the next payday. Drag either end of the free swap to see who gains Overrun.
+
+These are selected paths. On the last one I couldn't have known at the first decision that the Major was coming. On the Gleaner line one refresh after levelling turned up another Gleaner and Crab-apple. That pair of Gleaners also won the lobby. The same purchases after the first line finished fifth. See `.copies/grove-trail/README.md` for inputs and controls. All 244 continuations from this **one** start replayed on fresh fields. A fixed bot took over after the named moves.
+
+</details>
+
+### How often could I afford two levels?
+
+We tried 40 consecutive fresh games of the previous shop (8311–8350, both new rivals). Each row uses those same fields. Buy only levels on 6 and 7, then pass on 8. The last column compares final place with an ordinary Levels continuation from 6, among boards that bought both levels. Both sides resume ordinary play on 8 for that comparison.
+
+| First five shops | Bought both levels | Alive after 7 | Won both | Also won after passing on 8 | Shopping finished better / same / worse |
+|---|---:|---:|---:|---:|---:|
+| Levels | 34 | 26 | 1 | 0 | 9 / 23 / 2 |
+| Relief | 22 | 20 | 4 | 1 | 6 / 12 / 4 |
+| Levels with a single purchase on 5 | 40 | 30 | 2 | 0 | 9 / 26 / 5 |
+
+Leave prices alone for now. Even among the first 34, 27 could fit a useful purchase on 6 and still afford both levels. On 8315 the purchase is a 2-gold third Scout on 7. Level first and take Old Brock. When the golden Scout falls, Brock goes from 8/20 to 14/40. He lives on 3. You deal 11 and then 9. Buy first, level and *then* cast and all three tier 5 rewards lose both fights. The Scout now shows both reward tiers before you buy. The other two tier 6 picks still lose.
+
+### Does the first purchase earn its place?
+
+On a separate 32 fresh fields (8421–8452) we tried a visible second purchase from another tribe. All lines used that shop and its own opponents. On 6 after five Levels turns, taking both finished ahead of buying neither 9 times and behind 4, with 19 ties. Against another ordinary improvement, the split was 7 / 19 / 6. Against selling the first card immediately it was 2 / 27 / 3. That's a weak reason to keep the first recruit.
+
+On 7 after trying to level without recruiting on 6, buying both beat buying neither in eight immediate fights, tied 24 and lost none. Only two could level that turn after buying both, against 27 buying neither. With ordinary shopping from 8, taking both finished ahead 10 times and behind 3. Against selling the first recruit the split was 4 / 23 / 5. These are conditional forks of the same games. They don't measure human interest or rank the new shop against the old one.
+
+See `.copies/grove-climb/README.md` for the predeclared lines, alternate continuations, code fingerprints and limitations. The first-stage rules fingerprint changed with formatting. The 28 initial comparisons on 192 repeated byte for byte on the final practice rules.
+
+**Doesn't the better offer just reward rushing tier 5?** In 25 of those turn 7 shops, taking both recruits delayed the level. Levelling alone gave all 19 survivors an affordable tier 6 offer on 8. Eight took it. The slower line had 20 survivors and no such offer. Yet the rush finished ahead twice, tied 16 times and finished behind seven times. Both rush wins were also possible buying the first recruit and levelling. That is the tension I want to preserve. The buyer always tries to level first. This can't tell us whether the offer makes a human want to rush. See `.copies/grove-climb/TIER6.md`.
+
+**Two reasons to resist hand-picking the pairs.** On 8437 the player could buy and sell Grenadier Guard to put Thimble Captain and The Eighth Plague together. We tried dealing Plague behind the Captain instead, saving 2 gold. The Captain's two Cousins died fifth and seventh. Plague hit for 5 and 7. With Plague in the back centre, that saving meant 25 gold instead of 23 against a 24-gold level on turn 9. First place instead of fourth. With Plague on the left, both lines finished first. Captain alone in the back right also finished first. The relationship is real. The player can already assemble it.
+
+On 8439 a second Hedge Layer can pay for itself. Bury twice between the two Layers, sell them and you can afford two Mice and a level. The strongest part of the plan seemed to be Hedgerow Scout passing Attack to Grandmother Hob. In the win, Hob died first. In the draw, the Scout died first and Hob kept the extra Attack. The buyer sold her next turn. Buying just the Scout won and kept 2 gold. See `.copies/grove-captain/README.md`. Before we judge the ceiling of an unusual formation, try a player who actually wants to keep it.
+
+**A sale I like.** On 8451 sell Grudge-keeper to put Colour Sergeant and Skin-shedder together on 6. Level on 7. On 8 spend 19 to level again. You have 10 Health and 10 gold. Moving the 3/11 Home Guard from the back centre to your hand turns taking 9 into dealing 9. With 16 Renown in the fallen Knight's slot it steps in as a 19/27. Both lines still died on 9. Dealing Skin-shedder directly behind Colour Sergeant saved 2 gold and got the same seventh place on the tested line. See `.copies/grove-gap/README.md`. I'd like the shop to give you enough information to spot that move.
+
 ## 13 December · Who wants the seventh fighter?
 
 On 524, field 5192, play four Levels shops against both new rivals. Take Spare Shell. Put Hedge Lancer over Territorial and Gate Warden over Hedge Knight. Play the Knight in the empty back right. You deal 6 on turn 5. Next turn the scout shows a golden 4/16 Hedge Knight. Three attacks went into it last time. Level. Would you move anything?
