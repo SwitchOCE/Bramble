@@ -1,5 +1,21 @@
 # What did I give up to buy this?
 
+## 13 December · Which 12/24?
+
+**Keep Graft as a second way to play.** In the [trial](../../tools/shop_trial/README.md) it takes Forage’s place. Both leftmost shop units leave. For 6 gold you keep either unit with both sets of stats. The other card’s text is gone. The [guided turn](../orchestration/resume.md) is a real opening on 154, field 2232. SimpleBot declined Graft through turn 8. No cards or gold were added.
+
+With 14 Health, spend 6 of your 19 gold on turn 9. Swap the result for Horde-runner at back left. Against Pipkin the Veteran draws. The Dame deals 10. Give the displaced runner Second Shift from your hand and the Veteran deals 10 too. Spare Shell gives the runner a second Molt. It hands down Attack to Grandmother Hob three times and twice triggers the Veteran, who reaches 24/36.
+
+Play those three boards against the same opponent over combat seeds 201–220 in both seats. The Veteran won 14 and drew 25. The Dame and the Veteran with Second Shift each won all 40. All three finished sixth with the same buying policy afterwards. One important control also won all 40. Buy the ordinary 6/8 Veteran directly for 6 gold, then use Second Shift. That extra return mattered more here than the stats. Without the spell the ordinary Veteran lost 34 and drew six.
+
+**How often does the choice matter?** On 152–159, decline Graft before each comparison. From turn 5 try each of the first two different opening offers in the first vacancy or the buyer’s weakest slot. Require the same opening, enough gold and room, two straightforward plays and a recorded opponent. Across 29 comparisons, nine pairs both won all 40 fights and seven pairs both lost all 40. In four pairs the options differed by at least ten wins counting a draw as half. A player choosing where to place a new unit could find more. The film turn is selected.
+
+**The bot is paying to sell.** Across 28 shared late shops on 169–178, replacing Forage cut commands from 900 to 532 and Discover picks from 158 to 31. The plain buyer kept just two of 36 Graft recruits for combat. It chose left every time and immediately sold 28, losing 121 gold on those sequences. Nine placements tied and one worsened. On 175–178, consider a visible upgrade *before* buying either unit separately and cast immediately. That buyer started 16 of 17 late recruits. None was tier 1 or 2. Both policies favour tier. The seven opponents’ combat histories matched between variants in all ten games. They make little use of these spells.
+
+**The recovery problem is still open.** On 112, field 1896, turn 12, put Old Mother Midden front left. Buying her directly left 10 gold and a 13/24. Taking her with Blackthorn Sapling through Graft left 11 gold and an 18/30. Both took 13 and lost all 40 fights, then went out third next turn. Another buyer won the game after making different purchases from turn 9. It had reached this shop on 30 Health instead of 17. It lost this fight too. The earlier Forage rescue came from a different history.
+
+Local evidence under `.copies/` includes `grove-hall/twigs.gd`, `grove-hall/grove154.gd`, `grove-lead-twigs2.log`, `grove-lead-grove154.log` and the reports in `grove-twobuy` and `grove-orchardist`. The last covers the rejected hand version. Fresh opponents use each experiment’s rules. The earlier field cannot be loaded as a substitute.
+
 ## 13 December · What did the extra 32 actions buy?
 
 On seed 114, field 1912, turn 13, the buyer ended the shop with 26 gold and the same seven starters. Run that shop again and decline Seek and Forage after the first of either. Nine actions instead of 41. Ten fewer Discover picks and ten fewer sales. The extra sales had paid back all 26 additional gold spent on those spells. The two fight inputs were identical. Both dealt 10, scored 38 wins and two draws over 20 seeds in both seat orders, and finished first. The subsequent games differed.

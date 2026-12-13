@@ -4,6 +4,14 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+## Which 12/24?
+
+Open the [guided turn](../../docs/orchestration/resume.md) for the short version. For a fresh game run `tools\shop_trial\Play.cmd --graft` on Windows and choose **Play**. The normal launcher still has Forage.
+
+From tier 3, look for the two leaves. Buy Graft for 6 gold. Drag it up from your hand and pause over the board. Compare the two recruits, then drop onto the one to keep. Both leave the shop. You get the chosen unit with the other’s Attack and Health added permanently. A triple keeps that bonus once. You bought a spell, so the new recruit earns no level savings by itself.
+
+The two leftmost units are the choices *when you cast*. Buying a unit first or refreshing can change both. Try waiting for a cheap Squire beside a big unit. What could you lend to two allies?
+
 ## Living Grove
 
 Drag a unit from the shop straight onto an empty slot, or double-click to buy into your hand. Unspent gold carries over. The swords start the fight. The note beside the board follows your first purchases and clears on turn 2. **H** hides hints. The volume and mute controls cover the shop as well as fights.
@@ -16,6 +24,8 @@ When a familiar rival returns, click **Review turn** beside their portrait to se
 - **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.
 - **Last Standard** marks the first ally to fall each fight. A different unit taking that slot borrows the fallen ally’s own Attack until it falls. A 5-Attack reservist could end up with 8 or 2. Point at the flag to compare possible donors. A summoned unit can take the flag too.
 - **Family Crest** leaves Renown where a Mouse inherits Attack. Can you move the Mouse away and use the improved slot twice next fight?
+
+Try placing Briar King, then moving one of its beneficiaries. A green jewel shows a Grow bonus. A split amber jewel warns you when the link would break. The amount uses your current Compost, before any sale or fight effects.
 
 Drag Sett Shield-bearer or Armsbearer along the back row. The green marks follow the units in front that will borrow Health or Attack. The number shows what this Squire lends. An ally can lose another bonus in the same swap. If the back row is full, buy into hand first and swap from there.
 

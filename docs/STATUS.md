@@ -8,18 +8,18 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `ef6c86db`
+- Playable: `e059ab8a`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Give a player a way to rebuild quickly without cycling Discover for resale. Start with the actual choice in the [late shops](design/shop-experiment.md). The fixed spell offers and the Hopper meal are private comparisons. [Recovery copies](orchestration/resume.md) include the Last Standard film turn.
-- Proof: Windows launcher and 22 focused checks passed on the playable snapshot. The complete Linux gate passed at `bf9a0102` with the shared replay fix. Windows pointer captures cover the Squire loans on 105, level cost, Gate Warden rematch, two-Hopper replay and the meal trial. [Shop evidence](design/shop-experiment.md) includes the turn 9 rescue, cheap late purchases and an experiment that moved the busywork onto refreshes.
-- Pending: No human playtest yet. Plain autoplay used a Keepsake by turn 8 in just 7 of 24 games. The two choices both fired in 19 of 24 shops when deliberately set up. Hoarding remains strong. The Grudge comparison is in the recruit screen only. Speakers and a clean new player's machine still need a try. The shared replay screen now preserves the original events. No regular game rule changes.
+- Next: Give a player a reason to change plans against a familiar rival. Start with the Squire opponent in the private comparison below. Keep Graft available for fresh games. The [guided turn and film](orchestration/resume.md) show what it can do.
+- Proof: Windows launcher and 29 checks passed on this snapshot. Real pointer runs covered both Graft choices, a triple, the guided turn, combat, replay and the Grow warning. The Linux gate last passed at `bf9a0102` with the shared replay fix. Changes since then are in practice and its documentation.
+- Pending: No human playtest yet. The [new spell](design/shop-experiment.md) gives two credible lines on 154. It did not rescue the blind buyer on 112. Most opponents ignore both Forage and Graft. Hoarding, newcomer setup and listening on speakers remain open. No regular game rule changes.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
-## Next · How many decisions did I buy?
+## Next · Why change my formation?
 
-1. **Make the last shop worth thinking about.** On seed 114 the buyer reached the same fight and gold in nine actions as in 41. On 112 repeated Forages saved the game. Leaving both spell slots alone on refresh cut repetition but also took away comebacks. Try a spell that opens one strong choice across the visible shop. Test who would turn down a refresh to use it, when passing is better, and what the player gives up. Keep Second Shift as the comparison.
-2. **Protect what already works.** On 105, turn 13, Shield-bearer can compete with Briar King. You can now see who borrows a Squire's stats during a drag. The bigger mistake was selling Lone Hawthorn. Can the player spot which relationship a swap will break? Keep the glass readable while drawing attention to that one change.
+1. **Make a rival worth remembering.** The `.copies/grove-gardener/` experiment gives one rival a back-row lender. In 12 full games we met a lender 12 times but saw one made with Graft only twice. Look at 190, turns 7 and 11. Can you spot what made the front line dangerous, and do you have a real answer before the next fight? Look for a close rematch, including where the rival changes plan. Keep the new buyer private until reacting can pay off.
+2. **Test a recovery that costs something.** On the [Graft turn](design/shop-experiment.md) the benched ally can win the fight. On 112 even the stronger recruit lost all 40 tries. Try a player who first looks for a reason to keep a cheap ability, including Squire and Molt. Compare with a direct buy or an earlier investment on the same history. A buyer that pays 6 and sells the result for 1 is a poor judge of the spell.
 3. **Try feeding a Hopper.** The [private sketch](orchestration/resume.md) makes a different meal win against each opponent. See whether someone can discover a reason to feed it in an ordinary shop. Challenge the easy double use with Gorger and the choice of who spends Compost first with Root. Keep it separate until it earns its place.
 
 Watch for the player noticing a missed opportunity and wanting another try. If a different move draws that reaction, follow it. No individual card or rule here is permanent.

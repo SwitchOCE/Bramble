@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**The same numbers can ask a better question.** The first Graft let you add the leftmost shop unit’s stats to a unit in hand. It rescued one Champion. It also paid players to lift their favourite starter out of its slot and put it back again. On 155 a buyer did that 17 times to Widow Thimble. Skipping them won on the same turn.
+
+In the [new experiment](shop-experiment.md), 6 gold gets you one of the two leftmost units with both sets of stats. Now a 6/8 and a 6/16 make two possible 12/24s. The interesting difference is their text. On 154, the Veteran rewards a return. Replacing the one ally who could return looks like a mistake until you see how to bring it back *from your hand*. The Dame wins without that trick. Keep the simple route competitive. Revisit the spell if players habitually choose the higher tier or roll until they see two big units.
+
 The owner described the appeal on 12 December as “I made this mistake” and “let me try again”. A player who loses and can name another move has a reason to play again. A player who wins by discovering an unlikely combination might have an even better one. Watch the decisions leading up to the fight.
 
 ## Keep the reason when the answer changes
