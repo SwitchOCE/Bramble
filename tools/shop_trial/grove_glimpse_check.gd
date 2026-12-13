@@ -1,5 +1,5 @@
 extends "res://tools/shop_trial/grove_rival_check.gd"
-## Two ordinary openings. A no-purchase formation choice and a reserve sighting.
+## Ordinary openings. A formation choice, a reserve sighting and an outnumbered rival.
 
 const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
 
@@ -99,7 +99,8 @@ func _run() -> void:
 	assert(flow.outcomes[7] == "You dealt 8 damage")
 	await _rematch_check(flow)
 	await _reserve_hover()
-	print("PASS: last fight, H, drag, history, rematch, no-purchase win and reserve from hand")
+	await _fury_scout()
+	print("PASS: last fight, H, drag, history, rematch, reserve and outnumbered rival")
 	get_tree().quit()
 
 
@@ -124,6 +125,55 @@ func _reserve_hover() -> void:
 	for child: Control in panel.get_children():
 		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
 	await _snap("reserve")
+
+
+## Turn 6 of 524. Count our board again after a move, but keep the rival's
+## previous fight fixed, even after filling our seventh place with a Squire.
+func _fury_scout() -> void:
+	_move(Vector2.ZERO)
+	_app._active_field = App.Field.new()
+	assert(_app._active_field.generate(_app.content, App.Trial.SHIFT, 5192) == "")
+	var flow := _app._active_field.match_game(_app.content, App.Trial.SHIFT, 524)
+	var buyer := App.Field.Buyer.new()
+	for turn: int in 4:
+		flow.start_round()
+		buyer.take_turn(flow.session, flow.human(), App.Field.Buyer.LEVELS)
+		flow.finish_round()
+	flow.start_round()
+	for action: Dictionary in [
+		{"type": "keepsake", "id": String(Keeps.SHELL)},
+		{"type": "buy", "index": 0, "target": -1},
+		{"type": "play", "hand": 0, "slot": 0, "swap": true},
+		{"type": "buy", "index": 3, "target": -1},
+		{"type": "play", "hand": 1, "slot": 1, "swap": true},
+		{"type": "play", "hand": 1, "slot": 6},
+		{"type": "end_turn"}
+	]:
+		assert(flow.act(action) == "")
+	flow.finish_round()
+	_app._begin(flow, false)
+	_game = _app.screen as Game
+	var panel := _game._rival
+	_game.recruit.settle()
+	await _frames(8)
+	var recent := panel._recent.duplicate(true)
+	assert(panel.visible and recent.card.id == "hedge-knight")
+	assert(recent.fury == {"count": 6, "against": 7, "base": 2, "gain": 4})
+	var words := _panel_words(panel)
+	assert("Outnumbered 6 to 7." in words and "Fury gave +4 Attack instead of +2." in words)
+	assert("Your count now · 7" in words)
+	for step: Dictionary in [
+		{"type": "to_hand", "slot": 6},
+		{"type": "buy", "index": 0, "target": -1},
+		{"type": "play", "hand": 2, "slot": 6},
+		{"type": "move", "from": 6, "to": 3},
+	]:
+		_game.request(step)
+		_game.recruit.settle()
+		await _frames(5)
+		assert(panel.visible and panel._recent == recent)
+		var count := 7 if step.type == "move" else 6
+		assert("Your count now · %d" % count in _panel_words(panel))
 
 
 func _next() -> Control:
@@ -195,6 +245,23 @@ func _history_checks() -> void:
 	starter.side = 0
 	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
 	starter.side = 1
+	# Only a witnessed gain on this starter explains the count. A back-row
+	# Squire was present but did not count, and a namesake can't supply the buff.
+	starter.totals = {"badger_fury": {"fury": 1}}
+	back.keywords = ["badger_squire"]
+	start.outnumbered_by = [0, 1]
+	var trigger := {"type": "trigger", "side": 1, "uid": 1, "mechanic": "badger_fury"}
+	var buff := {"type": "buff", "side": 1, "uid": 1, "source_uid": 1, "attack": 7}
+	events.insert(1, trigger)
+	assert(not Glimpse.last(records, 3, 4, geometry).has("fury"))
+	events.insert(2, buff)
+	assert(Glimpse.last(records, 3, 4, geometry).fury.count == 1)
+	for change: Dictionary in [{"source_uid": 2}, {"uid": 2}, {"side": 0}, {"attack": 9}]:
+		events[2] = buff.merged(change, true)
+		assert(not Glimpse.last(records, 3, 4, geometry).has("fury"))
+	events[2] = buff
+	start.outnumbered_by = [0, 0]
+	assert(not Glimpse.last(records, 3, 4, geometry).has("fury"))
 	events.pop_back()
 	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
 

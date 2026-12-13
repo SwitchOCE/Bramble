@@ -25,6 +25,7 @@ var _shown := -1
 var _index := -1
 var _fact: Dictionary
 var _recent: Dictionary
+var _count := -1
 var _divider := 0
 var _lit := false
 var _pressed := false
@@ -74,18 +75,30 @@ func _process(_delta: float) -> void:
 		_recent = Glimpse.last(session.fights, _turn, seat, session.geometry)
 		_fact = {}
 		_shown = -1
-		if _index < 0 and not _recent.is_empty():
-			_fill(seat, -1)
-	if _index >= 0 and _shown != _screen.shown_count():
+	if _shown != _screen.shown_count() and (_index >= 0 or not _recent.is_empty()):
 		var first := _shown == -1
 		_shown = _screen.shown_count()
 		var seat := session.opponent_of(GameFlow.HUMAN)
-		var prior := CoreUtil.to_int(_game._past_boards[_index]["turn"])
-		var fact := recall(session.fights, seat, prior, _flow.human())
-		if first or _fact != fact:
+		var prior := -1
+		var fact := {}
+		if _index >= 0:
+			prior = CoreUtil.to_int(_game._past_boards[_index]["turn"])
+			fact = recall(session.fights, seat, prior, _flow.human())
+		var count := _our_count() if _recent.has("fury") else -1
+		if first or _fact != fact or _count != count:
 			_fact = fact
+			_count = count
 			_fill(seat, prior)
 	visible = _available()
+
+
+## Grudge.prepare already counted this board for the unit reminders.
+func _our_count() -> int:
+	for card: Variant in _screen.state.get("board", []):
+		if card is Dictionary:
+			var unit: Dictionary = card
+			return CoreUtil.to_int(unit.get("grove_count", -1))
+	return 0
 
 
 ## Only this encounter. An uneventful rematch replaces any earlier story.
@@ -280,8 +293,7 @@ func _fill(seat: int, prior: int) -> void:
 	_header(seat, scout)
 	var height := HEADER
 	if scout:
-		_show_recent()
-		height += 106 if _recent.detail else 76
+		height += _show_recent()
 	_divider = height - 6 if scout and history else 0
 	if history:
 		var outcome := str(_flow.outcomes.get(prior, ""))
@@ -318,7 +330,7 @@ func _header(seat: int, scout: bool) -> void:
 		title.refresh()
 
 
-func _show_recent() -> void:
+func _show_recent() -> int:
 	var card: Dictionary = _recent.card
 	var unit := _flow.content.library.get_card(StringName(str(card.id)))
 	_line("Last turn · %s" % _recent.line, HEADER, Color("e0d3bc"), 23, true)
@@ -326,6 +338,21 @@ func _show_recent() -> void:
 	_line(fighter, HEADER + 28, GOLD, 26)
 	if _recent.detail:
 		_line(str(_recent.detail), HEADER + 64, Color("f9eed9"), 24, true)
+	var span := 106 if _recent.detail else 76
+	if _recent.has("fury") and _count >= 0:
+		var fury: Dictionary = _recent.fury
+		var y := HEADER + span - 10
+		_line("Outnumbered %d to %d." % [fury.count, fury.against], y, COPPER, 24, true)
+		_line(
+			"Fury gave +%d Attack instead of +%d." % [fury.gain, fury.base],
+			y + 30,
+			Color("f9eed9"),
+			23,
+			true
+		)
+		_line("Your count now · %d" % _count, y + 64, GOLD)
+		span += 96
+	return span
 
 
 func _show_fact(top: int) -> void:

@@ -52,7 +52,56 @@ static func last(fights: Array, turn: int, seat: int, geometry: BoardGeometry) -
 			return {}
 		var side := pair.find(seat)
 		var board: Array = events[0].boards[side]
-		return _pick(board, side, events, geometry)
+		var fact := _pick(board, side, events, geometry)
+		if not fact.is_empty() and fact.card in board:
+			var card: Dictionary = fact.card
+			var fury := _fury(card, board, side, events, geometry)
+			if not fury.is_empty():
+				fact["fury"] = fury
+		return fact
+	return {}
+
+
+## Only the named starter's first Fury gain. A changed aura, a Marshal or
+## a capped gain can make the opening amount a poor explanation. In that
+## case keep the ordinary scout. Never look at a seat's upcoming formation.
+static func _fury(
+	unit: Dictionary, board: Array, side: int, events: Array, geometry: BoardGeometry
+) -> Dictionary:
+	var start: Dictionary = events[0]
+	var short: Array = start.get("outnumbered_by", [])
+	var totals: Dictionary = unit.get("totals", {})
+	var effect: Dictionary = totals.get("badger_fury", {})
+	var base := CoreUtil.to_int(effect.get("fury", 0))
+	if short.size() != 2 or short[side] <= 0 or base <= 0:
+		return {}
+	var extra := CoreUtil.to_int(short[side])
+	var gained := base * (1 + extra)
+	for i: int in range(1, events.size() - 1):
+		var event: Dictionary = events[i]
+		if event.get("side") != side or event.get("uid") != unit.uid:
+			continue
+		if event.type in ["stats", "buff", "death"]:
+			return {}
+		if event.type != "trigger" or event.get("mechanic") != "badger_fury":
+			continue
+		var buff: Dictionary = events[i + 1]
+		if (
+			buff.type != "buff"
+			or buff.get("side") != side
+			or buff.get("uid") != unit.uid
+			or buff.get("source_uid") != unit.uid
+			or buff.get("attack") != unit.attack + gained
+		):
+			return {}
+		var count := 0
+		for starter: Dictionary in board:
+			if (
+				geometry.is_front(CoreUtil.to_int(starter.slot))
+				or "badger_squire" not in starter.keywords
+			):
+				count += 1
+		return {"count": count, "against": count + extra, "base": base, "gain": gained}
 	return {}
 
 
