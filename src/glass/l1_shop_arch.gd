@@ -15,6 +15,7 @@ var tier: int = 0:
 		if tier != value:
 			tier = value
 			_light_up()
+			queue_redraw()
 ## The arch's place in the row, which staggers its breath against its neighbours'.
 var place: int = 0:
 	set(value):
@@ -73,9 +74,25 @@ func _ready() -> void:
 	_light_up()
 
 
-## The lights and stone are its children; the box itself draws nothing.
+## An empty recess has the same diamond panes as the side windows.
+## The projecting stone casts a shadow at the crown and along the sill.
 func _draw() -> void:
-	pass
+	if tier > 0:
+		return
+	var opening := _opening()
+	var head := GlassPieces.texture("l1/l1z-headglass-slate.png")
+	var panes := GlassPieces.texture("l1/l1z-quarry-slate.jpg")
+	var cut := Vector2.DOWN * opening.size.x
+	var middle := Color("b79984")
+	_panes(head, Rect2(opening.position, Vector2.ONE * cut.y), Color("473b36"), middle)
+	_panes(panes, Rect2(opening.position + cut, opening.size - cut), middle, Color("332c29"))
+
+
+func _panes(paint: Texture2D, rect: Rect2, top: Color, bottom: Color) -> void:
+	var corners := Transform2D(0.0, rect.position) * GlassParts.rect_poly(rect.size)
+	var crop := Vector2(1.0, paint.get_size().aspect() / rect.size.aspect())
+	var shade := PackedColorArray([top, top, bottom, bottom])
+	draw_polygon(corners, shade, GlassParts.rect_poly(crop), paint)
 
 
 ## The opening in the slot's pixels (the slot's origin is its card's top left).
@@ -119,8 +136,11 @@ func _light_up() -> void:
 			L1Layout.number("light.shop.spill.share") * a
 		)
 	)
+	var shadow := L1Layout.colour("shop.arch.recess_colour")
+	if not lit:
+		shadow.a = 0.56
 	_recess.glow(Vector3.ZERO).fill_inside(
-		L1Layout.colour("shop.arch.recess_colour"),
+		shadow,
 		L1Layout.number("shop.arch.recess_grow"),
 		Rect2(
 			L1Layout.number("light.shop.recess.cx"),
