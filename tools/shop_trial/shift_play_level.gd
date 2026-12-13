@@ -11,6 +11,8 @@ var _screen: RecruitScreen
 var _roundel := L1Layout.rect("shop.tier")
 var _shown := -1
 var _amount: GlassText
+var _hint: GlassText
+var _price: GlassText
 var _pane: GlassBox
 var _pending := 0
 
@@ -24,6 +26,11 @@ func _init(screen: RecruitScreen) -> void:
 	_amount = GlassUi.title(self, "?", 25, 3, 24)
 	_amount.stroke_width = 2
 	_amount.stroke_colour = LEAD
+	_hint = GlassUi.title(self, "", 0, 0, 23, Color("f4e9ca"))
+	_price = GlassUi.title(self, "", 0, 0, 25, MINT)
+	for label: GlassText in [_hint, _price]:
+		label.stroke_width = 4
+		label.stroke_colour = LEAD
 	# The screen follows its pointer before we extend its hover.
 	process_priority = 1
 	_refresh()
@@ -39,12 +46,47 @@ func _refresh() -> void:
 		_pane = null
 	if not visible:
 		return
+	_update_offer(savings)
 	_pending = savings["pending"]
 	_amount.words = "−%d" % _pending if _pending else "?"
 	_amount.colour = MINT if _pending else Color("f4e9ca")
 	_amount.refresh()
 	_amount.position.x = roundf((size.x - _amount.size.x) / 2.0)
 	queue_redraw()
+
+
+## The line sits between shop prices and the front row. Put the purchase price
+## in the empty arch so changing the last recruit visibly moves the offer.
+func _update_offer(savings: Dictionary) -> void:
+	_hint.hide()
+	_price.hide()
+	if not savings.has("offer_slot"):
+		return
+	var level: int = _screen.state["tier"]
+	var slot: int = savings["offer_slot"]
+	if slot < 0:
+		_hint.words = (
+			"Field a new purchase with a tribe. Level for a tier %d offer from another tribe."
+			% (level + 1)
+		)
+		_hint.colour = Color("f4e9ca")
+	else:
+		_hint.words = (
+			"Level this turn for a tier %d unit from another tribe in the marked slot."
+			% (level + 1)
+		)
+		_hint.colour = MINT
+		_price.words = "%d gold" % savings["offer_price"]
+		_price.refresh()
+		var center := _screen.shop_xy(slot) + _screen.card_box() * 0.5
+		_price.position = (center - position - _price.size * 0.5).round()
+		_price.show()
+	_hint.refresh()
+	var y := (_screen.geom("shopBot") + _screen.slot_xy(0).y) * 0.5
+	_hint.position = (
+		(Vector2(L1Layout.stage_size().x * 0.5, y) - position - _hint.size * 0.5).round()
+	)
+	_hint.show()
 
 
 func _process(_delta: float) -> void:
@@ -54,6 +96,18 @@ func _process(_delta: float) -> void:
 		_refresh()
 	if not visible:
 		return
+	var savings: Dictionary = _screen.state["shift_savings"]
+	if savings.has("offer_slot"):
+		var clear := (
+			not _screen.is_discovering()
+			and _screen._compost == null
+			and _screen._auras == null
+			and _screen._stage.get_node_or_null("ScenarioGuide") == null
+			and not _screen.is_aiming()
+			and _screen._hover_allowed()
+		)
+		_hint.visible = clear
+		_price.visible = clear and savings.has("offer_price")
 	var here := _screen._pointer
 	var hover := (
 		(

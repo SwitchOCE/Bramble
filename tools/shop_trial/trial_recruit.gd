@@ -13,6 +13,8 @@ var mode: String
 var visitors: Dictionary[int, Array] = {}
 var _opening := false
 var _shift: ShiftRules
+var _bought_slots: Dictionary[int, Dictionary] = {}
+var _buying := -1
 
 
 static func content_for(variant: String) -> GameContent:
@@ -29,7 +31,17 @@ static func compatible(content: GameContent, variant: String) -> bool:
 
 static func economy(game: GameSession, player: PlayerState) -> Dictionary:
 	var rules := game.rules as ShiftRules
-	return rules.state(player) if rules != null else {}
+	if rules == null:
+		return {}
+	var savings := rules.state(player)
+	if player.tier in [4, 5]:
+		# The session exposes its recruit phase as the base Recruit type.
+		var offer: Dictionary = game.recruit.call("partner", player)
+		savings["offer_slot"] = offer.get("slot", -1)
+		if not offer.is_empty():
+			var options: Array[StringName] = offer["options"]
+			savings["offer_price"] = rules.unit_price(player, game.library.get_card(options[0]))
+	return savings
 
 
 static func install(game: GameSession, variant: String) -> void:
@@ -67,6 +79,7 @@ func start_turn(player: PlayerState, report: FightReport = null) -> void:
 	if mode == SHIFT:
 		ShiftSpells.expire(player)
 		_shift.begin(player)
+		_bought_slots.erase(player.id)
 	_opening = mode in [VISITORS, SHIFT]
 	super(player, report)
 	_opening = false
@@ -109,6 +122,7 @@ func _fill_shop(player: PlayerState) -> void:
 
 func _clear_shop(player: PlayerState) -> void:
 	visitors.erase(player.id)
+	_bought_slots.erase(player.id)
 	super(player)
 
 
@@ -123,9 +137,59 @@ func _gain(player: PlayerState, unit: Unit, target: int = -2) -> bool:
 	return super(player, unit, target)
 
 
+func _buy(player: PlayerState, spell: bool, index: int, target: int, slot: int) -> String:
+	_buying = -1 if spell else index
+	var error := super(player, spell, index, target, slot)
+	_buying = -1
+	return error
+
+
+## The last paid recruit on the board invites a different tribe to its shop slot.
+## A refresh, earlier upgrade or new turn ends the link to its empty shop slot.
+func partner(player: PlayerState) -> Dictionary:
+	if mode != SHIFT or player.tier not in [4, 5]:
+		return {}
+	var holes: Dictionary = _bought_slots.get(player.id, {})
+	var bought := holes.keys()
+	bought.reverse()
+	for uid: int in bought:
+		var at: int = holes[uid]
+		var unit := player.find_uid(uid)
+		if unit == null or unit not in player.board or player.shop_units[at] != PlayerState.NO_CARD:
+			continue
+		for tribe: String in unit.def.tribes:
+			var options: Array[StringName] = []
+			for def: UnitDef in session.library.drawable_cards(false):
+				if def.tier != player.tier + 1 or session.unit_odds.weight_of(def.id) <= 0:
+					continue
+				if not def.tribes.is_empty() and not def.has_tribe(tribe):
+					options.append(def.id)
+			if not options.is_empty():
+				return {"slot": at, "options": options}
+	return {}
+
+
+func _upgrade(player: PlayerState) -> String:
+	var match_info := partner(player)
+	var error := super(player)
+	if not error.is_empty() or mode != SHIFT:
+		return error
+	_bought_slots.erase(player.id)
+	if not match_info.is_empty():
+		var options: Array[StringName] = match_info["options"]
+		# All eligible units at a given tier have the same weight. Keep normal shop RNG intact.
+		var rng := Rng.derive(session.seed_value, "partner:%d:%d" % [player.id, player.tier])
+		player.shop_units[match_info["slot"]] = options[rng.index(options.size())]
+	return ""
+
+
 func _log(player: PlayerState, event: Dictionary) -> void:
 	if mode == SHIFT and event["type"] == "buy" and event["price"] > 0:
 		_shift.purchases[player.id].append(event["uid"])
+		if _buying >= 0 and player.tier in [4, 5]:
+			if not _bought_slots.has(player.id):
+				_bought_slots[player.id] = {}
+			_bought_slots[player.id][event["uid"]] = _buying
 	super(player, event)
 
 
@@ -134,10 +198,14 @@ func _combine(player: PlayerState, three: Array[Unit]) -> void:
 		super(player, three)
 		return
 	var purchased := false
+	var holes: Dictionary = _bought_slots.get(player.id, {})
+	var latest := -1
 	for unit: Unit in three:
 		ShiftSpells.remove_loan(unit)
 		if unit.uid in _shift.purchases[player.id]:
 			purchased = true
+		if holes.has(unit.uid):
+			latest = maxi(latest, unit.uid)
 	var before := player.all_cards()
 	super(player, three)
 	# The golden gets a new UID. Only carry the purchase if one of these copies was paid for.
@@ -145,6 +213,8 @@ func _combine(player: PlayerState, three: Array[Unit]) -> void:
 		for unit: Unit in player.all_cards():
 			if unit.golden and unit.def == three[0].def and unit not in before:
 				_shift.purchases[player.id].append(unit.uid)
+				if latest >= 0:
+					holes[unit.uid] = holes[latest]
 
 
 func targets_for(player: PlayerState, kind: Mechanic.Target, card: Unit) -> Array[int]:
