@@ -6,9 +6,9 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 ## Eight Attack and Two Guards
 
-Choose **Practice → Play Eight Attack**. Can you win and reach tier 5? Try your own move first. **Show hint** offers a lead. Press **Esc** to try again before you act next turn. The challenge needs the ordinary Forage field, so it disappears with Graft, the reserve rival or a different fixed field.
+Choose **Practice → Play Eight Attack**. Can you win and reach tier 5? Try your own move first. **Show hint** offers a lead. Press **Esc** to try again before you act next turn. The challenge needs the ordinary Forage field, so it disappears with Graft, Black Ribbon, the reserve rival or a different fixed field.
 
-The [Windows challenges](../../docs/orchestration/resume.md) also include Two Guards and One Health. In Two Guards, you’ve made the final two. Can you get past the rival who beat you last time?
+The [Windows challenges](../../docs/orchestration/resume.md) also include Last Three, 21 Gold and One Health. In Last Three you have 3 Health and exactly enough gold to level. What would you do if a single Guard could stop your whole front line?
 
 Hover the portrait beside the crossed swords. From turn 2 you can see a fighter from that rival’s last fight, even if they fought someone else. Watch for a reserve who hit hard or a Guard who needed two replacements. They might have sold that card since. To try a rival who plans around reserves, run `Play.cmd --understudy` and choose **Play**. Guided shops and the old field 900 stay the same.
 
@@ -34,7 +34,9 @@ The two leftmost units are the choices *when you cast*. Buying a unit first or r
 
 Drag a unit from the shop straight onto an empty slot, or double-click to buy into your hand. Unspent gold carries over. The swords start the fight. The note beside the board follows your first purchases and clears on turn 2. **H** hides hints. The volume and mute controls cover the shop as well as fights.
 
-At the start of turn 5, take one of two keepsakes. Choose **View board** to read your cards and check the shop. Point at either medallion there to compare the effects before choosing. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
+Point at the level button to compare today’s price with tomorrow’s. A new Home Guard waiting in Reserve can save you gold. Playing it onto the board instead could also put an extra offer in its old shop slot if you level this turn. Check the price before you refresh.
+
+At the start of turn 5, take one of two keepsakes. Choose **View shop and board** to read your cards and check the shop. Point at either medallion there to compare the effects before choosing. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
 
 When a familiar rival returns, click **Review turn** to see both starting boards. Amber marks can pick out a Guard that drew several attacks or your own big hitter that fell before its turn. **Watch fight** replays that encounter. Pause, slow it down or skip to the result. **Back to shop** keeps your purchases and formation intact. Your rival may have changed theirs.
 
@@ -42,6 +44,8 @@ When a familiar rival returns, click **Review turn** to see both starting boards
 - **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.
 - **Last Standard** marks the first ally to fall each fight. A different unit taking that slot borrows the fallen ally’s own Attack until it falls. A 5-Attack reservist could end up with 8 or 2. Point at the flag to compare possible donors. A summoned unit can take the flag too.
 - **Family Crest** leaves Renown where a Mouse inherits Attack. Can you move the Mouse away and use the improved slot twice next fight?
+
+Run `Play.cmd --ribbon` and choose **Play** to add **Black Ribbon** to the possible offers. Each turn the last unit you sell marks its twins, including golden copies. The first marked ally to fall takes its killer with it. A trade uses up the mark. Try dragging a second unit towards the sell area and watch what would happen to your mark before letting go.
 
 Try placing Briar King, then moving one of its beneficiaries. A green jewel shows a Grow bonus. A split amber jewel warns you when the link would break. The amount uses your current Compost, before any sale or fight effects.
 

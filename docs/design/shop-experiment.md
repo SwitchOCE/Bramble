@@ -1,5 +1,45 @@
 # What did I give up to buy this?
 
+## 13 December · Last Three
+
+**Can 3 gold save you?** In [the playable turn](../orchestration/resume.md) you have 3 Health and 22 gold, exactly enough for tier 6. Hover Brother Bracken. His only front Guard in the last fight took six hits. How much do you have to change?
+
+<details>
+<summary>The 1/1, a second win and two hungry turns</summary>
+
+Seed 619 on 5952, Forage with `--understudy`. On turn 11, levelling takes 13 damage. So does passing. All 21 single swaps and seven single withdrawals lost this fight and eight extra rolls each. Other free moves may work.
+
+Buy Heath Adder for 3. Put it in Gorger’s place on the far left and you lose by 10. Replace the Parish Standard-bearer beside Gorger instead and you lose by 13. Now swap the first two. **The Adder kills the 50/152 Warden in all three fights.** Only the last formation keeps Gorger alive to kill both Marshals. The Eighth Plague finishes the fight. Deal 10, keep 19 gold. This won just three of eight extra rolls. On the ordinary field the same first ten shops instead meet a ghost and levelling wins. Bracken himself is an ordinary opponent. Changing another seat changed the pairing.
+
+Sell Parish on turn 11 and you can also level immediately and win. You get a tier 6 shop next turn. Or wait to level and you’ll see Widow Thimble. Try levelling on 12, buying Widow and selling both Mice. Each version below finishes on tier 6 with 18 gold, an empty hand and the same seven starters. Gorger eats the first sale each turn. Parish’s 8/18 included 2 Renown that stays on the slot.
+
+| Sale order | Gorger | Actual turn 12 | Eight more rolls, wins / draws / losses |
+|---|---|---|---|
+| Parish, Widow on 12 | 27/48 | Take 10, out | 0 / 0 / 8 |
+| Widow, Parish on 12 | 26/60 | Beat the ghost | 2 / 0 / 6 |
+| Parish on 11, Widow on 12 | 32/76 | Beat the ghost | 5 / 3 / 0 |
+
+There is a much safer use for the tier 5 shop. See the Skin-shedder line in `.copies/grove-spend-next/README.md`. The openings and control are in `.copies/grove-spend/README.md`. Selected fights and alternate rolls show how the answer can change. They can't tell us how often players will see it.
+
+</details>
+
+## 13 December · 21 Gold
+
+**Can a reserve pay for itself?** On 308, field 3400 with `--ribbon`, turn 5 offers Family Crest and Black Ribbon. You already have two Harvest Pipers and a golden Scout. Take Ribbon for [the two-shop challenge](../orchestration/resume.md).
+
+<details>
+<summary>How to win on turn 9 at tier 5 with 21 gold left</summary>
+
+Buy the middle Home Guard on turn 8. It fights from hand after Hedge Knight falls. Draw. It also makes tomorrow’s level cost 17 instead of 19. Scout Bracken, sell that Guard for 2 and level. The Guard you kept on the board dies to Husk Sentry. Black Ribbon destroys the Husk with 16 Health left. It Molts and the Knight finishes it. Deal 10.
+
+Level immediately and pass, or just wait and level. Either way you draw then take 10 with the same money left. Freeze the Guard when levelling and you can still make the sale next turn, finishing with 19 gold. Keeping the reserve on 9 lost the actual fight but won 12 of 20 other rolls to the sale’s 11. Waiting to level also cost us a tier 5 shop. The 21 gold is a puzzle constraint. The buyer could finish first without ever firing Ribbon.
+
+See `.copies/grove-wager/README.md` for the counterexamples and a first screen of 128 starts on one field. In 51 games with the offer, a buyer made 90 extra cheap purchases to sell a duplicate. The mark fired 39 times. Only five hits improved a fight outcome when compared with removing just that mark. One made it worse.
+
+**What if you roll for it?** On 501–572 with fresh opponents per seed, 36 offers allowed a comparison. Play each six ways. The buyer hunting cheap matches spent 432 net gold including 300 refreshes. Of 118 paid sales, 63 killed a unit. Removing just the mark showed ten better fights and one worse. Against a buyer with the same spending limit looking for recruits, the hunter placed higher four times, the same 19 times and lower 13 times. Moving the marked starter to the front helped in some games and cost the fight on turn 11 of 507. A different buyer could do better. Keep the option to sell a fresh purchase. See `.copies/grove-ribbon-hunt/`.
+
+</details>
+
 ## 13 December · The third Aunt can wait
 
 **You’re 1 gold short. Who would you sell?** Open the [private Ribbon shop](../orchestration/resume.md) on turn 8 of seed 12, field 1800. A refresh leaves you 23 gold. A level costs 19. Thimble Sentinel costs 5. A third Hayloft Aunt costs 3. The last unit you sell marks its twins. The first marked ally to fall takes its killer with it.

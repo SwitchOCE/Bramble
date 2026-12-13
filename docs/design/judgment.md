@@ -1,8 +1,12 @@
 # What should a player remember?
 
+**A win can be the reason to retry.** In [Last Three](shop-experiment.md) a 1/1 can kill the giant Guard in three different formations. Two lose anyway. Saving the ally who can finish the job felt like the answer. Then we noticed the fighter sitting in hand. Selling it pays for a level and feeds Gorger. Saving the sale for tomorrow can cost Gorger a whole meal. Let the player discover the bigger question after the first win. A guide that scolds them for spending more than 3 gold misses the best move we found.
+
+**Can you justify the gamble when you take it?** In [21 Gold](shop-experiment.md) selling a reserve can win the fight for free across two shops. Three turns earlier, I’d have taken Family Crest. Two Pipers could inherit the golden Scout’s Attack immediately. The future reserve and its matchup were invisible. Keep Black Ribbon optional until there’s a good reason to bet on a sale with the information in front of you.
+
 **The third Aunt can wait.** We set out to find a shop where a player would sell one of a pair instead of buying the third. The best discovery was [selling a different unit](shop-experiment.md). It paid for a Guard, marked the golden Scout already in front and let us freeze the third Aunt for next turn. The rival’s last fight gave us a reason to risk it. Keep looking for decisions where the player can see enough to form a plan and still surprise us.
 
-Keep Black Ribbon private for now. A restriction to units that started the last fight meant two identical copies could behave differently. It still let an unrelated sale undo the plan, and buying a replacement for the old starter could still win. The warning on drag is easier to explain. Revisit if buying cheap copies just to sell them becomes the usual play. See `.copies/grove-ribbon-cost/README.md`.
+A restriction to units that started the last fight meant two identical copies could behave differently. It still let an unrelated sale undo the plan, and buying a replacement for the old starter could still win. The warning on drag is easier to explain. Revisit if buying cheap copies just to sell them becomes the usual play. See `.copies/grove-ribbon-cost/README.md`.
 
 **The same fighter on 60 Health can be two different plays.** In [One Health](shop-experiment.md), the player can move a golden Lone Hawthorn onto a slot with 16 Renown. Three attackers leave it on 1 Health. When it finally dies, the unit behind it brings it back. Move that neighbour away and the same three hits leave the same 1 Health, but this time the player loses.
 
