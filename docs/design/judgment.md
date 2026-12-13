@@ -1,5 +1,7 @@
 # What should a player remember?
 
+**The best place for a starter might be your hand.** On 607 I nearly bought Second Shift to give a new arrival Reserve. Then I noticed the Territorial I’d owned since turn one could already step in. Starting the new Locust over it gave both a chance to come back. See [the six-gold swap](shop-experiment.md). A Spare Shell that changes who I *bench* has done something more interesting than a free extra life. Make that swap legible before I let go. Keep the cheaper Guard line in mind if the only thing I want is to survive.
+
 **Let yesterday's answer get you into trouble.** In Last Three a 1/1 Adder could fell the only Guard. In [Past the Guard](shop-experiment.md) there are two, and both got back up last turn. This time I'd try to get *past* them. A Pigeon behind a Lancer lets it strike the back row. The player can see the reason to try that before the fight, even though they can't know who the Lancer will hit. Don't spoil the rival's current board.
 
 The cheap counter is only half the story. In the same shop a Sword-heir can win for less. If every twin Guard board sends players rolling for the same Pigeon, we have replaced one shopping list with another. Keep the other answer. Check which route a player would actually want to carry into the next shop.

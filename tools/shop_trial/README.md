@@ -4,13 +4,21 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+## Past the Guard
+
+Run `Play.cmd --understudy --procession` to meet seven different buyers. Choose **Play** for a full game or **Practice → Play Past the Guard** for one of its shops. Try to win with 6 gold, counting refreshes. The scout on the left remembers how many Guards got back up in the rival’s last fight. Their board can change.
+
+If you find Squadron Leader, hover to see who could gain Sortie. Drag from hand to see the actual trade. Changing its position can take Health away from a neighbour. The first slot on the left gets the first chance to attack. **Esc** offers another try until you act in the next shop.
+
+When you Discover a unit, the three offers cover the shop. Inspect your board and hand before picking. Click the art or the words to take a card. Check for a triple before counting on the sale price.
+
 ## Eight Attack and Two Guards
 
 Choose **Practice → Play Eight Attack**. Can you win and reach tier 5? Try your own move first. **Show hint** offers a lead. Press **Esc** to try again before you act next turn. The challenge needs the ordinary Forage field, so it disappears with Graft, Black Ribbon, the reserve rival or a different fixed field.
 
 The [Windows challenges](../../docs/orchestration/resume.md) also include Last Three, 21 Gold and One Health. In Last Three you have 3 Health and exactly enough gold to level. What would you do if a single Guard could stop your whole front line?
 
-Hover the portrait beside the crossed swords. From turn 2 you can see a fighter from that rival’s last fight, even if they fought someone else. Watch for a reserve who hit hard or a Guard who needed two replacements. They might have sold that card since. To try a rival who plans around reserves, run `Play.cmd --understudy` and choose **Play**. Guided shops and the old field 900 stay the same.
+From turn 2 look left for a fighter from the rival’s last fight, even if they fought someone else. You can also hover the portrait by the crossed swords while choosing a Keepsake. To try just the rival who plans around reserves, run `Play.cmd --understudy` and choose **Play**.
 
 Look for the silver and teal shield edge on Guards. A green drop between ivory fangs means Venomous is ready. When the bite is spent, the fangs disappear. Drag a fighter across the board and watch the numbers on the card. A slot’s Renown or a neighbour’s loan can change them before you let go.
 

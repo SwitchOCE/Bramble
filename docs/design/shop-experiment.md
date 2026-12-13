@@ -1,5 +1,22 @@
 # What did I give up to buy this?
 
+## 13 December · The six-gold swap
+
+Turn 5 on 607, field 5856. Play the first four shops with Levels and both new rivals. You have 13 gold. Before picking a Keepsake, look at the shop and scout. Last turn a single Guard took three attacks. Second Shift would let a new fighter step in from hand. Who can already do that?
+
+<details>
+<summary>Try leaving a starter out</summary>
+
+Take Spare Shell. Swap Hedgerow Scout with Lance Corporal behind it. Buy Sett Shield-bearer for the empty back right. Play Horde-runner over Territorial, second from the left. Leave Territorial in hand. Keep 7 gold.
+
+The Corporal falls. Territorial steps in, hits for 5, falls and comes back to finish the Guard for 7. Horde-runner feeds the Scout twice. Deal 6 and keep a 7/9 Territorial in hand. With Last Standard, Territorial inherits the Corporal’s 3 Attack. Take 6 and keep a 5/7. The comparison holds on the original field too, with or without Ribbon.
+
+On the original field with Ribbon, you can also buy Gate Warden for the empty back right, swap it with the Shield-bearer in front and win with either Keepsake. That leaves 9 gold. A player trying to level might prefer that. The longer line gives us a reason to keep the starter. Check whether that matters in later shops.
+
+See `.copies/grove-second-life/README.md`, `focused.jsonl` and `check-rivals.log`. The 32 additional rolls in the study used the original field with Ribbon. The two-rival comparison uses the actual fight. Scripted examples, no player verdict.
+
+</details>
+
 ## 13 December · Past the Guard
 
 Turn 7 on 183, field 2464, with `--understudy --procession`. Take over after six ordinary autoplay shops. You have 16 gold. The rival had two Guards up front and both came back. Can you win for 6 gold or less, including refreshes?
