@@ -1,7 +1,8 @@
 extends RefCounted
-## Second Shift only. Replace the rules on four existing cards in a fresh library.
+## Practice only. Replace the rules on existing cards in a fresh library.
 ## Keep the original definitions in place, including their shop order, stats and art.
 
+const GroveCards := preload("res://tools/shop_trial/grove_cards.gd")
 const ARRIVALS := "Step in or return: A reservist joins or a unit comes back. Summons don’t count."
 const CARDS := [
 	{
@@ -38,6 +39,7 @@ static func install(content: GameContent) -> void:
 	content.display["locust_shift_drum_uses"] = uses.duplicate()
 	var replacements := UnitLibrary.new()
 	replacements.add_cards(CARDS, content.registry)
+	GroveCards.install(content, replacements)
 	content.errors.append_array(replacements.errors)
 	for id: StringName in replacements.ids():
 		var card := content.library.get_card(id)

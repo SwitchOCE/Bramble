@@ -33,7 +33,19 @@ func _cards() -> bool:
 		assert(card.id == before[i].id and card.tier == before[i].tier)
 		if card.text != before[i].text:
 			changed.append(card.id)
-	assert(changed == [&"horde-runner", &"war-drummer", &"drill-sergeant", &"colour-sergeant"])
+	assert(
+		(
+			changed
+			== [
+				&"horde-runner",
+				&"wheat-raider",
+				&"war-drummer",
+				&"drill-sergeant",
+				&"colour-sergeant",
+				&"the-old-hedge",
+			]
+		)
+	)
 	var table := content.display_table()
 	for golden: bool in [false, true]:
 		var runner := ViewAdapter.printed_unit(content, "horde-runner", golden)

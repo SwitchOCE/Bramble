@@ -51,7 +51,9 @@ static func identity(variant: String) -> Dictionary:
 	var build := RecordBuild.identity()
 	var source := FileAccess.get_sha256("res://tools/shop_trial/trial_recruit.gd")
 	if variant == SHIFT:
-		for script: Script in [ShiftCards, ShiftSpells, ShiftSpells.WingedGlass, ShiftRules]:
+		for script: Script in [
+			ShiftCards, ShiftCards.GroveCards, ShiftSpells, ShiftSpells.WingedGlass, ShiftRules
+		]:
 			source += FileAccess.get_sha256(script.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()
 	return build
