@@ -19,6 +19,7 @@ const Scout := preload("res://tools/shop_trial/grove_signal.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
+const Toolbar := preload("res://tools/shop_trial/grove_result_framing.gd")
 const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
 
 var quiet := false
@@ -167,21 +168,27 @@ func _show_past_board(index: int) -> void:
 	_past_controls.z_index = 8
 	var heading := "Starting boards   ·   %s" % practice.outcomes[turn]
 	GlassUi.title(_past_controls, heading, 960, 8, 26)
+	var framed := flow.content.library.has(ShiftSpells.ID)
+	var button: Callable = Toolbar.action if framed else GlassUi.button
 	if index > 0:
-		GlassUi.button(
+		button.call(
 			_past_controls, "Previous", Vector2(386, 997), 206, _show_past_board.bind(index - 1)
 		)
 	if index + 1 < _past_boards.size():
-		GlassUi.button(
+		button.call(
 			_past_controls, "Next", Vector2(608, 997), 206, _show_past_board.bind(index + 1)
 		)
 	var record := _recording(turn)
 	if not record.is_empty():
-		var watch := GlassUi.button(
-			_past_controls, "Watch fight", Vector2(978, 997), 248, _watch_past.bind(record)
-		)
-		GlassParts.add_lit(watch, GlassParts.round_poly(watch.box_size))
-	GlassUi.button(_past_controls, "Back to shop", Vector2(1242, 997), 292, _close_past_boards)
+		var press := _watch_past.bind(record)
+		if framed:
+			Toolbar.action(_past_controls, "Watch fight", Vector2(978, 997), 248, press, true)
+		else:
+			var watch := GlassUi.button(
+				_past_controls, "Watch fight", Vector2(978, 997), 248, press
+			)
+			GlassParts.add_lit(watch, GlassParts.round_poly(watch.box_size))
+	button.call(_past_controls, "Back to shop", Vector2(1242, 997), 292, _close_past_boards)
 
 
 ## A retry rebuilt this session up to the shop. Never consult the field or a previous run.

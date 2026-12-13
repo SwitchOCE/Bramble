@@ -3,6 +3,8 @@ extends ResultScreen
 
 signal retry_requested(index: int)
 
+const Toolbar := preload("res://tools/shop_trial/grove_result_framing.gd")
+
 var boards: Array[Dictionary]
 var history: Array[Array]
 var outcomes: Dictionary[int, String]
@@ -42,19 +44,20 @@ func show_board(index: int) -> void:
 	_buttons.z_index = 8
 	var turn := CoreUtil.to_int(boards[index]["turn"])
 	GlassUi.title(_buttons, "Starting boards   ·   %s" % outcomes[turn], 960, 14, 24)
+	var button: Callable = Toolbar.action if watch_fight.is_valid() else GlassUi.button
 	var x := 290 if watch_fight.is_valid() else 412
 	if index > 0:
-		GlassUi.button(_buttons, "Previous", Vector2(x, 997), 220, show_board.bind(index - 1))
+		button.call(_buttons, "Previous", Vector2(x, 997), 220, show_board.bind(index - 1))
 	x += 236
 	if watch_fight.is_valid():
-		GlassUi.button(_buttons, "Watch fight", Vector2(x, 997), 228, watch_fight.bind(index))
+		button.call(_buttons, "Watch fight", Vector2(x, 997), 228, watch_fight.bind(index))
 		x += 244
-	GlassUi.button(
+	button.call(
 		_buttons, "Retry turn %d" % turn, Vector2(x, 997), 340, retry_requested.emit.bind(index)
 	)
-	GlassUi.button(_buttons, "Results", Vector2(x + 356, 997), 252, close_review)
+	button.call(_buttons, "Results", Vector2(x + 356, 997), 252, close_review)
 	if index + 1 < boards.size():
-		GlassUi.button(_buttons, "Next", Vector2(x + 624, 997), 220, show_board.bind(index + 1))
+		button.call(_buttons, "Next", Vector2(x + 624, 997), 220, show_board.bind(index + 1))
 
 
 func close_review() -> void:
