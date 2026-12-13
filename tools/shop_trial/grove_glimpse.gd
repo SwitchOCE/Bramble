@@ -78,14 +78,15 @@ static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometr
 	var loan := _loan(board, front, geometry)
 	if not loan.is_empty():
 		return loan
+	var detail := _relief(events, side, "No Guards up front.")
 	for event: Dictionary in events:
 		if event.type != "attack" or event.side != side:
 			continue
 		for unit: Dictionary in board:
 			if event.uid == unit.uid:
-				return {"card": unit, "line": "Led their attack.", "detail": "No Guards up front."}
+				return {"card": unit, "line": "Led their attack.", "detail": detail}
 		break
-	return {"card": strongest, "line": "Their highest Attack.", "detail": "No Guards up front."}
+	return {"card": strongest, "line": "Their highest Attack.", "detail": detail}
 
 
 ## Keep the sturdiest Guard unless another one's slot drew repeated relief.
@@ -111,7 +112,22 @@ static func _guard(events: Array, side: int, guards: Array[Dictionary]) -> Dicti
 		if calls.size() >= 2:
 			var detail := "%d reserves took its place." % calls.size()
 			return {"card": guard, "line": words, "detail": detail}
-	return {"card": wall, "line": words, "detail": _reply(events, side, wall)}
+	var reply := _reply(events, side, wall)
+	if reply.is_empty():
+		reply = _relief(events, side)
+	return {"card": wall, "line": words, "detail": reply}
+
+
+## A reserve in each of two slots tells us about the formation as a whole.
+## Count only distinct arrivals we saw. The opening hand isn't evidence.
+static func _relief(events: Array, side: int, fallback := "") -> String:
+	var arrivals := {}
+	var slots := {}
+	for e: Dictionary in events:
+		if e.type == "reserve" and e.side == side and e.from_hand and not arrivals.has(e.uid):
+			arrivals[e.uid] = true
+			slots[e.slot] = true
+	return "%d reserves joined in." % arrivals.size() if slots.size() > 1 else fallback
 
 
 ## A blow from hand as strong as the strongest starter. A waiting card, a

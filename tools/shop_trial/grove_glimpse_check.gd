@@ -8,6 +8,7 @@ func _run() -> void:
 	_history_checks()
 	_reserve_checks()
 	_guard_checks()
+	_relief_checks()
 	Sound.table = {}
 	add_child(_app)
 	_app._turn = 1
@@ -241,16 +242,57 @@ func _guard_checks() -> void:
 	var fact := Glimpse._guard(events, 1, guards)
 	assert(fact.card == guards[0] and fact.line == "2 Guards up front.")
 	assert(fact.detail == "2 reserves took its place.")
+	var third := second.merged({"slot": 1, "uid": 17}, true)
+	assert(Glimpse._guard(events + [third], 1, guards) == fact)
 	assert(Glimpse._guard([first, fell, second], 1, guards).card == guards[1])
 	assert(Glimpse._guard([fell, first, first], 1, guards).card == guards[1])
 	second.slot = 1
-	assert(Glimpse._guard(events, 1, guards).card == guards[1])
+	fact = Glimpse._guard(events, 1, guards)
+	assert(fact.card == guards[1] and fact.detail == "2 reserves joined in.")
 	second.slot = 0
 	second.side = 0
 	assert(Glimpse._guard(events, 1, guards).card == guards[1])
 	second.side = 1
 	second.from_hand = false
 	assert(Glimpse._guard(events, 1, guards).card == guards[1])
+
+
+## 328 / 3616. Last turn's two calls filled different slots. A waiting card,
+## a created unit, a return and another side's call can't supply the second.
+func _relief_checks() -> void:
+	var geometry := BoardGeometry.standard()
+	var guard := {"slot": 1, "side": 1, "uid": 9, "attack": 5, "health": 30, "keywords": ["taunt"]}
+	var pair := [2, 7]
+	var start := {"type": "combat_start", "players": pair, "boards": [[], [guard]]}
+	var one := {"type": "reserve", "side": 1, "slot": 1, "uid": 15, "from_hand": true}
+	var two := {"type": "reserve", "side": 1, "slot": 0, "uid": 16, "from_hand": true}
+	start.reserve = [[], [one, two]]
+	var events := [start, one, {"type": "combat_end"}]
+	var records := [{"round": 11, "players": pair, "events": events}]
+	assert(Glimpse.last(records, 12, 7, geometry).detail == "")
+	events.insert(2, two)
+	assert(Glimpse.last(records, 12, 7, geometry).detail == "2 reserves joined in.")
+	assert(Glimpse.last(records, 13, 7, geometry).is_empty())
+	assert(Glimpse._relief([one, two, one], 1) == "2 reserves joined in.")
+	for change: Dictionary in [{"uid": 15}, {"side": 0}, {"from_hand": false}, {"type": "return"}]:
+		events[2] = two.merged(change, true)
+		assert(Glimpse.last(records, 12, 7, geometry).detail == "")
+	# An observed counterattack still tells us more about this Guard.
+	var attack := {"type": "attack", "side": 0, "uid": 3, "target_side": 1, "target_uid": 9}
+	var hit := {
+		"type": "damage", "side": 1, "uid": 9, "source_uid": 3, "amount": 2, "from_attack": true
+	}
+	var reply := hit.merged({"side": 0, "uid": 3, "source_uid": 9, "amount": 6}, true)
+	var exchange := [attack, hit, reply, one, two]
+	assert(Glimpse._pick([guard], 1, exchange, geometry).detail == "Hit back for 6.")
+	guard.keywords = []
+	var lender := {"slot": 4, "side": 1, "uid": 4, "attack": 2, "keywords": ["badger_lend_health"]}
+	assert(Glimpse._pick([guard, lender], 1, [one, two], geometry).detail == "Lends Health.")
+	assert(Glimpse._pick([guard], 1, [one, two], geometry).detail == "2 reserves joined in.")
+	attack.target_uid = 15
+	reply.source_uid = 15
+	var named := Glimpse._pick([guard], 1, [one, two, attack, reply], geometry)
+	assert(named.card == one and named.detail == "Hit back for 6.")
 
 
 func _snap(label: String) -> void:
