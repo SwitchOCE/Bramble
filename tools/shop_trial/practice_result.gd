@@ -15,7 +15,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), GlassScreen.SURROUND)
 
 
-func _ready() -> void:
+func _build() -> void:
 	super()
 	if not boards.is_empty():
 		GlassUi.button(

@@ -1,0 +1,168 @@
+extends "res://tools/shop_trial/practice_result.gd"
+## Full games only. Put a fight the player can change alongside the final standings.
+
+const MINT := Color("afe5d8")
+const AMBER := Color("ffd08b")
+const CENTER := 1330
+
+var featured := -1
+var survivors: Array[Dictionary] = []
+var lost := false
+
+
+## A first-place finish celebrates the latest win, even if the last fight was a draw.
+## Otherwise revisit a loss. Retried turns already have their new fight in this session.
+func remember(flow: GameFlow) -> void:
+	var fights: Dictionary[int, Dictionary] = {}
+	for fight: Dictionary in flow.session.fights:
+		var seats: Array = fight["players"]
+		if GameFlow.HUMAN in seats:
+			fights[fight["round"]] = fight
+	var last_win := -1
+	var last_draw := -1
+	var losses: Array[int] = []
+	for i: int in boards.size():
+		var fight: Dictionary = fights[boards[i]["turn"]]
+		if fight["loser"] == GameFlow.HUMAN:
+			losses.append(i)
+		elif fight["result"]["winner"] == -1:
+			last_draw = i
+		else:
+			last_win = i
+	if your_place() == 1 or losses.is_empty():
+		featured = last_win if last_win >= 0 else last_draw
+		if last_win >= 0:
+			survivors = _remaining(flow.content, fights[boards[last_win]["turn"]])
+		return
+	lost = true
+	# Small opening boards naturally leave few survivors. Prefer a developed
+	# shop when one is available, then fewest survivors, least Health, latest.
+	var fewest := GlassScreen.BOARD_SLOTS + 1
+	var least := 0
+	var opening_only: bool = boards[losses[-1]]["turn"] <= 3
+	for i: int in losses:
+		var turn := CoreUtil.to_int(boards[i]["turn"])
+		if turn <= 3 and not opening_only:
+			continue
+		var fight: Dictionary = fights[turn]
+		var result: Dictionary = fight["result"]
+		var left: Array = result["survivors"][result["winner"]]
+		if left.size() > fewest:
+			continue
+		var cards := _remaining(flow.content, fight)
+		var health := _health(cards)
+		if left.size() < fewest or health <= least:
+			fewest = left.size()
+			least = health
+			featured = i
+			survivors = cards
+
+
+## Use the fight screen's final numbers, including arrivals and returns.
+static func _remaining(content: GameContent, selected: Dictionary) -> Array[Dictionary]:
+	var events: Array = selected["events"]
+	var catalog := {}
+	ViewAdapter.add_fight_cards(content, events, catalog)
+	var seats: Array = selected["players"]
+	var replay := FightReplay.build({"you_side": seats.find(GameFlow.HUMAN)}, events, catalog)
+	var winner := CoreUtil.to_int(selected["result"]["winner"])
+	var cards: Array[Dictionary] = []
+	for unit: Variant in replay.boards[winner]:
+		if unit is Dictionary:
+			cards.append(unit)
+	return cards
+
+
+static func _health(cards: Array[Dictionary]) -> int:
+	var total := 0
+	for unit: Dictionary in cards:
+		total += CoreUtil.to_int(unit["health"])
+	return total
+
+
+func _build() -> void:
+	if featured < 0:
+		super()
+		return
+	_stage = GlassUi.stage(self)
+	GlassUi.backdrop(_stage)
+	_standings()
+	_highlight()
+	GlassUi.vignette(_stage)
+
+
+func _standings() -> void:
+	GlassUi.pane(_stage, Rect2(140, 90, 740, 900))
+	var place := "You won" if your_place() == 1 else "You placed %s" % ordinal(your_place())
+	GlassUi.title(_stage, place, 510, 136, 54, AMBER)
+	GlassUi.title(_stage, "Turn %d" % round_number, 510, 204, 25, GlassUi.MUTED)
+	for i: int in standings.size():
+		var row := standings[i]
+		var y := ROW_TOP + i * ROW_STEP
+		var you: bool = row["you"]
+		GlassUi.place_number(_stage, CoreUtil.to_int(row["place"]), Vector2(204, y + 20))
+		GlassUi.portrait(_stage, str(row["portrait"]), Vector2(254, y), 60, you)
+		var colour := GlassUi.GO if you else Color.TRANSPARENT
+		GlassUi.text_at(_stage, str(row["name"]), Vector2(338, y + 12), 28, colour)
+		GlassUi.health(_stage, maxi(0, CoreUtil.to_int(row["health"])), Vector2(758, y + 14))
+	var play := GlassUi.button(
+		_stage, "Play again", Vector2(195, 870), 224, play_again_requested.emit
+	)
+	if not lost:
+		GlassParts.add_lit(play, GlassParts.round_poly(play.box_size))
+	GlassUi.button(_stage, "Start screen", Vector2(435, 870), 230, start_screen_requested.emit)
+	GlassUi.button(_stage, "Quit", Vector2(681, 870), 144, quit_requested.emit)
+
+
+func _highlight() -> void:
+	var board := boards[featured]
+	var turn := CoreUtil.to_int(board["turn"])
+	var opponent: Dictionary = board["opponent"]
+	GlassUi.pane(_stage, Rect2(910, 90, 840, 900))
+	var heading := "Turn %d   ·   %s" % [turn, opponent["name"]]
+	GlassUi.title(_stage, heading, CENTER, 156, 32, MINT)
+	var victory := not lost and not survivors.is_empty()
+	GlassUi.title(_stage, "Your last victory" if victory else outcomes[turn], CENTER, 205, 48)
+	if survivors.is_empty():
+		GlassUi.portrait(_stage, str(opponent["portrait"]), Vector2(CENTER - 108, 360), 216, false)
+		GlassUi.title(_stage, "Can you break the tie?", CENTER, 688, 35, AMBER)
+	else:
+		_show_survivors()
+		if victory:
+			GlassUi.title(_stage, outcomes[turn], CENTER, 716, 27)
+	GlassUi.button(_stage, "Review fights", Vector2(1027, 802), 290, show_board.bind(featured))
+	var retry := GlassUi.button(
+		_stage, "Retry turn %d" % turn, Vector2(1343, 802), 290, retry_requested.emit.bind(featured)
+	)
+	if lost:
+		GlassParts.add_lit(retry, GlassParts.round_poly(retry.box_size))
+	var note := "Retry reopens this shop and replaces the rest of the game."
+	GlassUi.title(_stage, note, CENTER, 898, 24, GlassUi.MUTED)
+
+
+func _show_survivors() -> void:
+	var count := survivors.size()
+	var height := minf(340.0, (744.0 / count - 14.0) / 0.56)
+	var box := GlassCard.card_size(height)
+	for i: int in count:
+		var unit := survivors[i]
+		var card := GlassCard.new()
+		card.card_height = height
+		card.art = GlassPieces.art(str(unit["art"]))
+		card.golden = unit["golden"]
+		card.max_health = CoreUtil.to_int(unit["max_health"])
+		card.set_numbers(CoreUtil.to_int(unit["attack"]), CoreUtil.to_int(unit["health"]))
+		var x := CENTER + (i - (count - 1) * 0.5) * (box.x + 14)
+		card.position = (Vector2(x, 466) - box * 0.5).round()
+		var light := L1Light.make(L1Light.Shape.CARD, Rect2(card.position, box), AMBER, "Glow")
+		light.glow(Vector3(3, 14, 0.35), Vector3(5, 55, 0.22)).breathe(5.6, 0.17)
+		_stage.add_child(light)
+		_stage.add_child(card)
+	var side := "Their" if lost else "Your"
+	var line := "%s %d survivors had %d Health between them." % [side, count, _health(survivors)]
+	if count == 1:
+		line = "%s survived with %d Health." % [survivors[0]["name"], _health(survivors)]
+	GlassUi.title(_stage, line, CENTER, 670, 30, AMBER)
+	if lost:
+		var question := "Could a different formation stop %s?" % ("it" if count == 1 else "them")
+		GlassUi.title(_stage, question, CENTER, 716, 27)

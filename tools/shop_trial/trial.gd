@@ -5,6 +5,7 @@ const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Field := preload("res://tools/shop_trial/field.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Results := preload("res://tools/shop_trial/practice_result.gd")
+const GroveResult := preload("res://tools/shop_trial/grove_result.gd")
 const TrialController := preload("res://tools/shop_trial/trial_controller.gd")
 const Menu := preload("res://tools/shop_trial/shift_menu.gd")
 const Opening := preload("res://tools/shop_trial/opening.gd")
@@ -162,7 +163,7 @@ func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> v
 func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	var game := screen as TrialController
 	var flow := game.flow as Practice
-	var result := Results.new()
+	var result := GroveResult.new() if _mode == Trial.SHIFT and _turn == 1 else Results.new()
 	result.name = "Result"
 	result.standings = standings
 	result.round_number = round_number
@@ -170,6 +171,8 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	result.history = flow.turns
 	result.outcomes = flow.outcomes
 	result.game_seed = flow.game_seed
+	if result is GroveResult:
+		(result as GroveResult).remember(flow)
 	result.play_again_requested.connect(start_game)
 	result.start_screen_requested.connect(show_start)
 	result.quit_requested.connect(quit)
