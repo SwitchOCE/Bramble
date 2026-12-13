@@ -189,11 +189,15 @@ static func _contact(strike: Dictionary, first: Dictionary, second: Dictionary) 
 	var glancing := dealt <= 4 and dealt * 2 < taken
 	strike["slot"] = target.get("slot", -1)
 	strike["surface"] = "face" if dealt >= taken else ("rim" if glancing else "edge")
-	# Keep the full weight of a heavy blow. A small piece striking up should leave room
-	# for the answer, even when the defender's damage put it into the medium band.
-	if strike["cue"] == "fight.hit.medium":
-		var body := clampf((dealt + taken - 15) * 0.21, -1.8, 1.6)
-		strike["gain_db"] = body + (0.45 if dealt >= taken else (-1.5 if dealt <= 4 else -0.75))
+	# A smaller piece makes a shorter, higher knock. Keep heavy landings at full weight.
+	if strike["cue"] == "fight.hit.light":
+		strike["semitones"] = 4.0 - 0.5 * dealt
+		strike["gain_db"] = -8.0 + 0.85 * dealt
+	elif strike["cue"] == "fight.hit.medium":
+		var body := clampf((dealt + taken - 16) * 0.55, -3.5, 1.5)
+		strike["gain_db"] = body + (0.5 if dealt >= taken else -3.5)
+		var note := (7 - dealt) * 0.5 + (1.5 if dealt < taken else 0.0)
+		strike["semitones"] = clampf(note, -2.5, 2.5)
 
 
 ## How many units of the step before are gone from this one's boards.

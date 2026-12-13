@@ -104,6 +104,38 @@ func test_a_small_attacker_tips_while_a_large_one_lands_flat() -> void:
 	assert_eq(SoundPlayer._num(heavy["gain_db"]), 0.0, "the heavy keeps its punch")
 
 
+func test_the_exchange_shapes_the_knock_even_with_no_random_variation() -> void:
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	for weight: String in ["light", "medium", "heavy"]:
+		var spec: Dictionary = player.table["cues"]["fight.hit." + weight]
+		spec["pitch"] = [1.0, 1.0]
+		spec["gain_jitter_db"] = 0.0
+		spec["min_gap_s"] = 0.0
+	var voice := player._players[0]
+	# Two exchanges from the same run with the same medium cue, followed by a payoff.
+	player.fight_cue(_exchange(5, 6, 0))
+	var glance := voice.pitch_scale
+	var quiet := voice.volume_db
+	voice.stop()
+	player.fight_cue(_exchange(6, 5, 0))
+	assert_lt(voice.pitch_scale, glance)
+	assert_gt(voice.volume_db, quiet)
+	voice.stop()
+	player.fight_cue(_exchange(13, 6, 0))
+	assert_lt(voice.pitch_scale, 1.0)
+	assert_gt(voice.volume_db, 0.0)
+	voice.stop()
+	player.fight_cue(_exchange(3, 3, 0))
+	assert_gt(voice.pitch_scale, 1.0)
+	assert_lt(voice.volume_db, 0.0)
+	voice.stop()
+	player.fight_cue(_exchange(4, 18, 0))
+	assert_eq(voice.pitch_scale, 1.0)
+	assert_eq(voice.volume_db, 0.0)
+	voice.stop()
+
+
 func test_the_target_steers_the_pooled_voice_then_releases_it() -> void:
 	var player := SoundPlayer.new()
 	add_child_autofree(player)

@@ -152,6 +152,8 @@ func _start(cue: String, gain_db: float, contact: Dictionary = {}) -> void:
 	var pitch: float = 1.0
 	if pitch_range.size() == 2:
 		pitch = _rng.randf_range(_num(pitch_range[0]), _num(pitch_range[1]))
+	if contact.has("semitones"):
+		pitch *= pow(2.0, _num(contact["semitones"]) / 12.0)
 	var jitter: float = _num(spec.get("gain_jitter_db", 0.0))
 	var db: float = _num(spec.get("volume_db", 0.0)) + gain_db + _rng.randf_range(-jitter, jitter)
 	player.stream = stream
