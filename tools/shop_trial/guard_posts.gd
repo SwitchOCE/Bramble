@@ -5,6 +5,7 @@ extends Node
 const GuardGlass := preload("res://tools/shop_trial/guard_glass.gd")
 const GuardPost := preload("res://src/content/pigeon/mechanics/guard_post.gd")
 const Shoulders := preload("res://tools/shop_trial/grove_guard_shoulders.gd")
+const Venom := preload("res://tools/shop_trial/grove_venom_glass.gd")
 
 var _screen: GlassScreen
 var _recruit: RecruitScreen
@@ -32,6 +33,7 @@ func _process(_delta: float) -> void:
 	# that rebuilt the slot pills without advancing the state.
 	if _last_layout != _screen._tips.tip:
 		_refresh()
+	Venom.hover(_screen._tips)
 	if _post != null:
 		_post.occupied = _recruit.state["board"][_slot] != null and not _lifted()
 		if _borrowed != null:
@@ -54,11 +56,15 @@ func _refresh() -> void:
 		for side: int in slots.size():
 			_row(CoreUtil.to_array(slots[side]), side)
 	_fighters()
+	Venom.hover(_screen._tips)
 
 
 ## A scouted fighter uses the same glass as its live counterpart. Show
 ## possession, never a prediction. Sortie can bypass the front row.
-static func dress_card(card: GlassCard, data: Dictionary, rival: bool) -> Shoulders:
+static func dress_card(
+	card: GlassCard, data: Dictionary, rival: bool, enabled: bool = true
+) -> Shoulders:
+	Venom.dress(card, data, enabled)
 	if "taunt" not in data.get("keywords", []):
 		return null
 	var shoulders: Shoulders = card.get_node_or_null("GuardShoulders")
@@ -80,7 +86,7 @@ func _fighters() -> void:
 		# Face the other army. The back rank would hide a rival's top corners.
 		var side := floori(index / float(GlassScreen.BOARD_SLOTS))
 		var rival: bool = _recruit == null and side != _screen.state.get("you_side", 0)
-		var shoulders := dress_card(card, data, rival)
+		var shoulders := dress_card(card, data, rival, _enabled)
 		if shoulders == null:
 			continue
 		shoulders.visible = _enabled
