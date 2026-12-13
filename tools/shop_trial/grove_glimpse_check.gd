@@ -2,6 +2,7 @@ extends "res://tools/shop_trial/grove_rival_check.gd"
 ## Ordinary openings. A formation choice, a reserve sighting and an outnumbered rival.
 
 const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
+const ShopSoundCheck := preload("res://tools/shop_trial/grove_shop_sound_check.gd")
 
 
 func _run() -> void:
@@ -100,6 +101,8 @@ func _run() -> void:
 	await _rematch_check(flow)
 	await _reserve_hover()
 	await _fury_scout()
+	_app.screen = null
+	await ShopSoundCheck.close_match(_game)
 	print("PASS: last fight, H, drag, history, rematch, reserve and outnumbered rival")
 	get_tree().quit()
 
