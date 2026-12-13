@@ -48,19 +48,53 @@ static func _placement(
 	game: GameSession, player: PlayerState, unit: Unit, places: Array[int], drop: int
 ) -> Dictionary:
 	var proposal := player
+	var swap := unit.slot >= 0 and drop >= 0 and player.board[drop] != null
 	if drop >= 0:
 		proposal = _project(game, player, unit, drop)
 		var growth := _growth(player, proposal)
 		if not growth.is_empty():
 			return growth
+		if swap:
+			var roots := _root_shift(player, proposal)
+			if not roots.is_empty():
+				return roots
 	if unit.has_mechanic(LEND_HEALTH) or unit.has_mechanic(LEND_ATTACK):
 		var loan := _loan(game.geometry, proposal.board, unit, places, drop)
 		if not loan.is_empty():
 			return loan
 	# Other links don't move the second unit in a board swap.
-	if unit.slot >= 0 and player.board[drop] != null:
+	if swap:
 		return {}
 	return _links(game.geometry, player, unit, places, drop)
+
+
+## Compare each unit's cheapest Root across both boards. Mark the slot where
+## it lands, even when the other card in a swap gains or loses protection.
+static func _root_shift(player: PlayerState, after: PlayerState) -> Dictionary:
+	var gained: Array[int] = []
+	var lost: Array[int] = []
+	var keeps_root := true
+	for unit: Unit in after.board_units():
+		var before := player.find_uid(unit.uid)
+		var was := _cheapest_root(before.hooks())
+		var now := _cheapest_root(unit.hooks())
+		if now == 1 and was > 1:
+			gained.append(unit.slot)
+		elif was == 1 and now > 1:
+			lost.append(unit.slot)
+			keeps_root = keeps_root and now == 2
+	if gained.is_empty() and lost.is_empty():
+		return {}
+	if gained.is_empty():
+		var detail := "Back to Root 2." if keeps_root else "Out of the Hedge’s reach."
+		var loss := _cue(lost, "Lose Root 1", detail)
+		loss["loss"] = true
+		return loss
+	var heap: CardHeap = player.heaps.get(Compost.HEAP)
+	var cost := "1 Compost per return." if heap != null and heap.size() > 0 else "No Compost yet."
+	var cue := _cue(gained, "Gain Root 1" if lost.is_empty() else "Root 1 moves", cost)
+	cue["lost"] = lost
+	return cue
 
 
 static func leaving(flow: GameFlow, state: Dictionary, slot: int, drop: int) -> Dictionary:
@@ -197,7 +231,9 @@ static func _links(
 	var molt := unit.has_mechanic(MOLT)
 	var colours := unit.has_mechanic(COLOURS)
 	var lethal := unit.has_mechanic(&"venomous") or unit.has_mechanic(&"destroy_killer")
-	var show_lender := (drop >= 0 or has_seed or molt or lethal) and _own_root(unit) > 1
+	var show_lender := (
+		(drop >= 0 or has_seed or molt or lethal) and _cheapest_root(unit.mechanics) > 1
+	)
 	var protected_slots: Array[int] = []
 	var lenders: Array[int] = []
 	var roots: Array[int] = []
@@ -247,7 +283,7 @@ static func _links(
 static func _root_cost(
 	friend: Unit, moving: Unit, player: PlayerState, geometry: BoardGeometry, place: int
 ) -> int:
-	var cost := _own_root(friend)
+	var cost := _cheapest_root(friend.mechanics)
 	for behind: int in geometry.behind(friend.slot):
 		var other := player.board[behind]
 		if other != null and other != moving and behind != place and other.has_mechanic(HEDGE):
@@ -255,9 +291,9 @@ static func _root_cost(
 	return cost
 
 
-static func _own_root(unit: Unit) -> int:
+static func _cheapest_root(hooks: Array[BoundMechanic]) -> int:
 	var cost := NO_ROOT
-	for bound: BoundMechanic in unit.mechanics:
+	for bound: BoundMechanic in hooks:
 		if bound.id == ROOT:
 			cost = mini(cost, bound.params.num(&"cost"))
 	return cost

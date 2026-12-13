@@ -98,9 +98,15 @@ func _run() -> void:
 	_start(Trial.SHIFT)
 	assert(_stacked())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_hedge_swap())
+	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_overlap())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
-	print("PASS: Grove offers, drops, loans, Grow, Root, Seed, Molt, H and older shop isolation.")
+	print("PASS: Grove offers, swaps, loans, Grow, Root, overlapping Hedges, Seed, Molt and H.")
 	get_tree().quit()
 
 
@@ -335,6 +341,97 @@ func _drag_hand(index: int) -> void:
 	_screen._pointer = hand.get_transform() * Vector2(hand.size.x * 0.5, 45)
 	_screen._input.press(_screen._pointer)
 	assert(_screen._input._press.index == index and _screen._input._press.kind == "hand")
+
+
+func _drag_board(index: int) -> void:
+	_screen._pointer = _screen.slot_xy(index) + _screen.card_box() * 0.5
+	_screen._input.press(_screen._pointer)
+	assert(_screen._input._press.index == index and _screen._input._press.kind == "board")
+
+
+## The board from 230/2840 after three purchases on turn 13. A newly protected
+## slot must agree with the aura after release, whichever card the player lifts.
+func _hedge_swap() -> bool:
+	_me.place(_unit(&"bitter-toad"), 0)
+	_me.place(_unit(&"tourney-champion"), 1)
+	_me.place(_unit(&"thimble-sentinel"), 2)
+	_me.place(_unit(&"parish-standard-bearer"), 3)
+	_me.place(_unit(&"parish-standard-bearer", true), 4)
+	_me.place(_unit(&"parish-standard-bearer"), 5)
+	_me.place(_unit(&"the-old-hedge"), 6)
+	_refresh()
+	var before := ViewAdapter.recruit_state(_game.flow)
+	var uid := _game.flow.session._next_uid
+	var links := _game._links
+	assert(Links.preview(_game.flow, {}, "board", 6, 4).is_empty())
+	_drag_board(6)
+	_move(5)
+	assert(_shows([1], "Root 1 moves") and links._cue.lost == [3])
+	_move(4)
+	assert(_shows([0, 1], "Root 1 moves") and links._cue.lost == [2, 3])
+	assert(links._detail.words == "No Compost yet.")
+	_move(3)
+	# The unit on the front right loses its Root and lands in the back right.
+	assert(_shows([2, 6], "Lose Root 1") and links._cue.loss)
+	_screen._input.focus_lost()
+	_screen.settle()
+	assert(_shows([]) and not _me.heaps.has(Links.Compost.HEAP))
+	assert(ViewAdapter.recruit_state(_game.flow) == before and _game.flow.session._next_uid == uid)
+	_me.heap(Links.Compost.HEAP).add(&"hedge-knight", 1)
+	_refresh()
+	_drag_board(4)
+	_move(5)
+	assert(_shows([]) and links._order.visible)
+	_move(6)
+	assert(_shows([0, 1], "Root 1 moves") and links._cue.lost == [2, 3])
+	assert(links._detail.words == "1 Compost per return." and not links._order.visible)
+	_toggle()
+	assert(_shows([]) and not links._order.visible)
+	_toggle()
+	assert(_shows([0, 1], "Root 1 moves") and links._cue.lost == [2, 3])
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and _me.board[4].has_mechanic(Links.HEDGE) and _me.board[6].golden)
+	for ally: Unit in _me.board_units():
+		assert(ally.has_mechanic(Links.ROOT) == (ally.slot in [0, 1]))
+	assert(_me.heap(Links.Compost.HEAP).size() == 1)
+	return true
+
+
+func _overlap() -> bool:
+	_me.place(_unit(&"blackthorn-sapling"), 0)
+	_me.place(_unit(&"bitter-toad"), 1)
+	_me.place(_unit(&"hawthorn-warden"), 2)
+	_me.place(_unit(&"bitter-toad"), 3)
+	_me.place(_unit(&"the-old-hedge"), 4)
+	_me.place(_unit(&"the-old-hedge", true), 5)
+	_me.place(_unit(&"group-captain"), 6)
+	_refresh()
+	_drag_board(4)
+	_move(5)
+	assert(_shows([]))  # Exchanging two Hedges changes no costs.
+	_move(6)
+	# Sapling keeps its own Root. The other Hedge still covers the first Toad.
+	assert(_shows([3], "Gain Root 1") and _game._links._cue.lost == [])
+	_screen._input.focus_lost()
+	_screen.settle()
+	_drag_board(5)
+	_move(3)
+	assert(_shows([2], "Lose Root 1") and _game._links._cue.loss)
+	assert(_game._links._detail.words == "Back to Root 2.")
+	_screen._input.focus_lost()
+	_screen.settle()
+	var warden := _me.board[2]
+	var toad := _me.board[3]
+	_drag_board(3)
+	_move(2)
+	assert(_shows([2], "Root 1 moves") and _game._links._cue.lost == [3])
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_me.board[2] == toad and _me.board[3] == warden)
+	assert(_screen.state.board[2].amounts.thorn_root == 1)
+	assert(_screen.state.board[3].amounts.thorn_root == 2)
+	return true
 
 
 func _stacked() -> bool:

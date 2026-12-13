@@ -158,14 +158,17 @@ func _draw() -> void:
 	var loss: bool = _cue.get("loss", false)
 	var tint := AMBER if loss else GLASS
 	var box := _screen.card_box()
-	for slot: int in _cue.slots:
+	var lost: Array = _cue.get("lost", [])
+	for slot: int in _cue.slots + lost:
 		var center := _screen.slot_xy(slot) + box * 0.5
 		for side: float in [-1.0, 1.0]:
 			# Leave the shoulders clear for the price and the Guard post shield.
 			var at := center + Vector2(side * box.x * 0.5, 12)
-			if loss:
-				# Keep both cuts visible around the hand card covering a swap.
-				_broken(at + Vector2(side * 10, 0) if slot == _drop else at)
+			# Keep both cuts visible around the lifted card covering a swap.
+			if slot == _drop:
+				at.x += side * 10
+			if loss or slot in lost:
+				_broken(at)
 				continue
 			var end := Vector2(0, 41)
 			draw_line(at - end, at + end, Color(GLASS, 0.2), 15, true)
