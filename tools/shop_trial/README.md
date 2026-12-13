@@ -6,18 +6,36 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 ## Living Grove
 
-At the start of turn 5, take one of two keepsakes. **View board** lets you check the shop and read your cards first. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
+Drag a unit from the shop straight onto an empty slot, or double-click to buy into your hand. Unspent gold carries over. The swords start the fight. The note beside the board follows your first purchases and clears on turn 2. **H** hides hints. The volume and mute controls cover the shop as well as fights.
 
-When a familiar rival returns, click **Review turn** beside their portrait to see the last fight you had together. **Esc** brings you back to the same shop. You can see only their old formation.
+At the start of turn 5, take one of two keepsakes. Choose **View board** to read your cards and check the shop. Point at either medallion there to compare the effects before choosing. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
+
+When a familiar rival returns, click **Review turn** beside their portrait to see the last fight you had together. **Esc** brings you back to the same shop. If one of their Keepsakes paid off, the panel recalls what you saw then. It knows nothing about their new formation.
 
 - **Swarm Horn** calls Hoppers into empty spaces behind the first front-row Guard attacked. A middle position touches two spaces. Is one of them worth giving up?
 - **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.
+- **Last Standard** marks the first ally to fall each fight. A different unit taking that slot borrows the fallen ally’s own Attack until it falls. A 5-Attack reservist could end up with 8 or 2. Point at the flag to compare possible donors. A summoned unit can take the flag too.
 - **Family Crest** leaves Renown where a Mouse inherits Attack. Can you move the Mouse away and use the improved slot twice next fight?
+
+For a Badger, compare the Fury and Grudge columns on hover. The row for one short shows what you get if the other side starts with one more counted unit. A Squire in the back row can fill a space and leave your count unchanged.
 
 Point to Wheat Raider when you have a unit with Root. Its Seed can pay for an ally’s return. The Old Hedge gives Root to the units in front of it. At shop tier 4 or 5, field a new purchase with a tribe and level the same turn. The marked space offers a unit from a different tribe at the new tier. You still have to pay for it. You can freeze the offer.
 
 <details>
-<summary>How the second Hopper won the film turn</summary>
+<summary>How a Mouse borrowed the Knight’s last blow</summary>
+
+Open Last Standard from [recovery](../../docs/orchestration/resume.md). This is the ordinary turn 5 shop at `3508acbb`, seed 116, field 1928. A guide follows your moves.
+
+1. Pick Swarm Horn. Leave Hedge Knight at the front left. Drag Fencing Master to the middle of the back row and Gleaner to its right. Click the swords with 5 gold left. Both back slots filled. There’s no room behind the Knight for the Horn.
+2. Before spending anything on turn 6, press **Esc** and choose **Replay turn 5**. Take Last Standard and repeat the two buys. Watch the Knight fall. Thimble Captain calls a Cousin into its place. The Cousin takes the Knight’s 4 Attack in place of its own 2.
+3. Try making space for the Horn. Buy Fencing Master into hand and give it Second Shift. Return Green Recruit to hand. Buy Gleaner into the far right back slot and Territorial into hand. Swap the first two front units, then the last two. The Knight now has two openings behind it.
+
+The first try costs 6 Health. The second deals 6 damage. Repeating those boards over 20 fight seeds and both seat orders gave each choice 28 wins out of 40. Standard drew six and Horn drew four. With the same automated continuation both finished third. The film shows how one hit changed the rest of this fight.
+
+</details>
+
+<details>
+<summary>How the second Hopper won the earlier film turn</summary>
 
 Use the local film launcher from [recovery](../../docs/orchestration/resume.md). This is the ordinary shop at `a58a2af1`, seed 100, field 1800, after four turns of autoplay. The film shows two different ways of spending that turn.
 
@@ -47,9 +65,11 @@ Press **Esc** to replay the opening or restart turn 5 against another opponent. 
 
 **The third copy · Fixed rewards, Turn 4.** You have 11 gold. A level costs 9. Two cards can make triples, one costs 2 and the other 3. Would you sell anything to level first? Choose Quit to start to switch rules. Turn 2 starts with one pair. Full game starts from scratch.
 
-At the results screen, choose **Review fights**. Previous and Next show the formations just before each fight you played. Choose **Retry turn** to reopen that shop and play on. The trial repeats your earlier moves with the same seed and opponents. A retry replaces the rest of that run. Esc returns from a fight review to the results. Closing the game discards the history.
+In a full game, **Watch fight** on the results screen replays the featured fight. Pause, change speed or skip to the finish. **See boards** lets you find another turn with Previous and Next. You can watch that fight too. **Esc** takes you back one screen. Guided games have **Review fights** for the opening formations.
 
-The first game under each rule generates seven matching ghost runs, then reuses them in memory. The [openings](opening.gd) play legal actions from seeds 4, 322, 985 and 37337. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
+**Retry turn** reopens the shop with the same seed, earlier moves and opponents. Playing from there replaces the rest of that run. Closing the game discards the history.
+
+The menu starts preparing seven opponents for the next game in the background. Practice keeps its own field. A retry reuses the same opponents, and a fresh game normally draws new ones. The [openings](opening.gd) play legal actions from seeds 4, 322, 985 and 37337. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
 
 ## Checks and reproduction
 
@@ -62,11 +82,15 @@ timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.t
 timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --full-game --seed 101 --autoplay
 timeout -k 10 150 godot --headless --fixed-fps 15 --quit-after 1400 res://tools/shop_trial/shift_play_check.tscn -- --seed 101 --field 900
 timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2400 res://tools/shop_trial/grove_keepsake_ui_check.tscn
-timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 3000 res://tools/shop_trial/grove_keepsake_motion_check.tscn
-timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2100 res://tools/shop_trial/grove_result_check.tscn -- --seed 100 --field 900
-timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2300 res://tools/shop_trial/grove_rival_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 11500 res://tools/shop_trial/grove_keepsake_motion_check.tscn
+timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2800 res://tools/shop_trial/grove_start_check.tscn -- --seed 100
+timeout -k 10 120 godot --headless --fixed-fps 30 --quit-after 500 res://tools/shop_trial/grove_welcome_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 500 res://tools/shop_trial/grove_shop_sound_check.tscn
+timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 5600 res://tools/shop_trial/grove_result_check.tscn -- --seed 100 --field 900
+timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 4200 res://tools/shop_trial/grove_rival_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 30 --quit-after 1800 res://tools/shop_trial/grove_grudge_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 20 res://tools/shop_trial/grove_links_check.tscn
-for feature in cards shop field keepsakes choice; do
+for feature in cards shop field keepsakes choice standard; do
   timeout -k 10 240 godot --headless --quit-after 5 -s "res://tools/shop_trial/grove_${feature}_check.gd"
 done
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 1800 res://tools/shop_trial/shift_motion_check.tscn

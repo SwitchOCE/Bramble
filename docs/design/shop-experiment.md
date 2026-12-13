@@ -1,6 +1,26 @@
 # What did I give up to buy this?
 
-First desktop experiment · playable locally 12 December · no rule adopted
+## 13 December · Can I actually use both offers?
+
+At `3508acbb`, reach turn 5 on field 1808 with the ordinary autoplay buyer, seeds 101–124. Compared with `bdbd8543`, the same 24 shops, gold, tiers and boards led to all six pairings of four Keepsakes. The new offer checks what can be set up with owned units or bought here. Thirteen shops had two owned routes, up from seven.
+
+Try both branches of each shop. Allow rearrangement, one visible recruit and Second Shift, with no sales or refreshes. The scripts found 48 playable setups in 48 branches, up from 39. Thirteen cost 2–6 gold. Both choices actually fired in the next fight in 19 shops, up from 10. Some activations hurt. Of nine Last Standard loans, five raised Attack, three lowered it and one made no difference. Plain autoplay got its choice to fire by turn eight in just seven games out of 24 on both builds. That distinction is the reason to keep watching people shop.
+
+Across six regenerated fields (game seeds 1, 2, 3, 101, 106 and 121), 32 of 42 rival histories recorded progress by their final shop, up from 22. Only five of eleven Horn rivals managed it. The active field has different formations, so an old winning line may now lose. Compare on the same build. The paired probes and logs are in the desktop checkout under `.copies/grove-temptation/`.
+
+**A stronger blow can be the wrong prize.** On field 1808 at `3508acbb`, seed 185, use autoplay for turns 1–4. On turn 5 buy Territorial into hand. Put Crab-apple and Shrew Harrier in the two open back slots, replace the Sentry with Armsbearer, sell Sentry and Sharpen the leftmost Piper. Territorial steps in with 12 Attack instead of 5. Spare Shell's extra life still scored better on that board. Across all seven opposing turn-five formations, 20 fight seeds and both seat orders, the score including half a point per draw was 59.5% with Shell against 47.3% with Standard. Both took 6 in the actual fight and both were eliminated on turn 10 with the same automated follow-up. See the desktop probe `.copies/grove-hall/onefork.gd` and `.copies/grove-lead-study185final.log`.
+
+**A reason to prefer Horn.** In [the film shop](../../tools/shop_trial/README.md), keep Fencing Master in Reserve and open two slots behind the Knight. With Captain on the far right post, fresh combat seeds 221–260 in both seat orders gave Horn 58 wins, 8 draws and 14 losses. Standard went 36/12/32. Leave Captain in front slot three instead and Horn went 52/6/22 against 60/6/14. Both seats mirrored each other, so each set contains 40 distinct seeds. Keeping Green Recruit on the board with just one gap did slightly better again with Horn. See `.copies/grove-loan/qa/banner_hold3.log`.
+
+**Can I undo a close loss?** Full game, seed 104 on field 1800. Autoplay placed second on turn 14. The results featured a turn 9 loss by 10 against a Squadron Leader on 3 Health. Watch it, retry the turn, level and buy Second Shift into hand as before. Just swap Hedge Knight and Thimble Sentinel, the first two units in front. The Knight now has the second slot’s Renown. The same fight deals 10 and the run lasts another turn, still second. This worked with pointer input at `0987f477`. Trying all 21 single swaps in the same position at `3508acbb` found eight wins and two draws. The original actually scored 63.75% over 40 fights. That swap scored 77.5%. An unlucky fight is still worth reviewing. Probes in `.copies/grove-hall/answer1/` and `.copies/grove-lead-stopit.log`.
+
+## 13 December · Leave the savings for next turn
+
+We tried advancing the usual level saving for fielding a golden with a copy bought this turn. A sale after the level kept the discount. On two fresh fields (1808 and 1848, seeds 101–108) ordinary autoplay used the advance twice, both on 102. Its mean placement stayed at 3.69. None of the fixed pair-hoarders used the advance. Leave this out.
+
+On 102 with field 1808, use ordinary autoplay for three shops at `3508acbb`. Spend 3 on the third Blackthorn Sapling, field it, pick Grudge-keeper and buy both Wheat Raiders. Sharpen the golden. Put one Raider front left. Its Seed lets the Sapling return, growing from 12/14 to 14/16. Deal 8 then 9. Freezing the third and playing two regular Saplings instead deals 5 then 6, but lets you level before combining for a tier 4 reward. On field 1848 the delayed line deals 8 then 6 against 5 then 9. Both won both fights. Taking the advance and levelling instead of buying the Raiders on 1808 cost 5 Health. See `.copies/grove-invest/RESULTS.md` for actions and selection limits.
+
+## Original desktop experiment · 12 December · no rule adopted
 
 **Turn two.** You bought a pair for four gold. One carried over, seven came in. There's a third copy in the shop. It costs two. A level costs seven. You have eight. You can sell, but you'll break the pair. Take the triple now, keep it for later, or level and freeze the shop? Next turn, what could make you wish you'd chosen differently?
 
