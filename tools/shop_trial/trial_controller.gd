@@ -1,10 +1,51 @@
 extends GameController
 
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Guidance := preload("res://tools/shop_trial/recruit_guidance.gd")
+const Flight := preload("res://tools/shop_trial/flight.gd")
+const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 
 var quiet := false
+var guidance := true
+var _guide: Guidance
+var _flight: Flight
+var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
+
+
+func start(matched: GameFlow) -> void:
+	super.start(matched)
+	for screen: GlassScreen in [recruit, fight]:
+		var posts := GuardPosts.new(screen)
+		screen._stage.add_child(posts)
+		_posts.append(posts)
+	_guide = Guidance.new(self)
+	recruit._stage.add_child(_guide)
+	_flight = Flight.new()
+	add_child(_flight)
+	_flight.setup(self)
+	_update_guidance()
+
+
+func _update_guidance() -> void:
+	_flight.enabled = guidance
+	_guide.set_enabled(guidance)
+	for posts: GuardPosts in _posts:
+		posts.set_enabled(guidance)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or key.keycode != KEY_H:
+		return
+	if phase not in [Phase.RECRUIT, Phase.FIGHT] or not can_process():
+		return
+	if recruit._compost != null or recruit._auras != null or fight._compost != null:
+		return
+	guidance = not guidance
+	_update_guidance()
+	get_viewport().set_input_as_handled()
 
 
 func _show_recruit(message: String, events: Array = []) -> void:
@@ -14,6 +55,12 @@ func _show_recruit(message: String, events: Array = []) -> void:
 	if trial == null:
 		recruit.show_state(state)
 		return
+	var display: Dictionary = state["display"]
+	if display.has("mouse_hand_me_down"):
+		display["mouse_hand_me_down"]["reminder"] = (
+			"On death, this gives its Attack to the nearest friendly Mouse for this fight. "
+			+ "Renown and borrowed Attack stay behind."
+		)
 	if trial.mode == Trial.STAMPED:
 		for zone: String in ["hand", "waiting_pile"]:
 			var cards: Array = state[zone]
