@@ -1,5 +1,33 @@
 # What did I give up to buy this?
 
+## 13 December · One Health
+
+**Can you win without spending any of your 27 gold?** On turn 12 of 328, field 3616, one of Old Mother Mousewife’s Guards has two reserves behind it. The scout saw two front Guards last turn. It knows nothing of the two replacements. This is a reason to replay a loss, still a poor test of planning for it.
+
+<details>
+<summary>The front corners and the back corners</summary>
+
+Use Forage with `--understudy` and ordinary autoplay through turn 11. The leftmost starter is a golden 12/44 Lone Hawthorn. Swap it with the rightmost Wing Commander. That slot has 16 Renown and The Old Hedge behind it.
+
+Group Captain hits for 21. Territorial steps in and hits for 20. Home Guard replaces it and hits for 18. Hawthorn has **1 Health** left. Its Thorns kill Thimble Sentinel before the next blow lands. Later Hawthorn dies and comes back as a 12/44. Deal 13.
+
+Now swap the back corners too. Hawthorn still starts at 28/60. Moving The Old Hedge away costs it Root. Take 10.
+
+| Turn 12 | Actual | Wins / draws / losses | Without their hand |
+| --- | --- | --- | --- |
+| End the turn | Take 10 | 11 / 12 / 17 | 38 / 2 / 0 |
+| Swap the front corners | Deal 13 | 40 / 0 / 0 | 40 / 0 / 0 |
+| Swap both rows’ corners | Take 10 | 7 / 7 / 26 | 40 / 0 / 0 |
+| Buy Heath Adder for 3 and put it front right | Deal 10 | 23 / 9 / 8 | 40 / 0 / 0 |
+
+These are combat seeds 401–420 in both seat orders. Removing the opposing hand is a hypothetical fight. In the actual game both the free swap and the Adder went on to win the title with the same buyer. The original rival lost every tested fight against all four choices. The shops and friendly formations matched, with 15 player Health instead of 20. Hawthorn one place further left also gets Root and won 36 of 40. The interesting choice is whom to protect. See `.copies/grove-foil/RESULTS.md` and `history-328.json`.
+
+</details>
+
+**Does this rival stand out?** In 16 pairs of full Forage games on 320–335, replace only the second Relief buyer before shuffling. The other six recordings matched exactly. From turn 4 through the player’s last fight, each version fought 109 times against all opponents excluding ghosts. A reserve entered front left first in 42 with the new buyer and 19 with the old. In actual player encounters that was 8 of 19 and 2 of 19. Territorial arrived first in 10 of those 19 new fights. It’s a recognisable habit that could get repetitive. Keep the comparison available. The apparent purchase reversal on 396, field 2480, disappeared on more fight seeds. See `.copies/grove-compass/compare.py` with `base specialist`.
+
+**What the portrait can tell you.** A powerful strike from hand can now displace an ordinary attack clue. If two reserves took the same Guard’s place, show that Guard. On 327, field 3616, the turn 15 clue picked the correct Group Captain. This time the two reserves went to different slots. The rival had already reached the end of its recording. Across 240 eligible prior fights in 22 ordinary games, 12 clues changed. The rest, including Eight Attack, stayed the same.
+
 ## 13 December · Eight Attack
 
 **Can you beat the next rival and still level up?** In a full Forage game, hover the portrait beside the crossed swords. The card comes from that rival’s last fight, even if someone else fought them. Try [turn 7](../orchestration/resume.md) on 103, field 1824. You have 21 gold. A level costs 19.
