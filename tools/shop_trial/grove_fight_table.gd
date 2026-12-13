@@ -2,6 +2,7 @@ extends L1Room
 ## Live practice shares the shop's painted room. Only the oak continues past
 ## the middle of the table. All card, portrait, button and motion layers stay put.
 
+const Numbers := preload("res://tools/shop_trial/grove_fight_numbers.gd")
 const INK := Color("100f10")
 const BRONZE := Color("927251")
 const BONE := Color("f4e9d5")
@@ -13,6 +14,7 @@ var _outcome: Inlay
 
 func install(screen: FightScreen) -> void:
 	_screen = screen
+	screen._gains = Numbers.new(screen)
 	name = "FightTable"
 	size = screen._stage.size
 	_rail = roundf((screen.geom("T0") + screen.geom("T1")) * 0.5)
@@ -47,6 +49,7 @@ func _soften(node: Node) -> void:
 
 
 func _lettering(node: Node) -> void:
+	Numbers.dress(node)
 	if node.name == &"Vignette":
 		(node as Control).self_modulate.a = 0.48
 		return
