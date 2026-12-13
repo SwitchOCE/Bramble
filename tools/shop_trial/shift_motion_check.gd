@@ -78,12 +78,29 @@ func _run() -> void:
 	await _through(_screen._schedule.result_frame)
 	assert(not _motion._glass.visible and _motion._arrivals.is_empty())
 
-	# A summon and a Root return share the engine's drop motion. Neither gets a Shift cue.
+	# A summon and a Root return share the engine's drop motion. Only Root gets the clasps.
 	_play(0, true)
 	await _through(1)
-	assert(_motion._arrivals.is_empty() and not _motion._glass.visible)
+	assert(_motion._arrivals.size() == 1 and _motion._arrivals[0].root)
+	assert(_motion._grove._counter == null and _motion._grove.transfers.size() >= 2)
+	await _through(_motion._arrivals[0].frame + 1)
+	assert(_motion._grove._counter == null and _screen.targets_of("counter").size() == 1)
 	_screen.skip()
-	print("PASS: Reserve, Molt, gift, Renown, both sides, pause, skip, toggle, speed, summon, Root")
+	_play(1, true)
+	await _through(1)
+	assert(_motion._arrivals[0].root and not _motion._arrivals[0].ours)
+	assert(_motion._grove.transfers.is_empty() and _motion._grove._counter == null)
+	_screen.skip()
+	_screen.speed = 1.0
+	await _toad()
+	_raider(true)
+	await _through(1)
+	var moves := _motion._grove.transfers
+	assert(moves[0].deposit and not moves[1].deposit and moves[1].slot == 0)
+	assert(moves[0].land <= moves[1].start)
+	assert(_motion._arrivals[0].root and _motion._arrivals[1].molt)
+	_screen.skip()
+	print("PASS: Reserve, Molt, gift, Renown, both sides, pause, skip, toggle, speed, Seed and Root")
 	get_tree().quit()
 
 
@@ -115,6 +132,11 @@ func _play(you: int, other: bool = false) -> void:
 		var sentry := game.new_unit(game.library.get_card(&"husk-sentry"), false)
 		assert(sentry.grant(game.registry, Spells.LOAN))
 		us.hand.append(sentry)
+	var base := {
+		"you_side": you,
+		"counters": ViewAdapter.counters(_content, game.player(you).view()),
+		"display": _content.display_table(),
+	}
 	var fight := Combat.create(game.geometry, game.config, game.registry, game.library, 2)
 	fight.run([us.board, them.board], [0, 1], [us, them], [you == 0, false], [us.hand])
 	if other:
@@ -122,4 +144,58 @@ func _play(you: int, other: bool = false) -> void:
 		assert(fight.events.any(func(e: Dictionary) -> bool: return e.type == "return"))
 	var catalog := {}
 	ViewAdapter.add_fight_cards(_content, fight.events, catalog)
-	_screen.play(FightReplay.build({"you_side": you}, fight.events, catalog))
+	_screen.play(FightReplay.build(base, fight.events, catalog))
+
+
+func _toad() -> void:
+	_raider(false)
+	await _through(1)
+	var grove := _motion._grove
+	var moves := grove.transfers
+	assert(moves.size() == 3 and moves[0].deposit and moves[2].deposit)
+	assert(moves[0].slot == 0 and not moves[1].deposit and moves[1].slot == 2)
+	var molt := _motion._arrivals[0]
+	var root := _motion._arrivals[1]
+	assert(molt.molt and root.root and not root.molt)
+	assert(molt.frame == moves[0].land and root.frame == moves[1].land)
+	assert(grove._counter != null and not grove._counter.is_visible_in_tree())
+	await _through(moves[0].start + 4)
+	assert(grove._counter.is_visible_in_tree() and grove._value == 0)
+	assert(grove._live == [moves[0]])
+	_motion.enabled = false
+	assert(not grove.is_visible_in_tree())
+	_motion.enabled = true
+	assert(grove.is_visible_in_tree())
+	await _through(molt.frame + 4)
+	assert(grove._value == 1 and molt.tab.is_visible_in_tree())
+	await _through(moves[1].start + 3)
+	assert(grove._live == [moves[1]] and not _motion._active.has(root))
+	await _through(root.frame + 5)
+	assert(grove._value == 0 and _motion._active == [root])
+	assert(root.tab.is_visible_in_tree() and root.tab.get_rect().end.y < root.at.y)
+	assert((root.tab.get_child(0) as GlassText).words == "Root")
+	_screen.skip()
+	assert(grove.transfers.is_empty() and not grove.visible and grove._counter == null)
+
+
+## The same empty Compost fork as grove_cards_check. Moving the Hedge one place
+## changes who spends the first Seed. The second Toad kill is conditional.
+func _raider(under_hedge: bool) -> void:
+	var game := _content.new_session(1)
+	Trial.install(game, Trial.SHIFT)
+	game.start_round()
+	var us := game.player(0)
+	var them := game.player(1)
+	us.place(game.new_unit(game.library.get_card(&"wheat-raider"), false), 0)
+	us.place(game.new_unit(game.library.get_card(&"bitter-toad"), false), 2)
+	us.place(game.new_unit(game.library.get_card(&"the-old-hedge"), false), 4 if under_hedge else 5)
+	them.place(game.new_unit(game.library.get_card(&"thimble-sentinel"), false), 0)
+	for i: int in [1, 2]:
+		them.place(game.new_unit(game.library.get_card(&"old-brock"), false), i)
+	game.recruit.refresh_auras(us)
+	var fight := Combat.create(game.geometry, game.config, game.registry, game.library, 1)
+	fight.run([us.board, them.board], [0, 1], [us, them], [true, false])
+	assert(fight.result.winner == (1 if under_hedge else 0))
+	var catalog := {}
+	ViewAdapter.add_fight_cards(_content, fight.events, catalog)
+	_screen.play(FightReplay.build({"you_side": 0}, fight.events, catalog))

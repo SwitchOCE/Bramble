@@ -11,7 +11,10 @@ const COPY := {
 	"taunt": "Enemies must attack Guards first.",
 	"renown": "Each point gives +1/+1 to the unit starting here and any reservist who steps in.",
 	"locust_molt":
-	"Once per fight, return on death as a plain copy at 1 Health. Then gain +2/+2 permanently.",
+	(
+		"Once per fight, return on death with printed Attack, printed effects and 1 Health. "
+		+ "Immediately gain +2/+2 permanently."
+	),
 	"mouse_pile_on": PILE_ON + " N× per fight.",
 }
 

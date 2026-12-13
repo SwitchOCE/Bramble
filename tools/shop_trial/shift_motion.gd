@@ -4,6 +4,7 @@ extends Node
 
 const Tab := preload("res://tools/shop_trial/shift_clarity_glass.gd")
 const Post := preload("res://tools/shop_trial/guard_glass.gd")
+const Grove := preload("res://tools/shop_trial/grove_motion.gd")
 const DEPTH := Color("163840")
 const SHELL := Color("b9e891")
 const CALL := 11.0
@@ -20,6 +21,7 @@ class Arrival:
 	var at: Vector2
 	var ours: bool
 	var molt: bool
+	var root: bool
 	var frame: int
 	var start: int
 	var end: int
@@ -43,6 +45,7 @@ var enabled := true:
 
 var _fight: FightScreen
 var _glass := Node2D.new()
+var _grove := Grove.new()
 var _plan: FightTimeline
 var _arrivals: Array[Arrival] = []
 var _active: Array[Arrival] = []
@@ -58,6 +61,9 @@ func setup(controller: GameController) -> void:
 	_glass.hide()
 	_glass.draw.connect(_draw_glass)
 	_fight._stage.add_child(_glass)
+	_grove.z_as_relative = false
+	_grove.z_index = 1
+	_glass.add_child(_grove)
 	_fight.result_shown.connect(_clear)
 	var box := L1CardFace.draw_size()
 	_outline = Transform2D(0.0, -box / 2.0) * L1CardFace.unit_outline(box)
@@ -65,6 +71,7 @@ func setup(controller: GameController) -> void:
 
 func _clear() -> void:
 	_glass.hide()
+	_grove.clear()
 	for cue: Arrival in _arrivals:
 		if cue.tab != null:
 			cue.tab.hide()
@@ -94,6 +101,7 @@ func _sync() -> void:
 		_clear()
 		_plan = _fight._schedule
 		_read_arrivals()
+		_grove.read(_fight, _plan)
 	for cue: Arrival in _active:
 		cue.tab.hide()
 	_active.clear()
@@ -102,7 +110,7 @@ func _sync() -> void:
 			continue
 		_active.append(cue)
 		if cue.tab == null:
-			cue.tab = _make_tab(cue.molt)
+			cue.tab = _make_tab(cue)
 		_pose_tab(cue, _fight._clock - cue.frame)
 	for award: Award in _lit:
 		award.plate.hide()
@@ -112,7 +120,8 @@ func _sync() -> void:
 		if age >= -GLINT and age < HOLD:
 			_lit.append(award)
 			_pose_award(award, age)
-	_glass.visible = not _active.is_empty() or not _lit.is_empty()
+	var moving := _grove.sync(_fight._clock)
+	_glass.visible = moving or not _active.is_empty() or not _lit.is_empty()
 	if _glass.visible:
 		_glass.queue_redraw()
 
@@ -144,15 +153,18 @@ func _read_arrivals() -> void:
 			if previous != null:
 				previous.end = mini(previous.end, frame)
 			continue
-		if kind == "return" and event.get("mechanic") != "locust_molt":
+		if kind == "return" and event.get("mechanic") not in ["locust_molt", "thorn_root"]:
 			continue
 		var cue := Arrival.new()
 		cue.key = key
 		cue.at = _fight.unit_xy(here.x, here.y) + _fight.card_box() / 2.0
 		cue.ours = here.x == _fight._you()
-		cue.molt = kind == "return"
+		cue.molt = kind == "return" and event.mechanic == "locust_molt"
+		cue.root = kind == "return" and event.mechanic == "thorn_root"
 		cue.frame = frame
 		cue.start = maxi(frame - int(CALL), CoreUtil.to_int(empty.get(here, frame)))
+		if cue.root:
+			cue.start = frame
 		cue.end = frame + int(SETTLE)
 		for segment: Dictionary in _plan.segments.get(key, []):
 			if segment["kind"] == "attack" and segment["launch"] >= frame:
@@ -211,11 +223,17 @@ func _pose_award(award: Award, age: float) -> void:
 	award.plate.show()
 
 
-func _make_tab(molt: bool) -> Tab:
+func _make_tab(cue: Arrival) -> Tab:
 	var tab := Tab.new()
 	tab._tabs = true
-	var ink := SHELL if molt else Post.LIGHT
-	var title := GlassUi.title(tab, "Molt" if molt else "Reserve", 0, 3, 24, ink)
+	var ink := SHELL if cue.molt else Post.LIGHT
+	var words := "Molt" if cue.molt else "Reserve"
+	if cue.root:
+		words = "Root"
+		ink = Grove.Links.LIGHT
+		tab.z_as_relative = false
+		tab.z_index = 1
+	var title := GlassUi.title(tab, words, 0, 3, 24, ink)
 	tab.size = Vector2(ceilf(title.size.x) + 30, 36)
 	tab.pivot_offset = tab.size / 2.0
 	title.position.x = roundf((tab.size.x - title.size.x) / 2.0)
@@ -230,7 +248,7 @@ func _pose_tab(cue: Arrival, age: float) -> void:
 	var rise := GlassMotion.bezier(GlassMotion.OUT, (age + 5.0) / 13.0)
 	var tail := _fade(cue)
 	var y := -68.0
-	if not cue.molt:
+	if not cue.molt and not cue.root:
 		y += (48.0 if cue.ours else -25.0) * (1.0 - rise)
 	tab.position = (cue.at + Vector2(0, y) - tab.pivot_offset).round()
 	tab.scale = Vector2.ONE * lerpf(0.72 if cue.molt else 0.90, 1.0, rise)
@@ -248,7 +266,9 @@ func _draw_glass() -> void:
 		var alpha := smoothstep(cue.start, cue.start + 4.0, _fight._clock) * _fade(cue)
 		_glass.draw_set_transform(cue.at)
 		for side: float in [-1.0, 1.0]:
-			if cue.molt:
+			if cue.root:
+				_sprout(age, side, alpha)
+			elif cue.molt:
 				_shed(age, side, alpha)
 			else:
 				_call(age, side, cue.ours, alpha)
@@ -314,6 +334,22 @@ func _shed(age: float, side: float, alpha: float) -> void:
 		var edge := PackedVector2Array([hinge, elbow, crown])
 		var scale_to_fit := Vector2.ONE * lerpf(0.80, 1.0, seal)
 		_trace(Transform2D.IDENTITY.scaled(scale_to_fit) * edge, SHELL, seal * alpha)
+
+
+## The shop's two green clasps grow up the jambs as Root brings the unit back.
+func _sprout(age: float, side: float, alpha: float) -> void:
+	var t := GlassMotion.bezier(GlassMotion.OUT, age / 15.0)
+	var x := _outline[1].x * side
+	var tip := Vector2(x, lerpf(46, -67, t))
+	var foot := Vector2(x, 48)
+	_trace(PackedVector2Array([foot, tip]), Grove.Links.GLASS, alpha)
+	var at := foot.lerp(tip, 0.40)
+	var leaf := PackedVector2Array(
+		[at + Vector2(0, -15), at + Vector2(10, 0), at + Vector2(0, 15), at - Vector2(10, 0)]
+	)
+	_glass.draw_colored_polygon(leaf, Color(Grove.Links.LIGHT, alpha))
+	leaf.append(leaf[0])
+	_glass.draw_polyline(leaf, Color(Grove.Links.LEAD, alpha), 3, true)
 
 
 func _trace(path: PackedVector2Array, tint: Color, alpha: float) -> void:
