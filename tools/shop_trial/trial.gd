@@ -151,6 +151,8 @@ func start_game(autoplay: bool = false) -> void:
 
 func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> void:
 	var game := TrialController.new()
+	game.opening = _turn
+	game.rematch = _rematch
 	game._past_boards = boards
 	game.name = "Game"
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE

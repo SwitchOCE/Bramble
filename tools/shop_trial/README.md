@@ -2,6 +2,8 @@
 
 On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GODOT` to the Godot 4.7.2 editor executable. The launcher uses Git for Windows for its timeout. This is a standalone practice scene. The standard game and its ghost store stay untouched.
 
+The guide beside the board shows what to try and where to look. You can fold it away and open it again. It only appears in the starting shop of a prepared scenario. Choose **Full game** to play without it.
+
 **The hand-me-down · Play turn 5.** Spend all 15 gold on a level. Can you win the fight with the four units you already have? Drag the Hedgerow Scout. The gold thread shows who would inherit its Attack if it died here now. Someone else might die first. In the fight, watch where the spark lands.
 
 Press **Esc** to replay the opening or restart turn 5 against another opponent. Each start has its own shop. Either one can continue to a full game. **H** switches board hints and the transfer animation. **G** switches shop glass. Turn 5 starts with quieter glass. Other openings start with the original art. With quieter glass, the shop leaves third copies in full colour. Point to a card to light its matches.
@@ -21,6 +23,7 @@ timeout -k 10 43200 godot res://tools/shop_trial/trial.tscn
 timeout -k 10 120 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --formation --autoplay
 timeout -k 10 120 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --rematch --autoplay
 timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/encounter_check.gd
+timeout -k 10 120 godot --headless --quit-after 1 -s res://tools/shop_trial/guide_steps_check.gd
 timeout -k 10 60 godot --headless --quit-after 1 -s res://tools/shop_trial/inheritance_check.gd
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 1800 res://tools/shop_trial/flight_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial stamped --two-pairs --autoplay

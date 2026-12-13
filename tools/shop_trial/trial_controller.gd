@@ -2,12 +2,17 @@ extends GameController
 
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Guidance := preload("res://tools/shop_trial/recruit_guidance.gd")
+const ScenarioGuide := preload("res://tools/shop_trial/scenario_guide.gd")
+const Steps := preload("res://tools/shop_trial/guide_steps.gd")
 const Flight := preload("res://tools/shop_trial/flight.gd")
 const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 
 var quiet := false
 var guidance := true
+var opening := 1
+var rematch := false
 var _guide: Guidance
+var _scenario: ScenarioGuide
 var _flight: Flight
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
@@ -22,6 +27,11 @@ func start(matched: GameFlow) -> void:
 		_posts.append(posts)
 	_guide = Guidance.new(self)
 	recruit._stage.add_child(_guide)
+	if opening > 1 and flow.session.round_number == opening:
+		_scenario = ScenarioGuide.new(recruit, _guide, opening)
+		recruit._stage.add_child(_scenario)
+		# A card travelling across the table always passes above the guide.
+		recruit._stage.move_child(_scenario, recruit._cards.get_index())
 	_flight = Flight.new()
 	add_child(_flight)
 	_flight.setup(self)
@@ -33,6 +43,18 @@ func _update_guidance() -> void:
 	_guide.set_enabled(guidance)
 	for posts: GuardPosts in _posts:
 		posts.set_enabled(guidance)
+	_refresh_scenario()
+
+
+func _refresh_scenario() -> void:
+	if _scenario == null or phase != Phase.RECRUIT:
+		return
+	if flow.session.round_number != opening:
+		_scenario.refresh({})
+		_scenario.queue_free()
+		_scenario = null
+		return
+	_scenario.refresh(Steps.current(flow, opening, rematch, guidance))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -78,6 +100,7 @@ func _show_recruit(message: String, events: Array = []) -> void:
 				var tips: Array = offers[i]["reminders"]
 				tips.append("Visitor: Refresh replaces this with a regular offer.")
 	recruit.show_state(state)
+	_refresh_scenario()
 	for zone: String in ["shop", "hand"]:
 		var cards: Array = state["shop_units" if zone == "shop" else "hand"]
 		for i: int in cards.size():

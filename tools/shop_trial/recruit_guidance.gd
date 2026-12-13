@@ -5,6 +5,7 @@ const Inheritance := preload("res://tools/shop_trial/inheritance.gd")
 const Ribbon := preload("res://tools/shop_trial/gift_ribbon.gd")
 const NONE := Vector2i(-1, -1)
 
+var reserve_left := false
 var _screen: RecruitScreen
 var _flow: GameFlow
 var _shown := -1
@@ -97,7 +98,8 @@ func _place_detail() -> void:
 	_rest = [tip.position, card.position, words.position]
 	var table := L1Layout.middle()
 	var x := (table.position.x + _screen.slot_xy(0).x) * 0.5
-	if _screen.slot_xy(_move.x).x + _screen.card_box().x * 0.5 > table.get_center().x:
+	var source_x := _screen.slot_xy(_move.x).x + _screen.card_box().x * 0.5
+	if reserve_left or source_x > table.get_center().x:
 		x = table.get_center().x * 2.0 - x
 	card.position = Vector2(-card.size.x * 0.5, 0)
 	words.position = Vector2(-words.size.x * 0.5, card.size.y + KeywordStyle.GAP)
