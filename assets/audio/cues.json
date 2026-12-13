@@ -62,7 +62,7 @@
       "gain_jitter_db": 1.0,
       "max_voices": 1,
       "min_gap_s": 0.45,
-      "target_m400_lufs": -31.0
+      "target_m400_lufs": -36.0
     },
     "fight.hit.light": {
       "files": [
@@ -77,7 +77,7 @@
       "gain_jitter_db": 0.5,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -17.5
+      "target_m400_lufs": -20.0
     },
     "fight.hit.medium": {
       "files": [
@@ -92,7 +92,7 @@
       "gain_jitter_db": 0.5,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -15.0
+      "target_m400_lufs": -16.5
     },
     "fight.hit.heavy": {
       "files": [
@@ -107,7 +107,7 @@
       "gain_jitter_db": 0.5,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -12.8
+      "target_m400_lufs": -12.2
     },
     "fight.hit.blocked": {
       "files": [
@@ -134,8 +134,8 @@
       "gain_jitter_db": 0.5,
       "max_voices": 6,
       "min_gap_s": 0.045,
-      "target_m400_lufs": -23.0,
-      "soft_take_m400_lufs": -25.5
+      "target_m400_lufs": -26.0,
+      "soft_take_m400_lufs": -28.5
     },
     "fight.destroy": {
       "files": [
@@ -173,7 +173,7 @@
       "gain_jitter_db": 0.4,
       "max_voices": 3,
       "min_gap_s": 0.180,
-      "target_m400_lufs": -27.0
+      "target_m400_lufs": -30.4
     },
     "fight.win": {
       "files": [

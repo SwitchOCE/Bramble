@@ -155,7 +155,10 @@ static func _hits(moment: Dictionary, table: Dictionary) -> Array[Dictionary]:
 		return out
 	if not hits.is_empty():
 		# one or two normal hits: the heaviest once (two at once sounded like a flam)
-		out.append(_strike(hits[0], weights, 0.0, 0.0))
+		var strike := _strike(hits[0], weights, 0.0, 0.0)
+		if hits.size() == 2 and blocked == 0:
+			_contact(strike, hits[0], hits[1])
+		out.append(strike)
 		if blocked > 0:
 			var stagger: float = _num(rules.get("blocked_companion_stagger_s", 0.015))
 			out.append(
@@ -165,6 +168,32 @@ static func _hits(moment: Dictionary, table: Dictionary) -> Array[Dictionary]:
 	if blocked > 0:
 		out.append(_cue("fight.hit.blocked", 0.0, 0.0))
 	return out
+
+
+## In an exchange, "taken" is the damage received by the lunging card. A lighter attacker
+## bounces off the edge. Locate the contact on the defender, even when it hits back harder.
+static func _contact(strike: Dictionary, first: Dictionary, second: Dictionary) -> void:
+	var recoil := CoreUtil.to_bool(first.get("taken", false))
+	if recoil == CoreUtil.to_bool(second.get("taken", false)):
+		return
+	if (
+		CoreUtil.to_bool(first.get("ability", false))
+		or CoreUtil.to_bool(second.get("ability", false))
+	):
+		return
+	var target := second if recoil else first
+	var dealt := CoreUtil.to_int(target.get("amount", 0))
+	var taken := CoreUtil.to_int((first if recoil else second).get("amount", 0))
+	if mini(dealt, taken) <= 0:
+		return
+	var glancing := dealt <= 4 and dealt * 2 < taken
+	strike["slot"] = target.get("slot", -1)
+	strike["surface"] = "face" if dealt >= taken else ("rim" if glancing else "edge")
+	# Keep the full weight of a heavy blow. A small piece striking up should leave room
+	# for the answer, even when the defender's damage put it into the medium band.
+	if strike["cue"] == "fight.hit.medium":
+		var body := clampf((dealt + taken - 15) * 0.21, -1.8, 1.6)
+		strike["gain_db"] = body + (0.45 if dealt >= taken else (-1.5 if dealt <= 4 else -0.75))
 
 
 ## How many units of the step before are gone from this one's boards.

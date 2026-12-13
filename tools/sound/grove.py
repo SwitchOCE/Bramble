@@ -127,74 +127,179 @@ def resonant(hz, decay, rise):
     return norm(x * np.exp(-t / decay) * (1 - np.exp(-t / rise)))
 
 
-def strike(i, kind):
-    w = ["hit_light", "hit_medium", "hit_heavy", "destroy"].index(kind)
-    tune = [1.06, .92, 1.18, .97, .87][i]
-    scale = [.86, 1.2, .62, 1, .74][i]
-    duration = [.36, .52, .69, .82][w] * scale**.48
-    mix = np.zeros((round(duration * RATE), 2))
-    body = [202, 141, 94, 112][w] * tune
-    side = [-.18, .14, .09, -.09, .21][i]
-    # A nearer wooden rim, a lower board, and real fibres breaking under the weight.
-    place(mix, wood(body, .045 * scale), .0002, [.81, .45, .58, .67, .41][i], side)
-    place(mix, wood(body * .59, .079 * scale + .009 * w, .003), .004, .47 + .13 * w)
-    place(mix, sample(kind, i, [.88, .77, .72, .65][w] * tune, 110, 5000), .001, .75, -side)
-    place(mix, sample("summon", i % 3, .92 * tune, 385, 5400), .001, [.32, .53, .94, .5, .27][i], -side)
-    # Air displaced by the falling card, the tone of its surface, then the room.
-    place(mix, brush(.128 * scale + .063 * w, .023, 790, 177), 0, .33 + .08 * w)
-    place(mix, brush(.18 * scale, .029, 2300, 415), 0, .19 + .034 * w, -side)
-    if i in (0, 2):
-        place(mix, wood(body * 1.94, .021), [.025, 0, .044][i], .38, -side)
+# The first two takes land on the flat face. The last two bounce on the rim.
+# Pairs give the relative weights of the moving and stationary pieces. The
+# player selects from these families using the actual exchange and pans it.
+CONTACTS = {
+    "hit_light": [(4, 2), (4, 4), (3, 4), (2, 4), (1, 3)],
+    "hit_medium": [(13, 8), (9, 3), (10, 13), (6, 13), (3, 9)],
+    "hit_heavy": [(18, 6), (18, 11), (12, 18), (9, 18), (4, 18)],
+}
+
+
+def modes(frequencies, levels, tails, rise=.0002):
+    """Strike a cluster of non-harmonic modes with separate damping times."""
+    t = axis(5 * max(tails))
+    x = np.zeros_like(t)
+    for f, a, tail in zip(frequencies, levels, tails, strict=True):
+        wave = np.sin(2 * np.pi * f * t + RNG.uniform(-.36, .36))
+        x += a * RNG.uniform(.67, 1.2) * wave * np.exp(-t / (tail * RNG.uniform(.85, 1.15)))
+    return norm(x * (1 - np.exp(-t / rise)))
+
+
+def piece(hz, damping):
+    ratios = np.array([1, 1.72, 2.88, 3.67, 4.48, 5.73, 6.79, 8.13, 10, 12.13])
+    freqs = ratios * hz * RNG.uniform(.978, 1.022, len(ratios))
+    tails = damping * np.array([1, .7, .82, .32, .26, .37, .41, .21, .17, .15])
+    return modes(freqs, [.76, .91, .66, .42, .35, .31, .21, .21, .14, .07], tails)
+
+
+def tap(mix, at, hz, damping, level, i, pan=0):
+    place(mix, piece(hz, damping), at, level, pan)
+    fibre = sample("summon", i % 3, RNG.uniform(.65, 1.23), 650, 5200, .006, .037)
+    place(mix, fibre, at + .0007, .4 * level, pan)
+
+
+def board(mix, at, level, weight, i):
+    # A common set of resonances ties all the pieces to the same surface.
+    freqs = np.array([83, 114, 161, 198, 244, 303, 345, 475, 520, 638, 753, 971, 1191, 1478])
+    amps = [.43, .8, .95, .74, .76, .45, .63, .32, .36, .25, .18, .15, .1, .08]
+    tails = np.linspace(.059, .009, len(freqs)) * weight
+    oak = modes(freqs * RNG.uniform(.985, 1.014), amps, tails, .00056)
+    place(mix, oak, at, level)
+    grain = sample("hit_medium", i % 5, RNG.uniform(.66, 1.13), 182, 1790, .005, .085)
+    place(mix, grain, at + .002, .55 * level)
+
+
+def contact(i, kind):
+    moving, resting = CONTACTS[kind][i]
+    heavy = kind == "hit_heavy"
+    square = moving >= resting
+    small = moving <= 4
+    mix = np.zeros((round((.83 if heavy else .62) * RATE), 2))
+    hz = RNG.uniform(335, 412) * np.clip((6 / moving)**.63, .63, 1.76)
+    tap(mix, .0003, hz, RNG.uniform(.011, .026), .68 if square else .92, i)
+    # A light attacker glances off the rim before the board answers.
+    at = .0014 if square else RNG.uniform(.007, .022)
+    mass = .68 * np.sqrt((moving + resting) / 21) + .32 * np.sqrt(moving / 13)
+    weight = (1.35 if heavy else 1) * RNG.uniform(.75, 1.12)
+    board(mix, at, mass * (.63 if small and not heavy else 1), weight, i)
+    tick = sample("hit_light" if small else "hit_medium", i, .86 if square else 1.13, 1120, 6100, .001, .047)
+    place(mix, tick, .001, .85 if heavy else .67)
+    if heavy:
+        # Keep the force of the slab underneath the contact, including on a glancing strike.
+        place(mix, sample("hit_heavy", i, .98, 640, 5600, .004, .097), .001, .91)
+        place(mix, sample("hit_heavy", i, .85, 52, 1240, 0, .2), .0002, 1.45)
+        low = modes([65, 93, 146, 181], [1, .9, .46, .21], [.083, .082, .064, .058], .003)
+        place(mix, low, .003, .73)
+        tap(mix, RNG.uniform(.034, .06), RNG.uniform(214, 327), .023, .41, i)
+        place(mix, sample("death", i % 4, .75, 430, 3140, .028, .102), .015, .32)
+    elif moving * 2 < resting:
+        place(mix, sample("hit_blocked", i % 3, .69, 1320, 4600, .007, .066), .003, .4)
+        place(mix, piece(hz * .7, .018), .037, .34, -.14)
+    elif not square:
+        place(mix, sample("death", i % 4, .78, 594, 4400, .017, .097), .004, .47)
+        place(mix, piece(314, .026), .014, .4, .09)
+    else:
+        place(mix, sample("destroy", i % 2, .88, 260, 4300, .003, .094), .004, .71)
+        place(mix, piece(610, .013), .001, .29)
+    if not square:
+        bounce = RNG.uniform(.034, .056) if small else RNG.uniform(.016, .025)
+        for j in range(2 + (resting > moving * 2)):
+            level = (.69 if small else .32) * .59**j
+            tap(mix, bounce, hz * RNG.uniform(1.08, 1.69), RNG.uniform(.008, .02), level, i + j + 1, .07)
+            bounce += RNG.uniform(.018, .038) * .66**j
+    elif small:
+        tap(mix, RNG.uniform(.02, .046), hz * .78, .02, .38, i + 1, -.05)
+    else:
+        board(mix, RNG.uniform(.014, .037), .29 * np.sqrt(moving / 13), .55, i + 2)
+    return mix
+
+
+def noise(seconds, low, high):
+    return norm(band(RNG.normal(size=round(RATE * seconds)), low, high))
+
+
+def gesture(i, kind):
+    if kind == "death":
+        # Tip, roll along the rim, come to rest. Little hard contacts instead of a hiss.
+        mix = np.zeros((round(.57 * RATE), 2))
+        hz = RNG.uniform(300, 710)
+        at, gap = .001, RNG.uniform(.023, .064)
+        for j in range(2 + i % 3):
+            level = .7 * .61**j
+            tap(mix, at, hz * RNG.uniform(.92, 1.15), RNG.uniform(.009, .019), level, i + j, .028 * j)
+            board(mix, at + .001, level * .47, .45, i)
+            at += gap
+            gap *= .67
+        place(mix, sample("death", i, .62, 340, 3400, .014, .095), .004, .22)
+    elif kind == "trigger":
+        # A finger on the pane with a little breath around the pitch.
+        mix = np.zeros((round(.69 * RATE), 2))
+        t = axis(.46)
+        hz = [740, 880, 660][i]
+        for j, (f, level, tail) in enumerate([(hz, .18, .124), (hz * 2, .13, .149), (hz * 3, .07, .08)]):
+            tone = np.sin(2 * np.pi * t * f) * .47 + noise(.46, f * .72, f * 1.4)
+            swell = (1 - np.exp(-t / .023)) * np.exp(-t / tail)
+            place(mix, tone * swell, .004 * j, level, .26 * (-1)**j)
+        place(mix, sample("hit_blocked", i, .69, 1020, 4000, .019, .091), .002, .04, .21)
+    else:
+        mix = np.zeros((round(.36 * RATE), 2))
+        t = axis(.146)
+        place(mix, sample("summon", i, .62, 550, 2780, .019, .108), .003, .23, -.14)
+        place(mix, piece(RNG.uniform(360, 540), .017), .001, .12, .14)
+        place(mix, noise(.146, 295, 1810) * np.sin(np.pi * t / .146)**2, .007, .2, -.11)
+    return mix
+
+
+def oak_room(mix, kind):
+    """Fixed early reflections across the table, then the larger room."""
+    cutoff = {"death": 3030, "trigger": 3650, "lift": 2760}.get(kind, 4900)
+    mix[:] = signal.sosfilt(signal.butter(2, [54, cutoff], "bandpass", fs=RATE, output="sos"), mix, axis=0)
+    mono = mix.mean(axis=1)
+    reflections = np.random.default_rng(143)
+    t = axis(.66)
+    for channel in range(2):
+        ir = np.zeros(len(t))
+        for ms, gain in [(4, .12), (10, -.09), (17, .11), (29, .07), (37, -.066), (50, .054), (66, .027)]:
+            ir[round(48 * (ms + reflections.uniform(-1.75, 1.75)))] = gain
+        tail = band(reflections.normal(size=len(t)), 135, 3590) * np.clip((t - .024) / .032, 0, 1) * np.exp(-t / .12)
+        ir += .24 * tail / np.linalg.norm(tail)
+        mix[:, channel] += signal.fftconvolve(mono, ir)[:len(mix)]
+
+
+def destroy(i):
+    # The original splintering and glass accent belongs to a full shatter.
+    tune, scale, side = [(1.06, .86, -.18), (.92, 1.2, .14)][i]
+    body = 112 * tune
+    mix = np.zeros((round(.82 * scale**.48 * RATE), 2))
+    place(mix, wood(body, .045 * scale), .0002, [.81, .45][i], side)
+    place(mix, wood(body * .59, .079 * scale + .027, .003), .004, .86)
+    place(mix, sample("destroy", i, .65 * tune, 110, 5000), .001, .75, -side)
+    place(mix, sample("summon", i, .92 * tune, 385, 5400), .001, [.32, .53][i], -side)
+    place(mix, brush(.128 * scale + .189, .023, 790, 177), 0, .57)
+    place(mix, brush(.18 * scale, .029, 2300, 415), 0, .292, -side)
+    if i == 0:
+        place(mix, wood(body * 1.94, .021), .025, .38, -side)
         place(mix, sample("hit_blocked", i, .63 * tune, 704, 5300), .005, .35, -side)
         place(mix, glass(664 * tune, .047), .01, .12, side)
     else:
         scatter(mix, .004, .084 * scale, .31, side, 10, 1)
-    if i in (1, 4):
-        place(mix, sample("death", i % 4, .69, 750, 4800, .008), .013, .64, side)
+        place(mix, sample("death", i, .69, 750, 4800, .008), .013, .64, side)
         place(mix, wood(259 * tune, .028), .051, .22, -side)
-    if i == 3:
-        place(mix, sample("destroy", 1, .82, 130, 4100), .008, .53, side)
-    if w > 1:
-        place(mix, sample("death", i % 4, .66 * tune, 450, 4700, .021), .022, .42, side)
-        scatter(mix, .026, .26, .26, side, 19, 3)
-        place(mix, wood(113 * tune, .056), .075, .42, -side)
-    if kind == "destroy":
-        place(mix, glass(544 * tune, .17), .022, .42)
-        place(mix, sample("death", i, .66, 700, 5600), .068, .51, -side)
+    place(mix, sample("death", i, .66 * tune, 450, 4700, .021), .022, .42, side)
+    scatter(mix, .026, .26, .26, side, 19, 3)
+    place(mix, wood(113 * tune, .056), .075, .42, -side)
+    place(mix, glass(544 * tune, .17), .022, .42)
+    place(mix, sample("death", i, .66, 700, 5600), .068, .51, -side)
     return mix
 
 
 def smaller(i, kind):
-    tune = [1, .89, 1.12, .95][i]
-    side = [-.33, .44, -.25, .29][i]
-    length = {"death":[.56, .75, .46, .69][i], "trigger": .65, "summon": .54,
-              "lift": .38, "hit_blocked": .57}[kind]
+    tune = [1, .89, 1.12][i]
+    side = [-.33, .44, -.25][i]
+    length = .54 if kind == "summon" else .57
     mix = np.zeros((round(length * RATE), 2))
-    if kind == "death":
-        # A brittle edge sometimes breaks. Others collapse softly into a settling cloud.
-        dry = i in (1, 2)
-        place(mix, sample(kind, i, .61 * tune, 260, 2840 if dry else 4460, .013), 0, .24)
-        place(mix, wood([185, 147, 218, 162][i], .033, .001), .001, .35)
-        place(mix, brush(length * .65, .048 * tune, 890 if dry else 1460, 225), 0, .51)
-        place(mix, brush(length * .79, .064 * tune, 515, 176), 0, .37, side)
-        scatter(mix, .002, length * .69, .19 if dry else .33, side, [31, 43, 26, 38][i], [3, 1, 0, 4][i])
-        if dry:
-            for channel in range(2):
-                mix[:, channel] = band(mix[:, channel], 83, 1850)
-        place(mix, resonant([330, 220, 440, 293.66][i], .087, .036), .006, .087, -side)
-    if kind == "lift":
-        scale = [.86, 1.32, 1][i]
-        place(mix, brush(.175 * scale, .065 * scale, 316 * tune, 970 * tune), 0, .36, side * .4)
-        place(mix, brush(.142 * scale, .05 * scale, 650, 190), .007, .36, -side * .36)
-        place(mix, sample("summon", i, .58, 320, 4500, .022, .12), .001, .61, side)
-        place(mix, wood(244 * tune, .019, .001), .003, .28, side)
-    if kind == "trigger":
-        hz = [880, 739.99, 659.25][i]
-        place(mix, sample("hit_blocked", i, .74, 720, 4600, .021), 0, .23, side)
-        place(mix, brush(.26, .035, 1120, 2620), 0, .32)
-        place(mix, resonant(hz, .147, .048), .006, .21, side)
-        place(mix, resonant(hz * 1.5, .138, .054), .017, .115, -side)
-        place(mix, glass(hz, .112), .008, .19, -side)
     if kind == "summon":
         place(mix, sample(kind, i, .82 * tune, 490, 4600), .001, .48)
         place(mix, brush(.26, .078, 370, 1470), 0, .4)
@@ -274,8 +379,11 @@ def m400(mix):
     return -0.691 + 10 * np.log10(np.max(s[n:] - s[:-n]) / n)
 
 
-def master(mix, name, target):
-    room(mix, name.startswith("fight"))
+def master(mix, name, target, kind):
+    if kind in CONTACTS or kind in ("death", "trigger", "lift"):
+        oak_room(mix, kind)
+    else:
+        room(mix, name.startswith("fight"))
     mix[-1800:] *= np.linspace(1, 0, 1800)[:, None]
     mix *= 10**((target - m400(mix)) / 20)
     # Round only the tallest peaks, then leave space for the next cue.
@@ -295,19 +403,29 @@ def master(mix, name, target):
 
 
 def render():
-    # A fixed order gives the same seeded variation independently of the cue table order.
+    # Freeze the random stream at the original boundaries of the unchanged takes.
+    # e4bf6c78 left one 32-bit draw in the cache at each boundary.
+    offsets = {"destroy": 675768, "hit.blocked": 1071719, "win": 1539836}
     table = json.loads((ROOT / "assets/audio/cues.json").read_text(encoding="utf-8"))["cues"]
     order = [
         "hit.light", "hit.medium", "hit.heavy", "destroy", "death", "hit.blocked",
         "summon", "trigger", "lift", "win", "lose", "tie", "ability",
     ]
     for cue in order:
+        if cue in offsets:
+            RNG.bit_generator.state = np.random.PCG64(192).state
+            RNG.bit_generator.advance(offsets[cue] - 1)
+            RNG.integers(4)
         spec = table["fight." + cue]
         kind = cue.replace(".", "_")
         for i, source in enumerate(spec["files"]):
             name = Path(source).stem
-            if kind in ("hit_light", "hit_medium", "hit_heavy", "destroy"):
-                mix = strike(i, kind)
+            if kind in CONTACTS:
+                mix = contact(i, kind)
+            elif kind in ("death", "trigger", "lift"):
+                mix = gesture(i, kind)
+            elif kind == "destroy":
+                mix = destroy(i)
             elif kind in ("win", "lose", "tie"):
                 mix = result(kind)
             elif kind == "ability":
@@ -316,7 +434,7 @@ def render():
                 mix = smaller(i, kind)
             soft = kind == "death" and i in (1, 2)
             target = spec["soft_take_m400_lufs" if soft else "target_m400_lufs"]
-            yield name, master(mix, name, target)
+            yield name, master(mix, name, target, kind)
 
 
 def main():

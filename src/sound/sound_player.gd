@@ -11,6 +11,8 @@ extends Node
 
 const TABLE_PATH: String = "res://assets/audio/cues.json"
 const BUS: StringName = &"Sfx"
+const LEFT: StringName = &"OakLeft"
+const RIGHT: StringName = &"OakRight"
 ## The limiter is a safety net for many hits at once, not the mix.
 const LIMIT_CEILING_DB: float = -1.0
 const VOICES: int = 16
@@ -79,7 +81,12 @@ func fight_step(step: Dictionary, before: Dictionary = {}) -> void:
 func fight_cue(cue: Dictionary, gain_db: float = 0.0) -> void:
 	_step_takes.clear()
 	for each: Dictionary in SoundCues.for_fight_cue(cue, table):
-		play(str(each["cue"]), _num(each["delay_s"]), gain_db + _num(each["gain_db"]))
+		var gain := gain_db + _num(each["gain_db"])
+		if each.has("surface"):
+			# The main contact always plays immediately. Cleave companions keep their staggers.
+			_start(str(each["cue"]), gain, each)
+		else:
+			play(str(each["cue"]), _num(each["delay_s"]), gain)
 
 
 ## Plays a cue now, or after delay_s, with gain_db on top of the table's loudness.
@@ -104,7 +111,7 @@ func _process(_delta: float) -> void:
 		_start(str(item["cue"]), _num(item["gain_db"]))
 
 
-func _start(cue: String, gain_db: float) -> void:
+func _start(cue: String, gain_db: float, contact: Dictionary = {}) -> void:
 	var entry: Dictionary = {"cue": cue, "file": "", "at_ms": Time.get_ticks_msec(), "dropped": ""}
 	if gain_db == -INF:
 		_note(entry, "masked")
@@ -127,6 +134,15 @@ func _start(cue: String, gain_db: float) -> void:
 	if player == null:
 		_note(entry, "busy")
 		return
+	# Each weight has five takes ordered from a square landing to a glancing edge.
+	if files.size() == 5:
+		match str(contact.get("surface", "")):
+			"face":
+				files = files.slice(0, 2)
+			"edge":
+				files = files.slice(1, 3)
+			"rim":
+				files = files.slice(3, 5)
 	var file: String = _pick(cue, files)
 	var stream: AudioStream = _stream(file)
 	if stream == null:
@@ -139,6 +155,7 @@ func _start(cue: String, gain_db: float) -> void:
 	var jitter: float = _num(spec.get("gain_jitter_db", 0.0))
 	var db: float = _num(spec.get("volume_db", 0.0)) + gain_db + _rng.randf_range(-jitter, jitter)
 	player.stream = stream
+	player.bus = _board_bus(CoreUtil.to_int(contact.get("slot", -1)))
 	player.pitch_scale = pitch
 	player.volume_db = db
 	player.play()
@@ -147,6 +164,9 @@ func _start(cue: String, gain_db: float) -> void:
 	entry["file"] = file
 	entry["gain_db"] = db
 	entry["pitch"] = pitch
+	if not contact.is_empty():
+		entry["surface"] = contact["surface"]
+		entry["bus"] = player.bus
 	_note(entry, "")
 
 
@@ -202,6 +222,15 @@ func _free_player() -> AudioStreamPlayer:
 	return null
 
 
+## Both sides read left to right. The middle back slot and all non-contact sounds stay centred.
+static func _board_bus(slot: int) -> StringName:
+	if slot in [0, 1, 4]:
+		return LEFT
+	if slot in [2, 3, 6]:
+		return RIGHT
+	return BUS
+
+
 func _ensure_bus() -> void:
 	if AudioServer.get_bus_index(BUS) >= 0:
 		return
@@ -212,6 +241,15 @@ func _ensure_bus() -> void:
 	var limiter: AudioEffectHardLimiter = AudioEffectHardLimiter.new()
 	limiter.ceiling_db = LIMIT_CEILING_DB
 	AudioServer.add_bus_effect(bus, limiter)
+	# A small shift toward the target. Both returns pass through the same limiter and mute.
+	for side: StringName in [LEFT, RIGHT]:
+		AudioServer.add_bus()
+		var index := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(index, side)
+		AudioServer.set_bus_send(index, BUS)
+		var panner := AudioEffectPanner.new()
+		panner.pan = -0.14 if side == LEFT else 0.14
+		AudioServer.add_bus_effect(index, panner)
 
 
 static func _num(value: Variant) -> float:

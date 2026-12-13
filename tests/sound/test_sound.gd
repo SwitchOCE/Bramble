@@ -83,6 +83,49 @@ func test_two_hits_at_once_play_the_heaviest_once() -> void:
 	assert_eq(SoundPlayer._num(cues[0]["delay_s"]), 0.0)
 
 
+func _exchange(dealt: int, taken: int, slot: int) -> Dictionary:
+	var target := {"slot": slot, "amount": dealt, "taken": false}
+	var recoil := {"slot": 0, "amount": taken, "taken": true}
+	return {"kind": "hit", "splashes": [target, recoil]}
+
+
+func test_a_small_attacker_tips_while_a_large_one_lands_flat() -> void:
+	var small := SoundCues.for_fight_cue(_exchange(3, 9, 3), _table)[0]
+	var large := SoundCues.for_fight_cue(_exchange(9, 3, 2), _table)[0]
+	assert_eq(str(small["cue"]), "fight.hit.medium")
+	assert_eq(str(large["cue"]), "fight.hit.medium")
+	assert_eq(str(small["surface"]), "rim")
+	assert_eq(str(large["surface"]), "face")
+	assert_eq(CoreUtil.to_int(small["slot"]), 3, "the target, even when the attacker takes more")
+	assert_lt(SoundPlayer._num(small["gain_db"]), SoundPlayer._num(large["gain_db"]))
+	var heavy := SoundCues.for_fight_cue(_exchange(4, 18, 4), _table)[0]
+	assert_eq(str(heavy["surface"]), "rim")
+	assert_eq(str(heavy["cue"]), "fight.hit.heavy")
+	assert_eq(SoundPlayer._num(heavy["gain_db"]), 0.0, "the heavy keeps its punch")
+
+
+func test_the_target_steers_the_pooled_voice_then_releases_it() -> void:
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	player.keep_log = true
+	player.fight_cue(_exchange(4, 12, 3))
+	var voice := player._players[0]
+	assert_eq(voice.bus, SoundPlayer.RIGHT)
+	var take := str(player.heard[0]["file"]).get_file()
+	assert_true(take in ["hit_medium_04.wav", "hit_medium_05.wav"], "rim take")
+	voice.stop()
+	player.fight_cue(_exchange(18, 4, 4))
+	assert_eq(voice.bus, SoundPlayer.LEFT)
+	for side: StringName in [SoundPlayer.LEFT, SoundPlayer.RIGHT]:
+		var bus := AudioServer.get_bus_index(side)
+		assert_eq(AudioServer.get_bus_send(bus), SoundPlayer.BUS)
+		assert_true(AudioServer.get_bus_effect(bus, 0) is AudioEffectPanner)
+	voice.stop()
+	player.play("fight.summon")
+	assert_eq(voice.bus, SoundPlayer.BUS)
+	voice.stop()
+
+
 func test_a_hit_and_a_block_play_the_hit_then_the_block() -> void:
 	var blocked: Dictionary = {"side": 1, "slot": 0, "amount": 0, "blocked": true}
 	var cues: Array[Dictionary] = SoundCues.for_fight_step(_splash([_hit(20), blocked]), _table)

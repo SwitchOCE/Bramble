@@ -6,12 +6,15 @@ The 39 fight sounds use the **CC0 1.0 Universal (Public Domain)** foley listed b
 
 Run `python tools/sound/grove.py` from the checkout root with NumPy and SciPy. Add `--check` to compare the rendered PCM against the shipped bank without writing it. The generator reads the original Wave 1 and 2 mono mixes from Git commit `9308a3dda9a8702369dd6f0b9a9ff877f3c3d387`. A shallow checkout can use `--source PATH` with that revision's `assets/audio/sfx` directory. No separate sound library or network access is needed for the Grove pass.
 
-All masters are 48 kHz stereo 16-bit PCM. The generator adds coupled wood resonances, glass, plucked strings, filtered air and short stereo reflections. It measures maximum K-weighted 400 ms loudness and checks peaks at four times the sample rate. The softer falls are takes 02 and 03. The levels in `../cues.json` apply before runtime gain and pitch changes.
+All masters are 48 kHz stereo 16-bit PCM. The generator adds wood resonances, glass, plucked strings, filtered air and stereo reflections. It measures maximum K-weighted 400 ms loudness and checks peaks at four times the sample rate. The softer falls are takes 02 and 03. The levels in `../cues.json` apply before runtime gain and pitch changes.
+
+Each contact weight has five takes, from landing squarely to glancing off an edge. The game chooses a family from the damage in both directions and pans gently toward the defender’s slot. Both side buses return to the Sfx limiter. The three weights share the same resonant oak surface and room reflections. The plucks, summons, blocks, destroys and results retain the PCM of `e4bf6c78`.
 
 | Grove masters | Source mixes used, before synthesis and room reflections |
 |---|---|
-| `hit_light_*`, `hit_medium_*`, `hit_heavy_*`, `destroy_*` | Corresponding original hit or destroy, plus `summon_*`. Depending on the take, `hit_blocked_*`, fragments of `death_*` and `destroy_02` add the edge and break. |
-| `death_*` | Original `death_*` recordings, cut into grains and scattered across the stereo field. |
+| `hit_light_*`, `hit_medium_*`, `hit_heavy_*` | Original `hit_medium_*` and `summon_*` recordings. Depending on the contact, the attack and bounce also use `hit_light_*`, `hit_heavy_*`, `hit_blocked_*`, `death_*` or `destroy_*`. |
+| `destroy_*` | Corresponding original destroy, `summon_*`, `hit_blocked_01` on take 01 and fragments of `death_*`. |
+| `death_*` | Original `death_*`, `hit_medium_*` and `summon_*` recordings, with progressively shorter bounces. |
 | `hit_blocked_*`, `trigger_*` | The corresponding original `hit_blocked_*` recording. |
 | `summon_*`, `ability_*`, `lift_*` | The corresponding original `summon_*` recording. |
 | `fight_win`, `fight_lose`, `fight_tie` | Original `summon_*` recordings supply the pick and board contact. All string and glass notes are synthesized. |

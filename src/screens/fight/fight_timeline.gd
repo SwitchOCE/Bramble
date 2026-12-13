@@ -203,7 +203,7 @@ var attacks: Array[Dictionary] = []
 ## [{key, frame, frames}]: every fall.
 var falls: Array[Dictionary] = []
 ## [{frame, kind, ...}]: the sound cues, by frame (SoundCues.for_fight_cue reads them): "trigger"
-## (a source pulses), "hit" (splashes [{side, slot, amount, blocked, ability}]), "death"
+## (a source pulses), "hit" (splashes [{side, slot, amount, blocked, ability, taken}]), "death"
 ## (count units start to fall), "summon" (a unit arrives), "result" (winner, you_side).
 var cues: Array[Dictionary] = []
 ## The result's frame, and the end of its hold.
@@ -1599,6 +1599,7 @@ func _make_cues() -> void:
 					"amount": amount,
 					"blocked": burst["blocked"],
 					"ability": burst["ability"],
+					"taken": burst["taken"],
 				}
 			)
 		)
