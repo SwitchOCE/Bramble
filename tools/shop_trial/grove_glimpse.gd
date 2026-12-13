@@ -72,14 +72,19 @@ static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometr
 	if strongest.is_empty():
 		return {}
 	if not guards.is_empty():
-		return _guard(events, side, guards)
+		var wall := _guard(events, side, guards)
+		if wall.detail == "":
+			wall.detail = _returns(board, events, side)
+		return wall
 	var reserve := _reserve(events, side, CoreUtil.to_int(strongest.attack))
 	if not reserve.is_empty():
 		return reserve
 	var loan := _loan(board, front, geometry)
 	if not loan.is_empty():
 		return loan
-	var detail := _relief(events, side, "No Guards up front.")
+	var detail := _relief(events, side)
+	if detail.is_empty():
+		detail = _returns(board, events, side, "No Guards up front.")
 	for event: Dictionary in events:
 		if event.type != "attack" or event.side != side:
 			continue
@@ -88,6 +93,19 @@ static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometr
 				return {"card": unit, "line": "Led their attack.", "detail": detail}
 		break
 	return {"card": strongest, "line": "Their highest Attack.", "detail": detail}
+
+
+## Each new life gets a fresh combat UID. Only its first return can point
+## back to a starter, even if it changes slots or shares another unit's name.
+static func _returns(board: Array, events: Array, side: int, fallback := "") -> String:
+	var starters := {}
+	for unit: Dictionary in board:
+		starters[unit.uid] = true
+	var count := 0
+	for e: Dictionary in events:
+		if e.type == "return" and e.side == side and starters.erase(e.get("from_uid")):
+			count += 1
+	return "%d starters returned." % count if count >= 2 else fallback
 
 
 ## Keep the sturdiest Guard unless another one's slot drew repeated relief.
