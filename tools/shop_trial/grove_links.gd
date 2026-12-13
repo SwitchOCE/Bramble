@@ -5,6 +5,8 @@ extends Control
 const Links := preload("res://tools/shop_trial/grove_links_rules.gd")
 const Guidance := preload("res://tools/shop_trial/recruit_guidance.gd")
 const Order := preload("res://tools/shop_trial/grove_order.gd")
+const Meal := preload("res://tools/shop_trial/grove_meal.gd")
+const RibbonView := preload("res://tools/shop_trial/grove_ribbon_view.gd")
 const LEAD := Color("0b2019")
 const GLASS := Color("68d8a0")
 const LIGHT := Color("cdffce")
@@ -157,11 +159,15 @@ func _process(_delta: float) -> void:
 		_cue = Links.leaving(_flow, _screen.state, origin, drop)
 	else:
 		for target: Dictionary in _screen._targets:
-			if target.get("node") == focus and (target.kind == "shop" or drop >= 0):
+			if target.get("node") != focus:
+				continue
+			if target.kind == "hand" and drop < 0:
+				_cue = _inspect_sale(target)
+			elif target.kind == "shop" or drop >= 0:
 				var zone: String = target.kind
 				var index: int = target.index
 				_cue = Links.preview(_flow, _screen.state, zone, index, drop)
-				break
+			break
 	if _cue.has("carried"):
 		var totals: Dictionary = _cue.carried
 		_show_carried(focus as GlassCard, totals)
@@ -174,6 +180,30 @@ func _process(_delta: float) -> void:
 	if visible:
 		_show_cue()
 	_preview_order(input, drop)
+
+
+## One conditional hint. The drag owns the warning, pins and exact drop.
+func _inspect_sale(target: Dictionary) -> Dictionary:
+	var me := _flow.human()
+	var meal := Meal.preview(me, _screen.state, target)
+	if meal.is_empty():
+		return {}
+	var title := "If you sell this"
+	if not str(meal.get("gain", "")).is_empty():
+		var eater := me.board[meal.slot]
+		return Links._cue([eater.slot], title, "%s gains %s." % [eater.def.name, meal.gain])
+	if not me.has_standing(RibbonView.Ribbon.ID):
+		return {}
+	var sold: Unit = meal.sold
+	var twins := RibbonView.copies(_screen, sold.def.id, _focus)
+	if twins.is_empty():
+		return {}
+	var slots: Array[int] = []
+	for twin: Dictionary in twins:
+		if twin.kind == "board":
+			slots.append(twin.index)
+	var count := "its twin" if twins.size() == 1 else "%d twins" % twins.size()
+	return Links._cue(slots, title, "Black Ribbon marks %s." % count)
 
 
 func _preview_order(input: RecruitInput, drop: int) -> void:

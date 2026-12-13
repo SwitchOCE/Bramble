@@ -1,6 +1,6 @@
 extends Control
-## A sale can also change auras and trigger death effects. Show only what
-## gets eaten, on the eater itself, while the sale is still reversible.
+## Inspecting a reserve and dragging a sale use the same meal. It excludes
+## any changes from auras and the sold unit's death effects.
 
 const Locust := preload("res://src/content/locust/lib/locust.gd")
 const LEAD := Color("06120f")
@@ -61,20 +61,26 @@ func _process(_delta: float) -> void:
 
 func _show_sale(pressed: Dictionary) -> void:
 	hide()
-	var me := _flow.human()
+	var meal := preview(_flow.human(), _screen.state, pressed)
+	if meal.has("slot"):
+		_show_at(CoreUtil.to_int(meal.slot), str(meal.gain))
+
+
+static func preview(me: PlayerState, state: Dictionary, pressed: Dictionary) -> Dictionary:
 	var index := CoreUtil.to_int(pressed.index)
 	var hand: bool = pressed.kind == "hand"
 	var action := {"type": "sell", "hand": index} if hand else {"type": "sell", "slot": index}
-	if pressed.kind not in ["board", "hand"] or not RecruitActions.allows(_screen.state, action):
-		return
+	if pressed.kind not in ["board", "hand"] or not RecruitActions.allows(state, action):
+		return {}
 	var sold := me.hand[index] if hand else me.board[index]
 	if sold == null or sold.is_spell() or sold.uid != CoreUtil.to_int(pressed.card.uid):
-		return
+		return {}
 	# Recruit removes the sale before dispatch. Copy only the array. Calling
 	# remove_from_board here would also move the real unit out of its slot.
-	var remaining := PlayerState.new()
-	remaining.board = me.board.duplicate()
+	var remaining := me
 	if not hand:
+		remaining = PlayerState.new()
+		remaining.board = me.board.duplicate()
 		remaining.board[index] = null
 	var eater := Locust.eater(remaining, sold)
 	if eater != null:
@@ -82,13 +88,12 @@ func _show_sale(pressed: Dictionary) -> void:
 			if effect.id in [Locust.GORGE, Locust.GLUT]:
 				var times := effect.params.num(&"times")
 				var meal := [sold.stats.own_attack() * times, sold.stats.own_health() * times]
-				_show_at(eater.slot, "+%d/+%d" % meal)
-				return
+				return {"sold": sold, "slot": eater.slot, "gain": "+%d/+%d" % meal}
 	else:
 		for unit: Unit in remaining.board_units():
 			if unit.turn_counter(Locust.ATE) > 0:
-				_show_at(unit.slot, "")
-				return
+				return {"sold": sold, "slot": unit.slot, "gain": ""}
+	return {"sold": sold}
 
 
 func _show_at(slot: int, gain: String) -> void:

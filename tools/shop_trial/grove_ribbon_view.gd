@@ -55,18 +55,25 @@ func _pin_copies(id: StringName) -> void:
 			pin.hide()
 			pin.queue_free()
 	_pins.clear()
+	for target: Dictionary in copies(_screen, id, _held):
+		var card: Control = target.node
+		var pin := Choice.badge(Ribbon.ID)
+		pin.size = Vector2(46, 46)
+		pin.position = Vector2(card.size.x - 44, 14)
+		card.add_child(pin)
+		_pins.append(pin)
+
+
+## A hand hover can point out a twin without moving the real Ribbon pins.
+static func copies(screen: RecruitScreen, id: StringName, except: Control) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
 	if id == &"":
-		return
+		return found
 	for zone: String in ["board", "hand"]:
-		for target: Dictionary in _screen.targets_of(zone):
-			var card: Control = target.node
-			if card == _held or target.card.id != id:
-				continue
-			var pin := Choice.badge(Ribbon.ID)
-			pin.size = Vector2(46, 46)
-			pin.position = Vector2(card.size.x - 44, 14)
-			card.add_child(pin)
-			_pins.append(pin)
+		for target: Dictionary in screen.targets_of(zone):
+			if target.node != except and target.card.id == id:
+				found.append(target)
+	return found
 
 
 func sync(enabled: bool) -> void:

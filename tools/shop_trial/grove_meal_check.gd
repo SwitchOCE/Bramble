@@ -7,7 +7,8 @@ func _run() -> void:
 	GameSettings.set_drop_by_middle(false, false)
 	await _board_sales()
 	await _hand_sales()
-	print("PASS: meals, golden, Renown, cancel, H, both drop modes and death effects.")
+	await _twins()
+	print("PASS: sale hints, meals, golden, Renown, cancel, H, both drop modes and death effects.")
 	get_tree().quit()
 
 
@@ -77,17 +78,37 @@ func _hand_sales() -> void:
 	await _frames(25)
 	var shop := _center("shop", 0)
 	var spell := _hand_top(2)
+	_move(spell)
+	await _frames(12)
+	assert(not _game._links.visible and not _game._meal.visible)
 	await _hold(spell, shop)
 	assert(not _game._meal.visible)
 	await _drop(spell)
 	var start := _hand_top(0)
+	var before := RecordState.state_hash(session)
+	_move(start)
+	await _frames(12)
+	_expect_hint([2], "Gorger gains +3/+10.")
+	_toggle()
+	await _frames(2)
+	assert(not _game._links.visible and _screen._tips.tip.visible)
+	_toggle()
+	await _frames(12)
+	_expect_hint([2], "Gorger gains +3/+10.")
+	assert(RecordState.state_hash(session) == before and flow.turns[-1].is_empty())
 	await _hold(start, shop)
+	assert(not _game._links.visible)
 	_expect_meal(2, "+3/+10")
 	await _drop(shop)
 	assert(not _game._meal.visible)
 	assert(me.board[2].stats.perm_attack == 3 and me.board[2].stats.perm_health == 10)
 	var hash_before := RecordState.state_hash(session)
-	await _hold(_hand_top(0), shop)
+	start = _hand_top(0)
+	_move(start)
+	await _frames(12)
+	_expect_hint([0], "Granary Glutton gains +4/+4.")
+	await _shot("inspect-glutton")
+	await _hold(start, shop)
 	_expect_meal(0, "+4/+4")
 	if Keeps.Ribbon.enabled():
 		var view := _game._keepsakes._ribbon
@@ -100,6 +121,44 @@ func _hand_sales() -> void:
 	assert(me.board[0].stats.perm_attack == 4 and me.board[0].stats.perm_health == 4)
 	assert(me.board[2].stats.perm_attack == 3 and me.board[2].stats.perm_health == 10)
 	await close_match(_game)
+
+
+func _twins() -> void:
+	var flow := _practice()
+	var me := flow.human()
+	var session := flow.session
+	if Keeps.Ribbon.enabled():
+		assert(Keeps.grant(session, me, Keeps.RIBBON))
+	var scout := session.library.get_card(&"hedgerow-scout")
+	me.place(session.new_unit(scout, true), 5)
+	me.hand.append(session.new_unit(scout, false))
+	_start(flow)
+	await _frames(25)
+	var before := RecordState.state_hash(session)
+	_move(_hand_top(0))
+	await _frames(12)
+	if Keeps.Ribbon.enabled():
+		_expect_hint([5], "Black Ribbon marks its twin.")
+		var view := _game._keepsakes._ribbon
+		assert(view.marked == &"" and view.preview == null and view._pins.is_empty())
+		await _shot("inspect-twin")
+	else:
+		assert(not _game._links.visible)
+	_move(Vector2.ZERO)
+	await _frames(2)
+	assert(not _game._links.visible)
+	assert(RecordState.state_hash(session) == before and flow.turns[-1].is_empty())
+	await close_match(_game)
+
+
+func _expect_hint(slots: Array, detail: String) -> void:
+	var links := _game._links
+	assert(links.is_visible_in_tree() and links._cue.slots == slots, str(links._cue))
+	assert(links._title.words == "If you sell this" and links._detail.words == detail)
+	assert(not _game._meal.visible and not _screen.is_holding())
+	for label: GlassText in [links._title, links._detail]:
+		assert(label.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
+		assert(label.get_rect().end.x < L1Layout.middle().end.x)
 
 
 func _hand_top(index: int) -> Vector2:
