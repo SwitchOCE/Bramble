@@ -1,0 +1,179 @@
+extends "res://tools/shop_trial/grove_rival_check.gd"
+## One complete, ordinary opening, followed by a no-purchase formation choice.
+
+const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
+
+
+func _run() -> void:
+	_history_checks()
+	Sound.table = {}
+	add_child(_app)
+	_app._turn = 1
+	_app.content = App.Trial.content_for(App.Trial.SHIFT)
+	_app._active_field = App.Field.new()
+	assert(_app._active_field.generate(_app.content, App.Trial.SHIFT, 1824) == "")
+	var flow := _app._active_field.match_game(_app.content, App.Trial.SHIFT, 103)
+	_app._begin(flow, false)
+	_game = _app.screen as Game
+	var screen := _game.recruit
+	var session := flow.session
+	var panel := _game._glimpse
+	screen.settle()
+	await _dwell(_next())
+	assert(not panel.visible and screen._tips.tip.visible)
+	_move(Vector2.ZERO)
+	_game.autoplay = true
+	while session.round_number < 7 and _app.screen == _game:
+		await get_tree().process_frame
+	_game.autoplay = false
+	var seat := session.opponent_of(0)
+	assert(seat == 7 and session.round_number == 7)
+	var saved := session.fights.duplicate(true)
+	var before := ViewAdapter.recruit_state(flow)
+	var target := _next()
+	var other: Control
+	for row: Dictionary in screen.targets_of("player"):
+		if row.card.you:
+			other = row.node
+	screen.settle()
+	_move(Vector2.ZERO)
+	await _frames(16)
+	assert(not panel.visible and not _game._rival.visible)
+	await _snap("idle")
+	var here := target.get_global_rect().get_center()
+	_move(here)
+	await _frames(2)
+	assert(not panel.visible and screen._tips.tip.visible)
+	await _dwell(target)
+	assert(panel.is_visible_in_tree() and screen._tips.hot == target)
+	assert(panel._fact.card.id == "hedge-knight" and panel._fact.card.attack == 5)
+	assert(panel._fact.card.health == 8 and panel._fact.detail == "Hit back for 6, then 7.")
+	var plate := screen._tips.tip.get_child(0) as Control
+	assert((plate.get_child(0) as GlassText).words == flow.name_of(seat))
+	assert(not panel.get_global_rect().intersects(plate.get_global_rect()))
+	assert(panel.get_rect().end.x < screen.slot_xy(0).x)
+	for child: Control in panel.get_children():
+		assert(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
+	assert(before.board[2].attack == 8 and before.board[2].health == 7)
+	assert(before.board[0].attack == 5 and before.board[0].health == 6)
+	await _snap("glimpse")
+	_key(KEY_H)
+	await _frames(2)
+	assert(not panel.visible and screen._tips.tip.visible)
+	_key(KEY_H)
+	await _dwell(other)
+	assert(not panel.visible and screen._tips.tip.visible and screen._tips.hot == other)
+	await _dwell(target)
+	assert(panel.visible)
+	_move(screen.node_for("board", 2).get_global_rect().get_center())
+	await _frames(3)
+	assert(not panel.visible and screen._tips.tip.visible)
+	await _snap("prophet")
+	assert(session.fights == saved and before == ViewAdapter.recruit_state(flow))
+	_move(Vector2.ZERO)
+	await _frames(3)
+	var from := screen.node_for("board", 2).get_global_rect().get_center()
+	var to := screen.node_for("board", 0).get_global_rect().get_center()
+	_move(from)
+	_mouse(from, true)
+	_move(here)
+	await _frames(25)
+	assert(screen.is_holding() and not panel.visible)
+	_move(to)
+	await _frames(6)
+	_mouse(to, false)
+	screen.settle()
+	await _frames(7)
+	assert(flow.human().board[0].def.id == &"prophet-of-the-dust")
+	_move(Vector2.ZERO)
+	await _frames(8)
+	await _snap("swap")
+	assert(flow.turns[6].size() == 1)
+	_game.autoplay = true
+	_game.request({"type": "end_turn"})
+	_game.autoplay = false
+	assert(flow.outcomes[7] == "You dealt 8 damage")
+	await _rematch_check(flow)
+	print("PASS: last fight, nameplate, H, drag, history, rematch and no-purchase win on turn 7")
+	get_tree().quit()
+
+
+func _next() -> Control:
+	for row: Dictionary in _game.recruit.targets_of("player"):
+		if row.card.next:
+			return row.node
+	return null
+
+
+func _dwell(over: Control) -> void:
+	_move(over.get_global_rect().get_center())
+	await _frames(3)
+	# An unpaced headless frame need not advance the clock by a display frame.
+	_game._glimpse._process(Glimpse.DWELL + 0.1)
+	await _frames(2)
+
+
+func _rematch_check(flow: App.Practice) -> void:
+	var session := flow.session
+	var seat := session.opponent_of(0)
+	var panel := _game._glimpse
+	var expected := Glimpse.last(session.fights, 8, seat, session.geometry)
+	assert(not expected.is_empty() and session.round_number == 8)
+	_game.recruit.settle()
+	await _frames(3)
+	assert(not panel.visible and _game._rival.visible)
+	await _dwell(_next())
+	assert(panel.visible and panel._fact == expected and not _game._rival.visible)
+	_game._open_past_boards()
+	assert(not panel.visible and _game.phase == GameController.Phase.PAST_BOARDS)
+	_key(KEY_ESCAPE)
+	assert(_game.phase == GameController.Phase.RECRUIT)
+	await _dwell(_next())
+	assert(panel.visible and panel._fact == expected)
+
+
+func _history_checks() -> void:
+	var geometry := BoardGeometry.standard()
+	var starter := {"uid": 1, "slot": 0, "side": 1, "attack": 5, "health": 6, "keywords": []}
+	var back := {
+		"uid": 2,
+		"slot": 4,
+		"side": 1,
+		"attack": 2,
+		"health": 8,
+		"keywords": ["badger_lend_health", "taunt"]
+	}
+	var pair := [1, 4]
+	var start := {"type": "combat_start", "players": pair, "boards": [[], [starter, back]]}
+	var events := [start, {"type": "combat_end"}]
+	var played := {"round": 2, "players": pair, "events": events}
+	var records := [played]
+	assert(Glimpse.last(records, 3, 4, geometry).detail == "Lends Health.")
+	back.slot = 6
+	assert(Glimpse.last(records, 3, 4, geometry).card == starter)
+	starter.keywords = ["taunt"]
+	assert(Glimpse.last(records, 3, 4, geometry).line == "Only Guard up front.")
+	assert(Glimpse.last(records, 3, 1, geometry).is_empty())
+	assert(Glimpse.last(records, 3, Matchmaking.GHOST, geometry).is_empty())
+	assert(Glimpse.last(records, 3, GameFlow.HUMAN, geometry).is_empty())
+	assert(Glimpse.last(records, 2, 4, geometry).is_empty())
+	assert(Glimpse.last(records, 4, 4, geometry).is_empty())
+	pair[0] = Matchmaking.GHOST
+	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
+	pair[0] = 1
+	start.players = [4, 1]
+	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
+	start.players = pair
+	starter.side = 0
+	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
+	starter.side = 1
+	events.pop_back()
+	assert(Glimpse.last(records, 3, 4, geometry).is_empty())
+
+
+func _snap(label: String) -> void:
+	if OS.get_environment("CAPTURES").is_empty() or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var file := OS.get_environment("CAPTURES").path_join(label + ".png")
+	assert(get_viewport().get_texture().get_image().save_png(file) == OK)

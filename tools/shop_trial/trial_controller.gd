@@ -14,6 +14,7 @@ const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
 const GraftView := preload("res://tools/shop_trial/grove_graft_view.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
+const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
@@ -29,6 +30,7 @@ var _shift_motion: ShiftMotion
 var _links: GroveLinks
 var _keepsakes: KeepsakeUI
 var _rival: Rival
+var _glimpse: Glimpse
 var _rewatch: Rewatch
 var _welcome: Welcome
 var _shop_sound: ShopSound
@@ -69,6 +71,8 @@ func start(matched: GameFlow) -> void:
 		if practice != null and opening == 1:
 			_rival = Rival.new(self)
 			recruit._stage.add_child(_rival)
+			_glimpse = Glimpse.new(self)
+			recruit._stage.add_child(_glimpse)
 			if matched.session.round_number == 1:
 				_welcome = Welcome.new(self)
 				recruit._stage.add_child(_welcome)
@@ -116,6 +120,7 @@ func _update_guidance() -> void:
 		_keepsakes.guidance = guidance
 	if _rival != null:
 		_rival.guidance = guidance
+		_glimpse.guidance = guidance
 	if _welcome != null:
 		_welcome.guidance = guidance
 	for posts: GuardPosts in _posts:

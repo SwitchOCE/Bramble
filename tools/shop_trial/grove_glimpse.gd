@@ -1,0 +1,288 @@
+extends Control
+## The crossed swords already mark the next opponent. A short pause on that
+## portrait recalls a single starting card from their last completed fight.
+
+const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const DWELL := 0.24
+const COPPER := Color("ffaf7d")
+const GOLD := Color("ffe0a2")
+const LEAD := Color("100f12")
+
+var guidance := true
+var _game: GameController
+var _screen: RecruitScreen
+var _flow: Practice
+var _wait := 0.0
+var _fact: Dictionary
+var _hovered: Control
+var _read := false
+
+
+func _init(game: GameController) -> void:
+	name = "LastFight"
+	_game = game
+	_screen = game.recruit
+	_flow = game.flow as Practice
+	_screen.visibility_changed.connect(_clear)
+	size = Vector2(366, 206)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hide()
+
+
+## A round with missing events has no fallback. A replay of a later round,
+## a bye and a retired seat's ghost cannot stand in for the named opponent.
+static func last(fights: Array, turn: int, seat: int, geometry: BoardGeometry) -> Dictionary:
+	if turn < 2 or seat <= GameFlow.HUMAN:
+		return {}
+	for fight: Dictionary in fights:
+		var pair: Array = fight.players
+		if fight.round != turn - 1 or pair.size() != 2 or seat not in pair:
+			continue
+		var events: Array = fight.get("events", [])
+		if (
+			Matchmaking.GHOST in pair
+			or pair[0] == pair[1]
+			or events.size() < 2
+			or events[0].type != "combat_start"
+			or events[-1].type != "combat_end"
+			or events[0].players != pair
+		):
+			return {}
+		var side := pair.find(seat)
+		var board: Array = events[0].boards[side]
+		return _pick(board, side, events, geometry)
+	return {}
+
+
+static func _pick(board: Array, side: int, events: Array, geometry: BoardGeometry) -> Dictionary:
+	var wall := {}
+	var guards := 0
+	var strongest := {}
+	var front: Array[int] = []
+	for unit: Dictionary in board:
+		if unit.side != side:
+			return {}
+		if strongest.is_empty() or unit.attack > strongest.attack:
+			strongest = unit
+		if geometry.is_front(CoreUtil.to_int(unit.slot)):
+			front.append(CoreUtil.to_int(unit.slot))
+			if "taunt" in unit.keywords:
+				guards += 1
+				if wall.is_empty() or unit.health > wall.health:
+					wall = unit
+	if guards:
+		var words := "Only Guard up front." if guards == 1 else "%d Guards up front." % guards
+		return {"card": wall, "line": words, "detail": _reply(events, side, wall)}
+	var loan := _loan(board, front, geometry)
+	if not loan.is_empty():
+		return loan
+	for event: Dictionary in events:
+		if event.type != "attack" or event.side != side:
+			continue
+		for unit: Dictionary in board:
+			if event.uid == unit.uid:
+				return {"card": unit, "line": "Led their attack.", "detail": "No Guards up front."}
+		break
+	if strongest.is_empty():
+		return {}
+	return {"card": strongest, "line": "Their highest Attack.", "detail": "No Guards up front."}
+
+
+## Both a live lender and a unit directly ahead of it were present at the opening.
+static func _loan(board: Array, front: Array[int], geometry: BoardGeometry) -> Dictionary:
+	for unit: Dictionary in board:
+		var attack: bool = "badger_lend_attack" in unit.keywords
+		if not attack and "badger_lend_health" not in unit.keywords:
+			continue
+		for slot: int in geometry.in_front_of(CoreUtil.to_int(unit.slot)):
+			if slot in front:
+				var stat := "Attack" if attack else "Health"
+				return {"card": unit, "line": "In the back row.", "detail": "Lends %s." % stat}
+	return {}
+
+
+## Match a strike back to a landed attack on this exact starter. Damage from
+## Cleave, Thorns, a namesake, a return or its own turn does not qualify.
+static func _reply(events: Array, side: int, guard: Dictionary) -> String:
+	var attacker := -1
+	var landed := false
+	var hits := 0
+	var replies: Array[int] = []
+	for e: Dictionary in events:
+		match e.type:
+			"attack":
+				attacker = -1
+				landed = false
+				if e.side != side and e.target_side == side and e.target_uid == guard.uid:
+					attacker = CoreUtil.to_int(e.uid)
+			"death", "pass", "instead_of_attack":
+				attacker = -1
+			"damage":
+				if attacker < 0 or not e.from_attack or e.amount <= 0:
+					continue
+				if (
+					not landed
+					and e.side == side
+					and e.uid == guard.uid
+					and e.source_uid == attacker
+				):
+					hits += 1
+					landed = true
+				elif landed and e.side != side and e.source_uid == guard.uid and e.uid == attacker:
+					replies.append(CoreUtil.to_int(e.amount))
+					attacker = -1
+	if hits >= 3:
+		return "Took %d attacks." % hits
+	if replies.size() == 2:
+		return "Hit back for %d, then %d." % replies
+	if hits == 1 and replies.size() == 1:
+		return "Hit back for %d." % replies
+	return ""
+
+
+func _portrait() -> Control:
+	if (
+		not guidance
+		or _game.autoplay
+		or _game.phase != GameController.Phase.RECRUIT
+		or not _screen.is_visible_in_tree()
+		or not _screen._tips.tip.visible
+		or not is_instance_valid(_screen._tips.hot)
+		or not _screen._tips.hot.name.begins_with("LeaderPortrait_")
+		or not _flow.keepsake_offers().is_empty()
+		or _screen.is_discovering()
+		or _screen.is_aiming()
+		or _screen._compost != null
+		or not _screen._hover_allowed()
+		or _screen._triple.active()
+	):
+		return null
+	var target := _screen.target_at(_screen._pointer, true)
+	if target.get("kind") != "player" or target.node != _screen._tips.hot:
+		return null
+	var row: Dictionary = target.card
+	if not row.get("next", false) or not row.alive or row.you:
+		return null
+	var seat := _flow.session.opponent_of(GameFlow.HUMAN)
+	if seat <= 0 or row.name != _flow.name_of(seat) or row.portrait != _flow.portrait_of(seat):
+		return null
+	return target.node
+
+
+func _clear() -> void:
+	_hovered = null
+	_wait = 0.0
+	_read = false
+	_fact = {}
+	hide()
+
+
+## The portrait node belongs to one drawing of the leaderboard. Each new
+## shop or retry gets fresh nodes, even on the same turn against the same seat.
+func _process(delta: float) -> void:
+	var portrait := _portrait()
+	if _hovered != portrait or (portrait == null and _read):
+		_clear()
+		_hovered = portrait
+	if portrait == null:
+		return
+	_wait += delta
+	if _wait < DWELL:
+		return
+	if not _read:
+		_read = true
+		var session := _flow.session
+		var seat := session.opponent_of(GameFlow.HUMAN)
+		_fact = last(session.fights, session.round_number, seat, session.geometry)
+		if not _fact.is_empty():
+			_fill()
+	if _fact.is_empty():
+		hide()
+		return
+	if not visible:
+		var plate := _screen._tips.tip
+		var edge := plate.position.y + (plate.get_child(0) as Control).size.y + 12
+		var top := _screen.slot_xy(0).y - 11
+		var bottom := _screen.slot_xy(4).y + _screen.card_box().y + 11
+		position.x = roundf((L1Layout.middle().position.x + _screen.slot_xy(0).x - size.x) / 2)
+		position.y = maxf(top, edge) if edge + size.y <= bottom else plate.position.y - size.y - 12
+		show()
+	modulate.a = minf(1.0, (_wait - DWELL) / 0.1)
+
+
+func _fill() -> void:
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	var starter: Dictionary = _fact.card
+	var id := str(starter.id)
+	var catalog := {id: ViewAdapter.printed_unit(_flow.content, id)}
+	var replay := FightReplay.start({}, catalog)
+	var shown := replay._unit_view(starter, CoreUtil.to_int(starter.side))
+	var card := _screen._unit_card(shown, 178)
+	card.position = Vector2(15, 14)
+	add_child(card)
+	_line("Last turn", 20, 23, COPPER)
+	_line(str(shown.name).get_slice(",", 0), 65, 27, GOLD)
+	_line(str(_fact.line), 119 if _fact.detail else 131, 23, Color("f9eed9"), true)
+	if _fact.detail:
+		_line(str(_fact.detail), 150, 23, Color("f9eed9"), true)
+
+
+func _line(words: String, y: int, px: int, colour: Color, body: bool = false) -> void:
+	var label := GlassUi.title(self, words, 239, y, px, colour)
+	if body:
+		label.family = "body"
+		label.weight = 500
+		label.refresh()
+	while label.size.x > 226 and label.font_px > 15:
+		label.font_px -= 1
+		label.refresh()
+	label.position.x = roundf(239 - label.size.x * 0.5)
+
+
+func _draw() -> void:
+	var frame := PackedVector2Array(
+		[
+			Vector2(0, 19),
+			Vector2(19, 0),
+			Vector2(347, 0),
+			Vector2(366, 19),
+			Vector2(366, 187),
+			Vector2(347, 206),
+			Vector2(19, 206),
+			Vector2(0, 187)
+		]
+	)
+	draw_polygon(
+		frame,
+		PackedColorArray(
+			[
+				Color("323337"),
+				Color("3c3431"),
+				Color("282a30"),
+				Color("212429"),
+				Color("17191f"),
+				Color("191a1e"),
+				Color("1e1d20"),
+				Color("24252a")
+			]
+		)
+	)
+	frame.append(frame[0])
+	draw_polyline(frame, LEAD, 8, true)
+	draw_polyline(frame, Color("a77d56"), 2, true)
+	for x: int in [161, 317]:
+		var at := Vector2(x, 35)
+		var cut := PackedVector2Array(
+			[
+				at + Vector2.UP * 9,
+				at + Vector2.RIGHT * 6,
+				at + Vector2.DOWN * 9,
+				at + Vector2.LEFT * 6
+			]
+		)
+		draw_polygon(cut, PackedColorArray([GOLD, COPPER, Color("a6462e"), COPPER]))
+		cut.append(cut[0])
+		draw_polyline(cut, LEAD, 2, true)
+	draw_line(Vector2(149, 109), Vector2(329, 109), Color("75563c"), 2, true)
