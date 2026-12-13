@@ -8,11 +8,11 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `87c84ded`
+- Playable: `332b7132`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Deliver a reason to change an ordinary buy and to retry a close loss. Canopy owns the late Briar interaction, Glazier the shop preview, Afterglow the results, Chances an isolated shop alternative and Reel a short gameplay clip. Lead owns integration and evidence. [Second Shift](orchestration/resume.md) remains the fallback.
-- Proof: Windows completed both starts and a full game. Replaying a turn restored its shop. Optiplex scripted input at 1280×720 covered the spell, next-turn prices, the book, older shops and the new fight cues. [Choices and counterexamples](design/judgment.md) and [economy evidence](design/shop-experiment.md) give the limits of those results.
-- Pending: No human verdict yet on this build. Pair hoarding and the payoff for levelling are unresolved. No changes to the regular game, public branches or player history.
+- Next: Test a turn 5 Keepsake that changes a purchase or formation. Canopy owns effects, Chances the offer and saved decisions, Glazier controls, Afterglow choice art, Reel the Second Shift film. Lead integrates and checks against unselected shops. [Second Shift](orchestration/resume.md) remains the fallback.
+- Proof: Windows verified Play from an isolated snapshot, a full game, three rotating fields with retries and the late shop offer. Optiplex rendered the start, purchase previews, Compost and results. The selected Raider fork changes with the opponent. The result screen returns a losing board to its shop.
+- Pending: No human verdict yet. Check how often a choice has two plausible routes. Pair hoarding, repeated strategies and downtime before a fresh run remain concerns. No changes to the regular game, public branches or player history.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
