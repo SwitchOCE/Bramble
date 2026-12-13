@@ -38,6 +38,8 @@ func _ready() -> void:
 	Posts.dress_card(card, spent, false)
 	assert(not glass.visible and guard.visible)
 	var content := Trial.content_for(Trial.SHIFT)
+	var venom: Dictionary = content.display_table()["venomous"]
+	assert(venom["reminder"] == "Destroys the first unit it damages each life.")
 	for rule: StringName in [&"thorn_root", &"reborn", &"locust_molt"]:
 		for printed: bool in [true, false]:
 			_return_check(content, rule, printed, card)

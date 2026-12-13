@@ -37,6 +37,8 @@ static func install(content: GameContent) -> void:
 	content.registry.register(&"locust_shift_drum", Drum.new())
 	var uses: Dictionary = content.display["core_weasel_uses"]
 	content.display["locust_shift_drum_uses"] = uses.duplicate()
+	# The book and every fight copy this table. Never edit a saved board during review.
+	content.display["venomous"]["reminder"] = "Destroys the first unit it damages each life."
 	var replacements := UnitLibrary.new()
 	replacements.add_cards(CARDS, content.registry)
 	GroveCards.install(content, replacements)

@@ -6,7 +6,6 @@ const GuardGlass := preload("res://tools/shop_trial/guard_glass.gd")
 const GuardPost := preload("res://src/content/pigeon/mechanics/guard_post.gd")
 const Shoulders := preload("res://tools/shop_trial/grove_guard_shoulders.gd")
 const Venom := preload("res://tools/shop_trial/grove_venom_glass.gd")
-const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
 
 var _screen: GlassScreen
 var _recruit: RecruitScreen
@@ -54,7 +53,6 @@ func _refresh() -> void:
 	if _recruit != null:
 		_row(slots, -1)
 	else:
-		Clarity.fight_reminder(_screen)
 		for side: int in slots.size():
 			_row(CoreUtil.to_array(slots[side]), side)
 	_fighters()
