@@ -2,6 +2,7 @@ extends Control
 ## One pane for the price change, including the turns when it would stay put.
 ## Keep the roundel's existing click area and the screen's own drag handling.
 
+const Trail := preload("res://tools/shop_trial/grove_trail_view.gd")
 const MINT := Color("b4f3d9")
 const LEAD := Color("0c1619")
 
@@ -14,6 +15,7 @@ var _price: GlassText
 var _pane: GlassBox
 var _pending := 0
 var _offer_ready := false
+var _trail: Trail
 
 
 func _init(screen: RecruitScreen) -> void:
@@ -38,6 +40,10 @@ func _init(screen: RecruitScreen) -> void:
 func _refresh() -> void:
 	_shown = _screen.shown_count()
 	var savings: Dictionary = _screen.state["shift_savings"]
+	# An opening offer survives levelling to tier 6, when the savings vanish.
+	if savings.get("trail_mode", false) and _trail == null:
+		_trail = Trail.new(_screen)
+		_screen._stage.add_child(_trail)
 	visible = not savings["max_tier"]
 	if _pane != null:
 		remove_child(_pane)
@@ -61,7 +67,9 @@ func _update_offer(savings: Dictionary) -> void:
 	_price.hide()
 	var slot: int = savings.get("offer_slot", -1)
 	var actions: Array = _screen.state["legal_actions"]
-	_offer_ready = slot >= 0 and actions.has({"type": "upgrade"})
+	_offer_ready = (
+		not savings.get("trail_mode", false) and slot >= 0 and actions.has({"type": "upgrade"})
+	)
 	if not _offer_ready:
 		return
 	var level: int = _screen.state["tier"]
@@ -151,7 +159,11 @@ func _explain() -> void:
 			"Only the best counts each turn. Tier 1 saves 1 gold, others %d." % savings["step"]
 		)
 	var offer := "Extra offer · Level this turn before refreshing"
-	if savings.has("offer_price"):
+	if savings.get("trail_mode", false):
+		if savings.has("trail"):
+			lines.append("Levelling keeps the marked offer.")
+			lines.append("It ends on refresh or next turn, even if you freeze.")
+	elif savings.has("offer_price"):
 		var slot := CoreUtil.to_int(savings["offer_slot"]) + 1
 		var extra: int = savings["offer_price"]
 		lines.append(offer)
