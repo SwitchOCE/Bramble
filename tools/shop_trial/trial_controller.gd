@@ -19,6 +19,7 @@ const Scout := preload("res://tools/shop_trial/grove_signal.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
+const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
 
 var quiet := false
 var guidance := true
@@ -48,6 +49,7 @@ func start(matched: GameFlow) -> void:
 	var trial := matched.session.recruit as Trial
 	if trial != null and trial.mode == Trial.SHIFT:
 		if practice != null:
+			FightTable.new().install(fight)
 			_shop_sound = ShopSound.new()
 			add_child(_shop_sound)
 		ShiftSpells.attach(recruit)

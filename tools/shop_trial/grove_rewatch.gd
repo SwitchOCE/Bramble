@@ -7,6 +7,8 @@ signal retry_requested
 const Flight := preload("res://tools/shop_trial/flight.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
+const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
+const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
 
 ## A shop review can go straight back to recruiting. Only Results can retry a turn.
 var back_to_shop: Callable
@@ -17,6 +19,9 @@ var _back: String
 
 ## Leave the controls clear of the back rank, including its keyword icons.
 static func fit(screen: FightScreen, content: GameContent) -> void:
+	# The earlier practice modes share this review but keep their original room.
+	if content.library.has(ShiftSpells.ID):
+		FightTable.new().install(screen)
 	screen.pivot_offset = Vector2(960, 0)
 	screen.scale = Vector2(0.91, 0.91)
 	screen.position.y = 10
