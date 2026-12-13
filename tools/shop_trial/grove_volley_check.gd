@@ -12,6 +12,8 @@ func _run() -> void:
 	FightTable.new().install(_screen)
 	game.add_child(_motion)
 	_motion.setup(game)
+	game.add_child(_flight)
+	_flight.setup(game)
 	for side: int in 2:
 		await _apple(side)
 	await _pair()
