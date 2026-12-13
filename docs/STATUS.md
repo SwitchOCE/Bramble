@@ -7,12 +7,12 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 13 December
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
-- Branch: `experiment/hand-me-down`
+- Branch: `experiment/second-shift`
 - Playable: `73efc8a5`
-- Handoff: The owner liked the Guard posts and the transfer animation once they knew where to look. They asked for reminders in the game. Prepared starts now show a collapsible guide alongside the board. The lead owns the player decision and review, with implementation and verification delegated to focused Astra workers. No active jobs or scheduled run.
-- Next: Give a player a reason to buy a Locust for a board of Mice and Pigeons. Try lending Reserve for one fight. Keep this build available as the comparison.
+- Handoff: The owner asked to “touch base when we've made a significant improvement” across the roadmap. Active interactive work on Second Shift. Astra is leading and integrating. The first group owns the shop economy, a Reserve spell, card redesigns, wording and interface, and playable entry. Animation and independent verification follow as interfaces settle. No scheduled run.
+- Next: Bring one reviewable game and an ordinary full run together. Keep the previous [guided build](orchestration/resume.md) as the comparison. Show what changed, what we can demonstrate and what remains a matter of taste.
 - Proof: [Focused checks](../tools/shop_trial/README.md) covered both turn 5 sequences, moves in either order, replay and all six earlier shops. Optiplex input checks at 1280×720 covered hovering, dragging, folding the guide, Discover and clearing the guide after the opening. The owner has played the original scenario. The new guide has had automated and visual review.
-- Pending: Permanent rules, integration with main and release remain open. No owner decision blocks the next experiment.
+- Pending: Changes are provisional and local. Check fresh matching opponents, retry, isolation, a competing move and a whole game. No owner decision blocks the experiment.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
