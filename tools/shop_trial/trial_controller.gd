@@ -10,6 +10,7 @@ const ShiftSpells := preload("res://tools/shop_trial/shift_spells.gd")
 const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
 const Level := preload("res://tools/shop_trial/shift_play_level.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
+const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
 
 var quiet := false
 var guidance := true
@@ -19,6 +20,7 @@ var _guide: Guidance
 var _scenario: ScenarioGuide
 var _flight: Flight
 var _shift_motion: ShiftMotion
+var _links: GroveLinks
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
@@ -42,6 +44,9 @@ func start(matched: GameFlow) -> void:
 		_posts.append(posts)
 	_guide = Guidance.new(self)
 	recruit._stage.add_child(_guide)
+	if trial != null and trial.mode == Trial.SHIFT:
+		_links = GroveLinks.new(self, _guide)
+		recruit._stage.add_child(_links)
 	if opening > 1 and flow.session.round_number == opening:
 		_scenario = ScenarioGuide.new(recruit, _guide, opening)
 		recruit._stage.add_child(_scenario)
@@ -58,6 +63,8 @@ func _update_guidance() -> void:
 	if _shift_motion != null:
 		_shift_motion.enabled = guidance
 	_guide.set_enabled(guidance)
+	if _links != null:
+		_links.set_enabled(guidance)
 	for posts: GuardPosts in _posts:
 		posts.set_enabled(guidance)
 	_refresh_scenario()
