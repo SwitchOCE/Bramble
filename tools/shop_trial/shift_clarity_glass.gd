@@ -58,18 +58,30 @@ func _entry(term: Dictionary, top: float) -> float:
 
 
 static func tab(card: Control, order: int, over: bool, loaned: bool) -> void:
+	var words := "Reserve" if order == 0 else ("Waiting" if over else "Reserve %d" % order)
+	card.add_child(_tab(card, words, over, loaned))
+
+
+static func first(ghost: Control, who: String, loaned: bool) -> void:
+	var glass := _tab(ghost, "%s · Reserve 1" % who, false, loaned)
+	# Keep the name legible above the translucent fighter.
+	glass.position.x += ghost.position.x
+	glass.position.y = ghost.position.y - glass.size.y - 4
+	ghost.get_parent().add_child(glass)
+
+
+static func _tab(card: Control, words: String, over: bool, loaned: bool) -> GlassBox:
 	var glass := new()
 	glass.name = "ShiftTab"
 	glass._tabs = true
 	glass._dim = over
-	var words := "Reserve" if order == 0 else ("Waiting" if over else "Reserve %d" % order)
 	var tag := GlassUi.title(glass, words, 0, 3, 22, Color("e2d7ba") if over else LIGHT)
 	glass.size = Vector2(ceilf(tag.size.x) + 30, 54 if loaned else 33)
 	tag.position.x = roundf((glass.size.x - tag.size.x) / 2.0)
 	glass.position = Vector2((card.size.x - glass.size.x) / 2.0, -22).round()
 	if loaned:
 		GlassUi.title(glass, "1 fight", glass.size.x / 2.0, 29, 18, MINT)
-	card.add_child(glass)
+	return glass
 
 
 static func count(screen: RecruitScreen, available: int, limit: int) -> void:

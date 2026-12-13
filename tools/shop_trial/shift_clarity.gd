@@ -62,6 +62,11 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 			entry["shift_own_attack"] = unit.stats.own_attack()
 		if Spell.loaned(unit) or unit.has_mechanic(Spell.RESERVE):
 			entry["shift_deployed"] = true
+			if count == 0 and flow.session.config.reserve_limit > 0:
+				# The displaced unit keeps its own effects, never a slot or aura grant.
+				var copy := CombatUnit.from_unit(unit, -1, 0)
+				entry["shift_first"] = copy.query(Mechanic.Q_RESERVE, 0) != 0
+				entry["shift_loan"] = not copy.has_mechanic(Spell.RESERVE)
 
 
 static func refresh(screen: RecruitScreen) -> void:
@@ -95,6 +100,8 @@ static func install(game: GameController) -> void:
 func _process(_delta: float) -> void:
 	if not _screen.is_visible_in_tree():
 		return
+	if _screen is RecruitScreen:
+		_swap_tab(_screen as RecruitScreen)
 	var tips := _screen._tips
 	if _layout != tips.tip:
 		_layout = tips.tip
@@ -117,6 +124,25 @@ func _process(_delta: float) -> void:
 		if target["node"] == tips.hot:
 			_present(tips, target)
 			break
+
+
+## RecruitBoard only adds a ghost for a valid hand swap. Let it own the tab's
+## lifetime too. Never put a second "Reserve 1" beside the current hand order.
+func _swap_tab(screen: RecruitScreen) -> void:
+	var preview := screen._board._drop_preview
+	if preview == null or not screen.state.has("legal_actions"):
+		return
+	var inside := Rect2(Vector2.ZERO, screen._stage.size).has_point(screen._pointer)
+	var tab := preview.get_node_or_null("ShiftTab") as Control
+	if tab != null:
+		tab.visible = inside
+		return
+	var ghost := preview.get_node_or_null("SwapGhost") as Control
+	if ghost == null or not inside:
+		return
+	var card: Dictionary = screen.state["board"][screen._board._preview_slot]
+	if card.get("shift_first", false):
+		Glass.first(ghost, str(card.name), CoreUtil.to_bool(card.shift_loan))
 
 
 func _present(tips: GlassTips, target: Dictionary) -> void:

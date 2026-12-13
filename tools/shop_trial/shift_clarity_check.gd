@@ -79,8 +79,42 @@ func _run() -> void:
 	assert(not _screen.node_for("board", 1).has_node("ShiftTab"))
 	assert("Already deployed" in _hover("board", 1))
 	assert("Territorial" in _hover("board", 2))
-	print("PASS: one panel, post, own Attack, border, spell, hand order, cap, redraw, deployment")
+	_swap_preview()
+	print("PASS: one panel, post, own Attack, border, spell, hand order, cap, redraw, swap")
 	get_tree().quit()
+
+
+func _swap_preview() -> void:
+	GameSettings.set_drop_by_middle(false, false)
+	_flow.human().hand.append(_unit(&"horde-runner"))
+	_draw_state()
+	_drag(2, 1)
+	assert(_screen._front.has_node("DropPreview/SwapGhost"))
+	assert(not _screen._front.has_node("DropPreview/ShiftTab"))
+	_screen._input.focus_lost()
+	for slot: int in [3, 5]:
+		assert(_flow.act({"type": "play", "hand": 0, "slot": slot}) == "")
+	_draw_state()
+	_drag(0, 1)
+	var tab := _screen._front.get_node("DropPreview/ShiftTab") as Control
+	assert((tab.get_child(0) as GlassText).words == "Husk Sentry · Reserve 1")
+	assert((tab.get_child(1) as GlassText).words == "1 fight")
+	_screen._input.focus_lost()
+	assert(not _screen._front.has_node("DropPreview"))
+	_screen.settle()
+	_drag(0, 3)
+	tab = _screen._front.get_node("DropPreview/ShiftTab") as Control
+	assert((tab.get_child(0) as GlassText).words == "Territorial · Reserve 1")
+	assert(tab.get_child_count() == 1 and tab.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_screen._input.focus_lost()
+
+
+func _drag(index: int, slot: int) -> void:
+	var hand := _screen.node_for("hand", index)
+	_screen._input.press(hand.position + Vector2(hand.size.x * 0.5, 45))
+	_screen._pointer = _screen.slot_xy(slot) + _screen.card_box() * 0.5
+	assert(_screen._input.move(_screen._pointer))
+	_sync()
 
 
 func _draw_state() -> void:
