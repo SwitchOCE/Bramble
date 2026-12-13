@@ -10,7 +10,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 - Branch: `experiment/living-grove`
 - Playable: `64dcce3c`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Try [Eight Attack](orchestration/resume.md) before the film. Then play Two Guards. Both use the new oak table. No workers or test jobs left at handoff. Give one rival a recognisable plan.
+- Next: Desktop run in progress. The comparison rival and reserve clues are committed. Check Guard shoulders, Eight Attack in Practice and the final Windows package. On interruption inspect workers guard_cue (guard_posts and grove_guard files), practice_door (trial, shift_menu, grove_challenge), foil and last_call (private probes) before editing. Keep the last tested build above until the integrated checks pass.
 - Proof: Windows launcher, 34 practice checks, both challenge launchers and 13 changed scripts through lint and format passed. Captured 78 frames across the challenges and a loss at 1280×720. Linux last passed at `bf9a0102`. Since then only practice and documentation changed.
 - Pending: No human playtest or speaker check. The early [scouting clue](design/shop-experiment.md) can go stale. Hoarding, deeper cross-tribe plays and a clean newcomer launch remain open. No regular game rule changes.
 
