@@ -12,7 +12,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 - Handoff: [Living Grove](orchestration/grove.md) holds the 14 original criteria. Desktop run `grove-14dec` owns this branch through 16 December 2026 at 15:30 Sydney. Same hourly and wind-down tasks. Keep the older builds.
 - Next: [Play Trade Routes](orchestration/resume.md) for an ordinary game or open **Pass It On.cmd** beside it. Can a Locust get two Mice to win twice? Use the foldable guide or replay either turn with Esc. [Shop study](design/shop-experiment.md) gives away the moves and how often they worked.
 - Proof: 86/86 Windows checks and 1,187/1,187 project tests on the Optiplex. Replayed all ten fights of 8768 with sound. Checked swaps and the new challenge at two sizes. In `.copies/grove-chapel`, **Bramble.mp4** and **Before.mp4** replay the same purchases and 111 events with game sound. **Pass It On.mp4** shows the draw. No physical speaker or human playtest yet.
-- Jobs: Workers, recordings and gates finished. The desktop lead owns the checkout. The handoff bundle and matching playtest archive belong together in the 14 December backup on the Optiplex.
+- Pending: No active workers, captures or tests. Before resuming, check for the handoff bundle and matching playtest zip under `backups/bramble/2026-12-14/` on the Optiplex. Keep the reservation active.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
