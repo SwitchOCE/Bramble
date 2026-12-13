@@ -129,17 +129,6 @@ func _explain() -> void:
 	var price := "Tier %d · %d gold" % [tier, cost]
 	if shortfall > 0:
 		price += " · %d short" % shortfall
-	var lines: Array[String] = [price]
-	if savings.has("offer_price"):
-		var slot := CoreUtil.to_int(savings["offer_slot"]) + 1
-		var extra: int = savings["offer_price"]
-		lines.append("Keep the recruit from shop slot %d on board." % slot)
-		lines.append("Level before refreshing for a unit from another tribe.")
-		lines.append("Buy it for %d more gold (%d in all)." % [extra, cost + extra])
-	elif savings.has("offer_slot"):
-		lines.append("Buy and field a unit with a tribe. If you level")
-		lines.append("before refreshing this turn, its shop slot offers")
-		lines.append("a tier %d unit from another tribe at the usual price." % tier)
 	var saved: int = savings["saved"]
 	var cap: int = savings["cap"]
 	var head := "Level savings · %d of %d gold" % [saved, cap]
@@ -148,11 +137,25 @@ func _explain() -> void:
 	elif saved == cap:
 		head = "You’ve saved the full %d gold." % cap
 	elif _pending:
-		head = "End now to save %d of %d gold in all." % [saved + _pending, cap]
-	lines.append(head)
+		head = (
+			"Next turn · %d gold (%d of %d gold saved)" % [cost - _pending, saved + _pending, cap]
+		)
+	var lines: Array[String] = [price, head]
 	if not savings["levelled"] and saved < cap:
 		lines.append("Field a new purchase or keep it ready in Reserve.")
-		lines.append("Tier 1 saves 1 gold. Higher tiers save %d. Best only." % savings["step"])
+		lines.append("Best tier only. Tier 1 saves 1 gold, higher tiers %d." % savings["step"])
+	var offer := "Extra offer · Level before refreshing"
+	if savings.has("offer_price"):
+		var slot := CoreUtil.to_int(savings["offer_slot"]) + 1
+		var extra: int = savings["offer_price"]
+		lines.append(offer)
+		lines.append("Keep the recruit from shop slot %d on board." % slot)
+		lines.append("That slot gets a tier %d unit from another tribe." % tier)
+		lines.append("Buy it for %d more gold (%d in all)." % [extra, cost + extra])
+	elif savings.has("offer_slot"):
+		lines.append(offer)
+		lines.append("Buy and field a unit with a tribe. Its shop slot")
+		lines.append("will offer a tier %d unit from another tribe." % tier)
 	_pane = GlassBox.new()
 	_pane.name = "SavingsTip"
 	_pane.z_index = 20
@@ -161,9 +164,9 @@ func _explain() -> void:
 	var y := 13.0
 	var width := 0.0
 	for words: String in lines:
-		if words == head:
+		if words == offer:
 			y += 9
-		var title := words == price or words == head
+		var title := words == price or words == head or words == offer
 		var line := GlassUi.text_at(_pane, words, Vector2(20, y), 26 if title else 24)
 		if title:
 			line.colour = MINT

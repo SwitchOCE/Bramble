@@ -131,7 +131,7 @@ func _partner_hints() -> bool:
 	assert(not level._hint.visible and not level._price.visible)
 	var words := _level_words(level)
 	assert("19 gold · 1 short" in words and "shop slot 1" in words and "25 in all" in words)
-	assert("1 of 4 gold" in words and "ready in Reserve" in words)
+	assert("Next turn · 18 gold (1 of 4 gold saved)" in words and "ready in Reserve" in words)
 	game.request({"type": "sell", "slot": 3})
 	assert(_savings(game, 1) and level._hint.visible and level._price.visible)
 	assert("19 gold" in level._hint.words and level._price.words == "6 gold")
@@ -237,6 +237,8 @@ func _opening(game: Game, other: bool) -> bool:
 	assert(Spell.loaned(unit) and "swords" in _step(game)["action"])
 	assert("Level for 17" in _step(game)["action"])
 	assert(_savings(game, 2 if other else 1))
+	var level := game.recruit._stage.get_node("LevelSaving") as Level
+	assert("Next turn · %d gold" % (15 if other else 16) in _level_words(level))
 	game.request({"type": "play", "hand": 0, "slot": 0})
 	assert("board" in _step(game)["title"])
 	game.request({"type": "to_hand", "slot": 0})
