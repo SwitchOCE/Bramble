@@ -12,6 +12,7 @@ const Level := preload("res://tools/shop_trial/shift_play_level.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
+const Rival := preload("res://tools/shop_trial/grove_rival.gd")
 
 var quiet := false
 var guidance := true
@@ -23,6 +24,7 @@ var _flight: Flight
 var _shift_motion: ShiftMotion
 var _links: GroveLinks
 var _keepsakes: KeepsakeUI
+var _rival: Rival
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
@@ -52,6 +54,9 @@ func start(matched: GameFlow) -> void:
 	if trial != null and trial.mode == Trial.SHIFT:
 		_links = GroveLinks.new(self, _guide)
 		recruit._stage.add_child(_links)
+		if practice != null and opening == 1:
+			_rival = Rival.new(self)
+			recruit._stage.add_child(_rival)
 		if practice != null and practice.keepsakes_enabled:
 			_keepsakes = KeepsakeUI.new(self)
 			recruit._stage.add_child(_keepsakes)
@@ -76,6 +81,8 @@ func _update_guidance() -> void:
 		_links.set_enabled(guidance)
 	if _keepsakes != null:
 		_keepsakes.guidance = guidance
+	if _rival != null:
+		_rival.guidance = guidance
 	for posts: GuardPosts in _posts:
 		posts.set_enabled(guidance)
 	_refresh_scenario()
