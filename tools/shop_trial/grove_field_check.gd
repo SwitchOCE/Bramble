@@ -5,12 +5,15 @@ extends SceneTree
 const Field := preload("res://tools/shop_trial/field.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Formation := preload("res://tools/shop_trial/grove_field_formation.gd")
+const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
 
 var content := Trial.content_for(Trial.SHIFT)
 var effects := {}
 
 
 func _initialize() -> void:
+	assert(_formation())
 	var pin := PackedStringArray(["--field", "900"])
 	assert(Field.full_seed(101, pin) == 900 and Field.full_seed(104, pin) == 900)
 	assert(Field.full_seed(101, PackedStringArray(["--field"])) == -1)
@@ -57,6 +60,37 @@ func _initialize() -> void:
 	assert(effects.has("thorn_seed") and effects.has("thorn_root") and effects.has("thorn_grow"))
 	print("PASS: three fields, repeat generation and exact full-game retries. Compost ", effects)
 	quit()
+
+
+func _formation() -> bool:
+	var game := content.new_session(1)
+	Trial.install(game, Trial.SHIFT)
+	var me := game.player(0)
+	for slot: int in game.geometry.slot_count:
+		var id := &"old-campaigner"
+		if slot == 1:
+			id = &"hedge-knight"
+		if slot == 5:
+			id = &"territorial"
+		me.place(game.new_unit(game.library.get_card(id), false), slot)
+	assert(Formation.arrange(game, me).is_empty())
+	assert(Keepsakes.grant(game, me, Keepsakes.HORN))
+	me.board[5].worked_this_turn = true
+	assert(Formation.arrange(game, me).is_empty())
+	me.board[5].worked_this_turn = false
+	me.slots[5].renown = 1
+	assert(Formation.arrange(game, me).is_empty())
+	me.slots[5].renown = 0
+	var moves := Formation.arrange(game, me)
+	assert(moves == [{"type": "to_hand", "slot": 5}])
+	assert(game.act(0, moves[0]).is_empty())
+	assert(Formation.arrange(game, me).is_empty())
+	assert(game.act(0, {"type": "move", "from": 1, "to": 5}).is_empty())
+	me.slots[1].renown = 1
+	assert(Formation.arrange(game, me).is_empty())
+	me.slots[1].renown = 0
+	assert(Formation.arrange(game, me) == [{"type": "move", "from": 5, "to": 1}])
+	return true
 
 
 func _play(field: Field, game_seed: int, grove: int) -> bool:

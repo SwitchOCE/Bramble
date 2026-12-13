@@ -7,6 +7,7 @@ const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Buyer := preload("res://tools/shop_trial/buyer.gd")
 const ShiftBuyer := preload("res://tools/shop_trial/shift_buyer.gd")
 const GroveBuyer := preload("res://tools/shop_trial/grove_field_buyer.gd")
+const Formation := preload("res://tools/shop_trial/grove_field_formation.gd")
 const LINES: Array[String] = [Buyer.BOARD, Buyer.PAIRS, Buyer.LEVELS]
 const GUIDED_SEED := 700
 const FULL_SHIFT_SEED := 900
@@ -78,6 +79,8 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 		recorded = ShiftBuyer.new()
 	elif policy == GroveBuyer.LINE:
 		recorded = GroveBuyer.new()
+	elif has_keepsakes(variant, field_seed):
+		recorded = Formation.new()
 	while not game.over:
 		game.start_round()
 		for p: PlayerState in game.alive_players():
