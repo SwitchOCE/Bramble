@@ -76,7 +76,7 @@ func _open(offers: Array[StringName]) -> void:
 	_clear_hover()
 	# These medallions read clicks before GUI dispatch, even behind a modal.
 	_screen._counters.set_process_input(false)
-	_choice = Choice.new(offers)
+	_choice = Choice.new(offers, _standard_example() if Keepsakes.STANDARD in offers else "")
 	_choice.z_index = 100
 	_choice.chosen.connect(_pick)
 	_choice.gui_input.connect(_inspect)
@@ -88,6 +88,9 @@ func _inspect(event: InputEvent) -> void:
 	# While looking at the board, pass only hover to the normal card reader.
 	var motion := event as InputEventMouseMotion
 	if motion != null and _choice.viewing_board():
+		if _choice.preview_at(motion.position):
+			_clear_hover()
+			return
 		_screen._pointer = motion.position
 		_screen._tips.hover(motion.position)
 
@@ -112,15 +115,7 @@ func _make_tip(id: StringName) -> void:
 	if _tip != null:
 		_tip.hide()
 		_tip.queue_free()
-	var card := Keepsakes.info(id)
-	card["kind_line"] = "Keepsake"
-	var reminders := PackedStringArray([card["detail"]])
-	if not _example.is_empty():
-		reminders.append(_example)
-	reminders.append(GlassParts.SOURCE_MARK + _progress + " this run")
-	_tip = GlassParts.tip_text(card, false, reminders)
-	# Use the whole Auras column for the small print. Keep the formation uncovered.
-	_tip.scale = Vector2.ONE * (L1Layout.number("panel.w") / _tip.size.x)
+	_tip = Choice.description(id, _example, _progress)
 	var top := size.y - _tip.size.y * _tip.scale.y
 	_tip.position = Vector2(L1Layout.number("panel.x") - position.x, top).round()
 	add_child(_tip)
@@ -142,16 +137,19 @@ func _standard_example() -> String:
 	var loan := "%d from %s" % [_own(high), high.def.name]
 	if _own(low) < _own(high):
 		loan += " or %d from %s" % [_own(low), low.def.name]
+	var borrower := "a summon or reservist"
 	if _screen.state.has("shift_next"):
 		for i: int in me.hand.size():
 			var held: Dictionary = _screen.state["hand"][i]
 			if held.get("shift_order") == 1:
 				var next := me.hand[i]
-				return (
-					"%s could borrow %s in place of its %d Attack."
-					% [next.def.name, loan, _own(next)]
-				)
-	return "A summon or reservist could borrow %s." % loan
+				borrower = next.def.name
+				loan += " in place of its %d Attack" % _own(next)
+				break
+	return (
+		"With starting stats, %s could borrow %s. " % [borrower, loan]
+		+ "The loan uses the fallen ally’s own Attack at death."
+	)
 
 
 ## Project only the recruit bonuses which survive into combat. Auras and Renown

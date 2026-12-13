@@ -12,10 +12,14 @@ const SIZE := Vector2(636, 737)
 var _offers: Array[StringName]
 var _choice: Control
 var _return: Control
+var _example: String
+var _icons: Dictionary[StringName, Control] = {}
+var _previews: Dictionary[StringName, GlassBox] = {}
 
 
-func _init(offers: Array[StringName]) -> void:
+func _init(offers: Array[StringName], example := "") -> void:
 	_offers = offers
+	_example = example
 	name = "KeepsakeChoice"
 	size = Vector2(1920, 1080)
 	mouse_filter = MOUSE_FILTER_STOP
@@ -36,9 +40,18 @@ func _ready() -> void:
 	_return = GlassUi.stage(self)
 	_return.hide()
 	for i: int in _offers.size():
-		var icon := badge(_offers[i])
+		var id := _offers[i]
+		var icon := badge(id)
 		icon.position = Vector2(376 + 80 * i, 488)
+		icon.pivot_offset = icon.size * 0.5
 		_return.add_child(icon)
+		_icons[id] = icon
+		var tip := description(id, _example if id == Keepsakes.STANDARD else "")
+		tip.position = Vector2(L1Layout.number("panel.x"), L1Layout.number("room.wall.h") + 12)
+		tip.hide()
+		_return.add_child(tip)
+		_previews[id] = tip
+	mouse_exited.connect(_clear_preview)
 	var back := GlassUi.button(
 		_return, "Choose keepsake", Vector2(292, 572), 316, _fold.bind(false)
 	)
@@ -50,8 +63,40 @@ func viewing_board() -> bool:
 
 
 func _fold(folded: bool) -> void:
+	_clear_preview()
 	_choice.visible = not folded
 	_return.visible = folded
+
+
+func _clear_preview() -> void:
+	preview_at(Vector2(-1, -1))
+
+
+## The modal still owns every press. These are the same passive badges as the
+## owned Keepsake, with a fixed hit area even when the glass lifts on hover.
+func preview_at(at: Vector2) -> bool:
+	var reading := false
+	for id: StringName in _icons:
+		var icon := _icons[id]
+		var hot := viewing_board() and icon.get_rect().has_point(at)
+		icon.scale = Vector2.ONE * (1.12 if hot else 1.0)
+		_previews[id].visible = hot
+		reading = reading or hot
+	return reading
+
+
+## Use the Auras column for both readings, leaving the formation uncovered.
+static func description(id: StringName, example: String, progress := "") -> GlassBox:
+	var card := Keepsakes.info(id)
+	card["kind_line"] = "Keepsake offer" if progress.is_empty() else "Keepsake"
+	var reminders := PackedStringArray([card["detail"]])
+	if not example.is_empty():
+		reminders.append(example)
+	if not progress.is_empty():
+		reminders.append(GlassParts.SOURCE_MARK + progress + " this run")
+	var tip := GlassParts.tip_text(card, false, reminders)
+	tip.scale = Vector2.ONE * (L1Layout.number("panel.w") / tip.size.x)
+	return tip
 
 
 static func badge(id: StringName) -> Control:

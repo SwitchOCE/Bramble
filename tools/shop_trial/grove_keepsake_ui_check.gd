@@ -86,11 +86,22 @@ func _standard() -> void:
 	_app._begin(flow, false)
 	_game = _app.screen as Game
 	_game.recruit.settle()
+	var choice := _game._keepsakes._choice
+	await _button(choice, "View_board")
+	await _compare(flow)
+	var pane := choice._previews[Keepsakes.STANDARD]
+	var lines := PackedStringArray()
+	for child: Node in pane.get_children():
+		if child is GlassText:
+			lines.append((child as GlassText).words)
+	assert(_game._keepsakes._standard_example() in " ".join(lines))
+	await _button(choice, "Choose_keepsake")
 	await _take(Keepsakes.STANDARD)
 	var ui := _game._keepsakes
 	await _read_badge()
 	assert(ui._example.contains("Territorial") and ui._example.contains("5 Attack"))
 	assert(ui._example.contains("8 from Toothpick Ballista or 2 from Bumblebee"))
+	assert("starting stats" in ui._example and "own Attack at death" in ui._example)
 	var example := ui._example
 	me.board[1].stats.turn_attack = 10
 	me.board[1].stats.renown = 4
@@ -99,7 +110,8 @@ func _standard() -> void:
 	_game.request({"type": "to_hand", "slot": 0})
 	assert(not ui._example.contains("Ballista") and ui._example.contains("2 from Bumblebee"))
 	_game.request({"type": "play", "hand": 0, "slot": 2, "target": -1})
-	assert(ui._example.begins_with("A summon or reservist") and me.counter(Keepsakes.TOTAL) == 0)
+	assert("a summon or reservist" in ui._example and me.counter(Keepsakes.TOTAL) == 0)
+	assert("starting stats" in ui._example and "own Attack at death" in ui._example)
 	_game.recruit.settle()
 	await _read_badge()
 
@@ -158,12 +170,39 @@ func _inspect(flow: Practice) -> void:
 		await _click(L1Layout.rect(area).get_center())
 	assert(_app.browser == null and _game.phase == GameController.Phase.RECRUIT)
 	assert(_game.recruit._auras == null and flow.turns[4].is_empty())
-	var card := _game.recruit.node_for("shop", 0)
-	await _click(card.get_global_rect().get_center())
-	assert(_game.recruit._tips.hot == card and not _game.recruit.is_holding())
+	await _compare(flow)
 	await _button(choice, "Choose_keepsake")
 	assert(not choice.viewing_board() and _game.recruit._tips.hot == null)
 	assert(flow.turns[4].is_empty())
+
+
+func _compare(flow: Practice) -> void:
+	var choice := _game._keepsakes._choice
+	var before := ViewAdapter.recruit_state(flow)
+	var offers := flow.keepsake_offers()
+	var card := _game.recruit.node_for("shop", 0)
+	await _click(card.get_global_rect().get_center())
+	assert(_game.recruit._tips.hot == card and not _game.recruit.is_holding())
+	for id: StringName in offers:
+		var icon := choice._icons[id]
+		var tip := choice._previews[id]
+		_move(icon.get_global_rect().get_center())
+		await get_tree().process_frame
+		assert(tip.is_visible_in_tree() and not _game.recruit._tips.tip.visible)
+		assert(tip.get_global_rect().position.x >= L1Layout.number("panel.x"))
+		assert(tip.get_global_rect().end.y < L1Layout.number("hand.y"))
+		assert(tip.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+		await _click(icon.get_global_rect().get_center())
+		assert(choice.viewing_board() and tip.visible and not _game.recruit.is_holding())
+		for other: StringName in offers:
+			assert(choice._previews[other].visible == (id == other))
+	_move(card.get_global_rect().get_center())
+	await get_tree().process_frame
+	assert(_game.recruit._tips.hot == card and _game.recruit._tips.tip.visible)
+	for id: StringName in offers:
+		assert(not choice._previews[id].visible)
+	assert(flow.turns[4].is_empty() and Keepsakes.chosen(flow.human()) == &"")
+	assert(offers == flow.keepsake_offers() and before == ViewAdapter.recruit_state(flow))
 
 
 func _take(id: StringName) -> void:
