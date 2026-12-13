@@ -55,7 +55,7 @@ func _shows(slots: Array, title := "") -> bool:
 	if links.is_processing():
 		links._process(0)
 	if slots.is_empty():
-		return not links.visible and links._cue.is_empty()
+		return not links.visible and links._cue.is_empty() and links._discs.is_empty()
 	assert(links.visible and links._cue.slots == slots, str(links._cue))
 	assert(links._title.words == title)
 	for label: GlassText in [links._title, links._detail]:
@@ -63,6 +63,25 @@ func _shows(slots: Array, title := "") -> bool:
 		assert(label.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
 		assert(label.get_rect().end.x < L1Layout.middle().end.x)
 	return links.mouse_filter == Control.MOUSE_FILTER_IGNORE
+
+
+func _totals() -> Dictionary:
+	var links := _game._links
+	var found := {}
+	var changes: Array = links._cue.get("discs", [])
+	assert(links._discs.size() == changes.size())
+	for i: int in changes.size():
+		var change: Dictionary = changes[i]
+		var disc := links._discs[i]
+		var slot: int = change.slot
+		var at := disc.position - _screen.slot_xy(slot)
+		var half := _screen.card_box() * 0.5
+		assert(at.y < half.y and (at.x < half.x) == (change.stat == "attack"))
+		assert(links.z_index + disc.z_index > RecruitInput.CARRIED_Z)
+		assert(disc.is_visible_in_tree() and disc.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+		assert(disc.up == change.up and disc.value == change.value)
+		found["%d:%s" % [change.slot, change.stat]] = disc.value
+	return found
 
 
 func _toggle() -> void:
@@ -219,6 +238,7 @@ func _loans() -> bool:
 	_refresh()
 	_offer(2)
 	assert(_shows([1, 2], "Can lend Health"))
+	assert(_totals().is_empty())
 	assert(_game._links._detail.words == "Buy, then swap from hand.")
 	_me.remove_from_board(spare)
 	_refresh()
@@ -228,11 +248,15 @@ func _loans() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(6)
 	assert(_shows([2], "Lends 8 Health"))
+	assert(_totals() == {"2:health": 28})
 	_move(5)
 	assert(_shows([]))
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
 	assert(_me.hand[0].def.id == &"sett-shield-bearer")
+	# A pointer may still be over an offer that was just bought.
+	assert(Links.preview(_game.flow, _screen.state, "shop", 2, 6).is_empty())
+	assert(Links.preview(_game.flow, _screen.state, "board", 6, 5).is_empty())
 	var before := ViewAdapter.recruit_state(_game.flow)
 	var uid := _game.flow.session._next_uid
 	var hand := _screen.node_for("hand", 0)
@@ -240,6 +264,12 @@ func _loans() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(5)
 	assert(_shows([1, 2], "Lends 8 Health"))
+	assert(_totals() == {"1:health": 18, "2:health": 28})
+	_toggle()
+	assert(_shows([]) and _screen.is_holding())
+	_toggle()
+	assert(_shows([1, 2], "Lends 8 Health"))
+	assert(_totals() == {"1:health": 18, "2:health": 28})
 	_move(4)
 	assert(_shows([]))
 	_move(3)
@@ -267,6 +297,10 @@ func _change_loan() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(5)
 	assert(_shows([1, 2], "Lends 12 Attack"))
+	var totals := _totals()
+	assert(totals.size() == 4 and totals["1:health"] == 10 and totals["2:health"] == 29)
+	for change: Dictionary in _game._links._cue.discs:
+		assert(change.up == (change.stat == "attack"))
 	_screen._input.focus_lost()
 	_screen.settle()
 	assert(_shows([]) and ViewAdapter.recruit_state(_game.flow) == before)
@@ -274,6 +308,9 @@ func _change_loan() -> bool:
 	assert(arms.attack() == 12 and _me.board[6].health() == 9)
 	assert(_me.board[1].stats.aura_attack == 12 and _me.board[2].stats.aura_attack == 12)
 	assert(_me.board[1].health() == 10 and _me.board[2].health() == 29)
+	for slot: int in [1, 2]:
+		assert(_me.board[slot].attack() == totals["%d:attack" % slot])
+		assert(_me.board[slot].health() == totals["%d:health" % slot])
 	return true
 
 

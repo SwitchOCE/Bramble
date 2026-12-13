@@ -23,23 +23,36 @@ static func preview(
 	var player := flow.human()
 	var unit: Unit
 	var want: Dictionary
+	if index < 0:
+		return {}
 	match zone:
 		"shop":
-			if RecruitDuplicates.marks(state)["shop"][index] == RecruitDuplicates.Mark.TRIPLE:
+			if index >= player.shop_units.size():
 				return {}
 			var card := game.library.get_card(player.shop_units[index])
+			var marks: Array = RecruitDuplicates.marks(state)["shop"]
+			if (
+				card == null
+				or index >= marks.size()
+				or marks[index] == RecruitDuplicates.Mark.TRIPLE
+			):
+				return {}
 			unit = Unit.create(card, -1, false, game.registry, game.config.stat_max)
 			want = {"type": "buy", "spell": false, "index": index}
 		"hand":
+			if index >= player.hand.size():
+				return {}
 			unit = player.hand[index]
 			want = {"type": "play", "hand": index}
 		"board":
+			if index >= player.board.size():
+				return {}
 			unit = player.board[index]
 			want = {"type": "move", "from": index}
 		_:
 			return {}
 	var places := _places(game, player, state, want, drop)
-	if places.is_empty() or unit.is_spell():
+	if places.is_empty() or unit == null or unit.is_spell():
 		return {}
 	return _placement(game, player, unit, places, drop)
 
@@ -61,6 +74,8 @@ static func _placement(
 	if unit.has_mechanic(LEND_HEALTH) or unit.has_mechanic(LEND_ATTACK):
 		var loan := _loan(game.geometry, proposal.board, unit, places, drop)
 		if not loan.is_empty():
+			if drop >= 0:
+				loan["discs"] = _loan_discs(game.geometry, player, proposal)
 			return loan
 	# Other links don't move the second unit in a board swap.
 	if swap:
@@ -102,6 +117,8 @@ static func leaving(flow: GameFlow, state: Dictionary, slot: int, drop: int) -> 
 	if not RecruitActions.allows(state, want):
 		return {}
 	var player := flow.human()
+	if slot < 0 or slot >= player.board.size() or player.board[slot] == null:
+		return {}
 	return _growth(player, _project(flow.session, player, player.board[slot], drop))
 
 
@@ -176,6 +193,30 @@ static func _loan(
 	var amount := lender.health() if health else lender.attack()
 	var detail := "To both units in front." if slots.size() == 2 else "To the unit in front."
 	return _cue(slots, "Lends %d %s" % [amount, stat], detail)
+
+
+## The destination's Renown and overlapping loans are already in the projected
+## shop. A swap can also take Health or Attack away. Compare by identity so a
+## lifted card never wears the numbers of the unit taking its place.
+static func _loan_discs(
+	geometry: BoardGeometry, player: PlayerState, after: PlayerState
+) -> Array[Dictionary]:
+	var discs: Array[Dictionary] = []
+	for slot: int in geometry.front:
+		var old := player.board[slot]
+		var now := after.board[slot]
+		if old == null or now == null or old.uid != now.uid:
+			continue
+		_add_disc(discs, slot, "attack", old.attack(), now.attack())
+		_add_disc(discs, slot, "health", old.health(), now.health())
+	return discs
+
+
+static func _add_disc(
+	discs: Array[Dictionary], slot: int, stat: String, before: int, after: int
+) -> void:
+	if before != after:
+		discs.append({"slot": slot, "stat": stat, "value": after, "up": after > before})
 
 
 static func _project(game: GameSession, player: PlayerState, unit: Unit, drop: int) -> PlayerState:

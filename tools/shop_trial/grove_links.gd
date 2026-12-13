@@ -23,6 +23,43 @@ var _detail: GlassText
 var _gem: Vector2
 var _fade: Tween
 var _order: Order
+var _discs: Array[LoanDisc] = []
+
+
+## Reuse the card's own glass, fitted type and golden rim. This detached
+## overlay has no face or input. The real card keeps its numbers throughout.
+class LoanDisc:
+	extends GlassCard
+
+	var value: int
+	var up: bool
+	var radius: float
+
+	func _init(slot: Vector2, source: GlassCard, change: Dictionary) -> void:
+		mouse_filter = MOUSE_FILTER_IGNORE
+		var disc := stat_disc(str(change.stat))
+		# Lift each total to its own shoulder. Keep the real stat at the foot
+		# and stay above the carried card even when it was grabbed low.
+		position = slot + Vector2(disc.x, L1Layout.number("card.h") - disc.y) * source._k()
+		z_index = 2
+		radius = disc.z
+		card_height = source.card_height * 1.17
+		golden = source.golden
+		value = change.value
+		up = change.up
+
+	func _ready() -> void:
+		texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+	func _draw() -> void:
+		var rim := (
+			(radius + L1Layout.number("card.stat.rim") + L1Layout.number("card.stat.outline"))
+			* _k()
+		)
+		var colour := GLASS if up else AMBER
+		draw_circle(Vector2.ZERO, rim + 5, LEAD, true, -1, true)
+		draw_circle(Vector2.ZERO, rim + 3, colour, true, -1, true)
+		_draw_stat(value, Vector3(0, 0, radius), not up, 1.0, up)
 
 
 func _init(game: GameController, guide: Guidance) -> void:
@@ -51,11 +88,19 @@ func set_enabled(on: bool) -> void:
 
 
 func _clear() -> void:
+	_clear_discs()
 	_focus = null
 	_cue.clear()
 	if _order != null:
 		_order.hide()
 	hide()
+
+
+func _clear_discs() -> void:
+	for disc: LoanDisc in _discs:
+		remove_child(disc)
+		disc.queue_free()
+	_discs.clear()
 
 
 func _process(_delta: float) -> void:
@@ -97,6 +142,7 @@ func _process(_delta: float) -> void:
 	_focus = focus
 	_drop = drop
 	_shown = _screen.shown_count()
+	_clear_discs()
 	_cue = {}
 	if drop == Links.SELL or drop == Links.TO_HAND:
 		var origin: int = input._press.index
@@ -121,6 +167,7 @@ func _preview_order(input: RecruitInput, drop: int) -> void:
 		var unit := _flow.human().board[from]
 		if (
 			from != drop
+			and unit != null
 			and unit.attack() > 0
 			and RecruitActions.allows(_screen.state, move)
 			and CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_CANT_ATTACK, 0) == 0
@@ -136,6 +183,14 @@ func _preview_order(input: RecruitInput, drop: int) -> void:
 
 
 func _show_cue() -> void:
+	for change: Dictionary in _cue.get("discs", []):
+		var slot: int = change.slot
+		var source := _screen.node_for("board", slot) as GlassCard
+		if not is_instance_valid(source) or source.is_held():
+			continue
+		var disc := LoanDisc.new(_screen.slot_xy(slot), source, change)
+		add_child(disc)
+		_discs.append(disc)
 	_title.words = _cue.title
 	_title.colour = PALE if _cue.get("loss", false) else LIGHT
 	_detail.words = _cue.detail
