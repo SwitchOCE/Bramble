@@ -61,6 +61,11 @@ func _run() -> void:
 	await _drag(_center("shop", 1), _center("slot", 5))
 	assert(_me.board[5] != null and _me.board_count() == 2)
 	await _check_step(Welcome.Step.FIGHT, "fight")
+	# Give the incoming rival a real starter to remember, whichever seat we face.
+	var session := _game.flow.session
+	for player: PlayerState in session.alive_players():
+		if player != _me:
+			assert(session.act(player.id, {"type": "buy", "index": 0, "slot": 0}) == "")
 	var swords := L1Layout.rect("right.end_turn").get_center()
 	_move(swords)
 	_button(swords, true)
@@ -72,12 +77,36 @@ func _run() -> void:
 	await _frames(5)
 	assert(_game.flow.session.round_number == 2 and _game._welcome == null)
 	assert(not _screen._stage.has_node("FirstShop"))
+	await _scout()
 	await _shot("second")
 	await ShopSoundCheck.close_match(_game)
 	await _two_in_hand()
 	await ShopSoundCheck.close_match(_game)
 	print("PASS: first shop, H, reading, hand, direct buy, savings, fight, turn 2 and two in hand.")
 	get_tree().quit()
+
+
+func _scout() -> void:
+	_screen.settle()
+	_move(Vector2.ZERO)
+	await _frames(4)
+	var cue := _screen._stage.get_node("ScoutRival") as Control
+	assert(cue.visible and cue.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	for child: Control in cue.get_children():
+		assert(child.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+		assert(Rect2(Vector2.ZERO, cue.size).encloses(child.get_rect()))
+	for row: Dictionary in _screen.targets_of("player"):
+		if row.card.next:
+			var portrait: Control = row.node
+			_move(portrait.get_global_rect().get_center())
+			break
+	await _frames(3)
+	_game._glimpse._process(Game.Glimpse.DWELL + 0.1)
+	await _frames(2)
+	assert(_game._glimpse.visible and not _screen._stage.has_node("ScoutRival"))
+	_move(Vector2.ZERO)
+	await _frames(3)
+	assert(not _game._glimpse.visible and not _screen._stage.has_node("ScoutRival"))
 
 
 func _two_in_hand() -> void:

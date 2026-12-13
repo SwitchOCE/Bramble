@@ -15,6 +15,7 @@ const GraftView := preload("res://tools/shop_trial/grove_graft_view.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
 const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
+const Scout := preload("res://tools/shop_trial/grove_signal.gd")
 const Rewatch := preload("res://tools/shop_trial/grove_rewatch.gd")
 const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 const ShopSound := preload("res://tools/shop_trial/grove_shop_sound.gd")
@@ -292,6 +293,7 @@ func _show_recruit(message: String, events: Array = []) -> void:
 		if _keepsakes != null:
 			_keepsakes.refresh()
 		if _welcome != null and flow.session.round_number > 1:
+			Scout.offer(_glimpse, _rival)
 			_welcome.queue_free()
 			_welcome = null
 	_refresh_scenario()
