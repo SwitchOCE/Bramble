@@ -11,6 +11,7 @@ const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
 const Level := preload("res://tools/shop_trial/shift_play_level.gd")
 const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
+const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 
 var quiet := false
 var guidance := true
@@ -21,12 +22,16 @@ var _scenario: ScenarioGuide
 var _flight: Flight
 var _shift_motion: ShiftMotion
 var _links: GroveLinks
+var _keepsakes: KeepsakeUI
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
 
 
 func start(matched: GameFlow) -> void:
+	var practice := matched as KeepsakeUI.Practice
+	if practice != null:
+		practice.require_keepsake_choice = true
 	super.start(matched)
 	var trial := matched.session.recruit as Trial
 	if trial != null and trial.mode == Trial.SHIFT:
@@ -47,6 +52,10 @@ func start(matched: GameFlow) -> void:
 	if trial != null and trial.mode == Trial.SHIFT:
 		_links = GroveLinks.new(self, _guide)
 		recruit._stage.add_child(_links)
+		if practice != null and practice.keepsakes_enabled:
+			_keepsakes = KeepsakeUI.new(self)
+			recruit._stage.add_child(_keepsakes)
+			_keepsakes.refresh()
 	if opening > 1 and flow.session.round_number == opening:
 		_scenario = ScenarioGuide.new(recruit, _guide, opening)
 		recruit._stage.add_child(_scenario)
@@ -65,6 +74,8 @@ func _update_guidance() -> void:
 	_guide.set_enabled(guidance)
 	if _links != null:
 		_links.set_enabled(guidance)
+	if _keepsakes != null:
+		_keepsakes.guidance = guidance
 	for posts: GuardPosts in _posts:
 		posts.set_enabled(guidance)
 	_refresh_scenario()
@@ -95,6 +106,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _show_recruit(message: String, events: Array = []) -> void:
+	# Keep the last fight's gold notice until the player can see the shop.
+	if _keepsakes != null and message.is_empty():
+		message = _keepsakes.opening_notice
 	var state := ViewAdapter.recruit_state(flow, message, events)
 	_marks = RecruitDuplicates.marks(state)
 	var trial := flow.session.recruit as Trial
@@ -132,6 +146,8 @@ func _show_recruit(message: String, events: Array = []) -> void:
 	recruit.show_state(state)
 	if trial.mode == Trial.SHIFT:
 		Clarity.refresh(recruit)
+		if _keepsakes != null:
+			_keepsakes.refresh()
 	_refresh_scenario()
 	for zone: String in ["shop", "hand"]:
 		var cards: Array = state["shop_units" if zone == "shop" else "hand"]
@@ -162,6 +178,8 @@ func _mark(card: Control, words: String, top: float) -> void:
 ## A glance finds the third copies. Point to one and its matching pair comes into the light.
 ## Only the art changes. Stats, lead, hover text and all hit targets stay as they were.
 func _process(delta: float) -> void:
+	if autoplay and phase == Phase.RECRUIT and _keepsakes != null and _keepsakes.autoplay_pick():
+		return
 	super(delta)
 	if phase != Phase.RECRUIT or (not quiet and not _active):
 		return

@@ -1,0 +1,203 @@
+extends Node
+## Ordinary field, real controller and pointer events. Look at both sides of Retry turn 5.
+
+const App := preload("res://tools/shop_trial/trial.gd")
+const Game := preload("res://tools/shop_trial/trial_controller.gd")
+const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Results := preload("res://tools/shop_trial/practice_result.gd")
+const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const SEED := 100
+
+var _app := App.new()
+var _game: Game
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	Sound.table = {}
+	add_child(_app)
+	_app._turn = 1
+	_app.content = App.Trial.content_for(App.Trial.SHIFT)
+	_app._active_field = App.Field.new()
+	var field := App.Field.full_seed(SEED, [])
+	assert(_app._active_field.generate(_app.content, App.Trial.SHIFT, field) == "")
+	var flow := _app._active_field.match_game(_app.content, App.Trial.SHIFT, SEED)
+	_app._begin(flow, true)
+	_game = _app.screen as Game
+	assert(flow.require_keepsake_choice and _game._keepsakes._choice == null)
+	await _advance_to(5)
+	var offers := flow.keepsake_offers()
+	assert(offers.size() == 2 and not _game._keepsakes.visible)
+	await _inspect(flow)
+	var picked := flow.auto_keepsake()
+	await _take(picked)
+	assert(flow.turns[4] == [{"type": "keepsake", "id": String(picked)}])
+	await _read_badge()
+	await _click(L1Layout.rect("right.past_boards").get_center())
+	assert(_game.phase == GameController.Phase.PAST_BOARDS)
+	assert(not _game._keepsakes.is_visible_in_tree())
+	_key(KEY_ESCAPE)
+	assert(_game.phase == GameController.Phase.RECRUIT)
+	await _advance_to(6)
+	var progress := Keepsakes.progress(flow.human())
+	assert(_game._keepsakes._progress == progress)
+	await _read_badge()
+	await _retry(6)
+	assert(_game._keepsakes._choice == null and _game._keepsakes._progress == progress)
+	assert(Keepsakes.chosen(_game.flow.human()) == picked)
+	await _retry(5)
+	var retry := _game.flow as Practice
+	assert(retry.keepsake_offers() == offers and Keepsakes.chosen(retry.human()) == &"")
+	await _take(offers[1] if picked == offers[0] else offers[0])
+	await _read_badge()
+	await _retry(5)
+	var automatic := _game.flow as Practice
+	var expected := automatic.auto_keepsake()
+	await _advance_to(6)
+	assert(Keepsakes.chosen(automatic.human()) == expected)
+	assert(automatic.turns[4][0].type == "keepsake")
+	await _horn()
+	print("PASS: Keepsake choice, board hover, input, progress, pause, retries, autoplay and Horn.")
+	get_tree().quit()
+
+
+## A fixed Guard and one blocked space. The ordinary run above can offer any pair.
+func _horn() -> void:
+	var flow := Practice.new()
+	flow.content = _app.content
+	flow.session = flow.content.new_session(SEED)
+	App.Trial.install(flow.session, App.Trial.SHIFT)
+	flow.keepsakes_enabled = true
+	_app._begin(flow, false)
+	_game = _app.screen as Game
+	var ui := _game._keepsakes
+	var me := flow.human()
+	assert(Keepsakes.grant(flow.session, me, Keepsakes.HORN))
+	me.place(flow.session.new_unit(flow.content.library.get_card(&"hedge-knight"), false), 1)
+	me.place(flow.session.new_unit(flow.content.library.get_card(&"wheat-raider"), false), 4)
+	_game._show_recruit("")
+	_game.recruit.settle()
+	_move(ui.get_global_rect().get_center())
+	await get_tree().process_frame
+	assert(ui._open_slots == [5] and ui._hoppers[5].visible)
+	assert(ui._hoppers[5].mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_key(KEY_H)
+	await get_tree().process_frame
+	assert(ui._tip.visible and not ui._hoppers[5].visible)
+	_key(KEY_H)
+	_game.request({"type": "move", "from": 1, "to": 2})
+	_game.recruit.settle()
+	_move(ui.get_global_rect().get_center())
+	await get_tree().process_frame
+	assert(ui._open_slots == [5, 6] and ui._hoppers[5].visible and ui._hoppers[6].visible)
+	_move(ui._hoppers[5].get_global_rect().get_center())
+	await get_tree().process_frame
+	assert(not ui._hoppers[5].visible and not ui._hoppers[6].visible)
+	assert(_game.recruit._tips.hot == null and me.board_count() == 2)
+
+
+func _inspect(flow: Practice) -> void:
+	var choice := _game._keepsakes._choice
+	assert(not _game.recruit._counters.is_processing_input())
+	_key(KEY_H)
+	assert(not _game.guidance and choice.visible)
+	await _click(L1Layout.rect("right.settings").get_center())
+	assert(_app.pause != null)
+	_key(KEY_ESCAPE)
+	assert(_app.pause == null and not choice.viewing_board())
+	await _button(choice, "View_board")
+	assert(choice.viewing_board())
+	_key(KEY_ESCAPE)
+	assert(_app.pause != null)
+	_key(KEY_ESCAPE)
+	assert(_app.pause == null and choice.viewing_board())
+	for area: String in ["right.past_boards", "right.library", "right.end_turn", "right.counter"]:
+		await _click(L1Layout.rect(area).get_center())
+	assert(_app.browser == null and _game.phase == GameController.Phase.RECRUIT)
+	assert(_game.recruit._auras == null and flow.turns[4].is_empty())
+	var card := _game.recruit.node_for("shop", 0)
+	await _click(card.get_global_rect().get_center())
+	assert(_game.recruit._tips.hot == card and not _game.recruit.is_holding())
+	await _button(choice, "Choose_keepsake")
+	assert(not choice.viewing_board() and _game.recruit._tips.hot == null)
+	assert(flow.turns[4].is_empty())
+
+
+func _take(id: StringName) -> void:
+	var ui := _game._keepsakes
+	var notice := str(_game.recruit.state["message"])
+	await _button(ui._choice, String(id))
+	assert(ui._choice == null and _game.recruit._counters.is_processing_input())
+	assert(Keepsakes.chosen(_game.flow.human()) == id and ui.visible)
+	assert(_game.recruit.state["message"] == notice and ui.opening_notice.is_empty())
+
+
+func _read_badge() -> void:
+	var ui := _game._keepsakes
+	assert(ui.get_rect().position.y > L1Layout.rect("right.auras").end.y)
+	assert(ui.get_rect().end.y < L1Layout.rect("right.past_boards").position.y)
+	_move(ui.get_global_rect().get_center())
+	await get_tree().process_frame
+	assert(ui._tip.visible and ui._progress == Keepsakes.progress(_game.flow.human()))
+	assert(ui._tip.get_global_rect().end.x < ui.get_global_rect().position.x)
+	_move(Vector2(365, 720))
+	await get_tree().process_frame
+	assert(not ui._tip.visible)
+
+
+func _advance_to(turn: int) -> void:
+	_game.autoplay = true
+	while _game.flow.session.round_number < turn:
+		await get_tree().process_frame
+	_game.autoplay = false
+	_game.recruit.settle()
+	for frame: int in 30:
+		await get_tree().process_frame
+
+
+func _retry(turn: int) -> void:
+	_game.autoplay = true
+	while _app.screen == _game:
+		await get_tree().process_frame
+	var result := _app.screen as Results
+	result.show_board(turn - 1)
+	await _button(result._buttons, "Retry_turn_%d" % turn)
+	_game = _app.screen as Game
+	assert(_game.flow.session.round_number == turn)
+	_game.recruit.settle()
+
+
+func _key(key: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.pressed = down
+		get_tree().root.push_input(event, true)
+
+
+func _button(parent: Control, label: String) -> void:
+	var button := parent.find_child("Button_" + label, true, false) as Control
+	assert(button.is_visible_in_tree())
+	await _click(button.get_global_rect().get_center())
+
+
+func _move(at: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = at
+	event.global_position = at
+	get_tree().root.push_input(event, true)
+
+
+func _click(at: Vector2) -> void:
+	_move(at)
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		get_tree().root.push_input(event, true)
+		await get_tree().process_frame
