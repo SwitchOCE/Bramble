@@ -90,7 +90,9 @@ func _play(field: Field, game_seed: int, grove: int) -> bool:
 			if id.begins_with("thorn_"):
 				effects[id] = true
 				seen[id] = CoreUtil.to_int(seen.get(id, 0)) + 1
-	print("  Meetings ", meetings, ", all Compost fights ", seen, ", place ", flow.human().placement)
+	print(
+		"  Meetings ", meetings, ", all Compost fights ", seen, ", place ", flow.human().placement
+	)
 	assert(not meetings.is_empty())
 	return _retry(field, flow, last_shop, last_fight)
 

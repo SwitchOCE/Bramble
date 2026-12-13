@@ -100,7 +100,9 @@ func _run() -> void:
 	assert(moves[0].land <= moves[1].start)
 	assert(_motion._arrivals[0].root and _motion._arrivals[1].molt)
 	_screen.skip()
-	print("PASS: Reserve, Molt, gift, Renown, both sides, pause, skip, toggle, speed, Seed and Root")
+	print(
+		"PASS: Reserve, Molt, gift, Renown, both sides, pause, skip, toggle, speed, Seed and Root"
+	)
 	get_tree().quit()
 
 

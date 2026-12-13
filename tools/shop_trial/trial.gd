@@ -115,7 +115,9 @@ func start_game(autoplay: bool = false) -> void:
 	if _rematch:
 		value = Opening.REMATCH_SEED
 	var full_shift := _mode == Trial.SHIFT and _turn == 1
-	var field_seed := Field.full_seed(value, OS.get_cmdline_user_args()) if full_shift else FIELD_SEED
+	var field_seed := (
+		Field.full_seed(value, OS.get_cmdline_user_args()) if full_shift else FIELD_SEED
+	)
 	if field_seed < 0:
 		_failed("Use --field with a non-negative 32-bit number.")
 		return

@@ -66,7 +66,9 @@ func read(screen: FightScreen, plan: FightTimeline) -> void:
 					var back: Dictionary = plan._events[i - 1]
 					if _paid_root(back, uid, screen._you()):
 						var died: int = deaths.get(uid, frame)
-						_transfer(false, CoreUtil.to_int(back.slot), maxi(died, last_deposit), frame)
+						_transfer(
+							false, CoreUtil.to_int(back.slot), maxi(died, last_deposit), frame
+						)
 	if not transfers.is_empty():
 		_anchor(screen)
 		for transfer: Transfer in transfers:
