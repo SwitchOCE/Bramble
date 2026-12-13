@@ -13,6 +13,7 @@ const ShiftMotion := preload("res://tools/shop_trial/shift_motion.gd")
 const GroveLinks := preload("res://tools/shop_trial/grove_links.gd")
 const KeepsakeUI := preload("res://tools/shop_trial/grove_keepsake_ui.gd")
 const Rival := preload("res://tools/shop_trial/grove_rival.gd")
+const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
 
 var quiet := false
 var guidance := true
@@ -25,6 +26,7 @@ var _shift_motion: ShiftMotion
 var _links: GroveLinks
 var _keepsakes: KeepsakeUI
 var _rival: Rival
+var _welcome: Welcome
 var _posts: Array[GuardPosts] = []
 var _marks: Dictionary
 var _active := false
@@ -57,6 +59,9 @@ func start(matched: GameFlow) -> void:
 		if practice != null and opening == 1:
 			_rival = Rival.new(self)
 			recruit._stage.add_child(_rival)
+			if matched.session.round_number == 1:
+				_welcome = Welcome.new(self)
+				recruit._stage.add_child(_welcome)
 		if practice != null and practice.keepsakes_enabled:
 			_keepsakes = KeepsakeUI.new(self)
 			recruit._stage.add_child(_keepsakes)
@@ -83,6 +88,8 @@ func _update_guidance() -> void:
 		_keepsakes.guidance = guidance
 	if _rival != null:
 		_rival.guidance = guidance
+	if _welcome != null:
+		_welcome.guidance = guidance
 	for posts: GuardPosts in _posts:
 		posts.set_enabled(guidance)
 	_refresh_scenario()
@@ -155,6 +162,9 @@ func _show_recruit(message: String, events: Array = []) -> void:
 		Clarity.refresh(recruit)
 		if _keepsakes != null:
 			_keepsakes.refresh()
+		if _welcome != null and flow.session.round_number > 1:
+			_welcome.queue_free()
+			_welcome = null
 	_refresh_scenario()
 	for zone: String in ["shop", "hand"]:
 		var cards: Array = state["shop_units" if zone == "shop" else "hand"]
