@@ -4,9 +4,15 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+Drag one fighter onto another and hold. The other fighter moves to your old seat so you can read both sets of numbers before letting go. Move away to cancel the preview.
+
+The wind and birds fade as the fight starts. Add `--no-ambience` to the launcher to leave the room quiet and keep shop and fight sounds. The game's volume and mute controls apply to all three.
+
 ## One Bad Apple
 
 Run `Play.cmd --understudy --procession --trail` and choose **Practice → Play One Bad Apple**. You have exactly enough for tier 5. Can you win the next two fights and reach that tier? **Show hint** follows your choices. Press **Esc → Replay turn 7** before your first move on turn 9 to try the other way.
+
+If you field The Eighth Plague, watch what happens when the Pip falls. Follow the violet wings from the Locust to the fighter hit by the plucked note.
 
 Choose **Play** for a fresh game with the same shop. When you start a turn on tiers 3–5, look for a teal tab on a new recruit. Point there to see the next unit, its price and the cost of both. Buy the first recruit and the other goes on sale in its place. You can keep the first in hand, field it or sell it.
 
