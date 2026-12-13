@@ -3,6 +3,7 @@ extends Control
 ## portrait recalls one card from their last completed fight.
 
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Choice := preload("res://tools/shop_trial/grove_keepsake_view.gd")
 const GuardPosts := preload("res://tools/shop_trial/guard_posts.gd")
 const DWELL := 0.24
 const COPPER := Color("ffaf7d")
@@ -227,7 +228,6 @@ func _portrait() -> Control:
 		or not _screen._tips.tip.visible
 		or not is_instance_valid(_screen._tips.hot)
 		or not _screen._tips.hot.name.begins_with("LeaderPortrait_")
-		or not _flow.keepsake_offers().is_empty()
 		or _screen.is_discovering()
 		or _screen.is_aiming()
 		or _screen._compost != null
@@ -241,6 +241,10 @@ func _portrait() -> Control:
 	var row: Dictionary = target.card
 	if not row.get("next", false) or not row.alive or row.you:
 		return null
+	if not _flow.keepsake_offers().is_empty():
+		var choice := _game.get_node_or_null("KeepsakeChoice") as Choice
+		if choice == null or not choice.viewing_board():
+			return null
 	var seat := _flow.session.opponent_of(GameFlow.HUMAN)
 	if seat <= 0 or row.name != _flow.name_of(seat) or row.portrait != _flow.portrait_of(seat):
 		return null
@@ -284,6 +288,9 @@ func _process(delta: float) -> void:
 		var bottom := _screen.slot_xy(4).y + _screen.card_box().y + 11
 		position.x = roundf((L1Layout.middle().position.x + _screen.slot_xy(0).x - size.x) / 2)
 		position.y = maxf(top, edge) if edge + size.y <= bottom else plate.position.y - size.y - 12
+		if not _flow.keepsake_offers().is_empty():
+			# Leave the medallions and the return button free.
+			position.y = roundf(bottom - size.y)
 		show()
 	modulate.a = minf(1.0, (_wait - DWELL) / 0.1)
 

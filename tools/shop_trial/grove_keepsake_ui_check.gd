@@ -32,9 +32,11 @@ func _run() -> void:
 	await _advance_to(5)
 	var offers := flow.keepsake_offers()
 	assert(offers.size() == 2 and not _game._keepsakes.visible)
-	await _inspect(flow)
+	var scout := await _inspect(flow)
 	var picked := flow.auto_keepsake()
 	await _take(picked)
+	await _dwell(_next_portrait())
+	assert(_game._glimpse.visible and _game._glimpse._fact == scout)
 	assert(flow.turns[4] == [{"type": "keepsake", "id": String(picked)}])
 	await _read_badge()
 	await _click(L1Layout.rect("right.past_boards").get_center())
@@ -154,9 +156,13 @@ func _horn() -> void:
 	assert(_game.recruit._tips.hot == null and me.board_count() == 2)
 
 
-func _inspect(flow: Practice) -> void:
+func _inspect(flow: Practice) -> Dictionary:
 	var choice := _game._keepsakes._choice
+	var panel := _game._glimpse
+	var before := RecordState.state_hash(flow.session)
 	assert(not _game.recruit._counters.is_processing_input())
+	await _dwell(_next_portrait())
+	assert(not panel.visible)
 	_key(KEY_H)
 	assert(not _game.guidance and choice.visible)
 	await _click(L1Layout.rect("right.settings").get_center())
@@ -169,14 +175,68 @@ func _inspect(flow: Practice) -> void:
 	assert(_app.pause != null)
 	_key(KEY_ESCAPE)
 	assert(_app.pause == null and choice.viewing_board())
-	for area: String in ["right.past_boards", "right.library", "right.end_turn", "right.counter"]:
+	for area: String in [
+		"right.past_boards",
+		"right.library",
+		"right.end_turn",
+		"right.counter",
+		"shop.tier",
+		"shop.refresh"
+	]:
 		await _click(L1Layout.rect(area).get_center())
 	assert(_app.browser == null and _game.phase == GameController.Phase.RECRUIT)
 	assert(_game.recruit._auras == null and flow.turns[4].is_empty())
+	await _dwell(_next_portrait())
+	assert(not panel.visible)
+	_key(KEY_H)
+	await _check_portraits()
+	await _dwell(_next_portrait())
+	assert(panel.visible)
+	var scout := panel._fact.duplicate(true)
 	await _compare(flow)
+	assert(not panel.visible and panel._fact.is_empty())
+	await _dwell(_next_portrait())
+	assert(panel.visible and panel._fact == scout)
 	await _button(choice, "Choose_keepsake")
-	assert(not choice.viewing_board() and _game.recruit._tips.hot == null)
-	assert(flow.turns[4].is_empty())
+	assert(not choice.viewing_board() and _game.recruit._tips.hot == null and not panel.visible)
+	assert(flow.turns[4].is_empty() and RecordState.state_hash(flow.session) == before)
+	return scout
+
+
+func _next_portrait() -> Control:
+	for row: Dictionary in _game.recruit.targets_of("player"):
+		if row.card.next:
+			return row.node
+	return null
+
+
+func _dwell(portrait: Control) -> void:
+	_move(portrait.get_global_rect().get_center())
+	await get_tree().process_frame
+	_game._glimpse._process(Game.Glimpse.DWELL + 0.1)
+	await get_tree().process_frame
+
+
+func _check_portraits() -> void:
+	var table := _game.recruit
+	var panel := _game._glimpse
+	var choice := _game._keepsakes._choice
+	var back := choice.find_child("Button_Choose_keepsake", true, false) as Control
+	var seats := table.targets_of("player")
+	assert(seats.size() == 8)
+	for row: Dictionary in seats:
+		var portrait: Control = row.node
+		await _dwell(portrait)
+		assert(table._tips.tip.visible and panel.visible == row.card.next)
+		var plate := table._tips.tip.get_child(0) as Control
+		if panel.visible:
+			assert(not panel.get_global_rect().intersects(plate.get_global_rect()))
+		for pane: Control in [plate, panel]:
+			if pane.visible:
+				var bounds := pane.get_global_rect()
+				assert(not bounds.intersects(back.get_global_rect()))
+				for icon: Control in choice._icons.values():
+					assert(not bounds.intersects(icon.get_global_rect()))
 
 
 func _compare(flow: Practice) -> void:

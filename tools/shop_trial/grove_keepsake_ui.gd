@@ -99,6 +99,11 @@ func _inspect(event: InputEvent) -> void:
 			return
 		_screen._pointer = motion.position
 		_screen._tips.hover(motion.position)
+		# Leave the two medallions and return button clear even for the lowest seats.
+		var hot := _screen._tips.hot
+		if is_instance_valid(hot) and hot.name.begins_with("LeaderPortrait_"):
+			var plate := _screen._tips.tip
+			plate.position.y = roundf(_screen.slot_xy(0).y)
 
 
 func _clear_hover() -> void:
