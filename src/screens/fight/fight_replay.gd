@@ -428,7 +428,7 @@ func _set_keyword(event: Dictionary) -> void:
 	if at.is_empty():
 		return
 	var unit: Dictionary = _row(at[0])[at[1]]
-	var keywords: Array = unit.get("keywords", [])
+	var keywords: Array = _list(unit.get("keywords", []))
 	var word: String = str(event.get("keyword", event.get("status", "")))
 	if _b(event.get("on", false)):
 		if not keywords.has(word):
