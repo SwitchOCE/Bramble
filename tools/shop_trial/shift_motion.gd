@@ -24,6 +24,7 @@ class Arrival:
 	var at: Vector2
 	var ours: bool
 	var molt: bool
+	var venomous: bool
 	var root: bool
 	var frame: int
 	var start: int
@@ -184,6 +185,7 @@ func _read_arrivals() -> void:
 		cue.at = _fight.unit_xy(here.x, here.y) + _fight.card_box() / 2.0
 		cue.ours = here.x == _fight._you()
 		cue.molt = kind == "return" and event.mechanic == "locust_molt"
+		cue.venomous = "venomous" in event.get("keywords", [])
 		cue.root = kind == "return" and event.mechanic == "thorn_root"
 		cue.frame = frame
 		cue.start = maxi(frame - int(CALL), CoreUtil.to_int(empty.get(here, frame)))
@@ -277,6 +279,8 @@ func _anchor(cue: Arrival) -> Vector2:
 	var dx := cue.at.x - _fight._stage.size.x * 0.5
 	var width := _fight.card_box().x
 	if absf(dx) < width:
+		if cue.venomous:
+			return Vector2.UP * 23
 		for mark: RibbonBeat.Mark in _ribbon.marks:
 			if cue.key in mark.units:
 				return Vector2.UP * 23
@@ -296,7 +300,8 @@ func _anchor(cue: Arrival) -> Vector2:
 
 func _pose_tab(cue: Arrival, age: float) -> void:
 	var tab := cue.tab
-	var center := cue.at + Vector2.UP * 68
+	# Leave the top of the new life clear so the returning fangs are visible.
+	var center := cue.at + Vector2.UP * (23 if cue.venomous else 68)
 	if cue.molt:
 		var rise := GlassMotion.bezier(GlassMotion.OUT, (age + 5.0) / 13.0)
 		tab.scale = Vector2.ONE * lerpf(0.72, 1.0, rise)
