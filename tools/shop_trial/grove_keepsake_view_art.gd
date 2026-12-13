@@ -4,6 +4,7 @@ extends RefCounted
 
 const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const PALETTES := {
+	Keepsakes.RIBBON: ["#ffdcad", "#d86947", "#84354c", "#291834"],
 	Keepsakes.HORN: ["#ffb45d", "#da4b2a", "#7e2038", "#40192f"],
 	Keepsakes.SHELL: ["#8deed5", "#228da3", "#22517a", "#17264c"],
 	Keepsakes.CREST: ["#f0acf5", "#9f51b4", "#643979", "#331d4d"],
@@ -159,6 +160,20 @@ const PENNANT := """
  d="M64 102L70 123 88 128 69 133 63 154 58 133 39 127 58 123Z"/>
 """
 
+## Two folded black panes bound with a bright rivet.
+const KNOT := """
+<g stroke="#ffe39c" stroke-width="6" fill="#151124">
+ <path d="M117 135L57 239L97 233L109 268L170 169Z"/>
+ <path d="M203 135L263 239L223 233L211 268L150 169Z"/>
+ <path d="M89 87Q159 3 231 87L197 142Q160 89 123 142Z"/>
+ <path d="M89 87Q86 134 194 227L226 177Q117 70 89 87Z"/>
+ <path d="M231 87Q234 134 126 227L94 177Q203 70 231 87Z"/>
+</g>
+<path stroke="none" fill="#61517b" d="M104 97L147 151L113 127Z M218 100L117 195L190 142Z"/>
+<path stroke-width="5" fill="url(#gold)" d="M160 135L181 160L160 185L139 160Z"/>
+<path stroke="none" fill="#b02341" d="M160 145L173 160L160 175L147 160Z"/>
+"""
+
 static var _cache: Dictionary[StringName, Texture2D] = {}
 
 
@@ -175,7 +190,9 @@ static func texture(id: StringName) -> Texture2D:
 		for i: int in 24:
 			rim += JEWEL % (i * 15)
 		var object := CALL
-		if id == Keepsakes.SHELL:
+		if id == Keepsakes.RIBBON:
+			object = KNOT
+		elif id == Keepsakes.SHELL:
 			object = SHELL_BODY % [CASE_HALF, CASE_HALF]
 		elif id == Keepsakes.CREST:
 			object = SHIELD

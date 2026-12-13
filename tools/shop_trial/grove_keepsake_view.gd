@@ -36,7 +36,10 @@ func _ready() -> void:
 	GlassUi.title(_choice, "Yours for the rest of the game.", 960, 112, 29)
 	for i: int in _offers.size():
 		_offer(_offers[i], 619 if i == 0 else 1301)
-	GlassUi.button(_choice, "View board", Vector2(818, 958), 284, _fold.bind(true))
+	var look := GlassUi.button(
+		_choice, "View shop and board", Vector2(750, 958), 420, _fold.bind(true)
+	)
+	look.name = "Button_View_board"
 	_return = GlassUi.stage(self)
 	_return.hide()
 	for i: int in _offers.size():

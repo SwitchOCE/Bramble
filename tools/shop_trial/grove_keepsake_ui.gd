@@ -5,6 +5,7 @@ extends Control
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
 const Choice := preload("res://tools/shop_trial/grove_keepsake_view.gd")
+const RibbonView := preload("res://tools/shop_trial/grove_ribbon_view.gd")
 
 var opening_notice := ""
 var guidance := true
@@ -18,6 +19,7 @@ var _progress := ""
 var _example := ""
 var _hoppers: Dictionary[int, L1CardFace] = {}
 var _open_slots: Array[int] = []
+var _ribbon: RibbonView
 
 
 func _init(game: GameController) -> void:
@@ -64,6 +66,10 @@ func refresh() -> void:
 				_hopper(slot)
 	var now := Keepsakes.progress(_flow.human())
 	var example := _standard_example() if id == Keepsakes.STANDARD else ""
+	if id == Keepsakes.RIBBON:
+		if _ribbon == null:
+			_ribbon = RibbonView.new(self, _screen, _flow)
+		example = _ribbon.refresh()
 	if _progress != now or _example != example:
 		_progress = now
 		_example = example
@@ -186,5 +192,7 @@ func _hopper(slot: int) -> void:
 func _update_hover() -> void:
 	visible = not _screen.is_discovering() and _screen._auras == null and _screen._compost == null
 	_tip.visible = visible and _screen._hover_allowed() and get_rect().has_point(_screen._pointer)
+	if _ribbon != null:
+		_ribbon.sync(visible and guidance and _screen.is_visible_in_tree())
 	for slot: int in _hoppers:
 		_hoppers[slot].visible = guidance and _tip.visible and slot in _open_slots

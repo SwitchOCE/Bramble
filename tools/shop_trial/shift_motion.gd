@@ -7,6 +7,7 @@ const Post := preload("res://tools/shop_trial/guard_glass.gd")
 const Grove := preload("res://tools/shop_trial/grove_motion.gd")
 const KeepsakeMotion := preload("res://tools/shop_trial/grove_keepsake_motion.gd")
 const Reprisal := preload("res://tools/shop_trial/grove_reprisal.gd")
+const RibbonBeat := preload("res://tools/shop_trial/grove_ribbon_beat.gd")
 const DEPTH := Color("163840")
 const SHELL := Color("b9e891")
 const CALL := 11.0
@@ -50,6 +51,7 @@ var _glass := Node2D.new()
 var _grove := Grove.new()
 var _keepsakes := KeepsakeMotion.new()
 var _reprisal := Reprisal.new()
+var _ribbon := RibbonBeat.new()
 var _plan: FightTimeline
 var _arrivals: Array[Arrival] = []
 var _active: Array[Arrival] = []
@@ -70,6 +72,7 @@ func setup(controller: GameController) -> void:
 	_glass.add_child(_grove)
 	_glass.add_child(_keepsakes)
 	_glass.add_child(_reprisal)
+	_glass.add_child(_ribbon)
 	_fight.result_shown.connect(_clear)
 	var box := L1CardFace.draw_size()
 	_outline = Transform2D(0.0, -box / 2.0) * L1CardFace.unit_outline(box)
@@ -80,6 +83,7 @@ func _clear() -> void:
 	_grove.clear()
 	_keepsakes.clear()
 	_reprisal.clear()
+	_ribbon.clear()
 	for cue: Arrival in _arrivals:
 		if cue.tab != null:
 			cue.tab.hide()
@@ -113,6 +117,7 @@ func _sync() -> void:
 		_grove.read(_fight, _plan)
 		_keepsakes.read(_fight, _plan)
 		_reprisal.read(_fight, _plan)
+		_ribbon.read(_fight, _plan, _reprisal.strikes)
 	for cue: Arrival in _active:
 		cue.tab.hide()
 	_active.clear()
@@ -134,7 +139,10 @@ func _sync() -> void:
 	var moving := _grove.sync(_fight._clock)
 	var marked := _keepsakes.sync(_fight._clock)
 	var struck := _reprisal.sync(_fight._clock)
-	_glass.visible = moving or marked or struck or not _active.is_empty() or not _lit.is_empty()
+	var tied := _ribbon.sync(_fight._clock)
+	_glass.visible = (
+		moving or marked or struck or tied or not _active.is_empty() or not _lit.is_empty()
+	)
 	if _glass.visible:
 		_glass.queue_redraw()
 
