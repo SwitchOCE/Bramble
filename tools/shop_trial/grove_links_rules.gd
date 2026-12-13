@@ -75,6 +75,12 @@ static func preview(
 	if zone == "board":
 		var landing := proposal.board[drop]
 		cue["carried"] = {"attack": landing.attack(), "health": landing.health()}
+		var other := proposal.board[index]
+		if other != null and index != drop:
+			var face := ViewAdapter._unit(flow.content, game, other.view(), other.def, other)
+			# Fight snapshots omit the shop's Worked mark.
+			face.worked_this_turn = player.board[drop].worked_this_turn
+			cue["displaced"] = face
 	return cue
 
 

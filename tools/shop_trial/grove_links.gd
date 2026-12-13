@@ -5,6 +5,7 @@ extends Control
 const Links := preload("res://tools/shop_trial/grove_links_rules.gd")
 const Guidance := preload("res://tools/shop_trial/recruit_guidance.gd")
 const Order := preload("res://tools/shop_trial/grove_order.gd")
+const Posts := preload("res://tools/shop_trial/guard_posts.gd")
 const Meal := preload("res://tools/shop_trial/grove_meal.gd")
 const RibbonView := preload("res://tools/shop_trial/grove_ribbon_view.gd")
 const LEAD := Color("0b2019")
@@ -17,6 +18,7 @@ var _screen: RecruitScreen
 var _flow: GameFlow
 var _guide: Guidance
 var _focus: Control
+var _drag := 0
 var _drop := -1
 var _shown := -1
 var _cue: Dictionary
@@ -28,6 +30,7 @@ var _order: Order
 var _front_order: FrontOrder
 var _discs: Array[PreviewDisc] = []
 var _carried: Array[PreviewDisc] = []
+var _exchange: GlassCard
 
 
 ## Keep the slot numbers from Attack order. Light every front ally with
@@ -174,6 +177,9 @@ func _clear() -> void:
 
 
 func _clear_discs() -> void:
+	if is_instance_valid(_exchange):
+		_exchange.queue_free()
+		_screen._front.remove_child(_exchange)
 	if _front_order != null:
 		_front_order.hide()
 	for disc: PreviewDisc in _discs + _carried:
@@ -198,8 +204,10 @@ func _process(_delta: float) -> void:
 		return
 	var input := _screen._input
 	var focus := _screen._tips.hot
+	var drag := 0
 	var drop := -1
 	if input._dragging and input._carry != null:
+		drag = input._carry.get_instance_id()
 		focus = input._carry.node
 		var at := input._drop_point(_screen._pointer)
 		drop = _screen._board.slot_at(at)
@@ -217,12 +225,13 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(focus) or not focus is GlassCard:
 		_clear()
 		return
-	if _focus == focus and _drop == drop and _shown == _screen.shown_count():
+	if _focus == focus and _drop == drop and _drag == drag and _shown == _screen.shown_count():
 		return
+	_clear_discs()
 	_focus = focus
+	_drag = drag
 	_drop = drop
 	_shown = _screen.shown_count()
-	_clear_discs()
 	_cue = {}
 	if drop == Links.SELL or drop == Links.TO_HAND:
 		var origin: int = input._press.index
@@ -242,14 +251,61 @@ func _process(_delta: float) -> void:
 		var totals: Dictionary = _cue.carried
 		_show_carried(focus as GlassCard, totals)
 		_cue.erase("carried")
-	# The gift keeps its caption and thread. The moving card still has room
-	# for its own totals, including a Mouse's borrowed Attack.
+	if _cue.has("displaced"):
+		var origin: int = input._press.index
+		var displaced: Dictionary = _cue.displaced
+		_show_exchange(origin, displaced)
+		_cue.erase("displaced")
+	# A ribbon lasts one proposal. Keep its thread and caption but suppress
+	# its older copy, which doesn't check legality or account for loans.
 	if _guide._gift != null:
+		var copy := _guide._gift.get_node_or_null("SwapGhost") as GlassCard
+		if copy != null:
+			copy.hide()
 		_cue.clear()
 	visible = not _cue.is_empty()
 	if visible:
 		_show_cue()
 	_preview_order(input, drop)
+
+
+## One face in the seat the player opened. Keep the live card in the keeper
+## and out of sight. The preview has no abilities, target or pointer input.
+func _show_exchange(origin: int, face: Dictionary) -> void:
+	var other := _screen.node_for("board", _drop) as GlassCard
+	if not is_instance_valid(other) or not other.visible:
+		return
+	other.hide()
+	_exchange = _screen._make_card("board", face, {}) as GlassCard
+	_exchange.name = "BoardExchange"
+	_exchange.position = _screen.slot_xy(origin)
+	# The lifted back card can cover a front neighbour's lower corner.
+	# Let that neighbour rise with it, keeping both discs on the glass.
+	if _guide._gift == null and origin in _flow.session.geometry.in_front_of(_drop):
+		_exchange.position.y -= _screen.card_box().y * CardCarry.RISE
+		_exchange.set_raised(true)
+	_exchange.modulate = Color(0.87, 0.94, 1.0)
+	_screen._front.add_child(_exchange)
+	Posts.dress_card(_exchange, face, false)
+	var banner := _screen._slots.get_node_or_null("Slot_%d/Renown" % origin) as Control
+	if banner != null and banner.z_index == 0:
+		var renown: int = face.renown
+		_exchange.add_child(GlassSlot.renown_banner(renown, _screen.card_box()))
+	_exchange.tree_exiting.connect(_restore.bind(other, origin, face.uid), CONNECT_ONE_SHOT)
+
+
+## Front is cleared on release or cancellation, before CardKeeper places the
+## next board. Hand the position over only if this exact fighter arrived here.
+func _restore(other: GlassCard, origin: int, uid: int) -> void:
+	var at := _exchange.position
+	_exchange = null
+	_focus = null  # A cancelled carry can redraw without a new state.
+	if not is_instance_valid(other):
+		return
+	other.show()
+	var board: Array = _screen.state.get("board", [])
+	if origin < board.size() and board[origin] is Dictionary and board[origin].uid == uid:
+		other.position = at
 
 
 ## One conditional hint. The drag owns the warning, pins and exact drop.

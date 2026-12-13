@@ -135,10 +135,16 @@ func _run() -> void:
 	_start(Trial.SHIFT)
 	assert(_overrun())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_gift_exchange())
+	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_post_exchange())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
 	print(
-		"PASS: Grove offers, swaps, loans, Grow, Root, Renown, Hedges, Sortie, Overrun, Seed, Molt and H."
+		"PASS: Grove offers, swaps, gifts, loans, Grow, Root, Renown, Sortie, Overrun, Seed, Molt and H."
 	)
 	get_tree().quit()
 
@@ -184,7 +190,7 @@ func _swap() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(0)
 	# A direct drop on an occupied slot is a buy to hand. No Root there yet.
-	assert(_shows([]))
+	assert(_shows([]) and _game._links._exchange == null)
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
 	var raider := _me.hand[0]
@@ -198,7 +204,7 @@ func _swap() -> bool:
 	# Replacing the Hedge removes its aura. The Sapling still has its own Root.
 	assert(_shows([2], "Seed feeds Root"))
 	_move(0)
-	assert(_shows([4], "Root before Molt"))
+	assert(_shows([4], "Root before Molt") and _game._links._exchange == null)
 	_toggle()
 	assert(_shows([]) and _screen.is_holding())
 	_toggle()
@@ -312,6 +318,7 @@ func _change_loan() -> bool:
 	_move(5)
 	assert(_shows([1, 2], "Lends 12 Attack"))
 	var carried := _carried(true)
+	var displaced := _displaced()
 	var totals := _totals()
 	assert(totals.size() == 4 and totals["1:health"] == 10 and totals["2:health"] == 29)
 	for change: Dictionary in _game._links._cue.discs:
@@ -322,6 +329,7 @@ func _change_loan() -> bool:
 	_game.request({"type": "move", "from": 6, "to": 5})
 	assert(arms.attack() == 12 and _me.board[6].health() == 9)
 	assert(carried == Vector2i(arms.attack(), arms.health()))
+	assert(displaced == Vector2i(_me.board[6].attack(), _me.board[6].health()))
 	assert(_me.board[1].stats.aura_attack == 12 and _me.board[2].stats.aura_attack == 12)
 	assert(_me.board[1].health() == 10 and _me.board[2].health() == 29)
 	for slot: int in [1, 2]:
@@ -333,9 +341,12 @@ func _change_loan() -> bool:
 	_move(0)
 	assert(_shows([]) and _game._links._carried.size() == 1)
 	var borrower := _carried(false)
+	displaced = _displaced()
+	assert(displaced.x == _me.board[0].attack() + arms.attack())
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
 	assert(borrower == Vector2i(_me.board[0].attack(), _me.board[0].health()))
+	assert(displaced == Vector2i(_me.board[1].attack(), _me.board[1].health()))
 	return true
 
 
@@ -423,6 +434,23 @@ func _carried(up: bool) -> Vector2i:
 	return values
 
 
+func _displaced() -> Vector2i:
+	var links := _game._links
+	var face := links._exchange
+	var origin: int = _screen._input._press.index
+	var other := _screen.node_for("board", links._drop) as GlassCard
+	assert(face != null and face.is_visible_in_tree() and not other.visible)
+	var lift := _screen.slot_xy(origin) - face.position
+	assert(lift.x == 0 and lift.y >= 0 and lift.y <= face.size.y * CardCarry.RISE)
+	assert(face.size == _screen.card_box())
+	assert(face.art == other.art and face.golden == other.golden)
+	assert(face.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	assert(_screen._input._carry.node.is_visible_in_tree())
+	for target: Dictionary in _screen._targets:
+		assert(target.get("node") != face)
+	return Vector2i(face.attack, face.health)
+
+
 ## 328 / 3616, turn 12. The Hedge and the slot change the same swap.
 func _renown() -> bool:
 	var hawthorn := _unit(&"lone-hawthorn", true)
@@ -440,21 +468,25 @@ func _renown() -> bool:
 	var card := _screen._input._carry.node as GlassCard
 	_move(1)
 	assert(_shows([]) and links._order.visible and _carried(true) == Vector2i(21, 53))
+	assert(links._exchange == null)
 	_move(3)
 	assert(_shows([3], "Root 1 moves") and links._cue.lost == [0] and not links._order.visible)
 	var totals := _carried(true)
 	assert(totals == Vector2i(28, 60) and Vector2i(card.attack, card.health) == Vector2i(12, 44))
 	_toggle()
 	assert(_shows([]) and links._carried.is_empty() and card.is_held())
+	assert(links._exchange == null and _screen.node_for("board", 3).visible)
 	_toggle()
 	assert(_shows([3], "Root 1 moves") and _carried(true) == totals)
 	_move(0)
 	assert(_shows([]) and links._carried.is_empty() and not links._order.visible)
+	assert(links._exchange == null and _screen.node_for("board", 3).visible)
 	_move(3)
 	assert(_shows([3], "Root 1 moves") and _carried(true) == totals)
 	_screen._pointer = _screen.slot_xy(0) - Vector2(40, 0)
 	assert(_screen._input.move(_screen._pointer))
 	assert(_shows([]) and links._carried.is_empty())
+	assert(links._exchange == null and _screen.node_for("board", 3).visible)
 	_screen._input.release(_screen._pointer)
 	_screen.settle()
 	assert(ViewAdapter.recruit_state(_game.flow) == before and _game.flow.session._next_uid == uid)
@@ -679,16 +711,28 @@ func _overrun() -> bool:
 	_move(4)
 	assert(_shows([1], "Gain Overrun") and links._cue.lost == [])
 	assert(links._detail.words == "Excess spills to the next foe.")
+	var projected_raider := _displaced()
+	var projected_bearer := _carried(false)
+	var preview := links._exchange
+	assert(_shows([1], "Gain Overrun") and preview == links._exchange)
 	_move(2)
 	assert(_shows([]) and links._order.visible)
+	assert(not preview.is_inside_tree() and _screen.node_for("board", 4).visible)
+	assert(_displaced().x == _me.board[2].attack() + 3)
 	_screen._input.focus_lost()
+	assert(links._exchange == null and _screen.node_for("board", 2).visible)
 	_screen.settle()
 	assert(ViewAdapter.recruit_state(_game.flow) == before)
 	_drag_board(4)
 	_move(1)
 	assert(_shows([1], "Gain Overrun") and not links._order.visible)
 	var totals := _carried(true)
+	assert(totals == projected_raider and projected_bearer == _displaced())
 	_screen._input.release(_screen._pointer)
+	# The displaced card stays where it appeared, even before the landing tween.
+	assert(links._exchange == null and _screen.node_for("board", 4).visible)
+	assert(_screen.node_for("board", 4).position == _screen.slot_xy(4))
+	assert(projected_bearer == Vector2i(_me.board[4].attack(), _me.board[4].health()))
 	_screen.settle()
 	assert(_shows([]) and _me.board[1] == raider and raider.has_mechanic(Links.OVERRUN))
 	assert(totals == Vector2i(raider.attack(), raider.health()))
@@ -709,6 +753,86 @@ func _overrun() -> bool:
 	_screen.settle()
 	for slot: int in [0, 1, 2]:
 		assert(_me.board[slot].has_mechanic(Links.OVERRUN))
+	return true
+
+
+## The Mouse's thread can already draw a copy. Only one face should show.
+func _gift_exchange() -> bool:
+	_me.place(_unit(&"hedgerow-scout"), 0)
+	_me.place(_unit(&"needle-sister"), 1)
+	_me.place(_unit(&"harvest-piper"), 4)
+	_refresh()
+	var actions: Array = _screen.state.legal_actions
+	_screen.state.legal_actions = []
+	_drag_board(4)
+	_move(1)
+	_game._guide._sync()
+	assert(_shows([]) and _game._links._exchange == null)
+	assert(_screen.node_for("board", 1).visible)
+	assert(not (_game._guide._gift.get_node("SwapGhost") as GlassCard).is_visible_in_tree())
+	_screen._input.focus_lost()
+	_screen.settle()
+	_screen.state.legal_actions = actions
+	_game._guide._sync()
+	_drag_board(4)
+	_move(1)
+	_game._guide._sync()
+	assert(_shows([]) and _game._guide._gift != null)
+	var older := _game._guide._gift.get_node("SwapGhost") as GlassCard
+	assert(not older.is_visible_in_tree() and _displaced().x == _me.board[1].attack())
+	# A fast release onto a different slot wins over the last rendered hint.
+	_move(3)
+	_screen._input.release(_screen._pointer)
+	assert(_game._links._exchange == null and _screen.node_for("board", 1).visible)
+	assert(_screen.node_for("board", 1).position == _screen.slot_xy(1))
+	_screen.settle()
+	_game._guide._sync()
+	assert(_game._guide._gift == null and _me.board[3].def.id == &"harvest-piper")
+	return true
+
+
+## A Guard post and its Renown belong to the seat. Verify the first instant
+## of a reverse drop as well as the formation after the keeper settles.
+func _post_exchange() -> bool:
+	var raider := _unit(&"wheat-raider", true)
+	var bearer := _unit(&"greatsword-bearer")
+	_me.place(bearer, 1)
+	_me.place(raider, 4)
+	_me.slots[1].keywords.assign([&"pigeon_guard_post", &"taunt"])
+	_me.slots[1].renown = 6
+	_refresh()
+	var links := _game._links
+	var hash_before := RecordState.state_hash(_game.flow.session)
+	_drag_board(1)
+	_move(4)
+	assert(_shows([1], "Gain Overrun"))
+	assert(links._exchange.has_node("GuardShoulders"))
+	var projected := _displaced()
+	assert(projected == Vector2i(raider.attack(), raider.health()) + Vector2i(6, 6))
+	_toggle()
+	assert(_shows([]) and links._exchange == null and _screen.node_for("board", 4).visible)
+	_move(1)
+	_move(4)
+	assert(_shows([]) and links._exchange == null and _screen._input._dragging)
+	_toggle()
+	assert(_shows([1], "Gain Overrun") and _displaced() == projected)
+	var at := links._exchange.position
+	assert(RecordState.state_hash(_game.flow.session) == hash_before)
+	_screen._input.release(_screen._pointer)
+	var seated := _screen.node_for("board", 1) as GlassCard
+	assert(links._exchange == null and seated.is_visible_in_tree() and seated.position == at)
+	assert(Vector2i(seated.attack, seated.health) == projected)
+	_screen.settle()
+	assert(seated.position == _screen.slot_xy(1) and _me.board[1] == raider)
+	assert(raider.has_mechanic(&"taunt") and not bearer.has_mechanic(&"taunt"))
+	_drag_board(4)
+	_move(1)
+	assert(_shows([4], "Lose Overrun"))
+	assert(not links._exchange.has_node("GuardShoulders"))
+	assert(_displaced() == projected - Vector2i(6, 6))
+	_screen._input.focus_lost()
+	_screen.settle()
+	assert(links._exchange == null and seated.is_visible_in_tree())
 	return true
 
 
