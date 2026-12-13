@@ -2,9 +2,13 @@ extends Control
 ## Only look back. The next pairing identifies a seat, never a board.
 
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const Choice := preload("res://tools/shop_trial/grove_keepsake_view.gd")
 const COPPER := Color("f2a77e")
 const GOLD := Color("ffdb91")
 const INK := Color("17191bf5")
+const PLAIN := 166
+const EXTRA := 84
 
 var guidance := true
 var _game: GameController
@@ -12,6 +16,7 @@ var _screen: RecruitScreen
 var _flow: Practice
 var _turn := -1
 var _index := -1
+var _fact: Dictionary
 var _lit := false
 var _pressed := false
 
@@ -21,7 +26,7 @@ func _init(game: GameController) -> void:
 	_game = game
 	_screen = game.recruit
 	_flow = game.flow as Practice
-	size = Vector2(348, 166)
+	size = Vector2(348, PLAIN)
 	var x := (L1Layout.middle().position.x + _screen.slot_xy(0).x) * 0.5
 	var y := (_screen.slot_xy(0).y + _screen.slot_xy(4).y + _screen.card_box().y) * 0.5
 	position = (Vector2(x, y) - size * 0.5).round()
@@ -57,9 +62,64 @@ func _process(_delta: float) -> void:
 		_turn = session.round_number
 		var seat := session.opponent_of(GameFlow.HUMAN)
 		_index = last_meeting(session.fights, _game._past_boards, seat, _turn)
+		_fact = {}
 		if _index >= 0:
-			_fill(seat, CoreUtil.to_int(_game._past_boards[_index]["turn"]))
+			var prior := CoreUtil.to_int(_game._past_boards[_index]["turn"])
+			_fact = recall(session.fights, seat, prior)
+			_fill(seat, prior)
 	visible = _available()
+
+
+## Only the other side of this exact fight. An uneventful rematch replaces
+## any earlier story, even if they triggered the same Keepsake before.
+static func recall(fights: Array, seat: int, prior: int) -> Dictionary:
+	if seat <= GameFlow.HUMAN:
+		return {}
+	for fight: Dictionary in fights:
+		var pair: Array = fight["players"]
+		if fight.round == prior and GameFlow.HUMAN in pair and seat in pair:
+			return _effect(CoreUtil.to_array(fight.get("events", [])), pair.find(seat))
+	return {}
+
+
+## Match the visible rewards in grove_keepsake_motion. A mark alone, a
+## lifetime counter and a recorded rival's unearned Renown are not rewards.
+static func _effect(events: Array, side: int) -> Dictionary:
+	var active := &""
+	var summons: Array[int] = []
+	var reserves := {}
+	var renown := 0
+	for event: Dictionary in events:
+		if event.get("side", -1) != side:
+			continue
+		if event.type == "stats" and event.get("mechanic") == Keeps.STANDARD:
+			return {"id": Keeps.STANDARD, "unit": event.id, "amount": event.standard_attack}
+		if event.type == "reserve" and event.from_hand:
+			reserves[event.uid] = event.id
+		if event.type == "trigger" and event.uid == -1 and event.mechanic in Keeps.IDS:
+			active = StringName(str(event.mechanic))
+			continue
+		# A different unit's summons can be nested inside a Guard's call.
+		if active == Keeps.HORN:
+			if event.type == "summon" and event.id == Keeps.Locust.HOPPER:
+				summons.append(CoreUtil.to_int(event.source_uid))
+			elif event.type == "player_counter" and event.key == Keeps.TOTAL:
+				var count := summons.count(CoreUtil.to_int(event.source_uid))
+				if count > 0:
+					return {"id": Keeps.HORN, "amount": count}
+				return {}
+		elif event.type in ["trigger", "attack", "death"]:
+			active = &""
+		elif event.get("source_uid", -1) == -1:
+			if active == Keeps.SHELL and event.type == "uses" and event.key == Keeps.Locust.MOLT:
+				if reserves.has(event.uid):
+					return {"id": Keeps.SHELL, "unit": reserves[event.uid]}
+			if active == Keeps.CREST and event.type == "renown" and event.permanent:
+				renown += CoreUtil.to_int(event.amount)
+				active = &""
+	if renown > 0:
+		return {"id": Keeps.CREST, "amount": renown}
+	return {}
 
 
 func _available() -> bool:
@@ -82,6 +142,9 @@ func _fill(seat: int, prior: int) -> void:
 	for node: Node in get_children():
 		remove_child(node)
 		node.queue_free()
+	var height := PLAIN if _fact.is_empty() else PLAIN + EXTRA
+	position.y += (size.y - height) * 0.5
+	size.y = height
 	GlassUi.portrait(self, _flow.portrait_of(seat), Vector2(15, 18), 78, false)
 	var swords := L1ColumnArt.icon(RecruitColumns.SWORDS, COPPER, 28, 2.3)
 	swords.position = Vector2(104, 9)
@@ -93,13 +156,49 @@ func _fill(seat: int, prior: int) -> void:
 		title.refresh()
 	var outcome := str(_flow.outcomes.get(prior, ""))
 	GlassUi.text_at(self, outcome, Vector2(106, 74), 23, GlassUi.MUTED)
-	var link := GlassUi.title(self, "Review turn %d" % prior, 192, 121, 25, GOLD)
+	if not _fact.is_empty():
+		_show_fact()
+	var link := GlassUi.title(self, "Review turn %d" % prior, 192, height - 45, 25, GOLD)
 	var clock := L1ColumnArt.icon(L1ColumnArt.HISTORY, GOLD, 30, 2)
-	clock.position = Vector2(link.position.x - 38, 121)
+	clock.position = Vector2(link.position.x - 38, height - 45)
 	add_child(clock)
 	for child: Control in get_children():
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_highlight(false)
+
+
+func _show_fact() -> void:
+	var id: StringName = _fact.id
+	var badge := Choice.badge(id)
+	badge.position = Vector2(20, 119)
+	add_child(badge)
+	var subject := str(Keeps.info(id)["name"])
+	if _fact.has("unit"):
+		subject = _flow.content.library.get_card(StringName(str(_fact.unit))).name
+	# “Their Colonel” and “Their Old Brock” keep the owner clear on a short line.
+	subject = "Their " + subject.trim_prefix("The ").get_slice(",", 0)
+	var words := ""
+	match id:
+		Keeps.HORN:
+			words = "called 1 Hopper." if _fact.amount == 1 else "called %d Hoppers." % _fact.amount
+		Keeps.SHELL:
+			words = "gained an extra Molt."
+		Keeps.STANDARD:
+			words = "borrowed %d Attack." % _fact.amount
+		Keeps.CREST:
+			words = "gave %d Renown." % _fact.amount
+	var nameplate := GlassUi.text_at(self, subject, Vector2(106, 122), 23, Choice.Art.tint(id))
+	while nameplate.size.x > 232 and nameplate.font_px > 18:
+		nameplate.font_px -= 1
+		nameplate.refresh()
+	if nameplate.size.x > 232:
+		nameplate.family = "body"
+		nameplate.font_px = 17
+		nameplate.refresh()
+	var effect := GlassUi.text_at(self, words, Vector2(106, 152), 23)
+	effect.family = "body"
+	effect.weight = 500
+	effect.refresh()
 
 
 func _highlight(on: bool) -> void:
@@ -131,17 +230,20 @@ func _draw() -> void:
 			Vector2(17, 0),
 			Vector2(331, 0),
 			Vector2(348, 17),
-			Vector2(348, 149),
-			Vector2(331, 166),
-			Vector2(17, 166),
-			Vector2(0, 149)
+			Vector2(348, size.y - 17),
+			Vector2(331, size.y),
+			Vector2(17, size.y),
+			Vector2(0, size.y - 17)
 		]
 	)
 	draw_colored_polygon(border, INK)
-	var button := PackedVector2Array([Vector2(0, 111), Vector2(348, 111)])
+	if not _fact.is_empty():
+		draw_line(Vector2(14, 111), Vector2(334, 111), Color("645240"), 2)
+	var top := size.y - 55
+	var button := PackedVector2Array([Vector2(0, top), Vector2(348, top)])
 	button.append_array(border.slice(4))
 	draw_colored_polygon(button, Color("694635") if _lit else Color("403127"))
-	draw_line(Vector2(1, 111), Vector2(347, 111), Color("926d49"), 2)
+	draw_line(Vector2(1, top), Vector2(347, top), Color("926d49"), 2)
 	border.append(border[0])
 	draw_polyline(border, Color("0e0d0a"), 7, true)
 	draw_polyline(border, GOLD if _lit else Color("927251"), 2, true)
