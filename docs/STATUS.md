@@ -7,10 +7,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 13 December
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
-- Branch: `experiment/second-shift`
+- Branch: `experiment/living-grove`
 - Playable: `87c84ded`
-- Handoff: The owner asked for a single review across the roadmap. [Second Shift](../tools/shop_trial/README.md) brings the shop, four card changes, a spell, two opponents, wording, glass and fight cues together. Local practice only. No scheduled jobs.
-- Next: Open [Play.cmd](../tools/shop_trial/Play.cmd). Try **Play Husk Sentry**, then **Esc → Try Horde-runner instead**. For a fresh start choose **Full game**. [Earlier shops](orchestration/resume.md) and the previous snapshot are still available.
+- Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
+- Next: Deliver a reason to change an ordinary buy and to retry a close loss. Canopy owns the late Briar interaction, Glazier the shop preview, Afterglow the results, Chances an isolated shop alternative and Reel a short gameplay clip. Lead owns integration and evidence. [Second Shift](orchestration/resume.md) remains the fallback.
 - Proof: Windows completed both starts and a full game. Replaying a turn restored its shop. Optiplex scripted input at 1280×720 covered the spell, next-turn prices, the book, older shops and the new fight cues. [Choices and counterexamples](design/judgment.md) and [economy evidence](design/shop-experiment.md) give the limits of those results.
 - Pending: No human verdict yet on this build. Pair hoarding and the payoff for levelling are unresolved. No changes to the regular game, public branches or player history.
 
