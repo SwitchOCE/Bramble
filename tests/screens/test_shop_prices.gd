@@ -82,7 +82,7 @@ func test_small_unaffordable_price_tags_lose_their_gold_too() -> void:
 	# At table size the unit card uses a lower resolution than the shop buttons.
 	# The tag can report poor=true and still display the original gold artwork.
 	for poor: bool in [false, true]:
-		var image := GoldCoin._painted_texture(poor).get_image()
+		var image := GoldCoin.minted_texture(poor).get_image()
 		var level := 0
 		while level < image.get_mipmap_count() and (image.get_width() >> level) > 40:
 			level += 1

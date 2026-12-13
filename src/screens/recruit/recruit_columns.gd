@@ -10,6 +10,8 @@ const HEART_INK: Color = Color("fff4ea")
 ## The actions that mean the player still has something to do (End turn's light).
 const END_TURN_ACTS: PackedStringArray = ["buy", "refresh", "upgrade", "play", "pick", "ability"]
 
+static var _ruby: Texture2D
+
 
 static func build_hero(screen: RecruitScreen) -> void:
 	var plate: TextureRect = L1ColumnArt.piece("l1p-plate", L1Layout.rect("left.turn"))
@@ -84,8 +86,9 @@ static func build_hero(screen: RecruitScreen) -> void:
 
 static func build_gold(screen: RecruitScreen) -> void:
 	var gold: TextureRect = L1ColumnArt.piece("l1p-coin", L1Layout.rect("right.gold"))
+	gold.texture = GoldCoin.minted_texture(false)
 	gold.name = "Button_gold"
-	var value: GlassText = L1ColumnArt.text("", L1Layout.number("right.gold.font"), Color("5a3606"))
+	var value: GlassText = L1ColumnArt.text("", L1Layout.number("right.gold.font"), GoldCoin.INK)
 	value.name = "GoldValue"
 	value.shadow = L1ColumnArt.shadow(1.0, 0.0, "ffe9a8")
 	gold.add_child(value)
@@ -333,6 +336,8 @@ static func _player_portrait(player: Dictionary, at: Vector2, side: float, alive
 
 static func _heart(amount: int, rect: Rect2, key: String, rise: float) -> TextureRect:
 	var heart: TextureRect = L1ColumnArt.piece("l1h-heart", rect)
+	if key == "right.health":
+		heart.texture = _player_glass(heart.texture)
 	heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var px: float = L1Layout.number(key + ".font")
 	var label: GlassText = L1ColumnArt.text("", px, HEART_INK)
@@ -352,3 +357,34 @@ static func _heart(amount: int, rect: Rect2, key: String, rise: float) -> Textur
 	)
 	heart.add_child(label)
 	return heart
+
+
+## Pick out the metal and reflect the high window in the player's ruby panes.
+## The leaderboard keeps plain lead so the row of hearts stays quiet.
+static func _player_glass(texture: Texture2D) -> Texture2D:
+	if _ruby != null:
+		return _ruby
+	var image := texture.get_image()
+	image.resize(160, roundi(160 / texture.get_size().aspect()), Image.INTERPOLATE_LANCZOS)
+	var bounds := Vector2(image.get_size())
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var paint := image.get_pixel(x, y)
+			if paint.a < 0.05:
+				continue
+			var p := Vector2(x, y) / bounds
+			var height := 1.0 - p.y
+			var beam := absf(p.dot(Vector2(0.64, 0.8)) - 0.32)
+			var light := 1.0 - smoothstep(0.012, 0.09, beam)
+			var shade := 0.56 + 0.54 * height
+			var ruby := Color(paint.r * shade, paint.g + 0.05, paint.b + 0.09)
+			ruby = ruby.lerp(Color("ffd1a0"), light * 0.29)
+			var polish := (paint.g - 0.10) * 3.9 * (0.8 + 0.62 * height + light)
+			var rim := Color("181518").lerp(Color("ffc177"), polish)
+			var pane := smoothstep(0.04, 0.21, paint.r - paint.g)
+			var pixel := rim.lerp(ruby, pane)
+			pixel.a = paint.a
+			image.set_pixel(x, y, pixel)
+	image.generate_mipmaps()
+	_ruby = ImageTexture.create_from_image(image)
+	return _ruby
