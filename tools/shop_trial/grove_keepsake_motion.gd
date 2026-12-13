@@ -8,10 +8,13 @@ const LIFE := 42
 
 
 class Mark:
+	extends Node2D
+
 	var id: StringName
 	var frame: int
 	var at: Vector2
 	var unit := ""
+	var pose := Transform2D.IDENTITY
 
 
 var marks: Array[Mark] = []
@@ -22,6 +25,9 @@ var _outline: PackedVector2Array
 
 
 func clear() -> void:
+	for mark: Mark in marks:
+		mark.hide()
+		mark.queue_free()
 	marks.clear()
 	_lit.clear()
 	hide()
@@ -95,36 +101,43 @@ func _mark(plan: FightTimeline, i: int, id: StringName) -> void:
 	mark.at = at
 	if id != Keeps.CREST:
 		mark.unit = "u%d" % event.uid
+	mark.z_as_relative = false
+	mark.z_index = 1
+	mark.hide()
+	add_child(mark)
+	mark.draw.connect(_seal.bind(mark))
 	marks.append(mark)
 
 
 func sync(clock: float) -> bool:
 	_clock = clock
 	_lit.clear()
+	# Resting seals sit under a lunge. Only lift a seal with its own bearer.
 	for mark: Mark in marks:
-		if clock >= mark.frame and clock < mark.frame + LIFE:
-			_lit.append(mark)
-	visible = not _lit.is_empty()
-	if visible:
-		queue_redraw()
-	return visible
-
-
-func _draw() -> void:
-	for mark: Mark in _lit:
-		var pose := Transform2D(0.0, mark.at)
+		if clock < mark.frame or clock >= mark.frame + LIFE:
+			mark.hide()
+			continue
+		mark.pose = Transform2D(0.0, mark.at)
 		if not mark.unit.is_empty():
 			var card := _screen._kept_node(mark.unit)
 			if card == null:
+				mark.hide()
 				continue
-			pose = card.get_transform()
-		_seal(mark.id, pose, _clock - mark.frame)
-	draw_set_transform(Vector2.ZERO)
+			mark.pose = card.get_transform()
+			mark.z_index = card.z_index + 1
+		mark.show()
+		mark.queue_redraw()
+		_lit.append(mark)
+	visible = not _lit.is_empty()
+	return visible
 
 
 ## A short gleam runs along the lead from the seal to the pointed crown.
 ## Leave the Reserve ribbon, damage burst and both lower discs clear.
-func _seal(id: StringName, pose: Transform2D, age: float) -> void:
+func _seal(mark: Mark) -> void:
+	var id := mark.id
+	var pose := mark.pose
+	var age := _clock - mark.frame
 	var light := Art.tint(id)
 	var alpha := smoothstep(0, 5, age) * (1.0 - smoothstep(LIFE - 12, LIFE, age))
 	var rise := GlassMotion.bezier(GlassMotion.OUT, age / 10.0)
@@ -133,12 +146,13 @@ func _seal(id: StringName, pose: Transform2D, age: float) -> void:
 	var edge := pose * _outline[1]
 	var end := edge.lerp(tip, smoothstep(3, 17, age))
 	var line := PackedVector2Array([at, edge, end])
-	draw_set_transform(Vector2.ZERO)
-	draw_polyline(line, Color("21152b", alpha), 6, true)
-	draw_polyline(line, Color(light, alpha), 3, true)
-	draw_circle(end, 5, Color("fff8d7", alpha), true, -1, true)
+	mark.draw_polyline(line, Color("21152b", alpha), 6, true)
+	mark.draw_polyline(line, Color(light, alpha), 3, true)
+	mark.draw_circle(end, 5, Color("fff8d7", alpha), true, -1, true)
 	var size := 0.58 + 0.50 * rise - 0.08 * smoothstep(10, 18, age)
-	draw_set_transform(at, -0.24 * (1.0 - rise), Vector2.ONE * size)
-	draw_circle(Vector2.ZERO, 42, Color(light, alpha * 0.23), true, -1, true)
-	draw_circle(Vector2.ZERO, 37, Color(light, alpha), true, -1, true)
-	draw_texture_rect(Art.texture(id), Rect2(-35, -35, 70, 70), false, Color(Color.WHITE, alpha))
+	mark.draw_set_transform(at, -0.24 * (1.0 - rise), Vector2.ONE * size)
+	mark.draw_circle(Vector2.ZERO, 42, Color(light, alpha * 0.23), true, -1, true)
+	mark.draw_circle(Vector2.ZERO, 37, Color(light, alpha), true, -1, true)
+	mark.draw_texture_rect(
+		Art.texture(id), Rect2(-35, -35, 70, 70), false, Color(Color.WHITE, alpha)
+	)

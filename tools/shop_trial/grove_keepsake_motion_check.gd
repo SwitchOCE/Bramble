@@ -68,8 +68,16 @@ func _watch() -> void:
 			await _through(first.frame + 10)
 			assert(seals.is_visible_in_tree() and seals._lit == seals.marks)
 			for mark: Motion.KeepsakeMotion.Mark in seals._lit:
+				assert(mark.is_visible_in_tree() and not mark.z_as_relative)
 				if not mark.unit.is_empty():
-					assert(screen._kept_node(mark.unit) != null)
+					var card := screen._kept_node(mark.unit)
+					assert(card != null and mark.z_index == card.z_index + 1)
+					assert(mark.pose == card.get_transform())
+			if id == Keeps.SHELL and side == 0:
+				await _through(first.frame + 16)
+				var lunges := screen._schedule.glowing(screen._clock)
+				assert(not lunges.is_empty() and not lunges.has(first.unit))
+				assert(first.z_index == 1)
 			var pause_time := screen._clock
 			get_tree().paused = true
 			await get_tree().process_frame
