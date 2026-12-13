@@ -10,6 +10,7 @@ const Home := preload("res://tools/shop_trial/grove_home.gd")
 const Framing := preload("res://tools/shop_trial/grove_result_framing.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Opening := preload("res://tools/shop_trial/opening.gd")
+const Flank := preload("res://tools/shop_trial/grove_flank.gd")
 const EARLIER := {
 	Trial.STAMPED: ["Fixed rewards", "The reward tier locks when you make a triple."],
 	Trial.VISITORS: ["Two visitors", "Two offers rise a tier every other turn."],
@@ -21,7 +22,7 @@ const AMBER := Color("ffd08b")
 
 var comparing := false
 var practicing := false
-var offer_challenge := false
+var challenge_seed := 0
 var _stage: Control
 
 
@@ -64,7 +65,7 @@ func practice() -> void:
 	_page()
 	GlassUi.title(_stage, "Practice", 960, 162, 58, AMBER)
 	GlassUi.title(_stage, "Take over on turn 7. Try a different move each time.", 960, 240, 29, INK)
-	var spread := 448 if offer_challenge else 276
+	var spread := 448 if challenge_seed != 0 else 276
 	_feature(
 		"husk-sentry",
 		"Play Husk Sentry",
@@ -72,9 +73,23 @@ func practice() -> void:
 		960 - spread,
 		chosen.emit.bind(Trial.SHIFT, Opening.RELIEF, false)
 	)
-	if offer_challenge:
+	if challenge_seed == Flank.SEED:
 		_feature(
-			"old-stump", "Play Eight Attack", "Win and reach tier 5", 960, challenge_requested.emit
+			"hedge-lancer",
+			"Play Past the Guard",
+			"Win for 6 gold or less",
+			960,
+			challenge_requested.emit,
+			"badger"
+		)
+	elif challenge_seed != 0:
+		_feature(
+			"old-stump",
+			"Play Eight Attack",
+			"Win and reach tier 5",
+			960,
+			challenge_requested.emit,
+			"thorn"
 		)
 	_feature(
 		"horde-runner",
@@ -89,12 +104,14 @@ func practice() -> void:
 	GlassUi.vignette(_stage)
 
 
-func _feature(id: String, words: String, teaser: String, x: int, begin: Callable) -> void:
-	var featured := id == "old-stump"
+func _feature(
+	id: String, words: String, teaser: String, x: int, begin: Callable, tribe := "locust"
+) -> void:
+	var featured := x == 960
 	var box := GlassCard.card_size(342 if featured else 316)
 	var face := L1CardFace.new()
 	face.name = id
-	face.build(box, GlassPieces.unit_art("thorn" if featured else "locust", id))
+	face.build(box, GlassPieces.unit_art(tribe, id))
 	face.position = (Vector2(x, 466) - box * 0.5).round()
 	var light := L1Light.make(
 		L1Light.Shape.CARD, face.get_rect(), AMBER if featured else MINT, id + "_light"

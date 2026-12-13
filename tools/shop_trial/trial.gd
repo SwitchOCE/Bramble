@@ -16,7 +16,7 @@ const FIELD_SEED := 700
 var _mode := Trial.SHIFT
 var _turn := Opening.RELIEF
 var _rematch := false
-var _eight_attack := false
+var _challenge_seed := 0
 var _quiet := false
 var _formation_quiet := true
 var _fields: Dictionary[String, Field] = {}
@@ -71,12 +71,12 @@ func _ready() -> void:
 
 
 func show_start() -> void:
-	_eight_attack = false
+	_challenge_seed = 0
 	var menu := Menu.new()
 	menu.name = "ShopChoices"
 	menu.chosen.connect(_choose)
-	menu.offer_challenge = Challenge.available()
-	menu.challenge_requested.connect(_choose.bind(Trial.SHIFT, 1, false, true))
+	menu.challenge_seed = Challenge.offered(OS.get_cmdline_user_args())
+	menu.challenge_requested.connect(_choose.bind(Trial.SHIFT, 1, false, menu.challenge_seed))
 	menu.cards_requested.connect(_browse_full_game)
 	menu.quit_requested.connect(quit)
 	_swap(menu)
@@ -130,16 +130,18 @@ func _browse_full_game() -> void:
 	open_browser()
 
 
-func _choose(mode: String, turn: int, other := false, challenge := false) -> void:
+func _choose(mode: String, turn: int, other := false, challenge_seed := 0) -> void:
 	_mode = mode
 	_turn = turn
 	_rematch = other
-	_eight_attack = challenge
+	_challenge_seed = challenge_seed
 	await start_game()
 
 
 func _title() -> String:
-	if _eight_attack:
+	if _challenge_seed == Challenge.Flank.SEED:
+		return "Past the Guard"
+	if _challenge_seed == Challenge.SEED:
 		return "Eight Attack"
 	if _mode == Trial.SHIFT:
 		return "Bramble" if _turn == 1 else "Second Shift"
@@ -177,8 +179,8 @@ func _list_spell(session: GameSession, id: StringName) -> Dictionary:
 
 
 func _game_seed() -> int:
-	if _eight_attack:
-		return Challenge.SEED
+	if _challenge_seed != 0:
+		return _challenge_seed
 	if _rematch:
 		return Opening.REMATCH_SEED
 	if _turn > 1:
@@ -191,7 +193,7 @@ func start_game(autoplay: bool = false) -> void:
 	set_process(false)
 	_finish_read()
 	var full_shift := _mode == Trial.SHIFT and _turn == 1
-	if _eight_attack or not full_shift:
+	if _challenge_seed != 0 or not full_shift:
 		_cancel_pending()
 	if _pending == null:
 		content = Trial.content_for(_mode)
@@ -203,8 +205,8 @@ func start_game(autoplay: bool = false) -> void:
 		_failed("Use --field with a non-negative 32-bit number.")
 		return
 	var key := "shift-full" if full_shift else _mode
-	if _eight_attack:
-		key = "eight-attack"
+	if _challenge_seed != 0:
+		key = "challenge-%d" % _challenge_seed
 	if not _fields.has(key) or _fields[key].source_seed != field_seed:
 		if _pending == null:
 			_pending = Field.new()
@@ -224,7 +226,9 @@ func start_game(autoplay: bool = false) -> void:
 		_failed("Incompatible opponents.")
 		return
 	var boards: Array[Dictionary] = []
-	var reason := Challenge.prepare(flow, boards) if _eight_attack else Opening.prepare(flow, _turn)
+	var reason := (
+		Challenge.prepare(flow, boards) if _challenge_seed != 0 else Opening.prepare(flow, _turn)
+	)
 	if reason != "":
 		_failed(reason)
 		return
@@ -262,7 +266,7 @@ func _begin(flow: Practice, autoplay: bool, boards: Array[Dictionary] = []) -> v
 	game.cards_requested.connect(open_browser)
 	_swap(game)
 	game.start(flow)
-	if _eight_attack and Challenge.can_replay(game):
+	if _challenge_seed != 0 and Challenge.can_replay(game):
 		Challenge.install(game)
 	game.recruit.visibility_changed.connect(_place_cog.bind(game.recruit))
 	_place_cog(game.recruit)
@@ -283,7 +287,7 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	if result is GroveResult:
 		(result as GroveResult).remember(flow)
 	result.play_again_requested.connect(
-		_choose.bind(Trial.SHIFT, 1) if _eight_attack else start_game
+		_choose.bind(Trial.SHIFT, 1) if _challenge_seed != 0 else start_game
 	)
 	result.start_screen_requested.connect(show_start)
 	result.quit_requested.connect(quit)
@@ -302,7 +306,7 @@ func _retry(index: int) -> void:
 		return
 	var turn := CoreUtil.to_int(result.boards[index]["turn"])
 	if turn < Challenge.TURN:
-		_eight_attack = false
+		_challenge_seed = 0
 	var reason := flow.repeat_before(result.history, turn)
 	if reason != "":
 		_failed(reason)
@@ -327,7 +331,7 @@ func toggle_pause() -> void:
 		(screen as Results).close_review()
 		return
 	super()
-	if pause != null and _eight_attack and Challenge.can_replay(screen as TrialController):
+	if pause != null and _challenge_seed != 0 and Challenge.can_replay(screen as TrialController):
 		GlassUi.button(GlassUi.stage(pause), "Replay turn 7", Vector2(750, 905), 420, _restart)
 	if pause != null and _turn > 1:
 		var stage := GlassUi.stage(pause)

@@ -1,10 +1,11 @@
 extends "res://tools/shop_trial/scenario_guide.gd"
-## Eight Attack is a normal Forage game. Play the opening, then leave every move legal.
+## Play six ordinary Forage turns, then leave every move legal.
 
 const Field := preload("res://tools/shop_trial/field.gd")
 const Game := preload("res://tools/shop_trial/trial_controller.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Steps := preload("res://tools/shop_trial/grove_challenge_steps.gd")
+const Flank := preload("res://tools/shop_trial/grove_flank.gd")
 const SEED := 103
 const TURN := 7
 
@@ -14,17 +15,18 @@ var _coaching := false
 var _report: Dictionary
 var _more: GlassBox
 var _less: GlassBox
+var _flank := Flank.new()
 
 
-static func available() -> bool:
-	var args := OS.get_cmdline_user_args()
-	return (
-		not Field.Trial.Graft.enabled()
-		and "--understudy" not in args
-		and "--procession" not in args
-		and "--ribbon" not in args
-		and Field.full_seed(SEED, args) == 1824
-	)
+## The prepared shops depend on both the field and the policies in its seats.
+static func offered(args: PackedStringArray) -> int:
+	if "--graft" in args or "--ribbon" in args:
+		return 0
+	if "--understudy" in args and "--procession" in args:
+		return Flank.SEED if Field.full_seed(Flank.SEED, args) == 2464 else 0
+	if "--understudy" in args or "--procession" in args:
+		return 0
+	return SEED if Field.full_seed(SEED, args) == 1824 else 0
 
 
 ## Keep all six starting formations for the history clock and Results.
@@ -47,7 +49,7 @@ static func prepare(flow: Practice, boards: Array[Dictionary]) -> String:
 			return "Opening stalled on turn %d." % turn
 		var fight := flow.finish_round()
 		if fight.is_empty() or not flow.human_alive() or flow.is_over():
-			return "Eight Attack ended before turn 7."
+			return "The practice game ended before turn 7."
 		var events: Array = fight["events"]
 		ViewAdapter.add_fight_cards(flow.content, [events[0]], catalog)
 		var opening := FightReplay.start(ViewAdapter.fight_base(flow, fight), catalog)
@@ -115,13 +117,16 @@ func _process(_delta: float) -> void:
 		hide()
 		return
 	var flow := _game.flow as Practice
+	var flank := flow.game_seed == Flank.SEED
 	if flow.session.round_number == TURN:
 		_scouted = _scouted or _game._glimpse.visible
-		refresh(Steps.current(flow, _scouted, _coaching))
+		refresh(
+			_flank.current(flow, _coaching) if flank else Steps.current(flow, _scouted, _coaching)
+		)
 	else:
 		if _report.is_empty():
 			_coaching = false
-			_report = Steps.report(flow, TURN)
+			_report = Flank.report(flow, TURN) if flank else Steps.report(flow, TURN)
 		refresh(
 			Steps.page(
 				str(_report.outcome),
