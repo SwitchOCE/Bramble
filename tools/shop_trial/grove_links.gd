@@ -23,27 +23,33 @@ var _detail: GlassText
 var _gem: Vector2
 var _fade: Tween
 var _order: Order
-var _discs: Array[LoanDisc] = []
+var _discs: Array[PreviewDisc] = []
+var _carried: Array[PreviewDisc] = []
 
 
-## Reuse the card's own glass, fitted type and golden rim. This detached
-## overlay has no face or input. The real card keeps its numbers throughout.
-class LoanDisc:
+## Reuse the card's own glass, fitted type and golden rim. This overlay
+## has no face or input. The real card keeps its numbers throughout.
+class PreviewDisc:
 	extends GlassCard
 
 	var value: int
 	var up: bool
 	var radius: float
+	var steady: bool
 
-	func _init(slot: Vector2, source: GlassCard, change: Dictionary) -> void:
+	func _init(slot: Vector2, source: GlassCard, change: Dictionary, carried := false) -> void:
 		mouse_filter = MOUSE_FILTER_IGNORE
 		var disc := stat_disc(str(change.stat))
-		# Lift each total to its own shoulder. Keep the real stat at the foot
-		# and stay above the carried card even when it was grabbed low.
-		position = slot + Vector2(disc.x, L1Layout.number("card.h") - disc.y) * source._k()
-		z_index = 2
+		if carried:
+			# Travel with the card, covering only the number that changes.
+			position = Vector2(disc.x, disc.y) * source._k()
+			card_height = source.card_height
+		else:
+			# Lift each loan to its own shoulder, above even a low grab.
+			position = slot + Vector2(disc.x, L1Layout.number("card.h") - disc.y) * source._k()
+			z_index = 2
+			card_height = source.card_height * 1.17
 		radius = disc.z
-		card_height = source.card_height * 1.17
 		golden = source.golden
 		value = change.value
 		up = change.up
@@ -56,9 +62,10 @@ class LoanDisc:
 			(radius + L1Layout.number("card.stat.rim") + L1Layout.number("card.stat.outline"))
 			* _k()
 		)
-		var colour := GLASS if up else AMBER
-		draw_circle(Vector2.ZERO, rim + 5, LEAD, true, -1, true)
-		draw_circle(Vector2.ZERO, rim + 3, colour, true, -1, true)
+		if not steady:
+			var colour := GLASS if up else AMBER
+			draw_circle(Vector2.ZERO, rim + 5, LEAD, true, -1, true)
+			draw_circle(Vector2.ZERO, rim + 3, colour, true, -1, true)
 		_draw_stat(value, Vector3(0, 0, radius), not up, 1.0, up)
 
 
@@ -97,10 +104,12 @@ func _clear() -> void:
 
 
 func _clear_discs() -> void:
-	for disc: LoanDisc in _discs:
-		remove_child(disc)
-		disc.queue_free()
+	for disc: PreviewDisc in _discs + _carried:
+		if is_instance_valid(disc):
+			disc.get_parent().remove_child(disc)
+			disc.queue_free()
 	_discs.clear()
+	_carried.clear()
 
 
 func _process(_delta: float) -> void:
@@ -112,7 +121,6 @@ func _process(_delta: float) -> void:
 		or _screen._compost != null
 		or _screen._auras != null
 		or _screen._tips._previewing
-		or _guide._gift != null
 	):
 		_clear()
 		return
@@ -154,6 +162,14 @@ func _process(_delta: float) -> void:
 				var index: int = target.index
 				_cue = Links.preview(_flow, _screen.state, zone, index, drop)
 				break
+	if _cue.has("carried"):
+		var totals: Dictionary = _cue.carried
+		_show_carried(focus as GlassCard, totals)
+		_cue.erase("carried")
+	# The gift keeps its caption and thread. The moving card still has room
+	# for its own totals, including a Mouse's borrowed Attack.
+	if _guide._gift != null:
+		_cue.clear()
 	visible = not _cue.is_empty()
 	if visible:
 		_show_cue()
@@ -161,7 +177,7 @@ func _process(_delta: float) -> void:
 
 
 func _preview_order(input: RecruitInput, drop: int) -> void:
-	if not visible and drop >= 0 and input._press.get("kind") == "board":
+	if not visible and _guide._gift == null and drop >= 0 and input._press.get("kind") == "board":
 		var from: int = input._press.index
 		var move := {"type": "move", "from": from, "to": drop}
 		var unit := _flow.human().board[from]
@@ -182,13 +198,31 @@ func _preview_order(input: RecruitInput, drop: int) -> void:
 		_order.hide()
 
 
+## Free of the caption layer, so an order preview still fits beside a move.
+func _show_carried(source: GlassCard, totals: Dictionary) -> void:
+	# Lifting strips the old slot's Renown. Colour a loss against the numbers
+	# before pickup, even when the destination gives some of that Renown back.
+	var original: Dictionary = _screen._input._press.card
+	for stat: String in ["attack", "health"]:
+		var lifted := source.attack if stat == "attack" else source.health
+		var before: int = original[stat]
+		var value: int = totals[stat]
+		if value != lifted or value != before:
+			var change := {"stat": stat, "value": value, "up": value >= before}
+			var disc := PreviewDisc.new(Vector2.ZERO, source, change, true)
+			disc.steady = value == before
+			source.add_child(disc)
+			source.move_child(disc, 0)  # Leave keyword marks above the rim.
+			_carried.append(disc)
+
+
 func _show_cue() -> void:
 	for change: Dictionary in _cue.get("discs", []):
 		var slot: int = change.slot
 		var source := _screen.node_for("board", slot) as GlassCard
 		if not is_instance_valid(source) or source.is_held():
 			continue
-		var disc := LoanDisc.new(_screen.slot_xy(slot), source, change)
+		var disc := PreviewDisc.new(_screen.slot_xy(slot), source, change)
 		add_child(disc)
 		_discs.append(disc)
 	_title.words = _cue.title

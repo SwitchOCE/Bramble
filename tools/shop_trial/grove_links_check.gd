@@ -123,9 +123,12 @@ func _run() -> void:
 	_start(Trial.SHIFT)
 	assert(_overlap())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_renown())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
-	print("PASS: Grove offers, swaps, loans, Grow, Root, overlapping Hedges, Seed, Molt and H.")
+	print("PASS: Grove offers, swaps, loans, Grow, Root, Renown, Hedges, Seed, Molt and H.")
 	get_tree().quit()
 
 
@@ -297,6 +300,7 @@ func _change_loan() -> bool:
 	_screen._input.press(_screen._pointer)
 	_move(5)
 	assert(_shows([1, 2], "Lends 12 Attack"))
+	var carried := _carried(true)
 	var totals := _totals()
 	assert(totals.size() == 4 and totals["1:health"] == 10 and totals["2:health"] == 29)
 	for change: Dictionary in _game._links._cue.discs:
@@ -306,11 +310,21 @@ func _change_loan() -> bool:
 	assert(_shows([]) and ViewAdapter.recruit_state(_game.flow) == before)
 	_game.request({"type": "move", "from": 6, "to": 5})
 	assert(arms.attack() == 12 and _me.board[6].health() == 9)
+	assert(carried == Vector2i(arms.attack(), arms.health()))
 	assert(_me.board[1].stats.aura_attack == 12 and _me.board[2].stats.aura_attack == 12)
 	assert(_me.board[1].health() == 10 and _me.board[2].health() == 29)
 	for slot: int in [1, 2]:
 		assert(_me.board[slot].attack() == totals["%d:attack" % slot])
 		assert(_me.board[slot].health() == totals["%d:health" % slot])
+	# Moving the borrower out of reach changes only its Attack.
+	_screen.settle()
+	_drag_board(1)
+	_move(0)
+	assert(_shows([]) and _game._links._carried.size() == 1)
+	var borrower := _carried(false)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(borrower == Vector2i(_me.board[0].attack(), _me.board[0].health()))
 	return true
 
 
@@ -384,6 +398,74 @@ func _drag_board(index: int) -> void:
 	_screen._pointer = _screen.slot_xy(index) + _screen.card_box() * 0.5
 	_screen._input.press(_screen._pointer)
 	assert(_screen._input._press.index == index and _screen._input._press.kind == "board")
+
+
+func _carried(up: bool) -> Vector2i:
+	var card := _screen._input._carry.node as GlassCard
+	var values := Vector2i(card.attack, card.health)
+	for disc in _game._links._carried:
+		assert(disc.is_visible_in_tree() and disc.get_parent() == card)
+		assert(disc.up == up and disc.golden == card.golden)
+		assert(disc.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+		assert(disc.position.y > card.size.y / 2)
+		values[0 if disc.position.x < card.size.x / 2 else 1] = disc.value
+	return values
+
+
+## 328 / 3616, turn 12. The Hedge and the slot change the same swap.
+func _renown() -> bool:
+	var hawthorn := _unit(&"lone-hawthorn", true)
+	_me.place(hawthorn, 0)
+	_me.place(_unit(&"wing-commander"), 3)
+	_me.place(_unit(&"the-old-hedge"), 6)
+	_me.slots[1].renown = 9
+	_me.slots[4].renown = 16
+	_me.slots[3].renown = 16
+	_refresh()
+	var links := _game._links
+	var before := ViewAdapter.recruit_state(_game.flow)
+	var uid := _game.flow.session._next_uid
+	_drag_board(0)
+	var card := _screen._input._carry.node as GlassCard
+	_move(1)
+	assert(_shows([]) and links._order.visible and _carried(true) == Vector2i(21, 53))
+	_move(3)
+	assert(_shows([3], "Root 1 moves") and links._cue.lost == [0] and not links._order.visible)
+	var totals := _carried(true)
+	assert(totals == Vector2i(28, 60) and Vector2i(card.attack, card.health) == Vector2i(12, 44))
+	_toggle()
+	assert(_shows([]) and links._carried.is_empty() and card.is_held())
+	_toggle()
+	assert(_shows([3], "Root 1 moves") and _carried(true) == totals)
+	_move(0)
+	assert(_shows([]) and links._carried.is_empty() and not links._order.visible)
+	_move(3)
+	assert(_shows([3], "Root 1 moves") and _carried(true) == totals)
+	_screen._pointer = _screen.slot_xy(0) - Vector2(40, 0)
+	assert(_screen._input.move(_screen._pointer))
+	assert(_shows([]) and links._carried.is_empty())
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(ViewAdapter.recruit_state(_game.flow) == before and _game.flow.session._next_uid == uid)
+	_drag_board(0)
+	_move(3)
+	assert(_shows([3], "Root 1 moves") and _carried(true) == totals)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and links._carried.is_empty())
+	assert(_me.board[3] == hawthorn and hawthorn.has_mechanic(Links.ROOT))
+	assert(Vector2i(hawthorn.attack(), hawthorn.health()) == totals)
+	_drag_board(3)
+	_move(4)
+	assert(_shows([]) and _carried(true) == totals and links._carried[0].steady)
+	_move(1)
+	assert(_shows([]) and links._order.visible and _carried(false) == Vector2i(21, 53))
+	_screen._input.focus_lost()
+	_screen.settle()
+	assert(_shows([]) and links._carried.is_empty())
+	card = _screen.node_for("board", 3) as GlassCard
+	assert(Vector2i(card.attack, card.health) == totals)
+	return true
 
 
 ## The board from 230/2840 after three purchases on turn 13. A newly protected

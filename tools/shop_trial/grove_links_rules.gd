@@ -54,16 +54,26 @@ static func preview(
 	var places := _places(game, player, state, want, drop)
 	if places.is_empty() or unit == null or unit.is_spell():
 		return {}
-	return _placement(game, player, unit, places, drop)
+	var proposal := _project(game, player, unit, drop) if drop >= 0 else player
+	var cue := _placement(game, player, unit, places, drop, proposal)
+	# A board move can change the carried unit's stats even without a link.
+	# Use the same refreshed auras as Root and loans, including on a swap.
+	if zone == "board":
+		var landing := proposal.board[drop]
+		cue["carried"] = {"attack": landing.attack(), "health": landing.health()}
+	return cue
 
 
 static func _placement(
-	game: GameSession, player: PlayerState, unit: Unit, places: Array[int], drop: int
+	game: GameSession,
+	player: PlayerState,
+	unit: Unit,
+	places: Array[int],
+	drop: int,
+	proposal: PlayerState
 ) -> Dictionary:
-	var proposal := player
 	var swap := unit.slot >= 0 and drop >= 0 and player.board[drop] != null
 	if drop >= 0:
-		proposal = _project(game, player, unit, drop)
 		var growth := _growth(player, proposal)
 		if not growth.is_empty():
 			return growth
