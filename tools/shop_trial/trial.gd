@@ -139,6 +139,8 @@ func _choose(mode: String, turn: int, other := false, challenge_seed := 0) -> vo
 
 
 func _title() -> String:
+	if _challenge_seed == Challenge.Apple.SEED:
+		return "One Bad Apple"
 	if _challenge_seed == Challenge.Flank.SEED:
 		return "Past the Guard"
 	if _challenge_seed == Challenge.SEED:

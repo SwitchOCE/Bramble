@@ -11,6 +11,7 @@ const Framing := preload("res://tools/shop_trial/grove_result_framing.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Opening := preload("res://tools/shop_trial/opening.gd")
 const Flank := preload("res://tools/shop_trial/grove_flank.gd")
+const Apple := preload("res://tools/shop_trial/grove_apple.gd")
 const EARLIER := {
 	Trial.STAMPED: ["Fixed rewards", "The reward tier locks when you make a triple."],
 	Trial.VISITORS: ["Two visitors", "Two offers rise a tier every other turn."],
@@ -73,7 +74,16 @@ func practice() -> void:
 		960 - spread,
 		chosen.emit.bind(Trial.SHIFT, Opening.RELIEF, false)
 	)
-	if challenge_seed == Flank.SEED:
+	if challenge_seed == Apple.SEED:
+		_feature(
+			"crab-apple",
+			"Play One Bad Apple",
+			"Spend all 19 gold to level?",
+			960,
+			challenge_requested.emit,
+			"thorn"
+		)
+	elif challenge_seed == Flank.SEED:
 		_feature(
 			"hedge-lancer",
 			"Play Past the Guard",

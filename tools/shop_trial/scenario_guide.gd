@@ -21,7 +21,7 @@ var _expanded := true
 var _divider := 0.0
 
 
-func _init(screen: RecruitScreen, hints: Guidance, opening: int) -> void:
+func _init(screen: RecruitScreen, hints: Guidance, opening: int, last: int = 0) -> void:
 	name = "ScenarioGuide"
 	_screen = screen
 	_hints = hints
@@ -30,7 +30,8 @@ func _init(screen: RecruitScreen, hints: Guidance, opening: int) -> void:
 	process_priority = 1
 	var center := (L1Layout.middle().position.x + screen.slot_xy(0).x) / 2.0
 	position = Vector2(center - WIDTH / 2.0, screen.slot_xy(0).y).round()
-	var heading := GlassUi.text_at(self, "Turn %d guide" % opening, Vector2(PAD, 11), 25, MINT)
+	var words := "Turns %d–%d" % [opening, last] if last > opening else "Turn %d guide" % opening
+	var heading := GlassUi.text_at(self, words, Vector2(PAD, 11), 25, MINT)
 	heading.stroke_width = 2
 	_toggle.name = "Toggle"
 	_toggle.size = Vector2(WIDTH, HEADER)

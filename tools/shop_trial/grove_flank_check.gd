@@ -17,11 +17,20 @@ func _ready() -> void:
 	assert(Challenge.offered_seed(["--field", "1824"]) == Challenge.SEED)
 	assert(Challenge.offered_seed(both) == Flank.SEED)
 	assert(Challenge.offered_seed(both + PackedStringArray(["--field", "2464"])) == Flank.SEED)
-	for flag: String in ["--procession", "--understudy", "--graft", "--ribbon"]:
+	for flag: String in ["--procession", "--understudy", "--graft", "--ribbon", "--trail"]:
 		assert(Challenge.offered_seed([flag]) == 0)
+	var trail := both + PackedStringArray(["--trail"])
+	assert(Challenge.offered_seed(trail) == Challenge.Apple.SEED)
+	assert(Challenge.offered_seed(trail + PackedStringArray(["--field", "2464"])) == 0)
 	for extra: PackedStringArray in [["--graft"], ["--ribbon"], ["--field", "1824"], ["--field"]]:
 		assert(Challenge.offered_seed(both + extra) == 0)
-	if Challenge.offered_seed(OS.get_cmdline_user_args()) == Flank.SEED:
+		assert(Challenge.offered_seed(trail + extra) == 0)
+	var seed_to_play := Challenge.offered_seed(OS.get_cmdline_user_args())
+	if seed_to_play == Challenge.Apple.SEED:
+		assert(_field.generate(_content, Trial.SHIFT, 2536) == "")
+		assert(_apple(true) and _apple(false))
+		print("PASS One Bad Apple · level or buy both in the same shop")
+	elif seed_to_play == Flank.SEED:
 		assert(_field.generate(_content, Trial.SHIFT, 2464) == "")
 		assert(_play(0, -1, -1, 16, "You took 8 damage", "Both Husk Sentries"))
 		assert(_play(1, 0, 4, 11, "You dealt 8 damage", "Sword-heir reached 43"))
@@ -31,6 +40,46 @@ func _ready() -> void:
 		print("PASS Past the Guard · four formations from the same opening")
 	print("PASS Practice challenge offers")
 	get_tree().quit()
+
+
+func _apple(level: bool) -> bool:
+	var flow := _field.match_game(_content, Trial.SHIFT, Challenge.Apple.SEED)
+	assert(Challenge.prepare(flow, []) == "")
+	flow.start_round()
+	var me := flow.human()
+	assert(me.gold == 19 and flow.session.rules.upgrade_cost(me) == me.gold)
+	var trail: Dictionary = Trial.economy(flow.session, me)["trail"]
+	assert(trail.slot == 3 and me.shop_units[3] == Challenge.Apple.APPLE)
+	assert(trail.id == Challenge.Apple.PLAGUE and trail.price == 6)
+	assert("19 gold" in Challenge.Apple.current(flow, false).action)
+	if level:
+		assert(flow.act({"type": "upgrade"}) == "")
+		assert(Trial.economy(flow.session, me).trail == trail and me.gold == 0)
+	else:
+		for slot: int in [3, 5]:
+			assert(flow.act({"type": "buy", "index": 3}) == "")
+			var hand := me.hand.size() - 1
+			assert(flow.act({"type": "play", "hand": hand, "slot": slot, "swap": true}) == "")
+			if slot == 3:
+				assert("6 gold" in Challenge.Apple.current(flow, false).title)
+		assert(me.gold == 9 and me.board[5].def.id == Challenge.Apple.PLAGUE)
+	assert(flow.act({"type": "end_turn"}) == "")
+	flow.finish_round()
+	flow.start_round()
+	var report := Challenge.Apple.report(flow, 7)
+	if level:
+		return report.outcome == "You took 8 damage" and not report.won
+	assert(report.outcome == "You dealt 8 damage" and "Pip fell" in report.seen)
+	assert("for 5" in report.seen and "Sharpen" in report.tip)
+	assert(flow.act({"type": "upgrade"}) == "")
+	for index: int in 2:
+		assert(flow.act({"type": "buy", "spell": true, "index": index}) == "")
+		assert(flow.act({"type": "play", "hand": 2, "target": me.board[5].uid}) == "")
+	assert(flow.act({"type": "end_turn"}) == "")
+	flow.finish_round()
+	flow.start_round()
+	var finish := Challenge.Apple.report(flow, 8)
+	return finish.outcome == "You dealt 9 damage" and finish.seen == "Two wins and tier 5."
 
 
 func _play(rolls: int, offer: int, slot: int, left: int, outcome: String, detail: String) -> bool:

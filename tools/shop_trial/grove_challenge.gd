@@ -6,6 +6,7 @@ const Game := preload("res://tools/shop_trial/trial_controller.gd")
 const Practice := preload("res://tools/shop_trial/practice_flow.gd")
 const Steps := preload("res://tools/shop_trial/grove_challenge_steps.gd")
 const Flank := preload("res://tools/shop_trial/grove_flank.gd")
+const Apple := preload("res://tools/shop_trial/grove_apple.gd")
 const SEED := 103
 const TURN := 7
 
@@ -23,8 +24,10 @@ static func offered_seed(args: PackedStringArray) -> int:
 	if "--graft" in args or "--ribbon" in args:
 		return 0
 	if "--understudy" in args and "--procession" in args:
+		if "--trail" in args:
+			return Apple.SEED if Field.full_seed(Apple.SEED, args) == 2536 else 0
 		return Flank.SEED if Field.full_seed(Flank.SEED, args) == 2464 else 0
-	if "--understudy" in args or "--procession" in args:
+	if "--understudy" in args or "--procession" in args or "--trail" in args:
 		return 0
 	return SEED if Field.full_seed(SEED, args) == 1824 else 0
 
@@ -58,14 +61,19 @@ static func prepare(flow: Practice, boards: Array[Dictionary]) -> String:
 	return ""
 
 
+static func _last_turn(game: Game) -> int:
+	return TURN + 1 if game.flow.game_seed == Apple.SEED else TURN
+
+
 static func can_replay(game: Game) -> bool:
 	var flow := game.flow as Practice
+	var last := _last_turn(game)
 	return (
-		flow.session.round_number == TURN
+		(flow.session.round_number >= TURN and flow.session.round_number <= last)
 		or (
-			flow.session.round_number == TURN + 1
+			flow.session.round_number == last + 1
 			and game.phase in [Game.Phase.RECRUIT, Game.Phase.PAST_BOARDS]
-			and flow.turns[TURN].is_empty()
+			and flow.turns[last].is_empty()
 		)
 	)
 
@@ -79,7 +87,7 @@ static func install(game: Game) -> void:
 
 
 func _init(game: Game) -> void:
-	super(game.recruit, game._guide, TURN)
+	super(game.recruit, game._guide, TURN, _last_turn(game))
 	_game = game
 	process_priority = 2
 	var edge := _screen.slot_xy(3).x + _screen.card_box().x
@@ -117,16 +125,29 @@ func _process(_delta: float) -> void:
 		hide()
 		return
 	var flow := _game.flow as Practice
-	var flank := flow.game_seed == Flank.SEED
 	if flow.session.round_number == TURN:
 		_scouted = _scouted or _game._glimpse.visible
-		refresh(
-			_flank.current(flow, _coaching) if flank else Steps.current(flow, _scouted, _coaching)
-		)
+		match flow.game_seed:
+			Apple.SEED:
+				refresh(Apple.current(flow, _coaching))
+			Flank.SEED:
+				refresh(_flank.current(flow, _coaching))
+			_:
+				refresh(Steps.current(flow, _scouted, _coaching))
+	elif flow.game_seed == Apple.SEED:
+		var last := flow.session.round_number - 1
+		if _report.get("turn", 0) != last:
+			_coaching = false
+			_report = Apple.report(flow, last)
+		refresh(Apple.follow_up(flow, _report, _coaching))
 	else:
 		if _report.is_empty():
 			_coaching = false
-			_report = Flank.report(flow, TURN) if flank else Steps.report(flow, TURN)
+			match flow.game_seed:
+				Flank.SEED:
+					_report = Flank.report(flow, TURN)
+				_:
+					_report = Steps.report(flow, TURN)
 		refresh(
 			Steps.page(
 				str(_report.outcome),
