@@ -8,6 +8,8 @@ const COLOURS := &"pigeon_shift_colours"
 const MOLT := &"locust_molt"
 const SEED := &"thorn_seed"
 const ROOT := &"thorn_root"
+const LEND_HEALTH := &"badger_lend_health"
+const LEND_ATTACK := &"badger_lend_attack"
 const NO_ROOT := 999999
 
 
@@ -30,22 +32,72 @@ static func preview(
 			want = {"type": "play", "hand": index}
 		"board":
 			unit = player.board[index]
-			# An occupied board swap moves a second unit. Don't mark its old position.
-			if drop < 0 or player.board[drop] != null:
-				return {}
 			want = {"type": "move", "from": index}
 		_:
 			return {}
 	var places := _places(game, player, state, want, drop)
 	if places.is_empty() or unit.is_spell():
 		return {}
+	if unit.has_mechanic(LEND_HEALTH) or unit.has_mechanic(LEND_ATTACK):
+		var loan := _loan(game, player, unit, places, drop)
+		if not loan.is_empty():
+			return loan
+	# Other links don't move the second unit in a board swap.
+	if zone == "board" and player.board[drop] != null:
+		return {}
 	return _links(game.geometry, player, unit, places, drop)
+
+
+## On hover show possible recipients. On a drop use the same two aura passes as
+## the shop, including the new slot's Renown. A loan is not a net stat change
+## when the departing unit was also lending.
+static func _loan(
+	game: GameSession, player: PlayerState, unit: Unit, places: Array[int], drop: int
+) -> Dictionary:
+	var health := unit.has_mechanic(LEND_HEALTH)
+	var stat := "Health" if health else "Attack"
+	var board: Array[Unit] = player.board.duplicate()
+	if drop >= 0 and unit.slot >= 0:
+		board[unit.slot] = board[drop]
+	var slots: Array[int] = []
+	var direct := false
+	for place: int in places:
+		for front: int in game.geometry.in_front_of(place):
+			if board[front] == null:
+				continue
+			direct = direct or board[place] == null
+			if not slots.has(front):
+				slots.append(front)
+	if slots.is_empty():
+		return {}
+	if drop < 0:
+		slots.sort()
+		var hint := "Place behind an ally." if direct else "Buy, then swap from hand."
+		return _cue(slots, "Can lend " + stat, hint)
+	board[drop] = unit
+	var proposal := PlayerState.new()
+	proposal.board.resize(board.size())
+	# refresh_auras reads the player's sources and writes only to units.
+	proposal.slots = player.slots
+	proposal.standing = player.standing
+	proposal.counters = player.counters
+	proposal.heaps = player.heaps
+	for i: int in board.size():
+		if board[i] != null:
+			proposal.board[i] = FightSnapshot.restore_unit(FightSnapshot.unit(board[i]), game, i)
+	game.recruit.refresh_auras(proposal)
+	var lender := proposal.board[drop]
+	var amount := lender.health() if health else lender.attack()
+	var detail := "To both units in front." if slots.size() == 2 else "To the unit in front."
+	return _cue(slots, "Lends %d %s" % [amount, stat], detail)
 
 
 static func _places(
 	game: GameSession, player: PlayerState, state: Dictionary, want: Dictionary, drop: int
 ) -> Array[int]:
 	var out: Array[int] = []
+	if drop < 0 and want.type == "move":
+		return out
 	if drop >= 0:
 		want["to" if want.type == "move" else "slot"] = drop
 		if RecruitActions.allows(state, want):

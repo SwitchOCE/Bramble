@@ -27,9 +27,9 @@ func _start(mode: String) -> void:
 	_me = flow.human()
 
 
-func _unit(id: StringName) -> Unit:
+func _unit(id: StringName, golden := false) -> Unit:
 	var flow := _game.flow
-	return flow.session.new_unit(flow.content.library.get_card(id), false)
+	return flow.session.new_unit(flow.content.library.get_card(id), golden)
 
 
 func _refresh() -> void:
@@ -89,9 +89,12 @@ func _run() -> void:
 	assert(_swap())
 	assert(_limits())
 	_game.queue_free()
+	_start(Trial.SHIFT)
+	assert(_loans())
+	_game.queue_free()
 	_start(Trial.STAMPED)
 	assert(_game._links == null and not _screen._stage.has_node("GroveLinks"))
-	print("PASS: Grove offers, drop, hand swap, Root, Seed, Molt, H and older shop isolation.")
+	print("PASS: Grove offers, drops, loans, Root, Seed, Molt, H and older shop isolation.")
 	get_tree().quit()
 
 
@@ -185,4 +188,78 @@ func _limits() -> bool:
 	_refresh()
 	_offer(0)
 	assert(_shows([]))
+	return true
+
+
+## Seed 105, field 1840, turn 13. Recreate the relevant slots and check the
+## cue against the real hand swap without simulating twelve shops in the test.
+func _loans() -> bool:
+	_me.shop_units[2] = &"sett-shield-bearer"
+	_me.gold = 3
+	_me.place(_unit(&"lone-hawthorn"), 0)
+	_me.place(_unit(&"swarm-lord"), 1)
+	_me.place(_unit(&"old-brock"), 2)
+	_me.place(_unit(&"widow-thimble"), 5)
+	_me.place(_unit(&"mother-midden"), 4)
+	_me.board[4].worked_this_turn = true
+	var spare := _unit(&"the-oakfeller")
+	_me.place(spare, 6)
+	_refresh()
+	_offer(2)
+	assert(_shows([1, 2], "Can lend Health"))
+	assert(_game._links._detail.words == "Buy, then swap from hand.")
+	_me.remove_from_board(spare)
+	_refresh()
+	_offer(2)
+	assert(_shows([1, 2], "Can lend Health"))
+	assert(_game._links._detail.words == "Place behind an ally.")
+	_screen._input.press(_screen._pointer)
+	_move(6)
+	assert(_shows([2], "Lends 8 Health"))
+	_move(5)
+	assert(_shows([]))
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_me.hand[0].def.id == &"sett-shield-bearer")
+	var before := ViewAdapter.recruit_state(_game.flow)
+	var uid := _game.flow.session._next_uid
+	var hand := _screen.node_for("hand", 0)
+	_screen._pointer = hand.position + Vector2(hand.size.x * 0.5, 50)
+	_screen._input.press(_screen._pointer)
+	_move(5)
+	assert(_shows([1, 2], "Lends 8 Health"))
+	_move(4)
+	assert(_shows([]))
+	_move(3)
+	assert(_shows([]))
+	_move(5)
+	assert(_shows([1, 2], "Lends 8 Health"))
+	assert(ViewAdapter.recruit_state(_game.flow) == before and _game.flow.session._next_uid == uid)
+	_screen._input.release(_screen._pointer)
+	_screen.settle()
+	assert(_shows([]) and _me.hand[0].def.id == &"widow-thimble")
+	assert(_me.board[1].health() == 18 and _me.board[2].health() == 28)
+	return _change_loan()
+
+
+func _change_loan() -> bool:
+	var arms := _unit(&"armsbearer", true)
+	arms.stats.perm_attack = 2
+	_me.place(arms, 6)
+	_me.slots[6].renown = 1
+	_me.slots[5].renown = 4
+	_refresh()
+	assert(arms.attack() == 9 and _me.board[5].health() == 12)
+	var before := ViewAdapter.recruit_state(_game.flow)
+	_screen._pointer = _screen.slot_xy(6) + _screen.card_box() * 0.5
+	_screen._input.press(_screen._pointer)
+	_move(5)
+	assert(_shows([1, 2], "Lends 12 Attack"))
+	_screen._input.focus_lost()
+	_screen.settle()
+	assert(_shows([]) and ViewAdapter.recruit_state(_game.flow) == before)
+	_game.request({"type": "move", "from": 6, "to": 5})
+	assert(arms.attack() == 12 and _me.board[6].health() == 9)
+	assert(_me.board[1].stats.aura_attack == 12 and _me.board[2].stats.aura_attack == 12)
+	assert(_me.board[1].health() == 10 and _me.board[2].health() == 29)
 	return true
