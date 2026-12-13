@@ -2,9 +2,7 @@ extends Node
 ## Headless controller check. Keep one app alive across opening switches, review and retry.
 
 const App := preload("res://tools/shop_trial/trial.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Menu := preload("res://tools/shop_trial/shift_menu.gd")
-const Opening := preload("res://tools/shop_trial/opening.gd")
 const Game := preload("res://tools/shop_trial/trial_controller.gd")
 const Results := preload("res://tools/shop_trial/practice_result.gd")
 const Level := preload("res://tools/shop_trial/shift_play_level.gd")
@@ -21,14 +19,26 @@ func _run() -> void:
 	Sound.table = {}
 	add_child(_app)
 	var menu := _app.screen as Menu
+	await _click("Cards")
+	assert(_app.browser != null and not _app.browser.in_game)
+	_app.browser.select_kind(true)
+	_app.browser.set_query("Second Shift")
+	assert(_app.browser._list.has_node("Cell_second-shift"))
+	_escape()
+	assert(_app.browser == null and _app.screen == menu)
+	await _click("Practice")
 	assert(menu.has_node("Stage/Button_Play_Husk_Sentry"))
 	assert(menu.has_node("Stage/Button_Play_Horde-runner"))
 	for variant: String in Menu.EARLIER:
-		menu._earlier(variant)
+		await _click("Earlier shops")
+		await _click(str(Menu.EARLIER[variant][0]))
 		assert(menu.comparing and menu.has_node("Stage/Button_Full_game"))
-		_app.toggle_pause()
-		assert(not menu.comparing)
-	await _app._choose(Trial.SHIFT, Opening.RELIEF)
+		_escape()
+		assert(menu.practicing and not menu.comparing)
+	_escape()
+	assert(menu.has_node("Stage/Button_Play"))
+	await _click("Practice")
+	await _start("Play Husk Sentry")
 	var guided := _app._active_field
 	var first := _app.screen as Game
 	var original := ViewAdapter.recruit_state(first.flow)
@@ -49,7 +59,9 @@ func _run() -> void:
 	assert(ViewAdapter.recruit_state(again.flow) == original)
 	again.request({"type": "refresh"})
 	assert(_step(again)["title"] == "Try your picks")
-	await _app._choose(Trial.SHIFT, 1)
+	_escape()
+	await _click("Quit to start")
+	await _start("Play")
 	var full := _app._active_field
 	var game := _app.screen as Game
 	assert(full != guided and game._scenario == null and game.flow.session.round_number == 1)
@@ -59,17 +71,58 @@ func _run() -> void:
 	var retry := _app.screen as Game
 	assert(_app._active_field == full and retry._scenario == null)
 	assert(ViewAdapter.recruit_state(retry.flow) == first_shop)
-	await _app._choose(Trial.STAMPED, Opening.FORMATION)
+	_escape()
+	await _click("Quit to start")
+	await _click("Practice")
+	await _click("Earlier shops")
+	await _start("Play turn 5")
 	var old := _app.screen as Game
 	assert(not _app.content.library.has(Spell.ID))
 	assert(_book(false))
 	assert(not old.recruit._stage.has_node("LevelSaving") and old._shift_motion == null)
 	assert("15 gold" in _step(old)["action"])
-	await _app._choose(Trial.SHIFT, Opening.RELIEF)
+	_escape()
+	await _click("Quit to start")
+	await _click("Practice")
+	await _start("Play Husk Sentry")
 	assert(_app._active_field == guided and _app.content.library.has(Spell.ID))
 	assert(ViewAdapter.recruit_state((_app.screen as Game).flow) == original)
-	print("PASS: both Second Shift guides, level savings, full game, retry and variant isolation.")
+	print("PASS: home, cards, practice, both guides, full game, retry and isolation.")
 	get_tree().quit()
+
+
+func _escape() -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.pressed = down
+		get_tree().root.push_input(event, true)
+
+
+func _click(words: String) -> void:
+	var layer: Control = _app.pause if _app.pause != null else _app.screen
+	var button := layer.get_node("Stage/Button_" + words.replace(" ", "_")) as Control
+	var at := button.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	get_tree().root.push_input(motion, true)
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		get_tree().root.push_input(event, true)
+		await get_tree().process_frame
+
+
+func _start(words: String) -> void:
+	await _click(words)
+	for i: int in 40:
+		if _app.screen is Game:
+			return
+		await get_tree().process_frame
+	assert(false, "No shop after " + words)
 
 
 func _book(shift: bool) -> bool:

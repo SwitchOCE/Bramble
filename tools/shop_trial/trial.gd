@@ -66,8 +66,15 @@ func show_start() -> void:
 	var menu := Menu.new()
 	menu.name = "ShopChoices"
 	menu.chosen.connect(_choose)
+	menu.cards_requested.connect(_browse_full_game)
 	menu.quit_requested.connect(quit)
 	_swap(menu)
+
+
+func _browse_full_game() -> void:
+	_mode = Trial.SHIFT
+	content = Trial.content_for(_mode)
+	open_browser()
 
 
 func _choose(mode: String, turn: int, other: bool = false) -> void:
@@ -79,7 +86,7 @@ func _choose(mode: String, turn: int, other: bool = false) -> void:
 
 func _title() -> String:
 	if _mode == Trial.SHIFT:
-		return "Second Shift"
+		return "Bramble" if _turn == 1 else "Second Shift"
 	return "The hand-me-down" if _turn == Opening.FORMATION else str(Menu.EARLIER[_mode][0])
 
 
@@ -210,8 +217,8 @@ func _failed(problem: String) -> void:
 
 
 func toggle_pause() -> void:
-	if screen is Menu and (screen as Menu).comparing:
-		(screen as Menu).home()
+	if screen is Menu and browser == null:
+		(screen as Menu).back()
 		return
 	if screen is Results:
 		(screen as Results).close_review()

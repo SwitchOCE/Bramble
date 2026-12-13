@@ -1,9 +1,11 @@
 extends Control
-## Both turn 7 shops start at the same decision. The earlier trials have their own page.
+## Start a full run, browse its cards or choose a prepared shop under Practice.
 
 signal chosen(variant: String, turn: int, rematch: bool)
+signal cards_requested
 signal quit_requested
 
+const Home := preload("res://tools/shop_trial/grove_home.gd")
 const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
 const Opening := preload("res://tools/shop_trial/opening.gd")
 const EARLIER := {
@@ -16,6 +18,7 @@ const INK := Color("eee4cb")
 const AMBER := Color("ffd08b")
 
 var comparing := false
+var practicing := false
 var _stage: Control
 
 
@@ -24,16 +27,36 @@ func _ready() -> void:
 	home()
 
 
-func _page() -> void:
+func _page(pane: bool = true) -> void:
 	if _stage != null:
 		remove_child(_stage)
 		_stage.queue_free()
 	_stage = GlassUi.stage(self)
 	GlassUi.backdrop(_stage)
-	GlassUi.pane(_stage, Rect2(220, 135, 1480, 810))
+	if pane:
+		GlassUi.pane(_stage, Rect2(220, 135, 1480, 810))
 
 
 func home() -> void:
+	practicing = false
+	comparing = false
+	_page(false)
+	var front := Home.new()
+	_stage.add_child(front)
+	var play := chosen.emit.bind(Trial.SHIFT, 1, false)
+	front.build(_stage, play, practice, cards_requested.emit, quit_requested.emit)
+	GlassUi.vignette(_stage)
+
+
+func back() -> void:
+	if comparing:
+		practice()
+	elif practicing:
+		home()
+
+
+func practice() -> void:
+	practicing = true
 	comparing = false
 	_page()
 	GlassUi.title(_stage, "Bramble", 960, 206, 45, MINT)
@@ -47,7 +70,7 @@ func home() -> void:
 	_feature("horde-runner", "Play Horde-runner", "Pass Attack to a Mouse", 1428, true)
 	_button("Full game", 960, 663, 284, chosen.emit.bind(Trial.SHIFT, 1, false))
 	_button("Earlier shops", 841, 822, 224, _earlier)
-	_button("Quit", 1101, 822, 182, quit_requested.emit)
+	_button("Back", 1101, 822, 182, home)
 	GlassUi.vignette(_stage)
 
 
@@ -107,5 +130,5 @@ func _earlier(mode: String = Trial.STAMPED) -> void:
 	_button("Turn 2  ·  One pair", 631, 730, 296, chosen.emit.bind(mode, 2, false))
 	_button("Turn 4  ·  Two pairs", 960, 730, 296, chosen.emit.bind(mode, 4, false))
 	_button("Full game", 1289, 730, 296, chosen.emit.bind(mode, 1, false))
-	_button("Back to Second Shift", 960, 837, 330, home)
+	_button("Back to Second Shift", 960, 837, 330, practice)
 	GlassUi.vignette(_stage)
