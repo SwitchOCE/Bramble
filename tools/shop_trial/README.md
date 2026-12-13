@@ -4,6 +4,12 @@ On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GOD
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+## Gate Warden
+
+Open the [guided rematch](../../docs/orchestration/resume.md). You have 22 gold. See if you can spend just 5 to get past a Guard that took six attacks last time. **Show hint** gives the next move. **Hide hint** lets you take it from there. After the fight, press **Esc** before acting in the next shop to try again.
+
+In any full game, drag a unit over another slot. The little formation shows the attack order, front row first, then back. A gift or other link takes priority. An earlier slot can help a unit get a hit in before it falls. Either side can go first when both field the same number of units.
+
 ## Which 12/24?
 
 Open the [guided turn](../../docs/orchestration/resume.md) for the short version. For a fresh game run `tools\shop_trial\Play.cmd --graft` on Windows and choose **Play**. The normal launcher still has Forage.
@@ -18,7 +24,7 @@ Drag a unit from the shop straight onto an empty slot, or double-click to buy in
 
 At the start of turn 5, take one of two keepsakes. Choose **View board** to read your cards and check the shop. Point at either medallion there to compare the effects before choosing. Point at the small medallion on the right after choosing to see what it has done. Try **Retry turn** on turn 5 to take the other one. Replaying a later turn keeps your choice.
 
-When a familiar rival returns, click **Review turn** beside their portrait to see the last fight you had together. **Esc** brings you back to the same shop. The panel may recall a Keepsake paying off or a unit that drew several of your attacks. They could have changed their formation since then.
+When a familiar rival returns, click **Review turn** to see both starting boards. Amber marks can pick out a Guard that drew several attacks or your own big hitter that fell before its turn. **Watch fight** replays that encounter. Pause, slow it down or skip to the result. **Back to shop** keeps your purchases and formation intact. Your rival may have changed theirs.
 
 - **Swarm Horn** calls Hoppers into empty spaces behind the first front-row Guard attacked. A middle position touches two spaces. Is one of them worth giving up?
 - **Spare Shell** gives the first unit that steps in from your hand an extra Molt. Try a reservist or use Second Shift on a unit you might usually play.

@@ -8,19 +8,19 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: Astra on the Windows desktop. Use the Optiplex for bounded checks on a matching copy. The other projects have their own workloads.
 - Branch: `experiment/living-grove`
-- Playable: `e059ab8a`
+- Playable: `09fb93de`
 - Handoff: [Living Grove](orchestration/grove.md) is the owner's 13 December request to keep pushing on all 14 original criteria while they are busy. Desktop Astra owns `grove-13dec` until 16 December 2026, 15:30 Sydney (+11). Hourly continuations and final wrap-up in this same session. Check the reservation and newer owner messages.
-- Next: Give a player a reason to change plans against a familiar rival. Start with the Squire opponent in the private comparison below. Keep Graft available for fresh games. The [guided turn and film](orchestration/resume.md) show what it can do.
-- Proof: Windows launcher and 29 checks passed on this snapshot. Real pointer runs covered both Graft choices, a triple, the guided turn, combat, replay and the Grow warning. The Linux gate last passed at `bf9a0102` with the shared replay fix. Changes since then are in practice and its documentation.
-- Pending: No human playtest yet. The [new spell](design/shop-experiment.md) gives two credible lines on 154. It did not rescue the blind buyer on 112. Most opponents ignore both Forage and Graft. Hoarding, newcomer setup and listening on speakers remain open. No regular game rule changes.
+- Next: Try [Gate Warden](orchestration/resume.md) before watching the film. Now try a second Guard. On 230 the same trick rarely works alone. The lead and focused workers are testing a second guided turn, Root on a full board and a private portrait preview.
+- Proof: Windows launcher and 33 checks passed. Real pointer runs on 104 covered the old boards, live replay from the shop, both placements, combat and retry. The Linux gate last passed at `bf9a0102` with the shared replay fix. Changes since then are in practice and its documentation.
+- Pending: No human playtest yet. The [rematch](design/shop-experiment.md) worked with two different shops. How often can a player spot the chance in time? Hoarding, newcomer setup and listening on speakers remain open. No regular game rule changes.
 
 Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
 
 ## Next · Why change my formation?
 
-1. **Make a rival worth remembering.** The `.copies/grove-gardener/` experiment gives one rival a back-row lender. In 12 full games we met a lender 12 times but saw one made with Graft only twice. Look at 190, turns 7 and 11. Can you spot what made the front line dangerous, and do you have a real answer before the next fight? Look for a close rematch, including where the rival changes plan. Keep the new buyer private until reacting can pay off.
-2. **Test a recovery that costs something.** On the [Graft turn](design/shop-experiment.md) the benched ally can win the fight. On 112 even the stronger recruit lost all 40 tries. Try a player who first looks for a reason to keep a cheap ability, including Squire and Molt. Compare with a direct buy or an earlier investment on the same history. A buyer that pays 6 and sells the result for 1 is a poor judge of the spell.
-3. **Try feeding a Hopper.** The [private sketch](orchestration/resume.md) makes a different meal win against each opponent. See whether someone can discover a reason to feed it in an ordinary shop. Challenge the easy double use with Gorger and the choice of who spends Compost first with Root. Keep it separate until it earns its place.
+1. **Test the championship turn.** Ordinary Forage, seed 230, field 2840. On turn 13 refresh once. Try Bitter Toad, Thimble Sentinel and The Old Hedge together. Which two allies should get Root? Compare leaving out any one purchase. See `.copies/grove-hunt/`. The private Squire opponent on 190 made most fights hopeless. Leave it parked.
+2. **Look for a reason to plan before turn 8.** You rarely meet a rival twice in the early shops. Is a glimpse of one card from their last fight enough to make you move a unit? Try 103 on field 1824. Keep previews confined to completed fights. Leave the shop quiet until the player looks.
+3. **Change a purchase.** On 226 Horde-runner inherited extra Attack from Graft and passed it on, then came back without the bonus. All ten lines still lost. On 177 a meal let a Hopper kill a Knight with help from Thorns. The winning meal had more of both stats for the same price. Look for a real sacrifice before adding another source of stats. See `.copies/grove-underdog/` and `.copies/grove-mealtime/`.
 
 Watch for the player noticing a missed opportunity and wanting another try. If a different move draws that reaction, follow it. No individual card or rule here is permanent.
 

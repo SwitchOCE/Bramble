@@ -1,5 +1,24 @@
 # What did I give up to buy this?
 
+## 13 December · A Guard worth remembering
+
+**Can I take it down in one attack?** On 104, field 1832, with Graft, use normal autoplay through turn 10. Dame Hoolet’s Gate Warden took six attacks on turn 7. It was the only Guard in front. If she kept it, putting Bitter Toad first could let us choose what kills the Toad. [Play this turn](../orchestration/resume.md) before reading on.
+
+<details>
+<summary>What changed when we swapped two units</summary>
+
+Buy Bitter Toad for 5 and replace Twice-shed Veteran on the front right. Wheat Raider kills the Toad, dies and comes back. We take 10. Replay and swap the Toad with Hedge Knight on the front left. The Toad attacks the 31/95 Warden, takes 32 back and destroys it with 94 Health left. We deal 10. Both lines bank 17 gold. The same automated buying policy then finished third and second respectively.
+
+Over combat seeds 201–220 in both seats, leading won 33 of 40 fights against six on the right. All 33 wins took the Warden with the Toad. The seven losses took the Raider. Removing the death effect from the leading Toad in a separate control lost all 40. Playing on in the shop after placing the Toad and swapping, the buyer spent down to 1 gold. Leading won 29 against one on the right. Let the buyer choose the whole turn and it instead put the Toad in back and won 27, drawing seven.
+
+**The other shop.** On the same seed with Forage, there was no Toad in the opening shop or ten paid refreshes. The *first* refresh offered Heath Adder. With the same swap, its Venomous won 37 and drew three. Leaving it fourth won three and drew one. Leading with Flying Ace from that refresh lost all 40.
+
+**How useful is old information?** In 24 full Forage games on 221–244, seven fresh opponents each, 107 pairings were rematches with a living rival. Only 258 of 548 old enemy starters still had a matching card name on the new board, counting copies separately. The panel recalled a repeated target 13 times. Its name was still present 12 times, including three rematches in one game against the same Warden. On 100–115 with Graft only one of eight repeated-target memories came with a Toad already for sale. This is a selected puzzle.
+
+Windows evidence in `.copies/grove-remember/` includes the two clean scene runs `past1.log` and `past2.log`, `continuity.py`, `spend.gd`, `look.gd` and `adder.gd`. See `.copies/grove-read-rival/RESULTS.md` for the death-effect control and the case where The Eighth Plague made better use of the lead post.
+
+</details>
+
 ## 13 December · Which 12/24?
 
 **Keep Graft as a second way to play.** In the [trial](../../tools/shop_trial/README.md) it takes Forage’s place. Both leftmost shop units leave. For 6 gold you keep either unit with both sets of stats. The other card’s text is gone. The [guided turn](../orchestration/resume.md) is a real opening on 154, field 2232. SimpleBot declined Graft through turn 8. No cards or gold were added.

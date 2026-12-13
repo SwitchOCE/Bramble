@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**A rival can change what you buy.** Dame Hoolet’s Guard kept growing with each hit. The next time we met her, a 4/4 Toad for 5 gold looked better than our 42/50 Sweetbriar. The [rematch](shop-experiment.md) is worth playing because you have to work out *who should kill the Toad*. Left on the right it took out a Locust that came straight back.
+
+Tell players what happened. Let them decide if it will happen again. The amber cuts on the old board point out the exact Guard, even if it had a twin. Watch the old fight from the shop. When you drag a unit, the little glass formation shows which slot acts earlier. During the fight the glass cracks where the Toad’s last hit lands. Keep these cues if someone can make the connection without a guide. Revisit if they think the old board is a forecast or that their side always goes first.
+
 **The same numbers can ask a better question.** The first Graft let you add the leftmost shop unit’s stats to a unit in hand. It rescued one Champion. It also paid players to lift their favourite starter out of its slot and put it back again. On 155 a buyer did that 17 times to Widow Thimble. Skipping them won on the same turn.
 
 In the [new experiment](shop-experiment.md), 6 gold gets you one of the two leftmost units with both sets of stats. Now a 6/8 and a 6/16 make two possible 12/24s. The interesting difference is their text. On 154, the Veteran rewards a return. Replacing the one ally who could return looks like a mistake until you see how to bring it back *from your hand*. The Dame wins without that trick. Keep the simple route competitive. Revisit the spell if players habitually choose the higher tier or roll until they see two big units.
