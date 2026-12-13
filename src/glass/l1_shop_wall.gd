@@ -17,8 +17,39 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	_draw_sill()
+	_draw_tablet_edge()
 	_draw_hanger()
 	_draw_lanterns()
+
+
+## The bronze return at the foot of the wall picks up a little light along its
+## worn top edge. The carved stone and the offer prices still sit in front.
+func _draw_sill() -> void:
+	var middle := L1Layout.middle()
+	var foot := L1Layout.number("room.wall.foot")
+	var y := L1Layout.number("room.wall.h") - foot
+	var lip := Rect2(middle.position.x, y, middle.size.x, foot)
+	draw_rect(lip, Color("1d151493"))
+	draw_rect(Rect2(lip.position, Vector2(lip.size.x, 1.8)), Color("bb9262"))
+	draw_rect(Rect2(lip.position + Vector2.DOWN * 2, Vector2(lip.size.x, 2)), Color("63503e"))
+	draw_rect(Rect2(lip.end.x - lip.size.x, lip.end.y - 2, lip.size.x, 2), Color("110f10"))
+
+
+## Pick out the rim of the existing slate and its four countersunk studs.
+func _draw_tablet_edge() -> void:
+	var slate := L1Layout.rect("shop.tablet")
+	var rim := slate.grow(-3.0)
+	for sx: float in [-1.0, 1.0]:
+		var x := rim.get_center().x + sx * rim.size.x / 2
+		var top := Vector2(x, rim.position.y + 13)
+		var bottom := Vector2(x, rim.end.y - 13)
+		draw_line(top, bottom, Color("b9916191"), 1.5, true)
+		for sy: float in [-1.0, 1.0]:
+			var stud := slate.get_center() + Vector2(sx, sy) * (slate.size / 2.0 - Vector2(9, 11))
+			draw_circle(stud, 5.4, Color("121216"), true, -1, true)
+			draw_circle(stud, 4.1, Color("836545"), true, -1, true)
+			draw_circle(stud - Vector2(0.6, 1.1), 2.1, Color("c5a071"), true, -1, true)
 
 
 ## A spell's tier light, behind its disc: an inner and an outer circle, breathing as the arches do.
@@ -72,7 +103,8 @@ func _add_lantern_lights() -> void:
 		light.glow(
 			Vector3(
 				0.0, L1Layout.number("light.lantern.blur"), L1Layout.number("light.lantern.alpha")
-			)
+			),
+			Vector3(14.0, 54.0, 0.14)
 		)
 		light.blend(L1Layout.number("light.lantern.additive")).breathe(
 			1.0, 0.0, i * 0.37, L1Layout.number("light.lantern.flicker")

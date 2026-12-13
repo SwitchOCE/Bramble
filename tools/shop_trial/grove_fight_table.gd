@@ -98,26 +98,15 @@ func _draw() -> void:
 	draw_texture_rect(slate, Rect2(1689, 231, 218, 42), false, low)
 
 
+func _build_table() -> void:
+	_set_surface(L1Layout.middle(), _rail)
+
+
 func _draw_middle(middle: Rect2) -> void:
-	_tiles(_piece("l1p-oak-top.jpg"), middle, Vector2.ONE * L1Layout.number("room.table.tile"))
-	var shade := middle.grow_individual(170, 70, 170, 70)
-	_crop(_table_shade, shade, middle)
-	# A cooler reflection on the far side, falling off towards the joint.
-	var far := Rect2(middle.position, Vector2(middle.size.x, _rail))
-	_gradient(far, Color("17202b58"), Color("17202b0a"))
+	_draw_inlay(middle.grow_individual(0, -20, 0, -20))
 	var clear := Color(0, 0, 0, 0)
-	var dark := Color(0, 0, 0, 0.62)
 	var x := middle.position.x
 	var w := middle.size.x
-	var h := middle.size.y
-	_gradient(Rect2(x, 0, 88, h), dark, clear, true)
-	_gradient(Rect2(middle.end.x - 88, 0, 88, h), clear, dark, true)
-	_gradient(Rect2(x, 0, w, 66), dark, clear)
-	_gradient(Rect2(x, h - 66, w, 66), clear, dark)
-	var lip := _piece("l1p-table-edge.jpg")
-	var tile := Vector2(20 * lip.get_size().aspect(), 20)
-	_tiles(lip, Rect2(x, h - 20, w, 20), tile, Color("b6aaa1"))
-	_tiles(lip, Rect2(x, 0, w, 20), tile, Color("877e78"))
 	_gradient(Rect2(x, _rail - 26, w, 22), clear, Color(0, 0, 0, 0.27))
 	_gradient(Rect2(x, _rail + 4, w, 22), Color(0, 0, 0, 0.38), clear)
 	draw_rect(Rect2(x, _rail - 6, w, 12), INK)

@@ -16,8 +16,21 @@ vec3 soft_light(vec3 b, vec3 s) {
 }
 
 void fragment() {
-	vec4 stone = texture(TEXTURE, UV) * COLOR;
+	// COLOR already contains the painted texture. Sampling it a second time
+	// here crushed all the chisel marks and also squared the edge coverage.
+	vec4 stone = COLOR;
 	float breath = 1.0 + motion.y * sin(TAU * (TIME / max(motion.x, 0.01) + motion.z));
 	float share = clamp(amount * breath, 0.0, 1.0);
-	COLOR = vec4(mix(stone.rgb, soft_light(stone.rgb, tint.rgb), share), stone.a);
+	// The painted piece includes its own bevel. Edge light follows that actual
+	// silhouette, including the stepped capitals and bases of the two shafts.
+	vec2 inset = TEXTURE_PIXEL_SIZE * 4.0;
+	float side = sign(0.5 - UV.x);
+	float inside = 1.0 - texture(TEXTURE, UV + vec2(inset.x * side, inset.y)).a;
+	float crown = 1.0 - texture(TEXTURE, UV - vec2(inset.x * side, inset.y)).a;
+	float warmth = 1.0 - smoothstep(0.06, 0.40, UV.y);
+	vec3 relief = stone.rgb * vec3(0.72, 0.76, 0.76);
+	relief += stone.rgb * vec3(0.28, 0.16, 0.015) * warmth;
+	relief += vec3(0.15, 0.12, 0.08) * crown;
+	relief += (vec3(0.18, 0.14, 0.09) + tint.rgb * share) * inside;
+	COLOR = vec4(mix(relief, soft_light(relief, tint.rgb), share), stone.a);
 }

@@ -2,40 +2,20 @@ class_name L1Room
 extends Control
 ## The painted room for the recruit screen. Gradients here are the room's shading and shadows.
 
-var _table_shade: GradientTexture2D
-var _glass: Dictionary[String, Texture2D] = {}
+const TABLE_FINISH: Shader = preload("res://src/glass/l1_table.gdshader")
+const LANCET: Shader = preload("res://src/glass/l1_lancet.gdshader")
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_table_shade = GradientTexture2D.new()
-	_table_shade.fill = GradientTexture2D.FILL_RADIAL
-	_table_shade.fill_from = Vector2(0.5, 0.5)
-	_table_shade.fill_to = Vector2(1.0, 0.5)
-	_table_shade.gradient = Gradient.new()
-	_table_shade.gradient.offsets = PackedFloat32Array(
-		[0.0, L1Layout.number("room.table.shade_clear"), 1.0]
-	)
-	_table_shade.gradient.colors = PackedColorArray(
-		[Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.38)]
-	)
-	for file: String in [
-		"l1z-quarry-slate.jpg",
-		"l1z-quarry-moss.jpg",
-		"l1z-headglass-slate.png",
-		"l1z-headglass-moss.png",
-	]:
-		var glass: Image = _piece(file).get_image()
-		glass.adjust_bcs(1.0, 1.0, L1Layout.number("column.glass.saturation"))
-		_glass[file] = ImageTexture.create_from_image(glass)
+	_build_table()
+	_add_column(0.0, "slate")
+	_add_column(L1Layout.middle().end.x, "moss")
 
 
 func _draw() -> void:
-	var middle: Rect2 = L1Layout.middle()
-	_draw_middle(middle)
-	_draw_column(0.0, "slate", true)
-	_draw_column(middle.end.x, "moss", false)
+	_draw_middle(L1Layout.middle())
 
 
 func _draw_middle(middle: Rect2) -> void:
@@ -49,87 +29,120 @@ func _draw_middle(middle: Rect2) -> void:
 	course.position.y = wall.end.y - course.size.y
 	_gradient(course, Color("5a5f63"), Color("33373a"))
 
-	var table: Rect2 = Rect2(
-		wall.position.x, wall.end.y, wall.size.x, L1Layout.number("room.table.h")
-	)
-	_tiles(_piece("l1p-oak-top.jpg"), table, Vector2.ONE * L1Layout.number("room.table.tile"))
-	var centre: Vector2 = (
-		table.position
-		+ (
-			table.size
-			* Vector2(L1Layout.number("room.table.shade_x"), L1Layout.number("room.table.shade_y"))
-		)
-	)
-	var radii: Vector2 = (
-		table.size
-		* Vector2(L1Layout.number("room.table.shade_rx"), L1Layout.number("room.table.shade_ry"))
-	)
-	_crop(_table_shade, Rect2(centre - radii, 2.0 * radii), table)
-	var wall_shadow: Rect2 = Rect2(
-		table.position, Vector2(table.size.x, L1Layout.number("room.table.shadow"))
-	)
-	_gradient(wall_shadow, Color(0, 0, 0, 0.6), Color(0, 0, 0, 0))
-
-	var edge: Rect2 = Rect2(
-		table.position.x, table.end.y, table.size.x, L1Layout.number("room.edge.h")
-	)
-	var ledge: Rect2 = Rect2(edge.position.x, edge.end.y, edge.size.x, middle.end.y - edge.end.y)
-	var brightness: float = L1Layout.number("room.ledge.brightness")
-	draw_texture_rect(
-		_piece("l1r-leather.jpg"), ledge, false, Color(brightness, brightness, brightness)
-	)
-	# The lip casts a soft shadow onto the leather.
-	_gradient(
-		Rect2(ledge.position, Vector2(ledge.size.x, 20)), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0)
-	)
-	var front: Texture2D = _piece("l1p-table-edge.jpg")
-	_tiles(front, edge, Vector2(edge.size.y * front.get_size().aspect(), edge.size.y))
+	_draw_inlay(Rect2(wall.position.x, wall.end.y, wall.size.x, L1Layout.number("room.table.h")))
 	draw_texture_rect(_piece("l1z-board.png"), L1Layout.rect("shop.tablet"), false)
 
 
-func _draw_column(x: float, hue: String, left: bool) -> void:
-	var width: float = L1Layout.number("column.w")
-	var head_h: float = L1Layout.number("column.head.h")
-	var tile_h: float = L1Layout.number("column.tile.h")
-	var height: float = L1Layout.stage_size().y
-	var glass_zone: Rect2 = Rect2(x, head_h, width, height - head_h)
-	var brightness: float = L1Layout.number("column.glass.brightness")
-	var dim: Color = Color(brightness, brightness, brightness)
-	_tiles(_glass["l1z-quarry-%s.jpg" % hue], glass_zone, Vector2(width, tile_h), dim)
+func _build_table() -> void:
+	var top := L1Layout.middle()
+	top.position.y = L1Layout.number("room.wall.h")
+	top.size.y = L1Layout.number("room.table.h")
+	_set_surface(top, 0.0)
 
-	var pier: Texture2D = _piece("l1p-pier.jpg")
-	var pier_size: Vector2 = Vector2(width, width / pier.get_size().aspect())
-	var head: Rect2 = Rect2(x, 0, width, head_h)
-	_crop(pier, Rect2(head.position, pier_size), head)
-	draw_texture_rect(_glass["l1z-headglass-%s.png" % hue], head, false, dim)
 
-	var strip: float = L1Layout.number("column.mullion.w")
-	var shadow: float = L1Layout.number("column.mullion.shadow")
-	var stone_tile: Rect2 = Rect2(glass_zone.position, pier_size)
-	while stone_tile.position.y < height:
-		_crop(pier, stone_tile, Rect2(x, head_h, strip, glass_zone.size.y))
-		_crop(pier, stone_tile, Rect2(x + width - strip, head_h, strip, glass_zone.size.y))
-		stone_tile.position.y += pier_size.y
-	var clear: Color = Color(0, 0, 0, 0)
-	var dark: Color = Color(0, 0, 0, 0.5)
-	_gradient(Rect2(x + strip, head_h, shadow, glass_zone.size.y), dark, clear, true)
-	_gradient(
-		Rect2(x + width - strip - shadow, head_h, shadow, glass_zone.size.y), clear, dark, true
+## One fixed surface under the room's drawing. The paint, grain and light all use stage
+## coordinates so they stay registered when the viewport scales or the cards move.
+func _set_surface(top: Rect2, rail: float) -> void:
+	var finish := ShaderMaterial.new()
+	finish.shader = TABLE_FINISH
+	finish.set_shader_parameter("table_size", top.size)
+	finish.set_shader_parameter("rail", rail)
+	finish.set_shader_parameter("edge", _piece("l1p-table-edge.jpg"))
+	var surface := ColorRect.new()
+	surface.name = "Table"
+	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.show_behind_parent = true
+	surface.position = top.position
+	surface.size = L1Layout.middle().end - top.position
+	if rail == 0.0:
+		finish.set_shader_parameter("leather", _piece("l1r-leather.jpg"))
+		finish.set_shader_parameter("lip", L1Layout.number("room.edge.h"))
+	finish.set_shader_parameter("extent", surface.size)
+	finish.set_shader_parameter("timber", _piece("l1p-oak-top.jpg"))
+	surface.material = finish
+	add_child(surface)
+
+
+func _draw_inlay(top: Rect2) -> void:
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var axis := Vector2(sx, sy)
+			var origin := top.get_center() - top.size * axis / 2
+			draw_set_transform(origin, 0.0, axis)
+			_sprig()
+	draw_set_transform(Vector2.ZERO)
+
+
+## Walnut and maple slips set into the clipped corner. Split each leaf at the midrib
+## so the two halves catch the window differently, as in book-matched veneer.
+func _sprig() -> void:
+	var stem := PackedVector2Array(
+		[
+			Vector2(38, 114),
+			Vector2(42, 91),
+			Vector2(50, 76),
+			Vector2(62, 63),
+			Vector2(80, 51),
+			Vector2(101, 43),
+			Vector2(124, 38),
+			Vector2(163, 34),
+		]
 	)
+	draw_polyline(stem, Color("1f120dd0"), 4.0, true)
+	draw_polyline(stem, Color("9e7447d0"), 1.8, true)
+	_leaf(Vector2(42, 91), Vector2(36, 147), 7)
+	_leaf(Vector2(55, 70), Vector2(62, 118), 8)
+	_leaf(Vector2(70, 58), Vector2(105, 100), 12)
+	_leaf(Vector2(89, 48), Vector2(147, 63), 9)
+	_leaf(Vector2(124, 38), Vector2(196, 33), 7)
 
-	var bar: float = L1Layout.number("column.transom.h")
-	var y: float = head_h - bar / 2.0
-	while y < height:
-		_gradient(Rect2(x, y + bar, width, 5), dark, clear)
-		_gradient(Rect2(x, y, width, 0.6 * bar), Color("3a4043"), Color("15191a"))
-		_gradient(Rect2(x, y + 0.6 * bar, width, 0.4 * bar), Color("15191a"), Color("0c0e0f"))
-		y += tile_h
-	var shade: float = width * L1Layout.number("column.shade.width")
-	var inner: Color = Color(0, 0, 0, L1Layout.number("column.shade.alpha"))
-	var shade_x: float = x + width - shade if left else x
-	_gradient(
-		Rect2(shade_x, 0, shade, height), clear if left else inner, inner if left else clear, true
-	)
+
+func _leaf(root: Vector2, tip: Vector2, width: float) -> void:
+	var d := tip - root
+	var rib := d.orthogonal().normalized() * width
+	var middle := root + d * 0.5 + rib * 0.36
+	for side: float in [1.0, -1.0]:
+		var rise := rib * side
+		var edge := PackedVector2Array(
+			[
+				root,
+				root + d * 0.16 + rise * 0.64,
+				middle - d * 0.06 + rise,
+				middle - d * 0.02 + rise * 0.7,
+				middle + d * 0.18 + rise * 0.77,
+				middle + d * 0.21 + rise * 0.51,
+				tip,
+			]
+		)
+		var tone := Color("947044a8") if side > 0 else Color("5b3922c5")
+		var half := edge.duplicate()
+		half.append(middle)
+		draw_colored_polygon(half, tone)
+		draw_polyline(edge, Color("190e08bc"), 1.6, true)
+	var vein := PackedVector2Array([root, middle, tip])
+	draw_polyline(vein, Color("b58e5f8a"), 1.1, true)
+
+
+## Behind the room so the fight's plates and the recruit HUD both sit over the glass.
+func _add_column(x: float, hue: String) -> void:
+	var window := ColorRect.new()
+	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	window.show_behind_parent = true
+	window.position.x = x
+	window.size = Vector2(L1Layout.number("column.w"), L1Layout.stage_size().y)
+	var glass := ShaderMaterial.new()
+	glass.shader = LANCET
+	glass.set_shader_parameter("quarry", _piece("l1z-quarry-%s.jpg" % hue))
+	glass.set_shader_parameter("head", _piece("l1z-headglass-%s.png" % hue))
+	glass.set_shader_parameter("pier", _piece("l1p-pier.jpg"))
+	glass.set_shader_parameter("stage_size", window.size)
+	glass.set_shader_parameter("head_h", L1Layout.number("column.head.h"))
+	glass.set_shader_parameter("tile_h", L1Layout.number("column.tile.h"))
+	glass.set_shader_parameter("strip", L1Layout.number("column.mullion.w"))
+	glass.set_shader_parameter("bar", L1Layout.number("column.transom.h"))
+	glass.set_shader_parameter("moss", hue == "moss")
+	window.material = glass
+	add_child(window)
 
 
 func _tiles(texture: Texture2D, area: Rect2, tile_size: Vector2, tint: Color = Color.WHITE) -> void:

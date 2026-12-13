@@ -37,7 +37,30 @@ static func picture(texture: Texture2D, rect: Rect2) -> TextureRect:
 static func piece(file: String, rect: Rect2) -> TextureRect:
 	var node: TextureRect = picture(GlassPieces.texture("l1/" + file + ".png"), rect)
 	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if file in ["l1p-roundel-slate", "l1p-coin", "l1h-heart", "l1p-plate"]:
+		var mounting := area(Rect2(Vector2.ZERO, rect.size))
+		mounting.show_behind_parent = true
+		mounting.draw.connect(_draw_mounting.bind(mounting, node.texture, file))
+		node.add_child(mounting)
 	return node
+
+
+## Cast the silhouette of each fitting onto the window. Only the roundels get
+## a brass bezel. The heart and the money keep their original outlines.
+static func _draw_mounting(mounting: Control, texture: Texture2D, file: String) -> void:
+	var rect := Rect2(Vector2.ZERO, mounting.size)
+	if file == "l1h-heart":
+		rect.size.y = rect.size.x / texture.get_size().aspect()
+		rect.position.y = (mounting.size.y - rect.size.y) / 2.0
+	rect.position.y += minf(4.0, rect.size.y * 0.065)
+	mounting.draw_texture_rect(texture, rect.grow(2), false, Color("00000070"))
+	mounting.draw_texture_rect(texture, rect, false, Color("000000ac"))
+	if file == "l1p-roundel-slate":
+		var centre := mounting.size * 0.5
+		var radius := centre.x
+		mounting.draw_circle(centre, radius + 2, Color("100e0d"), true, -1, true)
+		mounting.draw_circle(centre, radius + 0.6, Color("745137"), true, -1, true)
+		mounting.draw_arc(centre, radius, 3.1, 5.6, 32, Color("c49864"), 1.5, true)
 
 
 static func text(words: String, px: float, ink: Color) -> GlassText:
