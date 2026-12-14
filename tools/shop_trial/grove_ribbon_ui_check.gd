@@ -2,9 +2,9 @@ extends "res://tools/shop_trial/grove_shop_sound_check.gd"
 ## Run at --fixed-fps 60 with -- --ribbon. Construct two pairs, then use
 ## real pointer inputs for the offer, both sale zones and a fight review.
 
-const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
-const Motion := preload("res://tools/shop_trial/shift_motion.gd")
-const View := preload("res://tools/shop_trial/grove_ribbon_view.gd")
+const Keeps := preload("res://src/table/grove_keepsakes.gd")
+const Motion := preload("res://src/table/shift_motion.gd")
+const View := preload("res://src/table/grove_ribbon_view.gd")
 
 
 func _run() -> void:

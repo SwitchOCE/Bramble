@@ -1,7 +1,7 @@
 extends Node
 ## Run headless at --fixed-fps 60. Real fights and playback, no shop or ghost field required.
 
-const Flight := preload("res://tools/shop_trial/flight.gd")
+const Flight := preload("res://src/table/flight.gd")
 const Kit := preload("res://tests/content/mouse/mouse_kit.gd")
 const CoreKit := preload("res://tests/core/core_kit.gd")
 

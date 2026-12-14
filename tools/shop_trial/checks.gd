@@ -1,7 +1,7 @@
 extends SceneTree
 ## Small, deterministic checks for the isolated scene. No external card data or ghost files.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 var content: GameContent
 
 

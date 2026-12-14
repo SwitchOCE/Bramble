@@ -2,8 +2,8 @@ extends SceneTree
 ## Run headlessly with -s res://tools/shop_trial/grove_keepsakes_check.gd.
 ## Constructed fixtures. Both purchases in the fork are ordinary shop actions.
 
-const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Keeps := preload("res://src/table/grove_keepsakes.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 const Locust := preload("res://src/content/locust/lib/locust.gd")
 const KNIGHT := &"hedge-knight"
 const RESERVE := &"territorial"

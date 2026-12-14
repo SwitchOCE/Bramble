@@ -2,7 +2,7 @@ extends Node
 ## Two namesakes came back. A second life, the other side, a summon and
 ## a reserve returning cannot substitute for the second starter.
 
-const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
+const Glimpse := preload("res://src/table/grove_glimpse.gd")
 
 
 func _ready() -> void:

@@ -1,11 +1,11 @@
 extends SceneTree
 ## Check a real field and legal shop histories. Retry from either side of the choice.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Flow := preload("res://tools/shop_trial/practice_flow.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Choice := preload("res://tools/shop_trial/grove_choice.gd")
-const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const Field := preload("res://src/table/field.gd")
+const Flow := preload("res://src/table/practice_flow.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Choice := preload("res://src/table/grove_choice.gd")
+const Keepsakes := preload("res://src/table/grove_keepsakes.gd")
 const SEED := 101
 
 var content := Trial.content_for(Trial.SHIFT)

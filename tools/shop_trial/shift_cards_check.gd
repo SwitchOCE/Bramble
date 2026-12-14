@@ -1,8 +1,8 @@
 extends SceneTree
 ## Run with the editor, --headless --quit-after 1 -s res://tools/shop_trial/shift_cards_check.gd.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Inheritance := preload("res://tools/shop_trial/inheritance.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Inheritance := preload("res://src/table/inheritance.gd")
 var content := Trial.content_for(Trial.SHIFT)
 var game: GameSession
 var flow := GameFlow.new()

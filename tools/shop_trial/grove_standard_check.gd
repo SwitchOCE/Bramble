@@ -2,8 +2,8 @@ extends SceneTree
 ## Constructed fights using the trial library, regular purchases and combat runner.
 ## Run headlessly with -s res://tools/shop_trial/grove_standard_check.gd.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Keeps := preload("res://src/table/grove_keepsakes.gd")
 const ID := Keeps.STANDARD
 const BALLISTA := &"toothpick-ballista"
 const RESERVE := &"territorial"

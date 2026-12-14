@@ -13,7 +13,7 @@ from scipy.signal import resample_poly
 
 from shop_foley import SR, Table, loudness, samples
 
-OUT = Path(__file__).resolve().parents[1] / "shop_trial" / "grove_menu_sound"
+OUT = Path(__file__).resolve().parents[2] / "src" / "table" / "grove_menu_sound"
 
 
 def edge(c, at, hz, gain):

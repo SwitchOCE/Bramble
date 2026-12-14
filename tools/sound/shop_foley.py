@@ -14,7 +14,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, lfilter, resample_poly, sosfilt
 
 
-OUT = Path(__file__).resolve().parents[1] / "shop_trial" / "grove_shop_sound"
+OUT = Path(__file__).resolve().parents[2] / "src" / "table" / "grove_shop_sound"
 SR = 48000
 TAU = 2 * np.pi
 

@@ -1,7 +1,7 @@
 extends "res://tools/shop_trial/grove_rival_check.gd"
 ## Ordinary openings. A formation choice, a reserve sighting and an outnumbered rival.
 
-const Glimpse := preload("res://tools/shop_trial/grove_glimpse.gd")
+const Glimpse := preload("res://src/table/grove_glimpse.gd")
 const ShopSoundCheck := preload("res://tools/shop_trial/grove_shop_sound_check.gd")
 
 

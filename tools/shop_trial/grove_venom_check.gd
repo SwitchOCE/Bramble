@@ -2,9 +2,9 @@ extends Node
 ## The glass shows the live keyword, even on a golden Guard with other abilities.
 ## A spent printed ability keeps its reminder but loses its fangs.
 
-const Posts := preload("res://tools/shop_trial/guard_posts.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const Posts := preload("res://src/table/guard_posts.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Keeps := preload("res://src/table/grove_keepsakes.gd")
 
 
 func _ready() -> void:

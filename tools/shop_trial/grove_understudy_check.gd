@@ -2,10 +2,10 @@ extends SceneTree
 ## Exercise the buyer with and without a spell. Pass --understudy to check
 ## the opt-in recording too. The same script works with --graft.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Understudy := preload("res://tools/shop_trial/grove_understudy.gd")
-const Shift := preload("res://tools/shop_trial/shift_spells.gd")
+const Field := preload("res://src/table/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Understudy := preload("res://src/table/grove_understudy.gd")
+const Shift := preload("res://src/table/shift_spells.gd")
 
 var _content := Trial.content_for(Trial.SHIFT)
 

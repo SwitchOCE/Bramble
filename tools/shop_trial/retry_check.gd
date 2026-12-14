@@ -1,10 +1,10 @@
 extends Node
 ## Headless, through the actual controller. Check a late retry, then a retry of the first shop.
 
-const App := preload("res://tools/shop_trial/trial.gd")
-const Results := preload("res://tools/shop_trial/practice_result.gd")
-const Controller := preload("res://tools/shop_trial/trial_controller.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const App := preload("res://src/table/trial.gd")
+const Results := preload("res://src/table/practice_result.gd")
+const Controller := preload("res://src/table/trial_controller.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 
 
 func _ready() -> void:

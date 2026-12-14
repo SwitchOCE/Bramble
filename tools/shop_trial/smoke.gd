@@ -1,8 +1,8 @@
 extends SceneTree
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Buyer := preload("res://tools/shop_trial/buyer.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Buyer := preload("res://src/table/buyer.gd")
+const Field := preload("res://src/table/field.gd")
 
 
 func _initialize() -> void:

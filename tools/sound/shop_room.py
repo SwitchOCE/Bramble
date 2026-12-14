@@ -172,4 +172,4 @@ def write(out):
 
 
 if __name__ == "__main__":
-    write(Path(__file__).resolve().parents[1] / "shop_trial" / "grove_room_tone")
+    write(Path(__file__).resolve().parents[2] / "src" / "table" / "grove_room_tone")

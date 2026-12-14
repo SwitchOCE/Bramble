@@ -2,9 +2,9 @@ extends Node
 ## Real shop inputs, including a rejected purchase, an instant triple and a Keepsake.
 ## Inspect each player immediately. A headless audio driver needn't advance in step with frames.
 
-const Game := preload("res://tools/shop_trial/trial_controller.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Game := preload("res://src/table/trial_controller.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 
 var _game: Game
 var _screen: RecruitScreen

@@ -1,8 +1,8 @@
 extends SceneTree
 ## Run one variant and seed range per invocation. See docs/design/shop-experiment.md.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Buyer := preload("res://tools/shop_trial/buyer.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Buyer := preload("res://src/table/buyer.gd")
 const CHECKPOINTS := [4, 8, 11]
 const MATCHES := [
 	[Buyer.BOARD, Buyer.LEVELS],

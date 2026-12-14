@@ -1,10 +1,10 @@
 extends Node
 ## Drive the first shop through the same mouse and key events as a player.
 
-const Game := preload("res://tools/shop_trial/trial_controller.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Welcome := preload("res://tools/shop_trial/grove_welcome.gd")
+const Game := preload("res://src/table/trial_controller.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Welcome := preload("res://src/table/grove_welcome.gd")
 const ShopSoundCheck := preload("res://tools/shop_trial/grove_shop_sound_check.gd")
 const SEED := 100
 

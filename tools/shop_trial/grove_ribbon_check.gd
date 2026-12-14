@@ -2,11 +2,11 @@ extends SceneTree
 ## Run with and without --ribbon. Exercise real sales, then open a normal
 ## turn-five choice against seven opponents generated with this same flag.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
-const Choice := preload("res://tools/shop_trial/grove_choice.gd")
-const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
-const Ribbon := preload("res://tools/shop_trial/grove_ribbon.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Field := preload("res://src/table/field.gd")
+const Choice := preload("res://src/table/grove_choice.gd")
+const Keeps := preload("res://src/table/grove_keepsakes.gd")
+const Ribbon := preload("res://src/table/grove_ribbon.gd")
 const CUB := &"brock-cub"
 const KNIGHT := &"hedge-knight"
 

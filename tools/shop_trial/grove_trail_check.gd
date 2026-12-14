@@ -2,9 +2,9 @@ extends SceneTree
 ## Run unflagged, with --trail, and with --trail --graft. The fixtures supply
 ## tiers, cash or cards. The retry plays from turn one.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
-const Graft := preload("res://tools/shop_trial/grove_graft.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Field := preload("res://src/table/field.gd")
+const Graft := preload("res://src/table/grove_graft.gd")
 const EMPTY := PlayerState.NO_CARD
 
 var _content := Trial.content_for(Trial.SHIFT)

@@ -2,9 +2,9 @@ extends Node
 ## A small constructed shop. Exercise RecruitInput, the actual buy and hand
 ## swap, and compare the lit slots with the auras the game puts on the board.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Game := preload("res://tools/shop_trial/trial_controller.gd")
-const Links := preload("res://tools/shop_trial/grove_links_rules.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Game := preload("res://src/table/trial_controller.gd")
+const Links := preload("res://src/table/grove_links_rules.gd")
 
 var _game: Game
 var _screen: RecruitScreen

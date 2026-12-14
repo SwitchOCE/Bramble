@@ -1,10 +1,10 @@
 extends SceneTree
 ## Replay each turn 5 from its seed, then change a single position on a real retry.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Opening := preload("res://tools/shop_trial/opening.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Field := preload("res://src/table/field.gd")
+const Opening := preload("res://src/table/opening.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 const GuardPost := preload("res://src/content/pigeon/mechanics/guard_post.gd")
 const TURN := Opening.FORMATION
 

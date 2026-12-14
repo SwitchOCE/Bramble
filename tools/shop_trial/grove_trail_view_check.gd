@@ -2,8 +2,8 @@ extends "res://tools/shop_trial/grove_glimpse_check.gd"
 ## Start at a chosen tier with spending money. Both cards come from the actual
 ## opening shop. Check its reader and its input targets with and without --trail.
 
-const Trail := preload("res://tools/shop_trial/grove_trail_view.gd")
-const Level := preload("res://tools/shop_trial/shift_play_level.gd")
+const Trail := preload("res://src/table/grove_trail_view.gd")
+const Level := preload("res://src/table/shift_play_level.gd")
 
 var _table: RecruitScreen
 var _level: Level

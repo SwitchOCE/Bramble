@@ -1,11 +1,11 @@
 extends Node
 ## Ordinary field, real controller and pointer events. Look at both sides of Retry turn 5.
 
-const App := preload("res://tools/shop_trial/trial.gd")
-const Game := preload("res://tools/shop_trial/trial_controller.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
-const Results := preload("res://tools/shop_trial/practice_result.gd")
-const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const App := preload("res://src/table/trial.gd")
+const Game := preload("res://src/table/trial_controller.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
+const Results := preload("res://src/table/practice_result.gd")
+const Keepsakes := preload("res://src/table/grove_keepsakes.gd")
 const ShopSoundCheck := preload("res://tools/shop_trial/grove_shop_sound_check.gd")
 const SEED := 100
 

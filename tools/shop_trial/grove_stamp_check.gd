@@ -1,7 +1,7 @@
 extends "res://tools/shop_trial/grove_discover_check.gd"
 ## --procession --understudy also takes both routes in the real turn 7 shop.
 
-const Buyer := preload("res://tools/shop_trial/buyer.gd")
+const Buyer := preload("res://src/table/buyer.gd")
 const SEED := 8315
 const NOW := "Triple now for a tier 5 reward."
 const LATER := "Tier 6 if you level first."

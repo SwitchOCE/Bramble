@@ -1,9 +1,9 @@
 extends Node
 ## Headless UI check. Use the real state adapter, card marks, Guard post and spell.
 
-const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Spell := preload("res://tools/shop_trial/shift_spells.gd")
+const Clarity := preload("res://src/table/shift_clarity.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Spell := preload("res://src/table/shift_spells.gd")
 
 var _flow := GameFlow.new()
 var _screen := RecruitScreen.new()
