@@ -1,6 +1,6 @@
 # What should a player remember?
 
-**Their best formation made me move.** The [empty corner](shop-experiment.md#what-did-the-rivals-change) stopped winning unattended. One free swap saved a place. Keep the three rival plans provisionally. Look closer at 14602, where the scripted buyer fell a place by continuing to shop. If the same counter handles every opening, change where the rivals fight before giving them more power.
+**Their best formation made me move.** The [empty corner](shop-experiment.md#what-did-the-rivals-change) stopped winning unattended. One free swap saved a place. Keep the three rival plans provisionally. On 14602 the scripted buyer fell a place after selling two trainers. A later purchase rescued that place, even when it came a turn late. Would I still care about a discount if I had 31 gold and could buy the Champion outright? Check what else I would want in that shop.
 
 **Does the Adder still have a bite?** A green glass drop sits in a silver rim while Venomous is live. The small printed reminder stays when the drop goes away. Try the Queen with Renown, Overrun and a second attack. Her top edge was crowded, and a glowing outline competed with the golden frame. Keep the left edge if the live marks are readable in motion. Revisit the double row of symbols if the small ones now get in the way.
 
