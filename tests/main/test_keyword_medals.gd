@@ -5,6 +5,25 @@ const Posts := preload("res://src/table/guard_posts.gd")
 const Medals := preload("res://src/table/keyword_medals.gd")
 
 
+func test_discover_offers_show_the_same_threats_as_the_shop() -> void:
+	var screen := RecruitScreen.new()
+	autofree(screen)
+	var posts := Posts.new(screen)
+	autofree(posts)
+	var adder := GlassCard.new()
+	var spell := Control.new()
+	add_child_autofree(adder)
+	add_child_autofree(spell)
+	var data := {"keywords": ["venomous"]}
+	screen._targets = [
+		{"kind": "discover", "index": 0, "node": adder, "card": data},
+		{"kind": "discover", "index": 1, "node": spell, "card": {}},
+	]
+	posts._fighters()
+	assert_true((adder.get_node("VenomGlass") as Control).visible)
+	assert_eq(spell.get_child_count(), 0)
+
+
 func test_a_spent_charge_leaves_room_for_the_other_live_abilities() -> void:
 	var card := GlassCard.new()
 	card.golden = true

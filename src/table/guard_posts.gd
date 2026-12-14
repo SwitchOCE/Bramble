@@ -79,7 +79,9 @@ static func dress_card(
 
 func _fighters() -> void:
 	for target: Dictionary in _screen._targets:
-		if target["kind"] not in ["board", "shop", "hand"] or not target["node"] is GlassCard:
+		if target["kind"] not in ["board", "shop", "hand", "discover"]:
+			continue
+		if not target["node"] is GlassCard:
 			continue
 		var card: GlassCard = target["node"]
 		var data: Dictionary = target["card"]
