@@ -8,4 +8,4 @@ The primary Battlegrounds player is somebody seeking a slightly more skill-rewar
 
 Vorthos is our last priority. We don't care about him almost at all.
 
-*[Johnny, Spike, Timmy and Vorthos are Magic: the Gathering's player profiles: Johnny wants clever combinations, Spike wants to win, Timmy wants big moments, Vorthos loves flavour. See `.claude/skills/game-design-process/background.md`.]*
+*[Johnny, Spike, Timmy and Vorthos are Magic: the Gathering's player profiles: Johnny wants clever combinations, Spike wants to win, Timmy wants big moments, Vorthos loves flavour. See `docs/archive/project-skills/game-design-process/background.md`.]*

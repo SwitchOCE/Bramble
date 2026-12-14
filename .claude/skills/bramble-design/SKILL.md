@@ -7,7 +7,7 @@ description: Design, cost or review Bramble's units, tribes, mechanics and keywo
 
 Read [STATUS](../../../docs/STATUS.md) first. For a sketch, start with an actual shop and board. What would you buy, what would you give up, and when would you pass? Show a surprising use with another card and the cheapest way to abuse it. Discard obvious failures locally. Bring one playable choice to the owner. For in-game text use `ux-copy`.
 
-Use the deeper checks below for content we are considering keeping. The full `game-design-process` is optional on request. The owner decides what sticks.
+Use the deeper checks below for content we are considering keeping. Read the [archived game-design-process](../../../docs/archive/project-skills/game-design-process/GUIDE.md) only if the user or an orchestrator explicitly requests it in the brief. The owner decides what sticks.
 
 ## For a proposed addition
 
@@ -48,7 +48,7 @@ The owner's method (19 Nov 2026). Their words are in `docs/design/owner-notes/20
 
 - Pitch ideas concretely. Every mechanic or tribe idea shown to the owner comes with an example unit with full rules text, how it interacts with other cards, why a player would run it, a situation where it is good, and two or three variations. Where it resembles a design the owner may know from another game, say so in a line. Purpose: the owner can't judge an idea from a one-line summary (2 Nov).
 - Design reactions are directions. When the owner reacts to a design, the reaction sets what to iterate on, not what changes. Never cut a design straight away: explore what it can teach, push back with an example where it works, or propose a version that does. This applies only to evaluating designs. Purpose: early cuts lose ideas, and the owner's comments on designs are mostly suggestions (2 Nov).
-- Rules text on an example unit follows the wording rule in the `ux-copy` skill. Load it before you write card text.
+- Rules text on an example unit follows [ux-copy](../ux-copy/SKILL.md). Load it before you write card text.
 
 ## Reviews
 

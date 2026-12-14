@@ -1,13 +1,13 @@
-# Bramble design skills
+# Bramble project skills
 
-Forks of five skills from Anthropic's `design` plugin (version 1.2.0, `anthropics/knowledge-work-plugins`), refocused on Bramble's game and game UI: `design-critique`, `design-system`, `design-handoff`, `accessibility-review` and `ux-copy`.
+Read the relevant guide on demand, even when the provider doesn't advertise it. These files are canonical. The matching files under [`.agents/skills/`](../../.agents/skills/) carry only discovery metadata and a link. Keep the directory and declared name identical in both places. Resolve Markdown links from the guide containing them and bare project paths from the repository root.
 
-What changed from the originals:
-- Examples, states and edge cases are about game screens (board, shop, hand, units, fights) instead of business software.
-- Layout principles the originals lacked: proximity, framing, alignment, eye path, depth and colour as emphasis. Rule of thirds and odd groups apply to art only.
-- The owner's layout rules are in design-critique: one fixed (the 4-3 board); the unit shape and the rest are current direction that can change. ux-copy holds the owner's wording rule.
-- Nothing assumes undecided matters: no turn timer (Bramble has none), no fixed platform, no engine, and design-lab numbers stay mock-up choices. Examples are marked as illustrations.
-- Game qualities the originals lacked: feel and readability at a glance, fights and motion, and art that reads at unit size.
-- Process guidance from the originals is kept, including the connector sections (`CONNECTORS.md` is copied here). Only subject-specific content was swapped for game equivalents.
+- [bramble-art](bramble-art/SKILL.md) — Create or review Bramble artwork and image batches.
+- [bramble-design](bramble-design/SKILL.md) — Design or cost Bramble mechanics, tribes, keywords and units.
+- [bramble-motion](bramble-motion/SKILL.md) — Plan, film or assess Bramble animation and timing.
+- [card-step](card-step/SKILL.md) — Investigate a specific Bramble balance question or card report.
+- [design-critique](design-critique/SKILL.md) — Review Bramble screens, UI consistency, accessibility and design handoffs.
+- [ux-copy](ux-copy/SKILL.md) — Write or review Bramble in-game text and tutorial prompts.
+- [share-build](share-build/SKILL.md) — Look up Bramble download links. Publish only on explicit owner request. Mac requires an explicit Mac request.
 
-The plugin's own versions still load as `design:<name>`. In this repo, use these. To compare with a newer plugin release, diff each `SKILL.md` against the plugin's copy.
+The [archive](../../docs/archive/project-skills/README.md) records provenance and recovery. The general design process is manual only, on explicit instruction from the user or orchestrator. A link lookup grants no release authority.

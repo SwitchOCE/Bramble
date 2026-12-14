@@ -51,7 +51,7 @@ See [the owner note](sources/2026-10-27f-power-budget-decisions.md).
 
 The buy screen and the card are built to the L1 look ([look-l1/](look-l1/README.md)). These parts of it are not designed yet:
 
-21. **Tier without colour.** In the shop, tier is told by the colour and strength of the arch's light alone; off the shop, only by the hover's words. Both design skills (`design-critique`, `accessibility-review`) say colour should not be the only cue. ([spec](look-l1/buy-screen-l1.md) section 11, item 34)
+21. **Tier without colour.** In the shop, tier is told by the colour and strength of the arch's light alone; off the shop, only by the hover's words. The [UI guidance](../../.claude/skills/design-critique/SKILL.md) and [archived accessibility guide](../archive/project-skills/accessibility-review/GUIDE.md) say colour should not be the only cue. ([spec](look-l1/buy-screen-l1.md) section 11, item 34)
 22. **About thirty states of the buy screen keep the earlier look as stand-ins:** frozen, empty arches and slots, keyword marks, carried cards, the sell area, Discover, the hand's count and the rest. The spec's section 11 lists each, with the pick an agent made where one was needed. Your picture-and-yes is needed before any of them changes on the card face.
 23. **The fight screen** keeps the earlier look's room with the new card. The fight at this card size is not designed (L35).
 24. **Calmer card art** with a colour guide per tribe (L6) is not started. You said it comes later: "I think card art replacement can happen later. We'll just replace the borders for now." (L51)

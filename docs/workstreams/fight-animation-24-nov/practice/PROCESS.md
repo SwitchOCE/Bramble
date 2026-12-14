@@ -4,7 +4,7 @@
 
 **What counts as a motion change:** anything that changes how or when something moves, pops, lights up or plays a sound, and any new drawn effect. Changes to fight ordering and holds count too.
 
-**The one fact behind every step:** no agent can watch motion at speed ([AGENT-BLIND-SPOTS.md](../../../AGENT-BLIND-SPOTS.md) §1). Agents measure and film; the owner feels. The two cases the owner liked (the triple, drag feel) went brief → build → owner plays → tune on his words, within a day ([look-back.md](look-back.md), lesson 1).
+The [November setup](../../../AGENT-BLIND-SPOTS.md) could not show motion at speed. Use [current motion guidance](../../../../.claude/skills/bramble-motion/SKILL.md) for evidence claims and [UI guidance](../../../../.claude/skills/design-critique/SKILL.md) for handoff. The skill names in the pilot tables below are historical. The two cases the owner liked (the triple, drag feel) went brief → build → owner plays → tune on his words, within a day ([look-back.md](look-back.md), lesson 1).
 
 ## The steps
 

@@ -143,6 +143,24 @@ The menu starts preparing seven opponents for the next game in the background. P
 
 From an imported project, with Godot on PATH, use the following commands. For a new checkout run `timeout -k 10 300 godot --headless --import` first.
 
+### Trade Routes
+
+Run from the repository root in Bash with Godot 4.7.2 and GNU timeout. The fixtures read their own flags after `--`. They start with routes off even though the main game enables them. [Play.cmd --check](Play.cmd) runs `--trial shift --relief --autoplay` and exits, ignoring further arguments. It doesn't exercise this matrix.
+
+```bash
+timeout -k 10 180 godot --headless --fixed-fps 60 --quit-after 5 -s res://tools/shop_trial/grove_trail_check.gd
+timeout -k 10 180 godot --headless --fixed-fps 60 --quit-after 5 -s res://tools/shop_trial/grove_trail_check.gd -- --trail
+timeout -k 10 180 godot --headless --fixed-fps 60 --quit-after 5 -s res://tools/shop_trial/grove_trail_check.gd -- --trail --graft
+timeout -k 10 180 godot --headless --fixed-fps 60 --quit-after 1800 res://tools/shop_trial/grove_trail_view_check.tscn
+timeout -k 10 180 godot --headless --fixed-fps 60 --quit-after 1800 res://tools/shop_trial/grove_trail_view_check.tscn -- --trail
+```
+
+Require clean logs and the expected completion line even on exit 0. The [rules fixture](grove_trail_check.gd) prints `PASS Trail enabled=` with false, true, true respectively. The last run adds Graft interactions. The [reader fixture](grove_trail_view_check.gd) prints `PASS Trail reader, enabled=` with false then true. It checks preview and input behaviour. Whether a player notices the offer unaided still needs observation.
+
+For a playable comparison on Windows run `tools\shop_trial\Play.cmd --understudy --procession --trail` from the root. The first two flags select the opponent lineup. They aren't required for the focused fixtures. Use F5 for today's spell shelf.
+
+### Other practice checks
+
 ```sh
 timeout -k 10 43200 godot res://tools/shop_trial/trial.tscn
 timeout -k 10 150 godot --headless --fixed-fps 15 res://tools/shop_trial/trial.tscn -- --trial shift --relief --autoplay
