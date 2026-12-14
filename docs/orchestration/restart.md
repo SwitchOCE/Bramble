@@ -2,13 +2,15 @@
 
 This is a recovery index. [STATUS](../STATUS.md) is the plan. With the owner's permission, this plan retires the permanent split between `dev` and `main`. Keep one playable trunk and test uncertain ideas on short branches. Preserve the old game for comparison.
 
-## Transition
+## Transition · 14 December
 
-Use `restart/playable-main` from `origin/dev` at `efdc799c` for the reset. At inspection `origin/main` was `259d342f`. The histories differ by one main merge and 444 dev commits. A three-way Git merge produced the exact dev tree `7b989a7f`. No main-only file change needs porting. The 810 paths different from main predate this reset.
+The owner asked to take the tested Living Grove work straight to `main` and retire the split. The existing merge `b036c6a7` preserves both histories, so main can advance without rewriting either. `07904b5d` is the tested game. Use [the practice launcher](../../tools/shop_trial/README.md) to play it. Keep `dev` as history. The earlier plan for two separate reviews is superseded. The held documentation PR remains separate.
 
-Local merge `b036c6a7` joined the histories on `restart/playable-main` without changing the reset tree. The [shop trial](../../tools/shop_trial/README.md) lives separately on `experiment/shop-visitors`. Keep it out of the baseline PR.
+### Earlier plan · 12 December
 
-Keep the two shared tips intact until the baseline passes integration checks. Use a PR to main with a merge commit so the dev ancestry survives. Check the actual build, compatible ghosts, a complete game and CI before landing. Confirm dev is an ancestor afterwards. Keep the held documentation PR out of this transition. Use the branch in [STATUS](../STATUS.md) for ongoing experiments. Keep trunk preparation separate on the reset branch until the transition lands. Updating instructions alone does not move a remote ref.
+The original proposal used `restart/playable-main` from `origin/dev` at `efdc799c` for the reset. At inspection `origin/main` was `259d342f`. The histories differ by one main merge and 444 dev commits. A three-way Git merge produced the exact dev tree `7b989a7f`. No main-only file change needs porting. The 810 paths different from main predate this reset.
+
+Local merge `b036c6a7` joined the histories on `restart/playable-main` without changing the reset tree. The [shop trial](../../tools/shop_trial/README.md) lives separately on `experiment/shop-visitors`.
 
 ## Origin · all 22 heads at inspection
 

@@ -1,5 +1,24 @@
 # What did I give up to buy this?
 
+## 14 December · Second Chance
+
+**What could you buy instead of tier 5?** In a fresh Trade Routes game on 8771, field 71168, the recorded buyer had 3 Health and spent all 17 gold levelling. March Hare dealt 9. Open [Second Chance](../orchestration/resume.md) and choose **Retry turn 8**. Point to Sword-heir before deciding.
+
+<details>
+<summary>Two ways out, and why the seat matters</summary>
+
+Buy Heath Adder for 3 and replace Dame Bodkin in the front left. You deal 9 and have 14 gold. Sell the displaced Dame for 3 if you also want to level. Either way, 63 wins and a draw in 64 changes of target. Keeping Dame and leaving the gold took the scripted buyer from eighth on turn 8 to fifth on 13. Selling and levelling took fifth on 11. Selling and holding the money instead went out eighth on 9. The same fight led to very different shops.
+
+Buy Sword-heir for 4 instead. Replace Home Guard in the back centre. You deal 9. Changing targets gave 64 wins. Taking the back right instead drew the original and produced 42 draws and 22 losses. Check the two current contributions above the front row. A fallen fighter passes its own stats. A loan stays behind. Combat can change the gift.
+
+The desktop study in `.copies/grove-vigil/d5` replays 21 lines from the same shop, with 64 extra target streams each. The real game writes persistent gains. The isolated rerolls check this fight only. All eight original fight logs matched the rendered game. We did not change the price of a level.
+
+</details>
+
+**How often do partners matter?** In 24 new fields (12121–12144), a buyer looking for two specific partnerships found 16 openings. Keeping the partners together for another shop finished better than a simple stat purchase five times, tied ten times and finished worse once. None came from the marked pair. This buyer only considered the marked follower when the lead supplied its partner. That limits what the test can say about Trade Routes.
+
+On 12136, bench a golden Territorial, put Sky-darkener in front of Sword-heir and bring the Captain alongside. The Pigeon borrows 4 Attack when it comes in. It passes its own 10 when it falls. Heir grows to 20/49 and finishes the Guard. On 12127, both gifts reach a 38-Attack Scout which hits a Cook with 2 Health. Attack earlier with 31 instead and win. Simply levelling finished higher still. See `.copies/grove-counterplay/README.md` for the purchases and follow-ups.
+
 ## 14 December · Pass It On
 
 **Can you win twice with Hand-me-down?** On 8431 the first window offers a Locust for 3, with a Mouse behind it for 6. Tier 5 costs 19 of your 20 gold. The scout can tell you what March Hare did last turn. It can't tell you which ally is going to die first.

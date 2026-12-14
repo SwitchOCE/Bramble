@@ -1,21 +1,10 @@
 # Living Grove · desktop run
 
-**Resumed 14 December.** The owner asked to resume Bramble with a particular focus on sound, texture, UI and balance. The Windows desktop holds `grove-14dec` on `experiment/living-grove`. The original run closed at bedtime. Both existing tasks now reference the new reservation. Their IDs retain the old date. The hourly interval resumed at 09:21 Sydney, with the same Wednesday wind-down at 14:50 and hard stop at 15:30 Sydney on 16 December 2026 (+11).
+**Stopped 14 December.** The owner ended this run early and asked for the work on main. Both scheduled tasks are disabled. Do not reopen either reservation. Use [STATUS](../STATUS.md) for the current build. The owner asked for a substantial lift in sound, texture, UI and balance and wants a genuine eight across the original criteria.
 
-On 13 December the owner asked for “pretty much continuously with only very, very minimal check-ins from me for the next few days”. Work toward “at least eights on every single one of the criteria”. The owner accepts rework while unavailable to play. Astra leads, delegates bounded work to focused Astra leads and reviews the actual game. Short clips of real gameplay are welcome. No waiting for owner playtests to continue.
-
-**Original window.** Desktop reservation `grove-13dec` on `experiment/living-grove` from 13 December through 16 December 2026 at 15:30 Sydney (+11). Check latest instructions first. [Recovery](resume.md) applies. A closed reservation stays closed. The original wakeups were an hourly continuation at :35 and a final wind-down on Wednesday at 14:50.
-
-- Hourly task `scheduled-task:command:mcp:a1dc0f1e-d161-4db0-a6b9-2c0cbeffe0eb:schedule-task:grove-13dec-lead-work`
-- Wind-down `scheduled-task:command:mcp:a1dc0f1e-d161-4db0-a6b9-2c0cbeffe0eb:schedule-task:grove-13dec-finish`
-
-On a stop or early finish disable both tasks with `schedule_task` using their IDs and `enabled=false`. At normal wind-down disable the hourly task. Check for owned jobs, preserve and back up a verified fallback, update [STATUS](../STATUS.md) and close only the matching reservation. If interrupted with dirty files, inspect the diff and live jobs first. Recover known work with its authors, never discard someone else's edits or switch away under a worker.
-
-## How to use the time
+## How to judge the build
 
 Choose the problem most likely to change a player's next move. Start independent work together, reserve shared scripts for one integrator and test competing rules on matching separate copies. Keep going when the first idea fails. Run the ordinary game as well as selected turns. Bring back decisions that changed what someone bought, sold or moved. Look for a credible reason to do the opposite. A stronger board with an obvious purchase is weak evidence for a better game.
-
-Keep the current playable path and the next decision in STATUS. Keep earlier builds intact, especially [Second Shift](resume.md). Use reversible local commits and verified bundles on the Optiplex. No changes to main, release, public posting, spending or permanent design adoption. Share limited resources. The owner values a single build and a minute of actual play over task reports.
 
 ## Original review and what would earn an eight
 
