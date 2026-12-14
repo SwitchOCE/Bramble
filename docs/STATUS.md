@@ -7,10 +7,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `main`
+- Branch: `play/shop-cast`
 - Playable: `51e8c8f8`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: On fresh fields, compare shopping through the end with stopping after turn seven. Look for a rival that makes you break a successful formation. Can you tell why before buying?
+- Next: Make a shop spell dropped on a fighter do what the gesture promises. Compare reduced income and better late shop odds. What would make you risk a fight to earn a stronger next turn?
 - Proof: [Turn five on 14601](design/judgment.md) exposed a covered price. The new Play check buys, fights, retries the same shop with the other Keepsake and starts again. A clean Linux pack finished seed 7 without a staged field.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
