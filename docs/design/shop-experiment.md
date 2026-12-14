@@ -1,5 +1,48 @@
 # What did I give up to buy this?
 
+## 14 December · Can I afford to let the Warden take root?
+
+Try game 17426, field 140408, on `2e1f92e2`. Let the Compost buyer play the first seven shops with the automatic Keepsake. You have 21 Health and 20 gold. Leafmould Carter has just brought you a Lieutenant. The shop has your third Sweetbriar and a Hawthorn Warden with Dame Bodkin behind it.
+
+**Spend it all.** Level for 17. Buy Sweetbriar for 3. Put the golden in the rightmost front place. Take Briar King from the tier-six reward and put him beside it. Leave Lieutenant in hand. You have no gold, but Carter can still Bury the Warden. That gives Sweetbriar +2/+2 and closes the route to Bodkin. Try Stag Beetle if you want a different delivery.
+
+Fight here and take 9. Instead swap Carter with Sett Shield-bearer, then Briar King with Carter. You deal 9. All three versions of the new formation won, whether Carter buried the Warden, buried the Beetle or did nothing. Next turn the differences arrive in hand.
+
+**Count to five.** You have 4 Compost. Put the delivered Warden in Thimble Sentinel’s place. Move the Warden to the front left by swapping it with Shield-bearer. Swap Carter with Brock Cub. Take the fight and deal 10. Root spent 2 Compost. Carter needs 3, so there’s no delivery.
+
+Now Bury Wing Commander before that fight. You still deal 10. Root and Carter both get paid. You start turn ten with the Commander and exactly 26 gold for the final level. Giving the benched Sentinel Second Shift let me deal 13 instead, but it left me 2 gold short.
+
+**Could I stop here?** With the Commander in hand I tried passing from turn ten. I came third. I tried again, levelled, benched Carter and put the Commander in its place. On eleven I sold Carter and refreshed once. Hedge Toll took Hornet Queen and fed two neighbours to Sweetbriar. I sold Ivy Climber, put Old Brock there and moved the Queen to lead with the Warden in Brock Cub’s place. Hazard Pay went on the Queen. Passing from turn twelve won on turn eighteen. I could also win without the Commander, using Lieutenant in its place. That leaves me more interested in the change of formation and the Queen than in the Commander’s stats.
+
+**How often did Carter earn a place?** In eight full games on 17422–17429, the Compost buyer saw Carter in four, fielded it in all four and collected in three. It sold five of the seven gifts for 12 gold. Only the Warden and Commander in 17426 started a fight. The buyer finished fourth there, fifth when it skipped Carter’s Bury, and sixth when it passed on Carter entirely. Those changes left the other seven finishes alone. The regular Board buyer saw Carter in seven games and bought it in none. Keep watching the resale rate. The interesting part is being able to name next turn’s recruit with an empty purse.
+
+Across the same eight fields, the Board buyer lost nine fights to a single surviving fighter and met that opponent again with the loss still fresh six times, in three games. The Compost buyer saw five such rematches in four games. Put the survivor beside the scout. The latest sighting of the rival and our last fight together can be different turns.
+
+## 14 December · What can one more gold buy?
+
+A tier-five lead and its tier-six partner cost 13 together. Two tier-six recruits cost 14. Try a limit of **13 guaranteed gold per turn** in Play. The first six shops still pay 5, 7, 9, 11, 12 and 13. The seventh pays one less than before. Keep everything you saved, sold or earned. Point at the gold or income figure to see what you could do next turn if you stop now. A level, the first refresh and a unit of the new tier are three separate expenses. The shop might never show you that unit.
+
+Compare four games on `0f7057c7`, 17423–17426. For each ceiling, regenerate the seven rivals under that rule. Follow the Board buyer through eight, then pass or keep buying. In a third pass, when the buyer has at least five starters, tier four or higher and 14 gold left after shopping, try up to twelve more refreshes looking for better starters, triples and Sharpen. Keep enough for a unit of the current tier.
+
+| Guaranteed income | Shops from turn nine ending with 14+ gold, regular buyer | First shop starting at tier six by game | Places when passing / buying / searching |
+| --- | --- | --- | --- |
+| Rising | 10 of 23 | 12, –, 11, 11 | 1, 4, 2, 6 / 1, 3, 2, 4 / 1, 3, 1, 4 |
+| Limit 15 | 10 of 23 | 12, 14, 12, 11 | 2, 4, 2, 6 / 1, 3, 1, 6 / 1, 1, 1, 6 |
+| Limit 13 | 9 of 25 | 14, 14, 13, – | 1, 4, 1, 6 / 1, 1, 1, 6 / 1, 1, 1, 6 |
+| Limit 11 | 2 of 19 | 14, –, 14, – | 1, 6, 5, 5 / 1, 4, 1, 5 / 1, 4, 1, 3 |
+
+Each group lists the four finishes in seed order. A dash means the buyer never opened at tier six. On 17425 with rising income the buyer left 25 gold on turn 13, lost the fight and had 4 Health left. Starting from the same shop, the search left 5 gold, a second Gate Warden and Old Brock. That formation won and kept all 17 Health. The buyer went on to win the game. On 17423 at 15 the first extra search changed a win to a draw.
+
+At 13 all 17 visible Trade Routes in the late sample were still affordable on opening. Levelling cost more than the opening purse in nine of seventeen shops below the top tier. The last level takes 9–13 saved or earned gold on top of the base. Check for players spending whole turns waiting for it. The ceiling alone did little to make further shopping necessary. Three of these four buyers got the same finish if they stopped after eight.
+
+**A discount that looked good on paper.** In a separate opening test on the same build, spend the fifth gold to mark one of two recruits. If it survives, save 3 or 4 on the next level. With 7 income and a 7-gold level, 3 buys from the existing shelf. With 4 you can refresh and buy a tier-two unit if one appears. On 16907 try Hedge Knight in the first place and Hedgerow Scout in the second. Mark the Scout. Taking Husk Sentry with the smaller discount left 36 Health after three fights. Taking Hedge Layer after a refresh left 33. Both lines could have taken the Sentry.
+
+On 16901–16908, keep the first two places and try every ordered pair from the opening shelf, even allowing perfect foresight. In six games neither recruit could survive. All eight games with Hazard Pay on a lone first recruit paid out. These were staged spell offers against real openings. Drop the survival discount for now. The player needs a way to influence whether it pays.
+
+**Can a back-row attack break the pair?** On that same build, repeat the [early search](#14-december--when-is-it-safe-to-stop-shopping) on 17401–17406. The results after shopping through seven were 1, 1, 2, 4, 2, 2. Playing on produced exactly the same places. Take the 54 fights from turn seven onwards with a lender in the back and a living rival. Replay each on a copy of the two formations. Give the rival’s first fighter Sortie for free. That helped the rival twice and hurt three times. Even giving that fighter Venomous as well only improved six outcomes and hurt three. In three of the six it turned a loss into a win. Finding a way through the Guards is only part of the job.
+
+Keep Grudge, but take Squire off Armsbearer so it counts towards your numbers even in the back. Regenerate the field. Continuing to shop now helped twice and hurt once. The buyer won no games and finished second twice. With both lenders counting, it reached the last two only once when playing on. Next try delaying the pair or making the strongest loan depend on a new purchase.
+
 ## 14 December · Who rings first?
 
 On 17424, field 140392 at `f7a10ed9`, let the Pairs buyer shop for eight turns, including the automatic Keepsake pick. On turn nine you have 15 Health, 16 gold and Family Crest. Thimble Sentinel, Hedgerow Scout, Territorial and Hayloft Aunt stand in front. Two Needle Pages flank a Drill-sergeant behind them.
