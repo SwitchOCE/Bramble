@@ -7,6 +7,7 @@ const Practice := preload("res://src/table/practice_flow.gd")
 const Controller := preload("res://src/table/trial_controller.gd")
 const Barter := preload("res://src/table/barter.gd")
 
+var _controller: Controller
 var _cards: GameContent
 var _flow: Practice
 var _screen: RecruitScreen
@@ -38,10 +39,10 @@ func before_each() -> void:
 		var unit := game.new_unit(_cards.library.get_card(&"hedge-knight"), false)
 		unit.bought_copies = int(slot == 0)
 		_me.place(unit, slot)
-	var controller := Controller.new()
-	add_child_autofree(controller)
-	controller.start(_flow)
-	_screen = controller.recruit
+	_controller = Controller.new()
+	add_child_autofree(_controller)
+	_controller.start(_flow)
+	_screen = _controller.recruit
 	_screen.settle()
 
 
@@ -155,3 +156,58 @@ func test_a_new_occupant_in_the_same_slot_cannot_be_traded_by_a_stale_drop() -> 
 	_button(target, false)
 	assert_eq(RecordState.state_hash(_flow.session), before)
 	assert_true(_flow.turns[0].is_empty())
+
+
+func test_saving_is_allowed_and_clicking_a_target_quotes_the_same_discount() -> void:
+	assert_eq(_controller._welcome._current(), Controller.Welcome.Step.MORE)
+	_me.gold = 3
+	_controller._show_recruit("")
+	_screen.settle()
+	_screen.ask({"type": "buy", "index": 0, "slot": 2})
+	_screen.settle()
+	assert_eq(_controller._welcome._current(), Controller.Welcome.Step.FIGHT)
+	var before := RecordState.state_hash(_flow.session)
+	_carry(2, true)
+	var empty := _screen.slot_xy(3) + _screen.card_box() * 0.5
+	_move(empty)
+	_button(empty, false)
+	_screen.settle()
+	assert_true(_screen.is_aiming())
+	var input := _screen._input as Controller.ShopCast
+	assert_eq(input.barter_warning(_me.board[1].uid), "")
+	var target := _screen.node_for("board", 2).get_rect().get_center()
+	_move(target)
+	_screen._tips.hover(target)
+	var watcher := _screen._stage.get_node("ShiftClarity") as Controller.Clarity
+	watcher._process(0.0)
+	var hint := ""
+	for child: Node in _screen._tips.details[0].get_children():
+		if child is Label:
+			hint += (child as Label).text
+	assert_string_contains(hint, "Give up Wheat Raider.")
+	assert_string_contains(hint, "Your level discount drops by 2 gold.")
+	assert_eq(RecordState.state_hash(_flow.session), before)
+	_button(target, true)
+	_button(target, false)
+	_screen.settle()
+	assert_true(_screen.is_discovering())
+	assert_null(_me.board[2])
+	assert_eq((_screen._front.get_node("DiscoverPrompt") as GlassText).words, "Discover a unit")
+
+
+func test_an_older_gain_takes_the_space_and_the_picker_says_so() -> void:
+	var game := _flow.session
+	while _me.hand.size() < game.rules.hand_limit(_me):
+		_me.hand.append(game.new_unit(_cards.library.get_card(&"sp_sharpen"), false))
+	var older := game.new_unit(_cards.library.get_card(&"hedge-knight"), false)
+	_me.waiting_pile.append(older)
+	_controller._show_recruit("")
+	_screen.settle()
+	_screen.ask({"type": "play", "slot": -1, "hand": 0, "target": _me.board[0].uid})
+	_screen.settle()
+	assert_same(_me.hand[-1], older)
+	var title := _screen._front.get_node("DiscoverPrompt") as GlassText
+	assert_string_contains(title.words, "Your pick waits for space in your hand")
+	assert_lte(title.size.x, L1Layout.middle().size.x)
+	_screen.ask({"type": "pick", "index": 0})
+	assert_eq(_me.waiting_pile.size(), 1)

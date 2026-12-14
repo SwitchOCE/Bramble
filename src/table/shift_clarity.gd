@@ -3,6 +3,7 @@ extends Node
 ## preview. Read its resolved terms (including granted amounts) once per new hover.
 
 const LeafmouldPreview := preload("res://src/table/leafmould_preview.gd")
+const ShopCast := preload("res://src/table/grove_shop_cast.gd")
 const FirstSpells := preload("res://src/table/first_spells.gd")
 const Spell := preload("res://src/table/shift_spells.gd")
 const Glass := preload("res://src/table/shift_clarity_glass.gd")
@@ -36,6 +37,8 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 	if table.has("mouse_pile_on"):
 		table["mouse_pile_on"]["reminder_general"] = PILE_ON
 	var player := flow.human()
+	if state.has("discover") and flow.session.recruit.gain_waits(player):
+		state.discover.prompt += "   ·   Your pick waits for space in your hand"
 	Grudge.prepare(state, player, flow.session.geometry)
 	_triple_rewards(state, flow)
 	var limit := flow.session.rules.reserve_limit(player)
@@ -237,6 +240,21 @@ func _swap_tab(screen: RecruitScreen) -> void:
 		Glass.first(ghost, str(card.name), CoreUtil.to_bool(card.shift_loan))
 
 
+func _trade_first(terms: Dictionary, card: Dictionary) -> Dictionary:
+	var screen := _screen as RecruitScreen
+	if screen == null or not screen.is_aiming():
+		return terms
+	var input := screen._input as ShopCast
+	if input == null:
+		return terms
+	var words := input.barter_warning(CoreUtil.to_int(card.uid))
+	if words.is_empty():
+		return terms
+	var first := {"barter": {"name": "Barter", "words": "Barter", "reminder": words}}
+	first.merge(terms)
+	return first
+
+
 func _present(tips: GlassTips, target: Dictionary) -> void:
 	var terms := _terms(tips)
 	var card: Dictionary = target.get("card", {}) if not tips._previewing else {}
@@ -250,6 +268,7 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 	elif terms.has("guard post"):
 		terms.erase("guard")
 	if board:
+		terms = _trade_first(terms, card)
 		var points: int = card.get("renown", 0)
 		if points > 0:
 			terms["renown"] = {
