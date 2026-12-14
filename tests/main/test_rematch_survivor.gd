@@ -154,6 +154,7 @@ func test_a_rematch_keeps_the_guard_and_the_survivor_above_the_review_button() -
 		if child is GlassText:
 			words.append((child as GlassText).words)
 	assert_true(panel.has_node("LastCard/GuardShoulders"))
+	assert_has(words, "Last turn · 3 starters")
 	assert_has(words, "Only Guard up front.")
 	assert_has(words, "Turn 4 · You took 5 damage")
 	assert_has(words, "hit Hedge Knight.")
@@ -172,4 +173,181 @@ func test_a_rematch_keeps_the_guard_and_the_survivor_above_the_review_button() -
 	assert_has(words, "Took 4 attacks.")
 	assert_does_not_have(words, "hit Hedge Knight.")
 	assert_has(words, "Only Needle Pikeman survived.")
+	await wait_process_frames(2)
+
+
+## Same Hedge Knight, different combat UID, side, slot and opponent. The newer
+## opening includes Renown, so the change alone cannot establish lasting growth.
+func _two_openings() -> GameSession:
+	var session := _content.new_session(8)
+	var rival := session.player(3)
+	var guard := session.new_unit(session.library.get_card(&"hedge-knight"), false)
+	guard.stats.set_attack = 12
+	guard.stats.set_health = 36
+	rival.place(guard, 0)
+	session.player(0).place(session.new_unit(session.library.get_card(&"hedgerow-scout"), false), 0)
+	session.round_number = 7
+	session._fight(0, 3)
+	rival.remove_from_board(guard)
+	rival.place(guard, 3)
+	guard.stats.set_health = 65
+	rival.slots[3].renown = 22
+	session.round_number = 10
+	session._fight(3, 1)
+	session.round_number = 11
+	session.pairings = [[0, 3]]
+	return session
+
+
+func test_compare_only_the_scouted_starter_with_our_last_meeting() -> void:
+	var session := _two_openings()
+	var guard := session.player(3).board[3]
+	var saved := session.fights.duplicate(true)
+	var expected := {
+		"seat": 3,
+		"prior": 7,
+		"latest": 10,
+		"id": "hedge-knight",
+		"recruit_uid": guard.uid,
+		"attack": 12,
+		"health": 36,
+		"latest_attack": 34,
+		"latest_health": 87
+	}
+	assert_eq(Rival.returning_starter(session), expected)
+	assert_eq(session.fights, saved)
+	# The upcoming board may already be empty. A later retry's fight isn't evidence either.
+	session.player(3).remove_from_board(guard)
+	var future := session.fights[0].duplicate(true)
+	future.round = 11
+	session.fights.append(future)
+	assert_eq(Rival.returning_starter(session), expected)
+	var first: Dictionary = session.fights[0].events[0].boards[1][0]
+	first.attack = 34
+	assert_eq(Rival.returning_starter(session), expected.merged({"attack": 34}, true))
+	first.health = 87
+	assert_true(Rival.returning_starter(session).is_empty())
+
+
+func test_no_namesakes_arrivals_or_ambiguous_recruits() -> void:
+	var session := _two_openings()
+	var first: Dictionary = session.fights[0].events[0].boards[1][0]
+	var last: Dictionary = session.fights[1].events[0].boards[0][0]
+	# Combat UIDs are local. An exact name, slot and combat UID still aren't enough.
+	first.uid = last.uid
+	first.slot = last.slot
+	var changes := {"recruit_uid": 555, "golden": true, "id": "gate-warden", "side": 0, "health": 0}
+	for key: String in changes:
+		var original: Variant = first[key]
+		first[key] = changes[key]
+		assert_true(Rival.returning_starter(session).is_empty(), key)
+		first[key] = original
+	# A reserve could carry a real recruit UID. Only the actual opening view qualifies.
+	var reserve := last.merged({"type": "reserve", "from_hand": true})
+	assert_true(Rival.returning_starter(session, {"card": reserve}).is_empty())
+	var board: Array = session.fights[0].events[0].boards[1]
+	board.append(first.merged({"slot": 2, "uid": 5}, true))
+	assert_true(Rival.returning_starter(session).is_empty())
+	board.pop_back()
+	# The review could point to another copy under the same printed name.
+	board.append(first.merged({"slot": 2, "uid": 5, "recruit_uid": 555}, true))
+	assert_true(Rival.returning_starter(session).is_empty())
+	board.pop_back()
+	first.recruit_uid = -1
+	last.recruit_uid = -1
+	assert_true(Rival.returning_starter(session).is_empty())
+
+
+func test_no_ghost_recording_bye_or_fallback_to_an_older_meeting() -> void:
+	var session := _two_openings()
+	for seat: int in [Matchmaking.GHOST, 1]:
+		session.pairings = [[0, seat]]
+		assert_true(Rival.returning_starter(session).is_empty())
+	session.pairings = []
+	assert_true(Rival.returning_starter(session).is_empty())
+	session.pairings = [[3, 0]]
+	session.runs[3] = GhostRun.new()
+	assert_true(Rival.returning_starter(session).is_empty())
+	session.runs.clear()
+	var recent := session.fights[1]
+	recent.players = [3, Matchmaking.GHOST]
+	recent.events[0].players = [3, Matchmaking.GHOST]
+	assert_true(Rival.returning_starter(session).is_empty())
+	recent.players = [3, 1]
+	recent.events[0].players = [3, 1]
+	recent.round = 9
+	assert_true(Rival.returning_starter(session).is_empty())
+	recent.round = 10
+	assert_false(Rival.returning_starter(session).is_empty())
+	session.fights.append({"round": 8, "players": [3, 0], "events": []})
+	assert_true(Rival.returning_starter(session).is_empty())
+	session.fights.pop_back()
+	recent.players = [3, 0]
+	recent.events[0].players = [3, 0]
+	assert_true(Rival.returning_starter(session).is_empty())
+
+
+func test_no_duplicate_missing_or_contradictory_fight_evidence() -> void:
+	for index: int in 2:
+		var session := _two_openings()
+		var fight := session.fights[index]
+		var events: Array = fight.events
+		session.fights.append(fight.duplicate(true))
+		assert_true(Rival.returning_starter(session).is_empty())
+		session.fights.pop_back()
+		events[0].players = [3, 2]
+		assert_true(Rival.returning_starter(session).is_empty())
+		events[0].players = fight.players
+		events[-1].winner = -1
+		assert_true(Rival.returning_starter(session).is_empty())
+		events.pop_back()
+		assert_true(Rival.returning_starter(session).is_empty())
+		events.clear()
+		assert_true(Rival.returning_starter(session).is_empty())
+
+
+func _panel_words(panel: Rival) -> Array[String]:
+	var words: Array[String] = []
+	for child: Control in panel.get_children():
+		assert_true(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()))
+		if child is GlassText:
+			words.append((child as GlassText).words)
+	return words
+
+
+func test_two_openings_share_one_scout_and_yield_to_a_full_history() -> void:
+	var game := GameController.new()
+	autofree(game)
+	game.recruit = RecruitScreen.new()
+	game.add_child(game.recruit)
+	game.recruit._g = game.recruit._geom()
+	var practice := Rival.Practice.new()
+	practice.content = _content
+	var session := _two_openings()
+	practice.session = session
+	practice.outcomes[7] = "You took 8 damage"
+	game.flow = practice
+	var panel := Rival.new(game)
+	add_child_autofree(panel)
+	panel.set_process(false)
+	panel._turn = 11
+	panel._recent = Rival.Glimpse.last(session.fights, 11, 3, session.geometry)
+	panel._returning = Rival.returning_starter(session, panel._recent)
+	assert_eq(panel._returning, Rival.returning_starter(session))
+	panel._fill(3, 7)
+	var words := _panel_words(panel)
+	assert_has(words, "Last turn · 1 starter")
+	assert_has(words, "Turn 7 · You took 8 damage")
+	assert_has(words, "Hedge Knight started at 12/36.")
+	assert_has(words, "Review turn 7")
+	var card := panel.get_node("LastCard") as GlassCard
+	assert_true(card.attack == 34 and card.health == 87)
+	panel._fact = {"id": Rival.ATTACKS, "unit": "hedge-knight", "amount": 4, "uid": 2}
+	panel._survivor = {"turn": 7, "slot": 5, "name": "Needle Pikeman", "health": 2}
+	panel._fill(3, 7)
+	words = _panel_words(panel)
+	assert_does_not_have(words, "Hedge Knight started at 12/36.")
+	assert_has(words, "hit Hedge Knight.")
+	assert_has(words, "Only Needle Pikeman survived.")
+	assert_has(words, "Review turn 7")
 	await wait_process_frames(2)

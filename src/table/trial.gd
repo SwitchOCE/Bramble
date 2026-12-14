@@ -103,6 +103,11 @@ func show_start() -> void:
 	set_process(get_tree().current_scene == self)
 
 
+## An explicit field number keeps the recording for comparisons.
+func _new_field(market: bool) -> Field:
+	return Field.new(_launch_args, market, market and "--field" not in _launch_args)
+
+
 ## Reserve just the next Play seed. Neither Cards nor Practice needs to wait for a field.
 func _process(_delta: float) -> void:
 	if _reader.is_alive() or not screen is Menu or browser != null or (screen as Menu).practicing:
@@ -117,7 +122,7 @@ func _process(_delta: float) -> void:
 		content = Trial.content_for(Trial.SHIFT, _market)
 		_pending = _fields.get("shift-full")
 		if _pending == null or _pending.source_seed != source:
-			_pending = Field.new(_launch_args, _market)
+			_pending = _new_field(_market)
 			_pending.prepare(Trial.SHIFT, source)
 	_pending.advance(content)
 	if _pending.finished():
@@ -230,7 +235,7 @@ func start_game(autoplay: bool = false) -> void:
 		key = "challenge-%d" % _challenge_seed
 	if not _fields.has(key) or _fields[key].source_seed != field_seed:
 		if _pending == null:
-			_pending = Field.new(_launch_args, market)
+			_pending = _new_field(market)
 			_pending.prepare(_mode, field_seed)
 		if not _pending.finished():
 			await _load_field()
@@ -259,20 +264,28 @@ func start_game(autoplay: bool = false) -> void:
 	_begin(flow, autoplay, boards)
 
 
-func _load_field() -> void:
+func _loading(title: String) -> GlassText:
 	var loading := Control.new()
+	loading.name = "Preparing"
 	_swap(loading)
 	var stage := GlassUi.stage(loading)
 	GlassUi.backdrop(stage)
 	GlassUi.pane(stage, Rect2(550, 404, 820, 272))
-	GlassUi.title(stage, _title(), 960, 447, 46)
-	var line := GlassUi.title(stage, "", 960, 561, 29, GlassUi.MUTED)
+	GlassUi.title(stage, title, 960, 447, 46)
+	return GlassUi.title(stage, "", 960, 561, 29, GlassUi.MUTED)
+
+
+func _progress(line: GlassText, hint: String) -> void:
+	if line.words != hint:
+		line.words = hint
+		line.refresh()
+		line.position.x = roundf(960 - line.size.x / 2.0)
+
+
+func _load_field() -> void:
+	var line := _loading(_title())
 	while not _pending.finished():
-		var hint := "%d of 7 opponents ready" % _pending.runs.size()
-		if line.words != hint:
-			line.words = hint
-			line.refresh()
-			line.position.x = roundf(960 - line.size.x / 2.0)
+		_progress(line, "%d of 7 opponents ready" % _pending.runs.size())
 		await get_tree().process_frame
 		_pending.advance(content, true)
 
@@ -335,14 +348,28 @@ func _retry(index: int) -> void:
 	var turn := CoreUtil.to_int(result.boards[index]["turn"])
 	if turn < Challenge.TURN:
 		_challenge_seed = 0
-	var reason := flow.repeat_before(result.history, turn)
-	if reason != "":
-		_failed(reason)
-		return
+	# The result screen leaves the tree before replay. Keep only the history
+	# and the reviewed openings that precede the new decision.
+	var earlier := result.boards.slice(0, index)
+	var history := result.history
 	if result is GroveResult:
 		_first_shop = turn
 		_previous_finish = (result as GroveResult).finish_label()
-	_begin(flow, false, result.boards.slice(0, index))
+	var reason := ""
+	if flow is Field.Live and turn > 1 and turn <= history.size():
+		var line := _loading("Back to turn %d" % turn)
+		for i: int in range(turn - 1):
+			_progress(line, "Replaying fight %d of %d" % [i + 1, turn - 1])
+			await get_tree().process_frame
+			reason = flow.repeat_turn(history[i])
+			if reason != "":
+				break
+	else:
+		reason = flow.repeat_before(history, turn)
+	if reason != "":
+		_failed(reason)
+		return
+	_begin(flow, false, earlier)
 
 
 func _failed(problem: String) -> void:

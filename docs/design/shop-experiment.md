@@ -1,5 +1,32 @@
 # What did I give up to buy this?
 
+## 14 December · Can I beat the same Guard twice?
+
+Try game 72 in **Play** on `379c95fa`. Repeat the [two trades](#14-december--who-replaces-green-recruit) for Relic Seeker and Gate Warden. The ten-gold second turn still works. This time the first fight costs 2 Health and the next four all go your way. Move the Seeker on six. You have 38 Health and 20 gold. Stop shopping there and the opening finishes third on turn 13. Let the Board buyer take over and it wins on turn 14 at 28 Health.
+
+Use `--seed 72 --field 1576` for the recorded comparison below. Use `--seed 72` for a table where each rival shops until they go out. The seven strategies and the player’s opening shelf match. The opponents draw from different shops and fight one another here. The two games diverge on turn one. We can’t attribute the change in place to the last six fights alone.
+
+**What about an ordinary opening?** Across 17601–17606, have each buyer play on or pass from shop eight, resolving any compulsory choice with the first legal answer. Each pair reaches the same shop with all eight seats in the same state. The Squire search looks for three lenders at tier two through turn six, handing over to Board once it has them or time runs out. These are automated comparisons with six starts reused across buyers.
+
+Each cell gives the finish when shopping on / passing from turn eight.
+
+| Opponents | Buyer | 17601 | 17602 | 17603 | 17604 | 17605 | 17606 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded | Board | 5 / 5 | 1 / 3 | 1 / 2 | 7 / 7 | 3 / 6 | 7 / 7 |
+| Shared game | Board | 6 / 5 | 4 / 4 | 1 / 2 | 7 / 7 | 5 / 4 | 4 / 5 |
+| Recorded | Compost | 4 / 5 | 1 / 5 | 2 / 6 | 8 / 8 | 1 / 3 | 4 / 6 |
+| Shared game | Compost | 4 / 4 | 7 / 7 | 2 / 6 | 2 / 7 | 4 / 4 | 4 / 4 |
+| Recorded | Squire search | 1 / 2 | 1 / 1 | 1 / 1 | 3 / 2 | 1 / 1 | 3 / 3 |
+| Shared game | Squire search | 2 / 2 | 3 / 3 | 2 / 1 | 1 / 3 | 3 / 3 | 2 / 2 |
+
+Two of the three recorded wins after passing never faced an exhausted recording. In the shared game the search still never placed below third, even after passing. In the 18 games with continued shopping, the rival playing Board won nine. Six of those wins came from just two starts, 17601 and 17602. The Procession buyer won all three games on 17606. The Understudy who holds a fighter in hand never placed above fifth. Check how often its substitute gets a decisive swing before giving the entire field more power.
+
+**Who remembered me?** In those same 18 games, the rival bought, sold, refreshed or levelled before 103 of 104 late fights against a living seat. A rival starter earned a permanent combat buff in 58 of them. In 12 games the scout could compare the same fighter at the start of two past fights. Only twice in 19 such comparisons had that fighter earned a permanent buff against us in the earlier fight. Position and other fights matter too.
+
+On 17604, Compost took 10 from a team with a 35/18 Fencing Master on turn nine. The Master earned a lasting buff in that fight. The same Mouse opened turn fourteen at 62/28. On fifteen, Compost bought two Needle Pikemen and Mother Midden, fielded a golden Pikeman in the fourth slot and dealt 10 back. The scout compared turns nine and fourteen. In the replay with a new lead, the Master opened turn fifteen at 75/32.
+
+**Should the biggest hitter lead?** If the lone front Guard has more Health than when we met, can our lead still clear it? Try moving our strongest front attacker up if the first hit looks too small. Give Venomous priority. Keep all the purchases. We found three swaps in the 18 games. On 17604, swapping the golden Pikeman with Blackberry Sprawl raised the damage from 10 to 13. On 17606 it made no difference. On 17601, leading with a 34/72 Husk Sentry instead of Sword-heir turned a draw into a loss for 10.
+
 ## 14 December · Who replaces Green Recruit?
 
 Game 72, field 1576, on `be7dbf5f`. Buy Needle Page and Green Recruit in the first two places. You have 1 gold. Keeping either purchase in the fight brings the next level down to 7. Drop Barter on Green Recruit. You give up the Recruit before you see Wheat Raider, Hayloft Aunt and Relic Seeker. Aunt brings a Cousin straight into your hand. You could start with three fighters.

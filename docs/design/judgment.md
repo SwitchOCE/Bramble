@@ -1,5 +1,7 @@
 # What should a player remember?
 
+**Who did I just make stronger?** A Fencing Master who started at 35/18 against me came back at 75/32. [Changing the lead](shop-experiment.md#14-december--can-i-beat-the-same-guard-twice) helped there and cost a draw elsewhere. Keep opponents shopping through the last duel. Show the size of the earlier formation beside the featured fighter. Compare the same recruit in two completed fights and let the player decide what changed. A bigger number alone can come from the slot. The early Squire search still placed in the top three every time across six more starts, even with no purchases after turn seven.
+
 **Would I give up a fighter for a choice?** In [game 72](shop-experiment.md#14-december--who-replaces-green-recruit) the last coin could buy a third fighter, a better lead or tomorrow’s extra gold. Keep Barter provisional. Name the starter and the discount at risk before the trade. Let the spell sit in hand. Watch for players spending it by habit on the weakest fighter. Four of twenty automated picks were the same Squire.
 
 **Could I close the shop for good?** [Moving Armsbearer up a tier](shop-experiment.md#14-december--what-if-armsbearer-costs-one-more) made its partner easier to collect. Rewarding the lenders for new allies ahead of them gave the buyer a reason to keep shopping. Check the opposite risk too. A pair of new fighters produced 36 points of permanent growth in each stat across three lenders.

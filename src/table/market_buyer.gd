@@ -1,6 +1,6 @@
 extends "res://src/table/buyer.gd"
 ## Keep the three original openings. At the wider market, each builds towards
-## a different fight. Only the recorded seat does this, never its sparring partners.
+## a different fight. In a recording, only the featured buyer does this.
 
 const Formation := preload("res://src/table/grove_field_formation.gd")
 const Keepsakes := preload("res://src/table/grove_keepsakes.gd")

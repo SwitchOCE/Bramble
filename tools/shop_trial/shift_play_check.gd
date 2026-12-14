@@ -120,13 +120,15 @@ func _partner_hints() -> bool:
 	me.gold = 20
 	game._show_recruit("")
 	assert(_savings(game, 0) and not level._amount.visible and not level._hint.visible)
-	assert("ready in Reserve" in _level_words(level) and "saves 2 gold" not in _level_words(level))
+	var hint := _level_words(level)
+	assert("In hand, it needs Reserve." in hint and "saves 2 gold" not in hint)
+	assert("Look for that keyword or cast Second Shift." in hint)
 	# Isolate the capped presentation, then restore the actual shop for the sale.
 	var capped := game.recruit.state.duplicate(true)
 	capped["shift_savings"]["saved"] = capped["shift_savings"]["cap"]
 	game.recruit.show_state(capped)
 	assert(_savings(game, 0) and "full 4 gold" in _level_words(level))
-	assert("ready in Reserve" not in _level_words(level))
+	assert("In hand, it needs Reserve." not in _level_words(level))
 	game._show_recruit("")
 	game.request({"type": "buy", "index": 0, "slot": 0})
 	assert(_savings(game, 1) and level._amount.visible)
@@ -141,7 +143,7 @@ func _partner_hints() -> bool:
 	game.request({"type": "upgrade"})
 	assert(me.gold == 0 and me.tier == 5 and _savings(game, 0))
 	assert("26 gold · 26 short" in _level_words(level) and "Save again" in _level_words(level))
-	assert("ready in Reserve" not in _level_words(level))
+	assert("In hand, it needs Reserve." not in _level_words(level))
 	assert(not level._amount.visible and not level._hint.visible and not level._price.visible)
 	# A fresh purchase can still earn an offer on a second upgrade this turn.
 	me.gold = 28
@@ -167,10 +169,10 @@ func _reserve_offer(game: Game, level: Level) -> bool:
 	assert(
 		"Home Guard in Reserve saves 2 gold." in words and "Only the best counts each turn" in words
 	)
-	assert("No extra offer if you level now" in words and "with a tribe on the board" in words)
 	assert(
-		"Level this turn before refreshing" in words and "tier 5 unit from another tribe" in words
+		"No extra offer if you level now" in words and "Field a new recruit with a tribe." in words
 	)
+	assert("Level before refreshing" in words and "tier 5 unit from another tribe" in words)
 	assert("shop slot 3" not in words and "in all" not in words)
 	game.request({"type": "play", "hand": 0, "slot": 2})
 	assert(_savings(game, 2))

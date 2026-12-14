@@ -8,10 +8,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
 - Branch: `main`
-- Playable: `ebd61a44`
-- Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: When can you stop buying and still win? Check whether rivals have stopped developing too. Try making the two lending Squires grow from new recruits. Keep the comeback and look for repetitive moves.
-- Proof: [Who replaces Green Recruit?](design/shop-experiment.md#14-december--who-replaces-green-recruit) on 72. Give up Green Recruit for Relic Seeker. Put the Seeker in the back. Can you level, buy a Scout and give it Burr Coat on two? Try leading with Wheat Raider instead.
+- Playable: `379c95fa`
+- Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). In Play, seven opponents shop each turn and keep what they earn in combat. The previous launch is preserved at `26224878` and through the recorded-field tools.
+- Next: The early Squire search still reaches the top three without buying after turn seven. Try making the lenders care about new recruits. Drop it if the same swap pays every turn. Check which rival openings win across different shops.
+- Proof: [Can I beat the same Guard twice?](design/shop-experiment.md#14-december--can-i-beat-the-same-guard-twice) Try the two trades in game 72. On eight, compare the 15/15 Husk Sentry with the 3/3 that opened against you. Review the fight and come back to the same shop.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?

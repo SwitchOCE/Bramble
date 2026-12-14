@@ -53,13 +53,23 @@ static func last(fights: Array, turn: int, seat: int, geometry: BoardGeometry) -
 		var side := pair.find(seat)
 		var board: Array = events[0].boards[side]
 		var fact := _pick(board, side, events, geometry)
-		if not fact.is_empty() and fact.card in board:
+		if fact.is_empty():
+			return {}
+		fact["starters"] = board.size()
+		if fact.card in board:
 			var card: Dictionary = fact.card
 			var fury := _fury(card, board, side, events, geometry)
 			if not fury.is_empty():
 				fact["fury"] = fury
 		return fact
 	return {}
+
+
+## Count the opening board, even if the featured card arrived from hand.
+static func caption(fact: Dictionary) -> String:
+	return (
+		"Last turn · 1 starter" if fact.starters == 1 else "Last turn · %d starters" % fact.starters
+	)
 
 
 ## Only the named starter's first Fury gain. A changed aura, a Marshal or
@@ -391,7 +401,7 @@ func _fill() -> void:
 	card.position = Vector2(15, 14)
 	add_child(card)
 	GuardPosts.dress_card(card, shown, true)
-	_line("Last turn", 20, 23, COPPER)
+	_line(caption(_fact), 20, 21, COPPER, true)
 	_line(str(shown.name).get_slice(",", 0), 65, 27, GOLD)
 	_line(str(_fact.line), 119 if _fact.detail else 131, 23, Color("f9eed9"), true)
 	if _fact.detail:
@@ -441,7 +451,7 @@ func _draw() -> void:
 	frame.append(frame[0])
 	draw_polyline(frame, LEAD, 8, true)
 	draw_polyline(frame, Color("a77d56"), 2, true)
-	for x: int in [161, 317]:
+	for x: int in [128, 350]:
 		var at := Vector2(x, 35)
 		var cut := PackedVector2Array(
 			[

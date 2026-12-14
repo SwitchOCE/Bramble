@@ -1,6 +1,6 @@
 # Bramble play guide
 
-Open the project in Godot 4.7.2 and press **F5**. The default game includes Trade Routes, Keepsakes and seven different opponent strategies. Each game generates its opponents locally and leaves older stored matches alone.
+Open the project in Godot 4.7.2 and press **F5**. The default game includes Trade Routes, Keepsakes and seven different opponent strategies. The other seven players shop locally each turn. They keep the permanent gains from the fights you see.
 
 For comparisons on Windows, set `GODOT` to the editor executable. [Play.cmd](Play.cmd) uses Git for Windows for its timeout. The separate study launcher lets you turn features on individually. Run `Play.cmd --understudy --procession --trail` for the same lineup on the earlier spell shelf. Use **F5 → Play** for the wider shelf and current prices.
 
@@ -155,7 +155,13 @@ In a full game, **Watch fight** on the results screen replays the featured fight
 
 **Retry turn** reopens the shop with the same seed, earlier moves and opponents. Playing from there replaces the rest of that run. Closing the game discards the history.
 
-The menu starts preparing seven opponents for the next game in the background. Practice keeps its own field. A retry reuses the same opponents, and a fresh game normally draws new ones. The [openings](../../src/table/opening.gd) play legal actions from seeds 4, 322, 985 and 37337. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
+The scout shows how many fighters started your next rival’s last fight and picks one to show you. If you’ve fought that same recruit before, you may see what it started with against you. A different slot can change both numbers.
+
+In **Play**, all eight seats share the same game. Hit a rival’s Gate Warden five times and it may be a much bigger Guard when you meet again. Changing an earlier fight can change another player’s fate. A retry rebuilds all eight seats up to your chosen shop.
+
+Practice keeps its prepared opponents. For a comparison against recorded rivals, pass an explicit field number. For example, `--seed 72 --field 1576` plays the earlier version of game 72 with recorded opponents. Use `--seed 72` alone to let them shop in your match.
+
+The [openings](../../src/table/opening.gd) play legal actions from seeds 4, 322, 985 and 37337. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
 
 ## Checks and reproduction
 
