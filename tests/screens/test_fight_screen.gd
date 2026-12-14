@@ -15,6 +15,14 @@ const MID: String = "res://tests/screens/fixtures/fight_mid.json"
 var _screen: FightScreen
 
 
+func after_all() -> void:
+	# Skipping to the result can leave its sound playing after the last test.
+	Sound._queued.clear()
+	for voice: AudioStreamPlayer in Sound._players:
+		voice.stop()
+	await wait_process_frames(2)
+
+
 func _make(state: Dictionary) -> FightScreen:
 	_screen = SCREEN.instantiate()
 	_screen.state = state

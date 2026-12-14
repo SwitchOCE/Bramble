@@ -4,6 +4,7 @@ extends "res://src/table/buyer.gd"
 
 const LINE := "compost"
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
+const Late := preload("res://src/table/late_spells.gd")
 
 
 func _value(card: UnitDef) -> int:
@@ -29,7 +30,7 @@ func _strength(unit: Unit) -> int:
 
 
 func _buy_best() -> bool:
-	if _bury() or super():
+	if _take_toll() or _bury() or super():
 		return true
 	if me.tier >= 2 and me.board_count() >= 5 and me.gold >= game.rules.refresh_cost(me) + 4:
 		if CoreUtil.to_int(stats["rolls"]) < 2:
@@ -37,6 +38,72 @@ func _buy_best() -> bool:
 			_act({"type": "refresh"})
 			return true
 	_arrange()
+	return false
+
+
+## Check before Bury breaks the row. Pay at most one extra gold for the two
+## entries, keeping a marked route, a better neighbour or a third copy intact.
+func _take_toll() -> bool:
+	var offer := me.shop_spells.find(Late.HEDGE_TOLL)
+	if offer < 0 or me.hand.size() >= game.rules.hand_limit(me):
+		return false
+	var cost := game.rules.spell_price(me, game.library.get_card(Late.HEDGE_TOLL))
+	if me.gold < cost:
+		return false
+	var trail: Dictionary = {}
+	if game.rules is Trial.Trail:
+		trail = Trial.economy(game, me).get("trail", {})
+	var best := 0
+	if me.empty_slots().is_empty():
+		best = _strength(me.board[_weakest(me.board)])
+	var pick := -1
+	for slot: int in Late.targets(me, Late.HEDGE_TOLL, game.geometry):
+		if not trail.is_empty() and absi(slot - CoreUtil.to_int(trail["slot"])) <= 1:
+			continue
+		var card := game.library.get_card(me.shop_units[slot])
+		var score := _value(card)
+		if score <= best or cost > game.rules.unit_price(me, card) + 1:
+			continue
+		if not _needs_compost(card) or _keep_offer(slot - 1, score) or _keep_offer(slot + 1, score):
+			continue
+		best = score
+		pick = slot
+	if pick < 0:
+		return false
+	_act({"type": "buy", "spell": true, "index": offer})
+	_act({"type": "play", "hand": me.hand.size() - 1, "target": pick})
+	_settle()
+	return true
+
+
+func _keep_offer(slot: int, score: int) -> bool:
+	var id := me.shop_units[slot]
+	return _copies(id) >= 2 or _value(game.library.get_card(id)) > score
+
+
+## Sweetbriar hears the two entries only if already in play. The recruit
+## itself can still Grow or spend them when the fight starts.
+func _needs_compost(card: UnitDef) -> bool:
+	var heap: CardHeap = me.heaps.get(Compost.HEAP)
+	var size := heap.size() if heap != null else 0
+	for unit: Unit in me.board_units():
+		for effect: BoundMechanic in unit.hooks():
+			if effect.id == &"thorn_sweetbriar" or _uses_heap(effect.id, effect.params, size):
+				return true
+	for spec: MechanicSpec in card.mechanics:
+		if _uses_heap(spec.id, spec.params, size):
+			return true
+	return false
+
+
+static func _uses_heap(id: StringName, params: MechanicParams, size: int) -> bool:
+	match id:
+		&"thorn_grow":
+			return true
+		&"thorn_root":
+			return size < params.num(&"cost")
+		&"thorn_old_stump":
+			return size == 0
 	return false
 
 

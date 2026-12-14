@@ -20,6 +20,7 @@ const Glimpse := preload("res://src/table/grove_glimpse.gd")
 const Scout := preload("res://src/table/grove_signal.gd")
 const Rewatch := preload("res://src/table/grove_rewatch.gd")
 const Welcome := preload("res://src/table/grove_welcome.gd")
+const LateSpellGlass := preload("res://src/table/late_spell_glass.gd")
 const ShopCast := preload("res://src/table/grove_shop_cast.gd")
 const Delivery := preload("res://src/table/delivery.gd")
 const ShopSound := preload("res://src/table/grove_shop_sound.gd")
@@ -88,6 +89,8 @@ func start(matched: GameFlow) -> void:
 		recruit._stage.add_child(_meal)
 		if matched.content.library.has(Trial.Graft.ID):
 			recruit._stage.add_child(GraftView.new(self))
+		if matched.content.library.has(Trial.Market.LateSpells.NURSE_LOG):
+			recruit._stage.add_child(LateSpellGlass.new(self))
 		if practice != null and opening == 1:
 			Discover.install(recruit, matched)
 			if matched.content.library.has(Trial.Market.NightMail.ID):

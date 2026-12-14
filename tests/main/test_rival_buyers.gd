@@ -6,6 +6,7 @@ const Trial := preload("res://src/table/trial_recruit.gd")
 const Buyer := preload("res://src/table/buyer.gd")
 const Rival := preload("res://src/table/market_buyer.gd")
 const Choice := preload("res://src/table/grove_choice.gd")
+const Late := preload("res://src/table/late_spells.gd")
 
 var content: GameContent
 
@@ -118,3 +119,65 @@ func test_the_heir_and_swarm_horn_can_both_use_the_guard() -> void:
 	var lanes := game.geometry.behind(guard.slot)
 	assert_has(lanes, heir.slot)
 	assert_false(Choice.horn_slots(game, me).is_empty())
+
+
+## The same Master can cost four or five. Only Compost with a use for
+## the entries pays the extra gold. A Warden can spend them itself.
+func test_toll_feeds_sweetbriar_while_taking_an_upgrade() -> void:
+	for plan: String in ["feed", "no heap use", "control", "root"]:
+		var game := content.new_session(3)
+		Trial.install(game, Trial.SHIFT, true)
+		game.start_round()
+		var me := game.player(0)
+		me.tier = 4
+		me.gold = 5
+		var first := &"sweetbriar" if plan in ["feed", "control"] else &"gate-warden"
+		var middle := &"hawthorn-warden" if plan == "root" else &"fencing-master"
+		me.place(game.new_unit(game.library.get_card(first), false), 0)
+		me.shop_units.assign([&"territorial", middle, &"needle-page"])
+		me.shop_spells.assign([Late.NURSE_LOG, Late.HEDGE_TOLL])
+		var rival: Buyer = Field.Formation.Compost.new()
+		if plan == "control":
+			rival = Buyer.new()
+		rival.take_turn(game, me, Buyer.LEVELS if plan == "control" else Field.GroveBuyer.LINE)
+		_check_actions(rival.acts)
+		var cast := plan in ["feed", "root"]
+		assert_true(me.turn_ended and me.board[1] != null and me.board[1].def.id == middle)
+		assert_eq(me.gold, 0 if cast else 1)
+		var heap := me.heap(Field.GroveBuyer.Compost.HEAP)
+		assert_eq(heap.size(), 2 if cast else 0)
+		if plan == "feed":
+			assert_eq(me.board[0].attack(), 5)
+			assert_eq(me.board[0].health(), 9)
+
+
+## The Sentry moves before the Log lands. Its two returns feed the Sergeant.
+## With only the Sergeant to help, save all three gold.
+func test_procession_backs_a_molting_slot_with_two_neighbours() -> void:
+	for supported: bool in [true, false]:
+		var game := content.new_session(44)
+		Trial.install(game, Trial.SHIFT, true)
+		game.start_round()
+		var me := game.player(0)
+		me.tier = 4
+		me.gold = 3
+		me.shop_units.clear()
+		me.shop_spells.assign([Late.NURSE_LOG])
+		var team: Array[StringName] = [&"colour-sergeant", &"husk-sentry"]
+		if supported:
+			team.append_array([&"skin-shedder", &"wheat-raider"])
+		for slot: int in team.size():
+			me.place(game.new_unit(game.library.get_card(team[slot]), false), slot)
+		var trainer := me.board[0]
+		var rival := Field.Procession.new()
+		rival.take_turn(game, me, Field.Procession.POLICY)
+		_check_actions(rival.acts)
+		assert_true(me.turn_ended and me.board[0].def.id == &"husk-sentry")
+		assert_eq(me.slots[0].keywords.has(Late.LOG_MARK), supported)
+		assert_eq(me.gold, 0 if supported else 3)
+		if supported:
+			var enemy := game.player(game.opponent_of(0))
+			for slot: int in 4:
+				enemy.place(game.new_unit(game.library.get_card(&"fencing-master"), true), slot)
+			game.finish_round()
+			assert_gte(trainer.stats.own_health(), trainer.def.health + 2 * Late.HEALTH)

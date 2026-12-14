@@ -103,7 +103,8 @@ func _miss(id: StringName, zone: String, index: int) -> void:
 func _cast(id: StringName, zone: String, index: int, shot := "") -> void:
 	var offer := _offer(id)
 	var target := _center(zone, index)
-	var value := _me.board[index].uid if zone == "board" else index
+	var slot_target := id == Trial.Market.LateSpells.NURSE_LOG
+	var value := _me.board[index].uid if zone == "board" and not slot_target else index
 	var uid := _flow.session._next_uid
 	var count := _flow.turns[-1].size()
 	var shown := _screen.shown_count()
@@ -125,7 +126,9 @@ func _cast(id: StringName, zone: String, index: int, shot := "") -> void:
 	_button(target, false)
 	_screen.settle()
 	assert(_screen.shown_count() == shown + 1 and _screen._board._drop_preview == null)
-	assert(_me.gold == gold - cost and _me.hand.is_empty() and _flow.session._next_uid == uid + 1)
+	var gains := int(id == Trial.Market.LateSpells.HEDGE_TOLL)
+	assert(_me.gold == gold - cost and _me.hand.size() == gains)
+	assert(_flow.session._next_uid == uid + 1 + gains)
 	assert(_flow.turns[-1].size() == count + 2)
 	assert(_flow.turns[-1][-2] == {"type": "buy", "spell": true, "index": 0})
 	assert(_flow.turns[-1][-1] == {"type": "play", "slot": -1, "hand": 0, "target": value})

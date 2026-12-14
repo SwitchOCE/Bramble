@@ -367,7 +367,9 @@ func _note_gain(unit: Dictionary, event: Dictionary, old_attack: int, old_health
 		return
 	var source: int = _i(event.get("source_uid", -1))
 	var named: String = "Effects"
-	if source == _i(unit.get("uid", -1)):
+	if event.has("source_name"):
+		named = str(event["source_name"])
+	elif source == _i(unit.get("uid", -1)):
 		named = "Itself"
 	elif _where.has(source):
 		var at: Array = _where[source]
@@ -376,10 +378,11 @@ func _note_gain(unit: Dictionary, event: Dictionary, old_attack: int, old_health
 	elif _gone.has(source):
 		var gone: Dictionary = _gone[source]
 		named = str(gone.get("name", named))
-	var gains: Dictionary = unit.get("fight_gains", {})
+	var bucket := "permanent_gains" if _b(event.get("permanent", false)) else "fight_gains"
+	var gains: Dictionary = unit.get(bucket, {})
 	var was: Vector2i = gains.get(named, Vector2i.ZERO)
 	gains[named] = was + gain
-	unit["fight_gains"] = gains
+	unit[bucket] = gains
 
 
 ## Where a fight unit's numbers come from, for its hover: the recruit board's reasons (fight_base's
@@ -389,10 +392,12 @@ static func sources_of(unit: Dictionary) -> Array:
 	var out: Array = []
 	for line: Variant in unit.get("recruit_sources", []):
 		out.append(str(line))
-	var gains: Dictionary = unit.get("fight_gains", {})
-	for named: Variant in gains:
-		var gain: Vector2i = gains[named]
-		out.append("%s %+d/%+d this fight." % [named, gain.x, gain.y])
+	for bucket: String in ["fight_gains", "permanent_gains"]:
+		var gains: Dictionary = unit.get(bucket, {})
+		var duration := "this fight" if bucket == "fight_gains" else "permanently"
+		for named: Variant in gains:
+			var gain: Vector2i = gains[named]
+			out.append("%s %+d/%+d %s." % [named, gain.x, gain.y, duration])
 	var hurt: int = _i(unit.get("max_health", 0)) - _i(unit.get("health", 0))
 	if hurt > 0:
 		out.append("Damage taken %d." % hurt)
@@ -727,6 +732,7 @@ func _push(hold: float, kind: String = "") -> void:
 				if not lines.is_empty():
 					unit["sources"] = lines
 				unit.erase("fight_gains")
+				unit.erase("permanent_gains")
 	view["moment"] = _moment.duplicate(true)
 	if not steps.is_empty():
 		var last: Dictionary = steps[steps.size() - 1]
