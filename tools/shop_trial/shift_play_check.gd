@@ -64,6 +64,7 @@ func _run() -> void:
 	assert(ViewAdapter.recruit_state(again.flow) == original)
 	again.request({"type": "refresh"})
 	assert(_step(again)["title"] == "Try your picks")
+	_check_spell_drop(again)
 	_escape()
 	await _click("Quit to start")
 	await _start("Play")
@@ -178,6 +179,27 @@ func _reserve_offer(game: Game, level: Level) -> bool:
 	assert("shop slot 3" in words and "6 more gold (25 in all)" in words)
 	game.request({"type": "sell", "slot": 2})
 	return true
+
+
+## Keep the prepared formation. Offer Sharpen regardless of the comparison spell pool.
+func _check_spell_drop(game: Game) -> void:
+	var screen := game.recruit
+	var me := game.flow.human()
+	me.shop_spells[0] = Game.ShopCast.SHARPEN
+	game._show_recruit("")
+	var fighter := me.board_units()[0]
+	var before := fighter.attack()
+	var gold := me.gold
+	var local := screen._stage.get_global_transform().affine_inverse()
+	for slot: int in [me.empty_slots()[0], fighter.slot]:
+		screen.settle()
+		var from := local * screen.node_for("spell", 0).get_global_rect().get_center()
+		var to := screen.slot_xy(slot) + screen.card_box() * 0.5
+		screen._input.press(from)
+		screen._input.move(to)
+		screen._input.release(to)
+		var hit := slot == fighter.slot
+		assert(me.gold == gold - int(hit) and fighter.attack() == before + 2 * int(hit))
 
 
 func _level_words(level: Level) -> String:

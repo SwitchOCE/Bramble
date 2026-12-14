@@ -82,7 +82,9 @@ func _run() -> void:
 	await ShopSoundCheck.close_match(_game)
 	await _two_in_hand()
 	await ShopSoundCheck.close_match(_game)
-	print("PASS: first shop, H, reading, hand, direct buy, savings, fight, turn 2 and two in hand.")
+	await _held_sharpen()
+	await ShopSoundCheck.close_match(_game)
+	print("PASS: first shop, H, reading, hand, direct buy, savings, fight, turn 2 and Sharpen.")
 	get_tree().quit()
 
 
@@ -130,6 +132,21 @@ func _two_in_hand() -> void:
 	_me.hand[0] = session.new_unit(session.library.get_card(&"territorial"), false)
 	_game._show_recruit("")
 	await _check_step(Welcome.Step.FIGHT, "reserve")
+
+
+func _held_sharpen() -> void:
+	await _start()
+	var place := _screen.hand_place(0, 1)
+	await _drag(_center("spell", 0), Vector2(place.x, place.y) + Vector2(70, 50))
+	assert(_me.hand.size() == 1 and _me.hand[0].def.id == &"sp_sharpen")
+	await _check_step(Welcome.Step.BUY, "no target")
+	await _drag(_center("shop", 0), _center("slot", 1))
+	await _check_step(Welcome.Step.SHARPEN, "held spell")
+	var fighter := _me.board[1]
+	var attack := fighter.attack()
+	await _drag(_center("hand", 0), _center("board", 1))
+	assert(_me.hand.is_empty() and fighter.attack() == attack + 2)
+	await _check_step(Welcome.Step.MORE, "cast")
 
 
 func _check_step(step: Welcome.Step, label: String) -> void:

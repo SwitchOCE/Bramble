@@ -2,14 +2,16 @@ extends Control
 ## The first shop only. Follow either a direct purchase or a buy into hand.
 ## The table stays live, and pointing at a card always gives it the space.
 
-enum Step { BUY, PLACE, HELD, MORE, FIGHT }
+enum Step { BUY, PLACE, HELD, MORE, FIGHT, SHARPEN }
 
+const ShopCast := preload("res://src/table/grove_shop_cast.gd")
 const WORDS := [
 	["Buy a unit", "Drag it from the shop", "to an empty slot."],
 	["Place a unit", "Drag it from your hand", "to an empty slot."],
 	["Another unit in hand", "Drag it to an empty slot.", "Click the swords to fight."],
 	["Buy another unit?", "Unspent gold carries over.", "Click the swords to fight."],
 	["When you’re ready", "Click the swords to fight.", "The loser takes damage."],
+	["Cast Sharpen", "Drag it from your hand", "onto a unit on the board."],
 ]
 const GOLD := Color("ffdb91")
 const LEAD := Color("1b120d")
@@ -56,7 +58,11 @@ func _process(_delta: float) -> void:
 func _current() -> Step:
 	var empty := _game.flow.human().board_count() == 0
 	var buy := false
+	var place := false
 	for action: Dictionary in _screen.state["legal_actions"]:
+		if action.type == "play" and action.target >= 0:
+			if _screen.state.hand[action.hand].id == ShopCast.SHARPEN:
+				return Step.SHARPEN
 		if action.type == "play" and action.slot >= 0 and not action.has("swap"):
 			if empty:
 				return Step.PLACE
@@ -64,9 +70,11 @@ func _current() -> Step:
 			var held: Dictionary = _screen.state["hand"][action.hand]
 			var order: int = held.get("shift_order", 0)
 			if order == 0 or order > _screen.state["shift_ready"]:
-				return Step.HELD
+				place = true
 		if action.type == "buy" and not action.spell and action.has("slot"):
 			buy = true
+	if place:
+		return Step.HELD
 	if not buy:
 		return Step.FIGHT
 	return Step.BUY if empty else Step.MORE

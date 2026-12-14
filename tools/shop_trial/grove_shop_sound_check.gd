@@ -67,6 +67,7 @@ func _expect(cue: String, count := 1, stop := true) -> void:
 func _run() -> void:
 	GameSettings.set_drop_by_middle(false, false)
 	_mix(false, 0.4)
+	await _shop_cast()
 	var flow := _practice()
 	_start(flow)
 	var me := flow.human()
@@ -109,10 +110,106 @@ func _run() -> void:
 	_triple(flow)
 	await close_match(_game)
 	await _keepsake_and_retry()
-	print(
-		"PASS: shop gestures, freeze, thaw, takes, rapid moves, rewards, Sfx, retry and disposal."
-	)
+	print("PASS: shop gestures, Sharpen, refusals, rapid moves, rewards, Sfx, retry and disposal.")
 	get_tree().quit()
+
+
+func _shop_cast() -> void:
+	var flow := _practice()
+	_start(flow)
+	var me := flow.human()
+	_drag(_center("shop", 0), _center("slot", 1))
+	_expect("board")
+	var first := _center("spell", 0)
+	_button(first, true, true)
+	_button(first, false)
+	_expect("buy")
+	var spare := me.hand[0]
+	assert(spare.def.id == &"sp_sharpen" and me.shop_spells[1] == spare.def.id)
+	var fighter := me.board[1]
+	var attack := fighter.attack()
+	var health := fighter.health()
+	var gold := me.gold
+	var uid := flow.session._next_uid
+	var shown := _screen.shown_count()
+	var offer := _center("spell", 1)
+	var target := _center("board", 1)
+	var empty := _center("slot", 0)
+	_move(offer)
+	_button(offer, true)
+	_move(target)
+	assert(_screen.node_for("board", 1).has_node("Lit"))
+	var bonus := _screen._board._drop_preview as GlassText
+	assert(bonus.words == "+2/+2" and bonus.get_parent() == _screen.node_for("board", 1))
+	_move(empty)
+	assert(_screen._board._drop_preview == null)
+	_button(empty, false)
+	_expect("")
+	assert(flow.turns[0].size() == 2 and flow.session._next_uid == uid)
+	assert(me.gold == gold and me.shop_spells[1] == spare.def.id and me.hand == [spare])
+	# Grip near the bottom and release just below the fighter. The middle still hits.
+	GameSettings.set_drop_by_middle(true, false)
+	var low := target + Vector2(0, _screen.card_box().y * 0.5 + 4)
+	_drag(offer + Vector2(0, 36), low)
+	GameSettings.set_drop_by_middle(false, false)
+	_expect("move")
+	assert(_screen.shown_count() == shown + 1 and _screen._board._drop_preview == null)
+	assert(me.gold == gold - 1 and me.shop_spells[1] == PlayerState.NO_CARD)
+	assert(me.hand == [spare] and flow.session._next_uid == uid + 1)
+	assert(fighter.attack() == attack + 2 and fighter.health() == health + 2)
+	assert(flow.turns[0].size() == 4)
+	assert(flow.turns[0][2] == {"type": "buy", "spell": true, "index": 1})
+	assert(flow.turns[0][3] == {"type": "play", "hand": 1, "target": fighter.uid, "slot": -1})
+	await close_match(_game)
+	flow.finish_round()
+	flow.start_round()
+	var retry := _practice()
+	assert(retry.repeat_before(flow.turns, 2).is_empty())
+	_start(retry)
+	assert(ViewAdapter.recruit_state(retry) == ViewAdapter.recruit_state(flow))
+	_other_spells(retry)
+	await close_match(_game)
+
+
+func _other_spells(flow: Practice) -> void:
+	var me := flow.human()
+	var spells: Array[StringName] = [&"sp_seek", &"sp_forage", Game.ShiftSpells.ID]
+	if flow.content.library.has(Trial.Graft.ID):
+		spells.append(Trial.Graft.ID)
+	me.gold = 50
+	for id: StringName in spells:
+		me.shop_spells[0] = id
+		_game._show_recruit("")
+		_screen.settle()
+		_drag(_center("spell", 0), _center("board", 1))
+		_expect("buy")
+		assert(me.hand[-1].def.id == id and not _screen.is_discovering())
+	me.shop_spells[0] = &"sp_sharpen"
+	me.gold = 0
+	_refused_cast(flow, "not enough gold")
+	me.gold = 50
+	var spell := flow.session.library.get_card(&"sp_sharpen")
+	while me.hand.size() < flow.session.rules.hand_limit(me):
+		me.hand.append(flow.session.new_unit(spell, false))
+	_refused_cast(flow, "hand is full")
+
+
+func _refused_cast(flow: Practice, reason: String) -> void:
+	_game._show_recruit("")
+	_screen.settle()
+	var before := ViewAdapter.recruit_state(flow)
+	var count := flow.turns[-1].size()
+	var offer := _center("spell", 0)
+	var target := _center("board", 1)
+	_move(offer)
+	_button(offer, true)
+	_move(target)
+	assert(not _screen.node_for("board", 1).has_node("Lit"))
+	assert(_screen._board._drop_preview == null)
+	_button(target, false)
+	_expect("")
+	assert(_screen.state.message == reason and flow.turns[-1].size() == count)
+	assert(ViewAdapter.recruit_state(flow) == before)
 
 
 func _quiet_moves(me: PlayerState) -> void:

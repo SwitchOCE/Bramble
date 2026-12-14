@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**If I put a spell on a fighter, did it land?** Drop Sharpen on a Hedge Knight in the opening shop. The next fight should start with a 4/10 Guard. Putting the spell in hand is a different choice. You might be saving it for a fighter with Cleave. Keep both choices visible and make sure a miss costs nothing. Retrying the next shop should restore both the purchase and the cast.
+
+**What can a rich player buy?** A formation with 13 Renown on one slot can turn an 8 Attack Flying Ace into a 21 Attack threat. The slot makes a particular purchase interesting even with a full board. Look for spells that do the same for a different recruit, a different position or a future shop. A slower income curve on its own won't make a spare 20 gold tempting to spend. Compare it with chances to earn things that change the next decision.
+
 **My best buy was worth selling immediately.** On turn 5 of 14601, I had 13 gold and a Gorger. Gleaner cost 4. The marked Sett Shield-bearer and the Bugler behind it cost 8 together. I wanted Second Shift for 2 as well. Selling the Shield-bearer gave Gorger +2/+8 and paid the missing gold. Bugler could now wait in hand, come in when a fighter fell and return with Spare Shell. I wanted an ally to fall because Gleaner hits when it does.
 
 That shop made a case for keeping the sale. It also showed a flaw in the presentation. Looking back at the board while choosing a Keepsake put the return button over the price of the second recruit. Both prices now stay visible. See the [reproduction and limits](shop-experiment.md).

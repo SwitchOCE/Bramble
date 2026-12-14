@@ -8,10 +8,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
 - Branch: `main`
-- Playable: `51e8c8f8`
+- Playable: `0f7c0e1d`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: On fresh fields, compare shopping through the end with stopping after turn seven. Look for a rival that makes you break a successful formation. Can you tell why before buying?
-- Proof: [Turn five on 14601](design/judgment.md) exposed a covered price. The new Play check buys, fights, retries the same shop with the other Keepsake and starts again. A clean Linux pack finished seed 7 without a staged field.
+- Next: Try two different spells in the first shop. Would you risk the first fight to afford a level, a refresh and a new recruit on turn two? Check whether one price makes the answer automatic. Try slowing income growth earlier and adding ways to earn cards.
+- Proof: The [Play check](../tools/checks/play.gd) buys a fighter, drags Sharpen onto it, verifies the buff before combat, retries a later shop with the other Keepsake and starts again. Dropping a spell in hand saves it. [Turn five on 14601](design/judgment.md) is still worth trying.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?
