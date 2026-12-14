@@ -21,10 +21,10 @@ func _init(game: GameController) -> void:
 	_flow = game.flow as Practice
 	_screen = game.recruit
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var left := L1Layout.middle().position.x
-	var edge := _screen.slot_xy(0).x
-	size.x = edge - left - 44
-	position = Vector2(left + 22, _screen.slot_xy(4).y + 25).round()
+	# The left side is for scouting, even on the turn a parcel arrives.
+	var left := _screen.slot_xy(GlassScreen.FRONT_SLOTS - 1).x + _screen.card_box().x
+	size.x = L1Layout.middle().end.x - left - 44
+	position.x = left + 22
 	hide()
 
 
@@ -72,6 +72,7 @@ func _fill() -> void:
 			words = "And %d more" % (names.size() - 3)
 		_line(words, 45 + 34 * i, 24, IVORY)
 	size.y = 45 + 34 * mini(names.size(), 4)
+	position.y = roundf((_screen.geom("shopBot") + _screen.geom("sill") - size.y) * 0.5)
 	queue_redraw()
 
 

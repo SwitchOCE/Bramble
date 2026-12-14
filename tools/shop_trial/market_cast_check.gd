@@ -50,7 +50,10 @@ func _run() -> void:
 	assert(Mail.pending(_flow.session, _me)[0].id == &"husk-sentry")
 	_move(Vector2.ZERO)
 	await _frames(9)
-	assert((_screen._stage.get_node("NightMail") as Control).visible)
+	var receipt := _screen._stage.get_node("NightMail") as Control
+	assert(receipt.visible and L1Layout.middle().encloses(receipt.get_rect()))
+	assert(receipt.position.x > _screen.slot_xy(3).x + _screen.card_box().x)
+	assert(not receipt.get_rect().intersects(_game._rival.get_rect()))
 	await _capture("pending")
 	# Save the other offer first. A hand cast needs only a play.
 	var at := _center("spell", 1)
