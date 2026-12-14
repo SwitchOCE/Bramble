@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Open a recorded game at turn N on the buy screen, in a tools/look session (README.md here).
+#   tools/record_at_turn/open <record.jsonl> turn=N [ghost_store=/folder] [look start options]
+# Prints the look session's ID; then shoot it: tools/look/look shot --wait 5 late-board
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+usage="usage: tools/record_at_turn/open <record.jsonl> turn=N [ghost_store=/folder] [--size WxH] [--timeout S]"
+[ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }
+record="$1"; shift
+[ -f "$record" ] || { echo "no record at $record" >&2; exit 2; }
+record="$(cd "$(dirname "$record")" && pwd)/$(basename "$record")"
+turn=""; store=""; look_args=()
+for arg in "$@"; do
+  case "$arg" in
+    turn=*) turn="${arg#turn=}" ;;
+    ghost_store=*) store="$(cd "${arg#ghost_store=}" && pwd)" ;;
+    *) look_args+=("$arg") ;;
+  esac
+done
+[[ "$turn" =~ ^[1-9][0-9]*$ ]] || { echo "turn=N is needed, N from 1; $usage" >&2; exit 2; }
+export BRAMBLE_RECORD="$record" BRAMBLE_RECORD_TURN="$turn"
+export BRAMBLE_GHOST_STORE="$store"
+exec "$here/../look/look" start --scene res://tools/record_at_turn/record_at_turn.tscn "${look_args[@]}"

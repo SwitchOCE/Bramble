@@ -1,67 +1,31 @@
-# Status
+# Bramble · 14 December 2026
 
-Last updated 21 November 2026.
+**The next build should make you want another game.** Play a shop, risk something, discover a way to use your formation differently and see why it worked. The previous v0.11 roadmap is suspended. This page is the one place that sets priorities.
 
-## Where we are
+The owner's brief on 12 December was to keep “the idea of improving every turn that Galaxy does” and “the depth that having a shop system had”. On direction, “maintaining direction became exhausting”. Bring one playable choice and a recommendation. A reaction tells us what to explore. It doesn't settle a rule.
 
-Pre-production. The look is decided, lead and stained glass, and is being dialled in. Tribes are being shaped from the species seeds. The rules and economy are drafted to v0.10. `main` holds a playable build: a whole game against ghosts (recorded runs of the league's Rust bots), with five tribes, in the glass look. Every build ships its own field of ghosts at its rules. It was built on the second ideation track and came to `main` on the owner's say-so (17 Nov 2026). Its content is not done and its unit numbers are not accepted: see "The playable build" below. The first balance pass, measured in the bot league, came to `main` on 19 Nov, and balance batch 1 (the owner's card picks) on 21 Nov; batch 1 is not yet measured by bots that pass the stopping test.
+## Resume · 14 December
 
-## Live now
+- Owner: Windows desktop. The owner stopped the scheduled work on 14 December and asked to consolidate on main. No unattended run.
+- Branch: `main`
+- Playable: `07904b5d`
+- Handoff: [Play and recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md) · [Branch reconciliation](orchestration/restart.md). The practice scene remains distinct from the standard entry point.
+- Next: [Play Trade Routes](../tools/shop_trial/README.md) or open **Second Chance** on the desktop. What is worth buying at 3 Health with 17 gold and a level costing 17?
+- Proof: 93 Windows practice checks, five challenge launchers and 1,188 project tests passed. The rendered 8771 match and real-time audio run matched all eight original fight logs. **Inheritance.mp4** follows a split gift into combat. No physical speaker or first-time-player check yet.
+- Pending: No scheduled work. Keep the held reference proposal out of main. No rule adoption or release follows from merging.
 
-| Work | Where | Plan or notes |
-|---|---|---|
-| Dialling in the glass look: card art from the recipe, screen mock-ups | `main`, and the branch `design/glass-mockups` for the mock-ups | [workstreams/glass-dial-in.md](workstreams/glass-dial-in.md) |
-| Species seeds and tribe shells | Outside Git: the species seeds page, https://claude.ai/artifact/L7QD6ka8LzD22mnGsgA4SY, and its work folder on the owner's PC. A 16 Nov snapshot is in Cloudflare R2 ([tools/assets/README.md](../tools/assets/README.md)) | Design work uses the `bramble-design` skill |
-| Rules and economy | `main` | [workstreams/rules-and-budget.md](workstreams/rules-and-budget.md); waiting on the owner |
-| The playable build: five tribes, the glass look, a whole game against ghosts. The owner iterates on it from here | `main` (`src/`, `assets/`, `tests/`). Built on the second ideation track, which is finished | [ideation-track-2/README.md](ideation-track-2/README.md): what was accepted, the calls agents made, what is open. The plan it was built to: [workstreams/ideation-track-2.md](workstreams/ideation-track-2.md) |
+## What would I do in a fresh game?
 
-## The playable build
+Start with [the last shop study](design/shop-experiment.md). Two ways out of one terrible position are encouraging. The question is whether a player sees them before losing. On new fields, check if the first recruit on the marked route would change where you put the second, or whether you would sell it at once. Compare against a cheap ordinary purchase. Leave prices open.
 
-The owner, 17 Nov 2026, after playing it: "I really like ideation. I'm willing to accept most of it. I do not think the content is done ... the tribe's most units are not balanced to my satisfaction, but I am happy with all of the card art and the mechanics so far and the UI. So I'm happy to move ideation onto main and then iterate on main to some of those changes."
+The two biggest gaps are the amount of work in a late shop and the frequency of surprising mixed builds. Keep the counterexamples on 12127 and 12136. A bigger hit can arrive too late. A reserve that borrows only 4 can pass on 10. See [design judgment](design/judgment.md) for what to preserve.
 
-- **Accepted:** the card art, the mechanics so far, and the UI.
-- **Not accepted:** the content is not done. Most units' numbers and the balance are not to the owner's satisfaction.
-- **Balance pass 1 (19 Nov 2026)** changed Pigeons, Locusts, the Orchard Stripper and Badgers, measured in the bot league on the Rust engine. Some changes are the owner's calls and some are the pass's proposals: PRs #165 and #167, and the owner's notes `design/owner-notes/2026-11-19a`–`c`.
-- **Partly reconciled with the rulebook.** [ideation-track-2/](ideation-track-2/README.md) holds the build's own rules and notes, written by agents. The rulebook's rules of 17 Nov (v0.9, C15: free moving between hand and board, selling from the hand, recruit effects, the Triple Reward's timing) are now in the build, with a prototype Lock keyword (plan and answers: [workstreams/night-18-nov/rules-c15-plan.md](workstreams/night-18-nov/rules-c15-plan.md)). The rules of 19 Nov (v0.10, C16: no shared pool, fixed shop chances, async play against recorded runs) are not: the build still has a shared pool. That page lists the other known differences.
-- **Calls agents made without the owner, and things left for the owner to decide,** are listed on that page. None of the calls is decided for the real game.
-- **What no agent could check** is in [AGENT-BLIND-SPOTS.md](AGENT-BLIND-SPOTS.md).
+## Parked
 
-## Decided
+New tribes, hero powers, comprehensive balance runs, the four Badger and Overrun decisions, Reserve tuning, a full keyword rewrite, the remaining glass layouts, mobile redesign and rulebook completion can wait. Reopen a specific item if it blocks the current playtest. Keep the [owner's ideas](design/owner-ideas-log.md), [taste examples](design/owner-taste.md) and [rules questions](design/review-queue.md) as references. Old workstreams, assurance boards and council proposals assign no work.
 
-- **Art direction: lead and stained glass,** cards and the whole UI (owner, 15 Nov 2026: "That is the direction we're going with" and "this is authoritative"). See [design/art-direction/README.md](design/art-direction/README.md), which also lists what is still open, and the owner note [2026-11-15b](design/owner-notes/2026-11-15b-stained-glass-direction.md). The six card frames are done ([workstreams/glass-frames.md](workstreams/glass-frames.md)) and the card art recipe is approved ([design/art-direction/card-art-recipe.md](design/art-direction/card-art-recipe.md)).
-- **Engine: Godot with GDScript,** typed as strictly as possible (2 Nov 2026; research in [archive/engine-language.md](archive/engine-language.md)). Confirmed on 16 Nov 2026 after the owner asked whether to leave Godot: "I think we stick with the Godot as well. ... HTML should be used for mockups, and we can then hopefully just copy HTML layouts and get them pixel accurate."
-- **Costing: the [tier guide](design/tier-guide.md)** (12 Nov 2026): one job per tier and rough targets as ratios, in place of strict per-card budgets. The earlier power budget and its review points B1–B7 are archived ([archive/power-budget/](archive/power-budget/ARCHIVED.md), 16 Nov 2026).
-- **Toolchain: built and proved in the cloud** (6 Nov 2026): the Godot project, the quality gate, exports for Windows, Android and Linux, and CI. See [CLOUD_SETUP.md](CLOUD_SETUP.md). What was not proved is in [the proof log](archive/cloud-toolchain-proof.md).
-- **`main` is protected** (6 Nov 2026): PR required, no force push, no deletion. Outside `docs/archive/`, nothing comes to `main` without the owner's say-so; the rule is in `CLAUDE.md`.
-- **Cloud workers:** the owner approved the worker and orchestrator rules on 7 Nov 2026 ([orchestration/](orchestration/WORKER.md)). One worker has run the loop once. The track is paused.
+## What runs today
 
-## Drafted, not final
+The comparison build is `efdc799c` from 10 December. Five tribes and eight shared units give 104 shop units. Every tier offers five units and two spells, with three ordinary placeholder spells. Gold carries. Slots form a staggered 4–3 board. Draws have fixed weights with no shared pool. Seven recorded opponents play against you. In that build the fight room uses the older layout. Today’s practice game keeps the table through the fight and adds guided turns, Keepsakes and replay. Balance and replay appeal remain open.
 
-- **Rules: [rulebook](design/rulebook.md) v0.10** (19 Nov 2026). It holds the owner's decisions so far, the economy among them, and still has 47 proposed defaults and 11 open rules. [rulebook-deltas.md](design/rulebook-deltas.md) lists every difference from Battlegrounds.
-- **Board:** fixed slots on a 4–3 grid is the working board.
-- **Other drafts, none decided:** [archetypes](design/archetypes.md), [owner taste](design/owner-taste.md), [effect taxonomy](design/effect-taxonomy.md), [economy bounding](design/economy-bounding.md) and [positioning sim](design/positioning-sim.md).
-
-Research on Battlegrounds, Once Upon a Galaxy and the economy is in `research/`. The Woodland Folio (`folio/woodland-folio.html`) holds early ideas and research with art; its faction seeds predate the Battlegrounds direction and are idea material, not a roster.
-
-## Next
-
-The order, confirmed by the owner on 16 November 2026:
-
-1. **Progress the tribe shells with mechanic ideas.** "I'd be happy to have those shells progressed a bit more. Not to fully fleshed out yet, but like progressed a bit more with mechanic ideas and stuff."
-2. **Finish dialling in the glass look:** the card art recipe and the mock-ups. The frames are done.
-3. **The shop-odds talk** the owner asked for once the economy was set (rulebook 6.1.7; the pool question, 5.1.4, was settled on 19 Nov: no pool, fixed chances, rulebook 5.1).
-4. **Later:** the remaining rule defaults, rulebook v1, then game code. *[Game code arrived early: the playable build came to `main` on 17 Nov, and the owner said they will "iterate on main". How that changes this order is the owner's call.]*
-
-**The second ideation track is finished.** The owner approved its plan on 16 Nov 2026 ([workstreams/ideation-track-2.md](workstreams/ideation-track-2.md)) and its build is on `main` (above).
-
-## Waiting on the owner
-
-- Everything in [design/review-queue.md](design/review-queue.md): the hand, the pillars page, and the remaining proposed defaults.
-- The playable build: the two lists in [ideation-track-2/README.md](ideation-track-2/README.md) (calls agents made without you; things left for you to decide), and how the build is brought in line with the rulebook.
-- The glass look: what the "few more things" in the UI are, which spacing to lock, and the open list in the art direction README.
-- Which woodland species make the cut, and the tribe list (fairies and oozes are in).
-- Whether to add a TFT-style trait system (the owner is leaning no).
-
-## Retired work
-
-Finished and outdated docs are in [archive/](archive/README.md). Its index also names the tags that keep the retired branches: the first ideation run, the prototype, the design lab and the portal. Builds from those runs are in `/data/bramble-builds` on the Optiplex.
+[Rulebook v0.11](design/rulebook.md) records decisions and proposals. [Rules code](../src/core/README.md) and [card data](../src/content/) show what ships. The [November build notes](ideation-track-2/README.md) are historical. [Repository handover](orchestration/restart.md) covers branches and recovery.

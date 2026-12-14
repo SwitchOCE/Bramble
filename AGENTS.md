@@ -1,6 +1,6 @@
-# Bramble: notes for Codex workers
+# Bramble
 
-Read `CLAUDE.md` first. It holds the project's rules, and they apply to you too. Two exceptions: commit, push and open PRs only as your brief says, and take decisions that `CLAUDE.md` leaves to the owner back to the orchestrator in your report. You don't talk to the owner directly.
+Read [CLAUDE.md](CLAUDE.md) first, then [the current plan](docs/STATUS.md). Run `python scripts/resume.py` from the repo root before continuing development. Read [design judgment](docs/design/judgment.md) for the purpose behind earlier choices. Keep the old workstreams parked. Commit, push and open PRs only within the brief. A delegated worker reports decisions to the orchestrator, who talks to the owner.
 
 Two habits, from the leftover processes and full `/tmp` of 18 Nov 2026 (`docs/orchestration/leftover-processes.md`):
 

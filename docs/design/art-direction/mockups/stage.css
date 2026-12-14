@@ -1,0 +1,96 @@
+/* Shared by the mock-up screens: the page bar, the 1920 x 1080 stage, the stone window's contents, slots,
+   buttons, heroes, leaderboard and the hover detail. */
+:root{--lead:#16120e;--ink:#120e0b;--bone:#efe6d2;--go:#ffb24a;--pane:url(assets/ui/pane.jpg);
+  --display:Alegreya,Georgia,serif;--body:"Alegreya Sans",system-ui,sans-serif;
+  --page:#0d0b09;--bar:#1d1813;--barline:#3a3026;--bartext:#efe6d2;--muted:#b9a88c;--on:#5d7f3f}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--page:#ece4d4;--bar:#f8f2e6;--barline:#d4c4a6;--bartext:#2b1a0f;--muted:#6b5338;--on:#41662c}}
+:root[data-theme="light"]{--page:#ece4d4;--bar:#f8f2e6;--barline:#d4c4a6;--bartext:#2b1a0f;--muted:#6b5338;--on:#41662c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--bartext);font-family:var(--body)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--barline)}
+.bar h1{font:900 20px var(--display);margin:0}
+.bar .grp{display:flex;gap:4px;align-items:center;font-size:14px;color:var(--muted)}
+.bar button{font:inherit;font-size:14px;padding:4px 10px;border-radius:7px;border:1px solid var(--barline);background:transparent;color:var(--bartext);cursor:pointer}
+.bar button.on{background:var(--on);border-color:var(--on);color:#fbf6ec}
+.bar button:focus-visible{outline:2px solid var(--go);outline-offset:1px}
+.bar .note{flex:1 1 320px;font-size:13px;color:var(--muted)}
+#box{position:relative;width:100%;max-width:1920px;margin:12px auto;aspect-ratio:16/9;overflow:hidden;background:#07080a}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--bone);font-family:var(--body);overflow:hidden}
+.shot .bar{display:none}
+.shot #box{margin:0;max-width:none;width:1920px;height:1080px}
+.a{position:absolute}
+.lb,.lb > div{position:absolute;left:0;top:0}
+#field{position:absolute;inset:0;background:url(assets/ui/quarries.jpg) center/cover;filter:brightness(.68) saturate(.75)}
+#light{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 38%,rgba(150,175,200,.20),rgba(150,175,200,0) 70%)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%);pointer-events:none}
+/* slots: dim panes in a lead outline, the card's own shape */
+.slot{position:absolute;background:var(--lead);clip-path:polygon(50% 0%,100% 17%,100% 83%,50% 100%,0% 83%,0% 17%)}
+.slot::after{content:"";position:absolute;inset:4px 4px;clip-path:polygon(50% 0%,100% 17%,100% 83%,50% 100%,0% 83%,0% 17%);
+  background:radial-gradient(ellipse at 50% 40%,rgba(150,170,180,.16),rgba(0,0,0,.25) 75%),var(--pane) center/150% auto,#252b31;background-blend-mode:normal,multiply,normal}
+.card{cursor:pointer}
+/* STAND-IN slot buff (owner, 16 Nov): its values in green glass discs where a unit's Attack and Health would sit */
+.slot .sbv{position:absolute;z-index:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;
+  font-family:var(--display);font-weight:900;line-height:1;color:#f4ffe8;-webkit-text-stroke:3px #0f2a0c;paint-order:stroke fill;letter-spacing:-.03em;
+  background:radial-gradient(circle at 50% 38%,#a6e07a,#3f8a2e 62%,#1d4a16),var(--pane) center/300% auto;background-blend-mode:normal,multiply;
+  border:3px solid var(--lead);box-shadow:0 0 0 2px rgba(166,224,122,.35),0 0 12px rgba(120,210,90,.45)}
+/* the hero's two chips (the first mock-up's): tribe emblems with a count */
+.chip{position:absolute;width:44px;height:44px;border-radius:50%;background-size:cover;border:3px solid var(--lead);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.chipv{position:absolute;min-width:26px;height:22px;padding:0 5px;border-radius:11px;display:grid;place-items:center;font:700 14px var(--body);color:var(--ink);background:url(assets/ui/rd-cream.png) center/150% auto,#e8dcc0;border:2px solid var(--lead)}
+.card.hot{filter:brightness(1.1) drop-shadow(0 0 10px rgba(255,236,190,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.6));z-index:5}
+/* controls: leaded glass, calmer than the cards */
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border:4px solid var(--lead);border-radius:30px;
+  font:800 24px var(--display);color:var(--bone);
+  background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.18),rgba(0,0,0,.2) 85%),var(--pane) center/200% auto,#4a5560;background-blend-mode:normal,multiply,normal;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 4px 8px rgba(0,0,0,.6)}
+.btn svg{width:26px;height:26px;stroke:var(--bone);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.gold{background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.1),rgba(0,0,0,.25) 85%),var(--pane) center/200% auto,#3a332a;background-blend-mode:normal,multiply,normal}
+.btn.gold b{color:#f2cf73;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;font-weight:900}
+.btn.gold svg{stroke:#f2cf73}
+.btn .pip{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;padding:0 .3em;border-radius:.7em;background:var(--lead);color:var(--bone);font-size:.8em;border:1px solid #4a4038}
+.btn.freeze svg{stroke:#bfe3f2}
+.lbl{position:absolute;font:800 30px var(--display);color:var(--bone);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.port{position:absolute;border-radius:50%;background-size:cover;background-position:center}
+.hp{position:absolute;display:grid;place-items:center;border-radius:22px;font:900 26px var(--display);color:#fff;-webkit-text-stroke:4px #3a0806;paint-order:stroke fill;
+  border:4px solid var(--lead);background:url(assets/ui/rd-ruby.png) center/120% auto,#8e1d18;min-width:52px;height:44px;padding:0 6px}
+.hero{border:6px solid var(--lead);box-shadow:0 0 0 3px #9aa6ad,0 0 0 6px var(--lead),0 6px 14px rgba(0,0,0,.7)}
+.endturn{border:6px solid var(--lead);box-shadow:0 0 0 4px var(--go),0 0 0 7px var(--lead),0 0 30px 8px rgba(255,170,70,.45)}
+.endlbl{color:var(--go)}
+#lbpane{position:absolute;border-radius:80px 80px 18px 18px;border:5px solid var(--lead);
+  background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.06),rgba(0,0,0,.3)),var(--pane) center/300% auto,#1c2329;background-blend-mode:normal,multiply,normal;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+.lb .port{border:5px solid var(--lead)}
+.lb .hp{min-width:38px;height:34px;font-size:20px;border-width:3px;-webkit-text-stroke:3px #3a0806}
+.lb .pl{position:absolute;font:800 18px var(--display);color:var(--bone);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.lb .next .port{box-shadow:0 0 0 3px var(--go),0 0 16px 4px rgba(255,170,70,.45)}
+.lb .you .port{box-shadow:0 0 0 3px #9aa6ad}
+/* hover detail: follows the cursor (owner, 14 Nov); the text is a placeholder */
+#tip{position:absolute;z-index:20;pointer-events:none;display:flex;gap:16px;align-items:flex-start}
+/* higher contrast (owner, 16 Nov): near-black glass, a light rim, brighter text */
+#tip .txt{width:320px;margin-top:40px;padding:16px 18px;border:5px solid var(--lead);border-radius:16px;color:#fffaf0;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),#0e0c0a;
+  box-shadow:inset 0 0 0 2px rgba(232,214,170,.45),0 0 0 2px rgba(0,0,0,.6),0 12px 28px rgba(0,0,0,.8)}
+#tip .n{font:900 27px/1.1 var(--display);color:#f6d77e}
+#tip .m{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e4d8c0;margin:4px 0 10px}
+#tip .r{font-size:20px;line-height:1.35}
+#tip .sb{margin-top:10px;padding-top:8px;border-top:1px solid rgba(232,214,170,.3);font-size:18px;font-weight:700;color:#b6ec92}
+#tip .card{position:relative}
+.lb .out .port{filter:grayscale(1) brightness(.55)}
+.lb .hot .port{box-shadow:0 0 0 3px #f6d77e,0 0 14px 3px rgba(246,215,126,.5)}
+/* a player's hover card beside the strip (owner, 16 Nov): name; shop tier and health under it; the last fight;
+   the last-seen board beside the text. No tribe icon. */
+.ptip{position:absolute;z-index:12;border:5px solid var(--lead);border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),#0e0c0a;
+  box-shadow:inset 0 0 0 2px rgba(232,214,170,.45),0 12px 28px rgba(0,0,0,.8)}
+.pt-txt{position:absolute;left:16px;top:12px;width:224px}
+.pt-name{font:900 24px/1.1 var(--display);color:#f6d77e;white-space:nowrap}
+.pt-sub{font:700 15px var(--body);color:#e4d8c0;margin-top:2px}
+.pt-sub.go{color:var(--go)}
+.pt-icons{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pt-icons > *{position:relative}
+.pt-icons .tier{width:38px;height:42px;display:grid;place-items:center;font:900 22px var(--display);color:#150e08;
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:url(assets/ui/rd-cream.png) center/160% auto,#e8dcc0}
+.pt-icons .hp{min-width:44px;height:36px;font-size:21px;border-width:3px;-webkit-text-stroke:3px #3a0806}
+.pt-icons .outt{font:700 15px var(--body);color:#e4d8c0}
+.pt-last{margin-top:12px;font:700 16px var(--body);color:#fffaf0}
+.pt-last b.w{color:#b6ec92}
+.pt-last b.l{color:#ff9d8c}
+.card.ptb,.slot.ptb{z-index:13}

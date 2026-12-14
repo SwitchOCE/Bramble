@@ -15,11 +15,13 @@ const PALETTES: Array[Array] = [
 ]
 
 static var _textures: Dictionary = {}
+static var _mint: Dictionary[bool, Texture2D] = {}
 
 var amount: int = -1
 var diameter: float = 44.0
 var poor: bool = false
 var candidate: int = SELECTED
+var painted: bool = false
 ## A reward coin shows what the balance is gaining.
 var show_plus: bool = false
 ## Cap-height figures, so a 0 reads as zero: an Active's cost (a 0 is common there).
@@ -35,6 +37,9 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if painted:
+		_draw_painted()
+		return
 	draw_circle(Vector2(diameter * 0.5, diameter * 0.56), diameter * 0.47, Color(0, 0, 0, 0.5))
 	draw_texture_rect(texture(candidate, poor), Rect2(Vector2.ZERO, Vector2.ONE * diameter), false)
 	if amount < 0:
@@ -66,6 +71,82 @@ func _draw() -> void:
 		ink = SHORT_INK
 	draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 2, rim)
 	draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+
+
+static func painted_cost(value: int, side: float, unaffordable: bool) -> GoldCoin:
+	var coin: GoldCoin = make(value, side, unaffordable)
+	coin.painted = true
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return coin
+
+
+func _draw_painted() -> void:
+	var centre: Vector2 = Vector2.ONE * diameter / 2.0
+	var shadow: Vector2 = Vector2(0, L1Layout.number("shop.coin.shadow_y"))
+	draw_circle(centre + shadow, diameter / 2.0, Color(0, 0, 0, 0.6), true, -1.0, true)
+	draw_texture_rect(minted_texture(poor), Rect2(Vector2.ZERO, Vector2.ONE * diameter), false)
+	var font: Font = GlassPieces.body_font(700, true)
+	var words: String = str(amount)
+	var px: int = roundi(diameter * L1Layout.number("shop.coin.font_share"))
+	var width: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var room: float = diameter * 0.65
+	if width > room:
+		px = maxi(8, floori(px * room / width))
+		width = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var baseline: float = centre.y + (font.get_ascent(px) - font.get_descent(px)) / 2.0
+	baseline -= diameter * L1Layout.number("shop.coin.rise")
+	var at: Vector2 = Vector2(centre.x - width / 2.0, baseline)
+	if not poor:
+		draw_string(
+			font, at + Vector2.DOWN, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color("ffe9a8")
+		)
+	var ink: Color = Color("151822") if poor else INK
+	draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+
+
+## Keep the painted oak impressions in the rim. Light both sizes from the upper left.
+static func minted_texture(dull: bool) -> Texture2D:
+	if not _mint.is_empty():
+		return _mint[dull]
+	# Make both in one pass so the first purchase never has to build a texture.
+	var gold := GlassPieces.texture("l1/l1p-coin.png").get_image()
+	gold.resize(128, 128, Image.INTERPOLATE_LANCZOS)
+	var pewter := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	var centre := gold.get_width() * 0.5
+	var brightness := L1Layout.number("shop.coin.poor_brightness")
+	var contrast := L1Layout.number("shop.coin.poor_contrast")
+	for y: int in gold.get_height():
+		for x: int in gold.get_width():
+			var paint := gold.get_pixel(x, y)
+			var p := (Vector2(x, y) + Vector2.ONE * 0.5) / centre - Vector2.ONE
+			var metal := _strike(p, paint)
+			gold.set_pixel(x, y, Color(metal, paint.a))
+			var grey := (metal.get_luminance() - 0.5) * contrast + 0.5
+			var muted := Color("141922").lerp(Color("ced6de"), grey * brightness + 0.10)
+			pewter.set_pixel(x, y, Color(muted, paint.a))
+	# Unit cards sample the smaller mip levels. Generate them from the finished colours.
+	gold.generate_mipmaps()
+	pewter.generate_mipmaps()
+	_mint[false] = ImageTexture.create_from_image(gold)
+	_mint[true] = ImageTexture.create_from_image(pewter)
+	return _mint[dull]
+
+
+static func _strike(p: Vector2, paint: Color) -> Color:
+	var radius := p.length()
+	var light := p.dot(Vector2(-0.55, -0.83))
+	var gleam := 1.0 - smoothstep(0.0, 0.48, absf(light - 0.34))
+	if radius > 0.971:
+		return Color("402519")
+	if radius > 0.92:
+		return Color("99571e").lerp(Color("fff0ac"), 0.52 + 0.42 * light + 0.3 * gleam)
+	if radius > 0.78:
+		var oak := 1.8 * (paint.g - 0.36) + 0.17 * light + 0.1 * gleam
+		return Color("63310d").lerp(Color("ffe289"), oak)
+	if radius > 0.73:
+		return Color("51290e").lerp(Color("e6a94e"), 0.35 - 0.5 * light)
+	var gold := 0.51 + 0.20 * light + 0.32 * gleam + 1.5 * (paint.g - 0.66)
+	return Color("cc7919").lerp(Color("ffe683"), gold)
 
 
 ## `cost`: an Active's cost (cap-height figures).

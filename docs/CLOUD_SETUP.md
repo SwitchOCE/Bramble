@@ -12,10 +12,11 @@ Every version and checksum lives in [`tools/versions.env`](../tools/versions.env
 | `scripts/cloud-setup.sh` | The cloud environment's setup script. **You paste it into the environment UI.** It carries a verbatim copy of `tools/versions.env`. |
 | `scripts/session-start.sh` + `.claude/settings.json` | SessionStart hook in cloud sessions: exports the toolchain variables (pinned tools first on PATH), warns when the pasted setup script differs from the repo or a tool is missing, installs the Gradle Maven mirror, imports the project once. |
 | `scripts/gradle/maven-mirror.init.gradle` | Cloud only: sends Gradle's Maven Central downloads to a mirror, because Maven Central answers the cloud's proxy with HTTP 429 ([the proof log](archive/cloud-toolchain-proof.md), item 6). |
-| `scripts/check.sh` | The quality gate: tools, versions, shell, python, format, lint, import, compile, tests, feel (the film tool's demo, `tools/feel/`; shown as skipped without xvfb-run, ffmpeg or ffprobe), soak (bot-only games that check the rules never break, `scripts/soak.sh`). |
-| `tools/glass/pull_mockups.py` | Pulls the glass mock-ups' layout into `assets/glass/`. Needs `node` on PATH (any recent version, not pinned yet) to run the pages' own `geom()`; `cloud-setup.sh` does not install it. Only needed to re-pull; `check.sh` does not run it. |
+| `scripts/check.sh` | The quality gate: leftovers, tools, versions, shell, python, format, lint, import, rules (the rules hash must match `tools/checks/rules_hash.txt`; `scripts/rules_hash.sh --update` sets it for a rules change on purpose), compile, tests, feel (the film tool's demo, `tools/feel/`; shown as skipped without xvfb-run, ffmpeg or ffprobe), soak (bot-only games that check the rules never break, `scripts/soak.sh`), records (exact replay of recorded games, `scripts/records.sh`). |
+| `tools/glass/pull_mockups.py` | Pulls the earlier glass mock-ups' layout and pieces into `assets/glass/`, which the fight screen and the buy screen's stand-ins read. The buy screen's own numbers are hand-kept in `assets/glass/l1/layout.json` and are never pulled. Needs `node` on PATH (any recent version, not pinned yet) to run the pages' own `geom()`; `cloud-setup.sh` does not install it. Only needed to re-pull; `check.sh` does not run it. |
 | `scripts/export_smoke.sh` | Exports Linux, Windows, Android APK and (with `--aab`) the Android App Bundle, checks each, and boots the Linux build. |
 | `scripts/build_windows.sh` | The Windows build the owner plays: a release export of the committed HEAD from a clean copy, a check that the pack holds the project's data (`tools/checks/pack_contents.py`), a headless boot of that pack on the Linux runtime and of the exe under wine, then a zip with a README for the player in `build/windows/`. `--push` uploads it to R2 and prints the owner's download line. |
+| `scripts/build_macos.sh` | A macOS build, run **only when the owner explicitly asks for one** (owner, 21 Nov: "it's to be triggered only when I request it, explicitly only"). From a clean copy of HEAD it adds a macOS preset to that copy only, exports a universal app with Godot's built-in ad-hoc signing, checks the pack's contents, boots the app's pack on the Linux runtime, then zips `Bramble.app` with a README for the player in `build/macos/`. The app itself is never run here, and it is not notarised. Needs the `macos.zip` export template. |
 | `scripts/godot_log.sh` + `tools/checks/log_allowlist.txt` | What counts as a problem in a Godot log, and the known engine noise that doesn't (none so far). |
 | `tools/checks/` | `versions.py` (drift check), `compile_all.gd`, `gut_strict_hook.gd`, `pck_files.gd`, `pack_contents.py`, and their tests. |
 | `.github/workflows/ci.yml` | `check.sh` on pull requests; exports on PRs labelled `exports` and on manual runs. |
@@ -75,7 +76,7 @@ Imports, test runs and exports need the longer command timeouts. The owner chose
 
 **In the cloud from `main`**, 6 November 2026 (the short proof below, and [the proof log](archive/cloud-toolchain-proof.md)): the hook firing as a real SessionStart hook and its warning reaching the agent, the current setup script (130 s and 150 s), snapshot reuse, pushing a `screens` branch, merging through `gh api`, and reading CI logs from a session.
 
-**Never launched:** the Windows and Android builds are built and inspected, not run. All exports are debug builds.
+**Never launched in the cloud or in CI:** the Windows and Android builds are built and inspected there, not run. On the Optiplex, `tools/phone/` runs an x86_64 copy of the Android build on an emulator and plays a game by touch ([its README](../tools/phone/README.md)); no Android build has run on a real phone. All exports are debug builds.
 
 ### Short proof
 
@@ -97,11 +98,13 @@ Session B should show no warning and a full `setup.log`. Session C should show `
 
 ## 3. CI on GitHub
 
-- **Every PR** that touches more than docs and the art/research tools runs `check.sh` on `ubuntu-24.04`.
+- **Every PR** that touches more than docs, the art/research tools and the list of large files (`tools/assets/manifest.tsv`) runs `check.sh` on `ubuntu-24.04`. The list is in `scripts/docs_only.sh`.
 - **Exports** run when a PR carries the `exports` label, or from **Actions → CI → Run workflow**. They build Linux, Windows, the APK and the AAB, and keep the builds as artifacts for 3 days.
 - Actions minutes are free while the repo is public.
 
 ## 4. Locally
+
+The gate runs GUT in up to four headless Godot processes. Use `./scripts/check.sh --serial-tests` to run GUT in one process. Shard logs and their test lists are under `build/check/gut.*/`.
 
 In Autobattler, Godot running in WSL windows stole focus, and two parallel check runs froze the PC on 11 October (2.16). Headless runs in WSL avoid the windows:
 

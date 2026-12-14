@@ -155,6 +155,70 @@ fn sandbox_keeps_a_created_triples_copies_and_sell_value() {
     assert_eq!(player.borrow().gold, view.me().gold);
 }
 
+#[test]
+fn sandbox_plays_a_full_hand_pick_and_the_waiting_recruit_target() {
+    let content = league::load_content(&root(), None).unwrap();
+    let game = content.borrow().new_session(42, &Array::new());
+    GameSession::start_round(&game);
+    let player = game.borrow().player(0);
+    let cub = content
+        .borrow()
+        .library
+        .borrow()
+        .get_card("brock-cub")
+        .unwrap();
+    for _ in 0..7 {
+        player
+            .borrow()
+            .hand
+            .push(game.borrow_mut().new_unit(&cub, true));
+    }
+    player
+        .borrow()
+        .discover_options
+        .push("master-at-arms".into());
+    let pick = Action::Pick { index: 0 };
+    assert!(!harness::action_dict_for(&game, 0, &pick).has("target"));
+
+    let library = Rc::new(harness::library_of_game(&game));
+    let past = Rc::new(Vec::new());
+    let deadline = Rc::new(Cell::new(i64::MAX / 4));
+    let mut sim = harness::sim(content, library, 1, deadline);
+    harness::sim_begin(&mut sim, &game, &player, &past);
+    let mut sandbox = sim.sandbox().unwrap();
+    assert_eq!(sandbox.legal(), vec![pick.clone()]);
+    assert_eq!(sandbox.act(&pick), "");
+
+    // Build another sandbox once the real pick is waiting, then free a hand place there.
+    assert_eq!(
+        GameSession::act(&game, 0, &harness::action_dict_for(&game, 0, &pick)),
+        ""
+    );
+    let mut sandbox = sim.sandbox().unwrap();
+    assert_eq!(sandbox.act(&Action::SellHand { hand: 0 }), "");
+    assert!(
+        sandbox
+            .legal()
+            .iter()
+            .all(|action| matches!(action, Action::RecruitTarget { .. }))
+    );
+    let target = sandbox.legal().into_iter().next().unwrap();
+    assert_eq!(sandbox.act(&target), "");
+    assert_eq!(player.borrow().waiting_pile.len(), 1);
+
+    assert_eq!(
+        GameSession::act(
+            &game,
+            0,
+            &harness::action_dict(&Action::SellHand { hand: 0 })
+        ),
+        ""
+    );
+    let mut sandbox = sim.sandbox().unwrap();
+    assert!(sandbox.legal().contains(&target));
+    assert_eq!(sandbox.act(&target), "");
+}
+
 fn play(
     name: &str,
     red: &str,
@@ -263,8 +327,6 @@ fn a_match_is_byte_identical_at_any_thread_count() {
         "games.jsonl",
         "shops.jsonl.gz",
         "library.json",
-        "discovers.jsonl",
-        "reports.jsonl",
         "decisions.jsonl.gz",
         "summary.json",
     ]
@@ -289,7 +351,11 @@ fn a_match_is_byte_identical_at_any_thread_count() {
         let a = normalize(&one);
         let b = normalize(&three);
         assert!(a == b, "{f} differs between 1 and 3 threads");
-        assert!(!a.is_empty() || f == "discovers.jsonl", "{f} is empty");
+        assert!(!a.is_empty(), "{f} is empty");
+    }
+    for dir in [&one, &three] {
+        assert!(!dir.join("discovers.jsonl").exists());
+        assert!(!dir.join("reports.jsonl").exists());
     }
     let summary: Value =
         serde_json::from_slice(&std::fs::read(one.join("summary.json")).unwrap()).unwrap();
@@ -764,4 +830,27 @@ fn run_factories_plays_given_bots_and_clears_the_manifest_on_failure() {
             .contains("need 5 seeds")
     );
     assert!(!dir.join("summary.json").exists());
+}
+
+#[test]
+fn analyze_scores_a_ghost_match_where_each_game_has_one_colour() {
+    // A ghost match puts red alone in a pair's first game and blue in its second.
+    let dir = scratch("analyze-ghost");
+    let rows: Vec<String> = [(0, "red", 2), (1, "blue", 5), (2, "red", 4), (3, "blue", 5)]
+        .iter()
+        .map(|(game, colour, place)| {
+            json!({"game": game, "rounds": 10, "seats": [
+                {"seat": 0, "colour": colour, "bot": colour, "place": place}
+            ]})
+            .to_string()
+        })
+        .collect();
+    std::fs::write(dir.join("games.jsonl"), rows.join("\n") + "\n").unwrap();
+    league::analyze::analyze(&dir).unwrap();
+    let analysis: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("analysis.json")).unwrap()).unwrap();
+    let score = &analysis["score"];
+    assert_eq!(score["red_avg_place"], 3.0, "{analysis}");
+    assert_eq!(score["blue_avg_place"], 5.0, "{analysis}");
+    assert_eq!(score["gap_red_minus_blue"], -2.0, "{analysis}");
 }

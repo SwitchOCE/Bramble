@@ -1,0 +1,212 @@
+{
+  "version": 3,
+  "loudness_standard": {
+    "meter": "M400_max (ungated ITU-R BS.1770 K-weighted 400 ms sliding window max)",
+    "true_peak_ceiling_dbtp": -1.2,
+    "onset_ms_max": 5.0
+  },
+  "hit_weights": {
+    "metric": "damage_dealt",
+    "blocked_damage": 0,
+    "destroy_cue": "fight.destroy",
+    "light_max_damage": 4,
+    "medium_max_damage": 13,
+    "heavy_min_damage": 14
+  },
+  "simultaneous_hits": {
+    "one_or_two_normal_hits": "play_heaviest_once",
+    "blocked_companion_stagger_s": 0.015,
+    "blocked_companion_db": -3.0,
+    "cleave_min_hits": 3,
+    "cleave_max_played": 3,
+    "cleave_staggers_s": [0.0, 0.028, 0.058],
+    "cleave_gains_db": [0.0, -4.5, -7.0],
+    "distinct_takes_in_step": true
+  },
+  "simultaneous_deaths": {
+    "max_played_per_step": 2,
+    "staggers_s": [0.0, 0.055],
+    "gains_db": [0.0, -4.5],
+    "distinct_takes_in_step": true
+  },
+  "exclusive_groups": {
+    "celebration": {
+      "suppress_on_trigger": {
+        "shop.triple": { "suppress": ["shop.buy", "shop.play", "ui.click"], "duration_s": 0.65, "duck_others_db": -4.0 },
+        "shop.tier_up": { "suppress": ["ui.click"], "duration_s": 0.45, "duck_others_db": -2.0 }
+      }
+    }
+  },
+  "cues": {
+    "fight.ability": {
+      "files": [
+        "res://assets/audio/sfx/ability_01.wav",
+        "res://assets/audio/sfx/ability_02.wav",
+        "res://assets/audio/sfx/ability_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.997, 1.003],
+      "gain_jitter_db": 0.2,
+      "max_voices": 3,
+      "min_gap_s": 0.025,
+      "target_m400_lufs": -20.5
+    },
+    "fight.lift": {
+      "files": [
+        "res://assets/audio/sfx/lift_01.wav",
+        "res://assets/audio/sfx/lift_02.wav",
+        "res://assets/audio/sfx/lift_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.93, 1.07],
+      "gain_jitter_db": 1.0,
+      "max_voices": 1,
+      "min_gap_s": 0.45,
+      "target_m400_lufs": -36.0
+    },
+    "fight.hit.light": {
+      "files": [
+        "res://assets/audio/sfx/hit_light_01.wav",
+        "res://assets/audio/sfx/hit_light_02.wav",
+        "res://assets/audio/sfx/hit_light_03.wav",
+        "res://assets/audio/sfx/hit_light_04.wav",
+        "res://assets/audio/sfx/hit_light_05.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.977, 1.023],
+      "gain_jitter_db": 0.5,
+      "max_voices": 4,
+      "min_gap_s": 0.025,
+      "target_m400_lufs": -20.0
+    },
+    "fight.hit.medium": {
+      "files": [
+        "res://assets/audio/sfx/hit_medium_01.wav",
+        "res://assets/audio/sfx/hit_medium_02.wav",
+        "res://assets/audio/sfx/hit_medium_03.wav",
+        "res://assets/audio/sfx/hit_medium_04.wav",
+        "res://assets/audio/sfx/hit_medium_05.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.980, 1.020],
+      "gain_jitter_db": 0.5,
+      "max_voices": 4,
+      "min_gap_s": 0.025,
+      "target_m400_lufs": -16.5
+    },
+    "fight.hit.heavy": {
+      "files": [
+        "res://assets/audio/sfx/hit_heavy_01.wav",
+        "res://assets/audio/sfx/hit_heavy_02.wav",
+        "res://assets/audio/sfx/hit_heavy_03.wav",
+        "res://assets/audio/sfx/hit_heavy_04.wav",
+        "res://assets/audio/sfx/hit_heavy_05.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.983, 1.017],
+      "gain_jitter_db": 0.5,
+      "max_voices": 4,
+      "min_gap_s": 0.025,
+      "target_m400_lufs": -12.2
+    },
+    "fight.hit.blocked": {
+      "files": [
+        "res://assets/audio/sfx/hit_blocked_01.wav",
+        "res://assets/audio/sfx/hit_blocked_02.wav",
+        "res://assets/audio/sfx/hit_blocked_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.975, 1.025],
+      "gain_jitter_db": 0.5,
+      "max_voices": 3,
+      "min_gap_s": 0.025,
+      "target_m400_lufs": -17.0
+    },
+    "fight.death": {
+      "files": [
+        "res://assets/audio/sfx/death_01.wav",
+        "res://assets/audio/sfx/death_02.wav",
+        "res://assets/audio/sfx/death_03.wav",
+        "res://assets/audio/sfx/death_04.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.935, 1.065],
+      "gain_jitter_db": 0.5,
+      "max_voices": 6,
+      "min_gap_s": 0.045,
+      "target_m400_lufs": -26.0,
+      "soft_take_m400_lufs": -28.5
+    },
+    "fight.destroy": {
+      "files": [
+        "res://assets/audio/sfx/destroy_01.wav",
+        "res://assets/audio/sfx/destroy_02.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.980, 1.020],
+      "gain_jitter_db": 0.4,
+      "max_voices": 2,
+      "min_gap_s": 0.060,
+      "target_m400_lufs": -14.0
+    },
+    "fight.summon": {
+      "files": [
+        "res://assets/audio/sfx/summon_01.wav",
+        "res://assets/audio/sfx/summon_02.wav",
+        "res://assets/audio/sfx/summon_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.975, 1.025],
+      "gain_jitter_db": 0.4,
+      "max_voices": 3,
+      "min_gap_s": 0.050,
+      "target_m400_lufs": -19.0
+    },
+    "fight.trigger": {
+      "files": [
+        "res://assets/audio/sfx/trigger_01.wav",
+        "res://assets/audio/sfx/trigger_02.wav",
+        "res://assets/audio/sfx/trigger_03.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [0.990, 1.010],
+      "gain_jitter_db": 0.4,
+      "max_voices": 3,
+      "min_gap_s": 0.180,
+      "target_m400_lufs": -30.4
+    },
+    "fight.win": {
+      "files": [
+        "res://assets/audio/sfx/fight_win.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [1.0, 1.0],
+      "gain_jitter_db": 0.0,
+      "max_voices": 1,
+      "min_gap_s": 0.500,
+      "target_m400_lufs": -16.0
+    },
+    "fight.lose": {
+      "files": [
+        "res://assets/audio/sfx/fight_lose.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [1.0, 1.0],
+      "gain_jitter_db": 0.0,
+      "max_voices": 1,
+      "min_gap_s": 0.500,
+      "target_m400_lufs": -18.0
+    },
+    "fight.tie": {
+      "files": [
+        "res://assets/audio/sfx/fight_tie.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [1.0, 1.0],
+      "gain_jitter_db": 0.0,
+      "max_voices": 1,
+      "min_gap_s": 0.500,
+      "target_m400_lufs": -19.0
+    }
+  }
+}

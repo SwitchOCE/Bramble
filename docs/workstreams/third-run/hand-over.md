@@ -1,5 +1,7 @@
 # Ghost orchestrator hand-over (20 Nov 2026)
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../../STATUS.md).
+
 From the ghost and Rust engine orchestrator, for the session that takes over. Where things stand and the plan going forward are in [ghost-plan.md](ghost-plan.md); this page holds what the repo can't tell you. Machine: the Optiplex (`Mini-Optiplex`). `dev` is at 5d697e07 (PR 201), rules fingerprint from `dev` e5e8db8a (the Mouse and Pigeon tuning).
 
 ## 1. On the Optiplex
@@ -80,11 +82,7 @@ Set `CARGO_TARGET_DIR` and `TMPDIR` on `/data`; run `godot --headless --import` 
 
 ## 10. What I'd do next, in order
 
-1. **Step E:** a full fight-log comparison on a 10,000-case sample (today only `uses` events are compared beyond state hashes); a test that the cutter's hand-written Triple Reward entry matches the engine's; a Rust test for the cutter refusing a run seat.
-2. **The field:** red vs blue, 1,000 live games at the current fingerprint, cut into about 8,000 runs, verified, and a sample replayed in Godot.
-3. **Third-run briefs** for the referee and both teams, from ghost-plan step 5. Two gaps first: the teams' tools crates call `run_factories`, which is live-only, and `run_match` is private, so they can't run ghost matches yet; and `league analyze` has never run on ghost-match output (it averages each seed pair by colour, and an async game has one).
-4. **The playable game on ghosts (GDScript).** Exists: `GhostRun` (reads and checks a run file, gives the payload per round), `GhostStore` (read-only `fetch` by id from a folder store), `GameContent.new_async_session` (one live player against runs), async records and their replay with `--ghost-store`. Missing: the store's add, find and index (Rust `FolderStore` has them); a matchmaker (port Rust's `LocalMatchmaker`: same rules, a band, no run twice); the game flow (`src/game` plays live lobbies only); the screens (opponent names and run boards, using the record's `run_board` event); shipping the field in the build; saving the owner's runs as ghosts.
-5. **The Windows build** with the field, by Taildrop.
-6. **Archive the GDScript bots** (note 19e). Warning: the proof's 1,000 reference records are GDScript FlowBot and RandomBot games; replace that check first (Rust plays, Godot replays: the r2g steps already do this one way).
+1. **Third-run briefs** for the referee and both teams, from ghost-plan step 5. A team's tools crate can play two versions of its bot against a field with `league::ghostmatch::run_factories` (the teams' tools still call the live one, pinned at the engine tag: the briefs move them), and `league analyze` scores ghost matches (each colour's mean over a seed pair's games of that colour).
+2. **Archive the GDScript bots** (note 19e). Warning: the proof's 1,000 reference records are GDScript FlowBot and RandomBot games; replace that check first (Rust plays, Godot replays: the r2g steps already do this one way).
 
 **Warnings.** Chain cleanup with `&&`, never `;` (a failed `git add` once let my chain delete a worker's branch). Clippy fails on the `blue` crate: use `--no-deps` on your crates. `cargo test` stops at the first failing binary without `--no-fail-fast`. Piping hides `regen_curated.py`'s exit code. Stale GUT class cache: rerun `godot --headless --import`. The committed `proof/fixtures/async-store` is at old rules: Godot tests and `async_session.rs` use it for its fixed IDs, while recheck cuts a fresh async field from a current Godot game (`proof/current_async_field.sh`). The league page builder fails on old matches until `analysis/deep/run.py` reruns with records.

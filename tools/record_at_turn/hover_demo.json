@@ -1,0 +1,12 @@
+{
+  "scene": "res://tools/record_at_turn/record_at_turn.tscn",
+  "steps": [
+    {"wait": 2.0},
+    {"move": "720,510", "time": 0.4},
+    {"wait": 1.2},
+    {"move": "880,510", "time": 0.3},
+    {"wait": 1.2},
+    {"move": "960,740", "time": 0.3},
+    {"wait": 1.2}
+  ]
+}

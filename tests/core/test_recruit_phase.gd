@@ -88,11 +88,34 @@ func test_4_1_5_cant_buy_without_the_gold() -> void:
 	assert_eq(p.hand.size(), 0)
 
 
-func test_4_2_2_and_7_1_1_full_hand_of_7_cant_buy() -> void:
+func test_4_2_2_full_hand_can_only_buy_a_unit_onto_an_empty_slot() -> void:
 	p.gold = 100
 	for _i: int in 7:
-		p.hand.append(CoreKit.unit(game, "t1_plain"))
+		p.hand.append(CoreKit.unit(game, "t1_guard", true))
+	CoreKit.set_shop(game, p, ["t1_plain"])
+	CoreKit.put(game, p, "t1_guard", 0)
+	var before: Dictionary = p.view()
 	assert_eq(game.act(0, {"type": "buy", "spell": false, "index": 0}), "hand is full")
+	assert_eq(game.act(0, {"type": "buy", "index": 0, "slot": 0}), "choose an empty slot")
+	assert_eq(game.act(0, {"type": "buy", "index": 0, "slot": 7}), "choose an empty slot")
+	assert_eq(
+		game.act(0, {"type": "buy", "index": 0, "spell": true, "slot": 1}), "choose an empty slot"
+	)
+	assert_eq(p.view(), before, "refused purchases spend and move nothing")
+	var buys: Array[Dictionary] = game.legal_actions(0).filter(
+		func(a: Dictionary) -> bool: return a["type"] == "buy"
+	)
+	assert_eq(buys.size(), 6)
+	assert_true(buys.all(func(a: Dictionary) -> bool: return a.has("slot") and a["slot"] != 0))
+	assert_eq(game.act(0, buys[0]), "")
+	var unit: Unit = p.board[1]
+	assert_not_null(unit)
+	assert_eq(unit.bought_copies, 1)
+	assert_eq(p.gold, 98)
+	assert_eq(p.hand.size(), 7)
+	assert_eq(p.shop_units[0], PlayerState.NO_CARD)
+	assert_eq(game.act(0, {"type": "sell", "slot": 1}), "")
+	assert_eq(p.gold, 99)
 
 
 func test_7_2_1_play_into_any_chosen_empty_slot() -> void:
@@ -103,11 +126,19 @@ func test_7_2_1_play_into_any_chosen_empty_slot() -> void:
 	assert_eq(p.hand.size(), 0)
 
 
-func test_7_2_2_no_play_on_a_full_board() -> void:
+func test_7_2_2_can_swap_on_a_full_board_and_legacy_plays_still_require_room() -> void:
 	for slot: int in 7:
 		CoreKit.put(game, p, "t1_plain", slot)
-	p.hand.append(CoreKit.unit(game, "t1_guard"))
-	assert_ne(game.act(0, {"type": "play", "hand": 0, "slot": 0, "target": -1}), "")
+	var unit: Unit = CoreKit.unit(game, "t1_guard")
+	var occupant: Unit = p.board[0]
+	p.hand.append(unit)
+	var play: Dictionary = {"type": "play", "hand": 0, "slot": 0, "target": -1}
+	assert_eq(game.act(0, play), "choose an empty slot")
+	play["swap"] = true
+	assert_true(game.legal_actions(0).has(play))
+	assert_eq(game.act(0, play), "")
+	assert_eq(p.board[0], unit)
+	assert_eq(p.hand[0], occupant)
 	assert_eq(p.hand.size(), 1)
 
 
@@ -259,15 +290,20 @@ func test_3_4_1_end_turn_resolves_every_open_and_waiting_discover() -> void:
 	assert_eq(p.hand.size(), 2, "both Discover picks entered the hand")
 
 
-func test_7_1_2_card_gained_into_a_full_hand_is_lost() -> void:
+func test_7_1_2_discover_pick_waits_for_hand_space() -> void:
 	for _i: int in 6:
 		p.hand.append(CoreKit.unit(game, "t1_plain", true))
 	p.hand.append(CoreKit.unit(game, "sp_seek"))
 	game.act(0, {"type": "play", "hand": 6, "slot": -1, "target": -1})
 	p.hand.append(CoreKit.unit(game, "t1_guard"))
+	var picked: StringName = p.discover_options[0]
 	assert_eq(game.act(0, {"type": "pick", "index": 0}), "")
 	assert_eq(p.hand.size(), 7)
-	assert_eq(CoreKit.log_of(game, "card_lost").size(), 1)
+	assert_eq(p.waiting_pile.size(), 1)
+	assert_eq(p.waiting_pile[0].def.id, picked)
+	assert_eq(game.act(0, {"type": "sell", "hand": 0}), "")
+	assert_eq(p.hand[6].def.id, picked)
+	assert_true(p.waiting_pile.is_empty())
 
 
 func test_legal_actions_are_all_accepted() -> void:
@@ -286,3 +322,44 @@ func test_legal_actions_are_all_accepted() -> void:
 		q.hand.append(CoreKit.unit(copy, "t1_herald"))
 		q.gold = 30
 		assert_eq(copy.act(0, action), "", str(action))
+
+
+# src/content/pigeon/units.json:198 and src/content/pigeon/display.json:16.
+func test_the_first_slot_can_hold_and_then_lose_the_guard_post() -> void:
+	var match_game: GameSession = CoreKit.content(["pigeon"]).session(1)
+	match_game.start_round()
+	var player: PlayerState = match_game.player(0)
+	var guard: Unit = CoreKit.put(match_game, player, "t1_plain", 2)
+	assert_true(
+		guard.grant_effect(match_game.registry, &"pigeon_grenadier", {"cost": 0, "amount": 1})
+	)
+	match_game.finish_round()
+	assert_true(player.slots.all(func(slot: SlotState) -> bool: return slot.renown == 0))
+	match_game.start_round()
+	var action: Dictionary = {
+		"type": "ability", "uid": guard.uid, "mechanic": "pigeon_grenadier", "target": 0
+	}
+	assert_eq(match_game.act(0, action), "")
+	assert_true(player.slots[0].keywords.has(&"pigeon_guard_post"))
+	match_game.finish_round()
+	assert_eq(player.slots[0].renown, 1, "the first slot earns the end-turn Renown")
+	match_game.start_round()
+	action["target"] = 1
+	assert_eq(match_game.act(0, action), "")
+	assert_false(player.slots[0].keywords.has(&"pigeon_guard_post"))
+	assert_false(player.slots[0].keywords.has(&"taunt"))
+	assert_true(player.slots[1].keywords.has(&"pigeon_guard_post"))
+
+
+# src/content/locust/units.json:434 (Mother of Thousands only multiplies Hopper summons).
+# docs/design/rulebook.md:277 (4.4.2): the first paid refresh costs 1 gold.
+func test_a_hopper_multiplier_does_not_raise_the_refresh_cost() -> void:
+	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
+	match_game.start_round()
+	var shopper: PlayerState = match_game.player(0)
+	var multiplier: Unit = CoreKit.put(match_game, shopper, "t1_plain", 0)
+	assert_true(multiplier.grant_effect(match_game.registry, &"locust_mother", {"extra": 1}))
+	shopper.gold = 5
+	assert_eq(match_game.act(0, {"type": "refresh"}), "")
+	assert_eq(shopper.refreshes_paid, 1)
+	assert_eq(shopper.gold, 4, "a Hopper modifier does not change the 1-gold refresh")

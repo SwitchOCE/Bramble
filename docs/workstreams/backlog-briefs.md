@@ -1,5 +1,7 @@
 # Backlog briefs
 
+> Historical as of 12 December 2026. Assignments and deadlines are suspended. See [current work](../STATUS.md).
+
 One short brief per backlog item, so an agent can pick one up cold, at the start of an overnight run, without guessing what the owner wants. Started 17 Nov 2026 in the scope interview with the owner. The owner's words for every brief here are in [sources/2026-11-17a](../design/sources/2026-11-17a-backlog-scope-shop-tooltips-data.md); each brief quotes the line it rests on.
 
 **How to read a brief.**
@@ -202,6 +204,14 @@ On the mock-up: "The card browser is excellent as well ... No complaints. Happy 
 
 - **Tips on loading and transition screens.** "Just backlog that ... We'll just leave that unresolved."
 - **The lock keyword.** A unit that "bounces off your board into your hand after a fight. And look, I'm not sure if we need it yet. The lock keyword can stay in the backlog for now."
+
+## 11. Keyword looks on cards
+
+**Wanted.** Not now. The owner, 21 Nov, on the fix round's keyword looks (each keyword drawn on the card in lead and glass: wards, flames, axe blades, roots and so on): "The keyword stuff I don't like. It's too busy. I deny all changes to 10. We'll revisit that. It can go into the backlog. We'll keep the small marks for now and iterate later."
+
+**Bar:** none yet. The rejected sheet is `docs/design/mockups/fix-round-20-nov/keywords/` (shows what was too busy).
+
+**Ask first:** everything. Bring a new, quieter direction to the owner before building any of it.
 
 ## Not covered yet
 

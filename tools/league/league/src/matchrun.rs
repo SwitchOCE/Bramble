@@ -1,7 +1,9 @@
 //! `league match`: games in parallel, one per thread, outputs in game order.
 use crate::game::{self, GameOut, GamePlan, SeatPlan};
-use crate::ghostmatch::Lobbies;
+use crate::ghostmatch::{Lobbies, Options};
 use crate::watchdog::Watchdog;
+use bramble_engine::Variant;
+use bramble_engine::core::records::record_build::RecordBuild;
 use league_api::Factory;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -88,16 +90,20 @@ pub fn colour(seat: usize, red: &[bool; 8], swapped: bool) -> &'static str {
 }
 
 pub fn run(args: &MatchArgs) -> Result<Value, String> {
+    run_with_debug_logs(args, false)
+}
+
+pub fn run_with_debug_logs(args: &MatchArgs, debug_logs: bool) -> Result<Value, String> {
     let red = crate::factory(&args.red)?;
     let blue = crate::factory(&args.blue)?;
-    run_factories(args, red, blue)
+    run_match(args, red, blue, None, debug_logs, &Options::default())
 }
 
 /// `run` with the two bots given as constructors instead of registry names; `args.red` and
 /// `args.blue` are then only labels in the logs. A team's tools crate uses it to play two
 /// versions of its own bot: `run_factories(&args, red::new_bot, old_red::new_bot)`.
 pub fn run_factories(args: &MatchArgs, red: Factory, blue: Factory) -> Result<Value, String> {
-    run_match(args, red, blue, None)
+    run_match(args, red, blue, None, false, &Options::default())
 }
 
 pub(crate) fn run_match(
@@ -105,8 +111,40 @@ pub(crate) fn run_match(
     red: Factory,
     blue: Factory,
     field: Option<&Path>,
+    debug_logs: bool,
+    options: &Options,
 ) -> Result<Value, String> {
     league_api::harness::quiet_panics();
+    let build: Value = serde_json::from_str(crate::BUILD).map_err(|e| e.to_string())?;
+    let rules_hash = build["rules_hash"]
+        .as_str()
+        .ok_or("build.json: no rules_hash")?;
+    // The rules the games are played under: this build's, or in a ghost match with
+    // --trial-rules the changed card data's. Checked before touching the output folder or
+    // playing any game.
+    let played_rules = match field {
+        Some(_) => crate::ghostmatch::check_rules(&args.root, rules_hash, options.trial_rules)?,
+        None => crate::ghostmatch::check_live_rules(&args.root, rules_hash)?,
+    };
+    // What the trial changes against this build's checkout, for `summary.json` and to refuse a
+    // tier move up front (it cannot be played against a recorded field).
+    let trial_changes = if options.trial_rules && field.is_some() {
+        let changes = crate::ghostmatch::reference_changes(&args.root, rules_hash);
+        crate::ghostmatch::check_tier_moves(&args.root, &changes)?;
+        changes
+    } else {
+        Value::Null
+    };
+    let without = options.without.as_slice();
+    if !without.is_empty() || options.trial_rules {
+        if field.is_none() {
+            return Err("usage: --without and --trial-rules are ghost-match options".into());
+        }
+        let engine = crate::engine_for(&args.root, &|| {
+            crate::load_content(&args.root, args.content.as_deref())
+        })?;
+        crate::ghostmatch::check_without(&engine, without)?;
+    }
     // Invalidate a previous run's manifest before doing any work in a reused directory.
     match std::fs::remove_file(args.out.join("summary.json")) {
         Ok(()) => {}
@@ -140,16 +178,21 @@ pub(crate) fn run_match(
         Some(s) => s.clone(),
         None => new_secret()?,
     };
-    let build: Value = serde_json::from_str(crate::BUILD).map_err(|e| e.to_string())?;
-    let rules_hash = build["rules_hash"]
-        .as_str()
-        .ok_or("build.json: no rules_hash")?;
     let lobbies = field
         .map(|field| Lobbies::pick(field, rules_hash, &secret, pairs).map(Arc::new))
         .transpose()?;
     std::fs::create_dir_all(args.out.join("private")).map_err(|e| e.to_string())?;
-    // A rerun may fall back to plain text or disable decisions; do not leave old gzip logs.
-    for name in ["shops.jsonl.gz", "decisions.jsonl.gz"] {
+    // In a reused directory, remove stale compressed logs and disabled debug logs.
+    let mut stale = vec![
+        "shops.jsonl.gz",
+        "decisions.jsonl.gz",
+        "reports.jsonl.gz",
+        "discovers.jsonl.gz",
+    ];
+    if !debug_logs {
+        stale.extend(["reports.jsonl", "discovers.jsonl"]);
+    }
+    for name in stale {
         match std::fs::remove_file(args.out.join(name)) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -207,9 +250,11 @@ pub(crate) fn run_match(
         );
         let seeds = seeds.clone();
         let lobbies = lobbies.clone();
+        let without = without.to_vec();
+        let trial_rules = options.trial_rules;
         let labels = [args.red_label.clone(), args.blue_label.clone()];
         handles.push(std::thread::spawn(move || {
-            let engine = match crate::engine_for(&root, &|| {
+            let mut engine = match crate::engine_for(&root, &|| {
                 crate::load_content(&root, content.as_deref())
             }) {
                 Ok(e) => e,
@@ -218,6 +263,11 @@ pub(crate) fn run_match(
                     return;
                 }
             };
+            if trial_rules {
+                // Records name the card data they were played under, so they replay and refight
+                // against that data and are never cut into a field at this build's rules.
+                engine.build = Variant::Dictionary(RecordBuild::identity(&root));
+            }
             let watch = dog.register();
             loop {
                 let index = next.fetch_add(1, Ordering::SeqCst);
@@ -257,11 +307,12 @@ pub(crate) fn run_match(
                     seats,
                     clock_ns,
                     log_decisions: decisions,
+                    debug_logs,
                 };
                 let out = if let Some(lobbies) = &lobbies {
                     match lobbies
                         .load(index / 2, &engine)
-                        .and_then(|runs| game::play_async(&engine, plan, &watch, runs))
+                        .and_then(|runs| game::play_async(&engine, plan, &watch, runs, &without))
                     {
                         Ok(mut out) => {
                             if let Some(label) = &labels[usize::from(swapped)] {
@@ -296,14 +347,15 @@ pub(crate) fn run_match(
             std::fs::File::create(args.out.join(name)).map_err(|e| e.to_string())?,
         ))
     };
-    let (mut games_f, mut shops_f, mut disc_f, mut rep_f, mut cpu_f, mut dec_f) = (
+    let (mut games_f, mut shops_f, mut cpu_f, mut dec_f) = (
         file("games.jsonl")?,
         file("shops.jsonl")?,
-        file("discovers.jsonl")?,
-        file("reports.jsonl")?,
         file("cpu.jsonl")?,
         file("decisions.jsonl")?,
     );
+    let mut debug_files = debug_logs
+        .then(|| Ok::<_, String>((file("discovers.jsonl")?, file("reports.jsonl")?)))
+        .transpose()?;
     let mut pending: BTreeMap<usize, GameOut> = BTreeMap::new();
     let mut written = 0;
     let mut place_sum = [0i64; 2];
@@ -328,11 +380,13 @@ pub(crate) fn run_match(
             for v in &out.shops {
                 line(&mut shops_f, v)?;
             }
-            for v in &out.discovers {
-                line(&mut disc_f, v)?;
-            }
-            for v in &out.reports {
-                line(&mut rep_f, v)?;
+            if let Some((disc_f, rep_f)) = &mut debug_files {
+                for v in &out.discovers {
+                    line(disc_f, v)?;
+                }
+                for v in &out.reports {
+                    line(rep_f, v)?;
+                }
             }
             for v in &out.decisions {
                 line(&mut dec_f, v)?;
@@ -366,15 +420,12 @@ pub(crate) fn run_match(
     if written != args.games {
         return Err(format!("only {written} of {} games finished", args.games));
     }
-    for f in [
-        &mut games_f,
-        &mut shops_f,
-        &mut disc_f,
-        &mut rep_f,
-        &mut cpu_f,
-        &mut dec_f,
-    ] {
+    for f in [&mut games_f, &mut shops_f, &mut cpu_f, &mut dec_f] {
         f.flush().map_err(|e| e.to_string())?;
+    }
+    if let Some((mut disc_f, mut rep_f)) = debug_files {
+        disc_f.flush().map_err(|e| e.to_string())?;
+        rep_f.flush().map_err(|e| e.to_string())?;
     }
     drop(dec_f);
     if !args.decisions {
@@ -402,7 +453,8 @@ pub(crate) fn run_match(
         }
     };
     let mut summary = json!({
-        "schema": 1, "complete": true, "rules_hash": rules_hash, "git_sha": git_sha,
+        "schema": 1, "complete": true, "rules_hash": played_rules, "git_sha": git_sha,
+        "inline_reports": true,
         "seeds_sha256": seeds_sha256,
         "red_label": args.red_label.as_ref().unwrap_or(&args.red),
         "blue_label": args.blue_label.as_ref().unwrap_or(&args.blue),
@@ -412,6 +464,18 @@ pub(crate) fn run_match(
     });
     if lobbies.is_some() {
         summary["mode"] = "async".into();
+    }
+    if !without.is_empty() {
+        // Placement only: the live seat's shop and Discover never offered these cards.
+        summary["without"] = json!(without);
+    }
+    if options.trial_rules {
+        // `rules_hash` is the trial card data's; the field's runs were cut at the build's.
+        summary["trial_rules"] = json!({
+            "field_rules_hash": rules_hash,
+            "card_data": args.root.canonicalize().unwrap_or_else(|_| args.root.clone()).display().to_string(),
+            "changes": trial_changes,
+        });
     }
     let seconds = started.elapsed().as_secs_f64();
     let timing = json!({"seconds": seconds, "threads": args.threads, "seconds_per_game": seconds / written.max(1) as f64});

@@ -151,23 +151,10 @@ func test_economy_readouts_redraw_from_core_after_upgrade_gold_and_turn_changes(
 	_screen.show_state(ViewAdapter.recruit_state(_flow))
 	var front: Node = _screen.get_node("Frame/Stage/Front")
 	var income: GlassText = front.get_node("NextTurnIncome/Value")
-	var drop: GlassText = front.get_node("TierUpDrop/Value")
 	assert_eq(income.words, "+%d" % _flow.session.rules.income(me, 2))
-	assert_eq(drop.words, "−4")
-	assert_eq(drop.colour, GlassPieces.rule_colour("card", ".card .num.hurt", "color"))
-	var plate: Control = front.get_node("TierUpDrop")
-	var icon: TextureRect = plate.get_node("Icon")
-	assert_same(
-		icon.texture,
-		GlassPieces.icon("shop_up", GlassPieces.rule_colour("stage", ".chipv", "color"), 24, 2.4)
-	)
-	assert_null(plate.get_node_or_null("Name"), "the icon replaces the discount caption")
-	assert_not_null(plate.find_child("PriceCoin", true, false), "the coin remains")
-	assert_eq((front.get_node("NextTurnIncome/Name") as GlassText).words, "Next turn")
-	assert_eq(income.colour, GlassPieces.rule_colour("stage", ".chipv", "color"))
+	assert_eq(_hover_discount(), "−4 next turn")
 	_on_action({"type": "upgrade"})
-	drop = front.get_node("TierUpDrop/Value")
-	assert_eq(drop.words, "−1", "new tier immediately resets the drop")
+	assert_eq(_hover_discount(), "−1 next turn", "new tier immediately resets the drop")
 	_on_action({"type": "refresh"})
 	income = front.get_node("NextTurnIncome/Value")
 	assert_eq(income.words, "+%d" % _flow.session.rules.income(me, 2), "spending is not income")
@@ -175,19 +162,24 @@ func test_economy_readouts_redraw_from_core_after_upgrade_gold_and_turn_changes(
 	_flow.session.recruit.start_turn(me)
 	_screen.show_state(ViewAdapter.recruit_state(_flow))
 	income = front.get_node("NextTurnIncome/Value")
-	drop = front.get_node("TierUpDrop/Value")
 	assert_eq(income.words, "+%d" % _flow.session.rules.income(me, 3))
-	assert_eq(drop.words, "−2", "one more turn waited")
+	assert_eq(_hover_discount(), "−2 next turn", "one more turn waited")
 	me.turns_waited = 20
 	_screen.show_state(ViewAdapter.recruit_state(_flow))
-	assert_null(front.get_node_or_null("TierUpDrop"), "hidden at cost zero")
+	assert_eq(_hover_discount(), "", "hidden at cost zero")
 	_on_action({"type": "upgrade"})
-	drop = front.get_node("TierUpDrop/Value")
-	assert_eq(drop.words, "−1", "a free upgrade also resets the drop")
+	assert_eq(_hover_discount(), "−1 next turn", "a free upgrade also resets the drop")
 	_on_action({"type": "upgrade"})
 	assert_eq(me.tier, _flow.session.config.max_tier)
-	assert_null(front.get_node_or_null("TierUpDrop"), "hidden at the top tier")
+	assert_eq(_hover_discount(), "", "hidden at the top tier")
 	assert_not_null(front.get_node_or_null("NextTurnIncome"), "income remains visible")
+
+
+func _hover_discount() -> String:
+	_move(L1Layout.rect("shop.tier").get_center())
+	var tip: Control = _screen._tips.tip
+	var value: GlassText = tip.get_node_or_null("TierUpDrop/Value")
+	return value.words if tip.visible and value != null else ""
 
 
 func test_a_drag_out_of_the_shop_sends_the_cores_buy() -> void:

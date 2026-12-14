@@ -298,3 +298,124 @@ func test_same_seed_same_fight() -> void:
 	var one: Combat = CoreKit.fight(game, a, b, 77)
 	var two: Combat = CoreKit.fight(game, a, b, 77)
 	assert_eq(JSON.stringify(one.events), JSON.stringify(two.events))
+
+
+# docs/design/rulebook.md:690 (9.6.3): skip a dead unit's triggers.
+func test_a_dead_unit_cannot_trigger_an_ordinary_effect() -> void:
+	var combat: Combat = Combat.create(game.geometry, game.config, game.registry, game.library, 1)
+	var card: Unit = CoreKit.unit(game, "t1_plain")
+	var unit: CombatUnit = CombatUnit.from_unit(card, card.uid, 0)
+	assert_true(combat.trigger(unit, &"test_probe"), "the live fight accepts this trigger")
+	unit.damage = unit.health()
+	assert_false(combat.trigger(unit, &"test_probe"), "lethal damage blocks the trigger")
+	assert_eq(CoreKit.events_of(combat, "trigger").size(), 1)
+
+
+# src/content/badger/units.json:557 (Marshal doubles Fury).
+# docs/design/rulebook.md:702 (9.7.2 step 2): the dying unit resolves its own death effects.
+func test_marshal_does_not_double_a_death_effect() -> void:
+	var match_game: GameSession = CoreKit.content(["badger"]).session(1)
+	match_game.config.attack_limit = 1
+	var allies: Array[Unit] = CoreKit.board(match_game, {0: "t1_seed", 4: "t1_plain"})
+	allies[0].stats.set_attack = 0
+	allies[4].stats.set_attack = 0
+	assert_true(allies[4].grant_effect(match_game.registry, &"badger_marshal", {"extra": 1}))
+	var enemies: Array[Unit] = CoreKit.board(match_game, {})
+	CoreKit.dummy(enemies, match_game, 0, 10, 20)
+	var combat: Combat = CoreKit.fight(match_game, allies, enemies)
+	var summons: Array[Dictionary] = CoreKit.events_of(combat, "summon")
+	assert_eq(summons.size(), 1, "Marshal affects Fury and the Seed summons one Sprout")
+
+
+# docs/design/rulebook.md:548 (8.4.1): the first death summon takes the dying unit's empty slot.
+func test_a_brood_summon_takes_the_slot_its_source_died_in() -> void:
+	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
+	match_game.config.attack_limit = 1
+	var allies: Array[Unit] = CoreKit.board(match_game, {})
+	var brooder: Unit = CoreKit.dummy(allies, match_game, 0, 0, 1)
+	assert_true(
+		brooder.grant_effect(match_game.registry, &"locust_brood", {"count": 1, "bonus": 1})
+	)
+	var enemies: Array[Unit] = CoreKit.board(match_game, {})
+	CoreKit.dummy(enemies, match_game, 0, 10, 20)
+	var combat: Combat = CoreKit.fight(match_game, allies, enemies)
+	var hoppers: Array[Dictionary] = CoreKit.events_of(combat, "summon")
+	assert_eq(hoppers.size(), 1)
+	assert_eq(
+		hoppers.map(func(event: Dictionary) -> int: return CoreUtil.to_int(event["slot"])), [0]
+	)
+
+
+# docs/design/rulebook.md:836 (11.1.1) and src/content/locust/units.json:170.
+func test_a_return_does_not_make_fight_only_molt_permanent() -> void:
+	var match_game: GameSession = CoreKit.content(["locust"]).session(1)
+	match_game.config.attack_limit = 1
+	var ally: PlayerState = match_game.player(0)
+	var rival: PlayerState = match_game.player(1)
+	var returning: Unit = CoreKit.put(match_game, ally, "t1_guard", 1)
+	returning.stats.set_attack = 0
+	for slot: int in [0, 2]:
+		var shedder: Unit = CoreKit.put(match_game, ally, "t1_plain", slot)
+		shedder.stats.set_attack = 0
+		assert_true(shedder.grant_effect(match_game.registry, &"locust_shed", {"charges": 1}))
+	var attacker: Unit = CoreKit.put(match_game, rival, "t1_plain", 0)
+	attacker.stats.set_attack = 10
+	var combat: Combat = Combat.create(
+		match_game.geometry, match_game.config, match_game.registry, match_game.library, 1
+	)
+	combat.run([ally.board, rival.board], [0, 1], [ally, rival], [true, true])
+	assert_eq(CoreKit.events_of(combat, "return").size(), 1, "the fight granted a return")
+	assert_false(returning.has_mechanic(&"locust_molt"), "Molt expires when the fight ends")
+
+
+class DiesAfterDealingDamage:
+	extends Mechanic
+
+	func on_damage_dealt(
+		combat: Combat, unit: CombatUnit, _target: CombatUnit, _amount: int, _params: MechanicParams
+	) -> void:
+		combat.destroy(unit, unit)
+
+
+# docs/design/rulebook.md:677 (9.6.1 step 3): skip Cleave splash from a dead attacker.
+func test_cleave_skips_splash_when_the_direct_hit_kills_its_source() -> void:
+	game.config.attack_limit = 1
+	var attacker_board: Array[Unit] = _board({0: "t1_plain"})
+	var attacker: Unit = attacker_board[0]
+	var drawback: StringName = &"core_test_dies_after_damage"
+	assert_true(game.registry.register(drawback, DiesAfterDealingDamage.new()))
+	assert_true(attacker.grant(game.registry, drawback))
+	assert_true(attacker.grant(game.registry, &"cleave"))
+	var defenders: Array[Unit] = _board({0: "t1_guard", 1: "t1_plain"})
+	for defender: Unit in [defenders[0], defenders[1]]:
+		defender.stats.set_attack = 0
+	var combat: Combat = CoreKit.fight(game, attacker_board, defenders)
+	assert_eq(CoreKit.events_of(combat, "destroy").size(), 1, "the effect killed the attacker")
+	var damage: Array[Dictionary] = CoreKit.events_of(combat, "damage")
+	assert_eq(
+		damage.map(func(event: Dictionary) -> int: return CoreUtil.to_int(event["slot"])),
+		[0],
+		"only the original target took damage"
+	)
+
+
+# docs/design/rulebook.md:716 (9.7.4): count each friendly death and fire at the threshold.
+func test_avenge_two_fires_only_after_the_second_friendly_death() -> void:
+	game.config.attack_limit = 2
+	var allies: Array[Unit] = _board()
+	CoreKit.dummy(allies, game, 0, 0, 1)
+	CoreKit.dummy(allies, game, 1, 0, 1)
+	var witness: Unit = CoreKit.dummy(allies, game, 4, 0, 20)
+	assert_true(
+		witness.grant_effect(game.registry, &"avenge_buff", {"every": 2, "attack": 1, "health": 1})
+	)
+	var enemies: Array[Unit] = _board()
+	CoreKit.dummy(enemies, game, 0, 10, 20)
+	var combat: Combat = CoreKit.fight(game, allies, enemies)
+	var relevant: Array[String] = []
+	for event: Dictionary in combat.events:
+		if event["type"] == "death":
+			relevant.append("death")
+		elif event["type"] == "trigger" and event["mechanic"] == "avenge_buff":
+			relevant.append("avenge")
+	assert_eq(relevant, ["death", "death", "avenge"] as Array[String])

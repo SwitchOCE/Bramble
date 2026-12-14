@@ -162,6 +162,32 @@ func _steps_wrong(replay: FightReplay) -> String:
 	return ""
 
 
+func test_a_return_can_restore_venomous_without_resetting_other_limits() -> void:
+	for restored: bool in [true, false]:
+		var words := ["venomous", "thorn_root"]
+		var unit := {
+			"id": "adder", "uid": 1, "slot": 0, "attack": 1, "health": 1, "keywords": words
+		}
+		var replay := FightReplay.start({"you_side": 0}, {"adder": {"mechanics": words}})
+		replay.apply({"type": "combat_start", "boards": [[unit], []]})
+		for word: String in words:
+			replay.apply({"type": "status", "uid": 1, "status": word, "on": false})
+		var before: Dictionary = replay.boards[0][0]
+		replay.apply({"type": "death", "uid": 1})
+		var back := ["venomous"] if restored else []
+		replay.apply({"type": "return", "uid": 2, "from_uid": 1, "keywords": back})
+		var returned: Dictionary = replay.boards[0][0]
+		assert_eq(CoreUtil.to_array(before.spent), words)
+		assert_eq(CoreUtil.to_array(returned.keywords), back)
+		assert_has(CoreUtil.to_array(returned.spent), "thorn_root")
+		if restored:
+			assert_does_not_have(CoreUtil.to_array(returned.spent), "venomous")
+			replay.apply({"type": "status", "uid": 2, "status": "venomous", "on": false})
+			assert_has(CoreUtil.to_array(returned.spent), "venomous")
+			assert_does_not_have(CoreUtil.to_array(returned.keywords), "venomous")
+		assert_eq(await _steps_wrong(replay), "")
+
+
 func test_named_fights_match_the_core_after_every_moment() -> void:
 	var named: Dictionary = {
 		"stand-in 0":

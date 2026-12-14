@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glass in the Forest</title>
+<style>
+@font-face{font-family:Alegreya;src:url(../../../../../assets/glass/fonts/Alegreya[wght].ttf);font-weight:400 900}
+@font-face{font-family:"Alegreya Sans";src:url(../../../../../assets/glass/fonts/AlegreyaSans-Regular.ttf);font-weight:400}
+@font-face{font-family:"Alegreya Sans";src:url(../../../../../assets/glass/fonts/AlegreyaSans-Bold.ttf);font-weight:700}
+:root{
+  --lead:#0c0a08; --cream:#f6ead0; --cream-dim:#d9ccb0; --ink:#1a1008;
+  --amber:#f0b54a; --amber-hi:#ffd98a; --ruby:#8e1620; --ruby-hi:#c23440;
+  --plate:rgba(20,15,11,.88);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0d1418}
+body{font-family:"Alegreya Sans",sans-serif;color:var(--cream)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden}
+#stage>canvas,#stage>img.bg,#stage>svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#scene{pointer-events:none}
+.lay{position:absolute;left:0;top:0;width:1920px;height:1080px}
+
+/* ---------- cards (e- prefix keeps names apart from anything else) ---------- */
+.e-card{position:absolute}
+.e-card .e-art{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+.e-card .e-frame{position:absolute;inset:0;width:100%;height:100%}
+.e-card .e-num{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;
+  font-family:Alegreya,serif;font-weight:900;line-height:1;color:#150e08;letter-spacing:-.04em;
+  font-variant-numeric:lining-nums;padding-top:.05em;text-shadow:0 0 .14em rgba(255,240,200,.8)}
+.e-card .e-num.e-hurt{color:#a0100a;text-shadow:0 0 .14em rgba(255,240,200,.95)}
+.e-card .e-spell-lead{position:absolute;inset:0;background:#16120e}
+.e-card .e-cost{position:absolute;left:-6%;top:6%;width:36%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font-family:Alegreya,serif;font-weight:900;color:var(--ink);
+  background:radial-gradient(circle at 38% 34%,#ffe7a0,#e7b347 55%,#b9821f);border:3px solid var(--lead);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.e-card .e-pips{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.e-card .e-pips i{display:block;width:11px;height:11px;border-radius:50%;background:#fffbe8;border:2px solid var(--lead);box-shadow:0 0 6px #fff6c8}
+.e-card.e-golden::before{content:"";position:absolute;inset:-7px;clip-path:polygon(50% 0%,100% 17%,100% 83%,50% 100%,0% 83%,0% 17%);
+  background:linear-gradient(160deg,#fff1a8,#d39b22 40%,#ffe58a 60%,#a8700f);z-index:-1}
+.e-marks{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;gap:3px;align-items:center;z-index:3}
+.e-mark{position:relative;display:grid;place-items:center;border-radius:50%;border:2px solid var(--lead);box-shadow:0 1px 3px rgba(0,0,0,.7)}
+.e-mark svg{width:66%;height:66%;fill:none;stroke:#fffaf0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.e-mark b{position:absolute;right:-6px;bottom:-6px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#14100c;border:1.5px solid #d8c9a6;
+  font:700 14px/14px "Alegreya Sans",sans-serif;color:var(--cream);text-align:center}
+.e-tribe{border-radius:3px 3px 50% 50%/3px 3px 60% 60%}
+.e-tribe svg{fill:#fffaf0;stroke:none}
+.e-renown{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;padding:1px 9px 1px 5px;height:26px;border-radius:13px;
+  background:linear-gradient(#f2cd6a,#c8922b);border:2px solid var(--lead);font:900 19px/1 Alegreya,serif;color:var(--ink);box-shadow:0 0 10px rgba(255,210,120,.45);z-index:7}
+.e-renown svg{width:16px;height:16px;fill:#5a3a08;stroke:none}
+
+/* ---------- glass objects in the scene ---------- */
+.e-plate{position:absolute;background:url(../../../../../assets/glass/ui/pane.jpg) center/260px,linear-gradient(170deg,#3a2c1f,#1b140e 70%);background-blend-mode:multiply;
+  border:3px solid var(--lead);border-radius:7px;box-shadow:0 0 0 1.5px #9a7d4e,inset 0 0 0 1.5px rgba(255,228,170,.18),inset 0 -10px 18px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.65);
+  color:var(--cream);font:700 18px/1 "Alegreya Sans",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.e-coin{display:inline-grid;place-items:center;border-radius:50%;font-family:Alegreya,serif;font-weight:900;color:var(--ink);
+  background:radial-gradient(circle at 38% 34%,#ffe7a0,#e7b347 55%,#b9821f);border:2px solid var(--lead);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.e-coin.e-short{background:radial-gradient(circle at 38% 34%,#d9ccb6,#a3978a 60%,#7c7166);color:#2a2119}
+.e-gem{position:absolute;display:grid;place-items:center;font:900 22px/1 Alegreya,serif;color:#fff4dc;
+  background:radial-gradient(circle at 40% 35%,var(--ruby-hi),var(--ruby) 70%);border:2.5px solid var(--lead);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.e-gem-wrap{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.e-round{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--lead);box-shadow:0 0 0 2px #6b5638,0 4px 10px rgba(0,0,0,.7);overflow:hidden;background:#222}
+.e-round img{width:100%;height:100%;object-fit:cover;display:block}
+.e-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 18px/1 "Alegreya Sans",sans-serif;color:var(--cream);
+  padding:5px 10px;border-radius:6px;background:var(--plate);border:1.5px solid #5d4a33}
+.e-place{position:absolute;transform:translate(-50%,-50%);font:900 17px/1 Alegreya,serif;color:var(--cream-dim);text-shadow:0 1px 2px #000,0 0 6px #000}
+.e-sys{position:absolute;top:22px;height:44px;padding:0 14px;font-size:18px}
+.e-sys svg{width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.e-accent{box-shadow:0 0 0 3px #ffd77a,0 0 28px 8px rgba(255,196,90,.75),0 4px 10px rgba(0,0,0,.7)!important}
+.e-splash{position:absolute;transform:translate(-50%,-50%);font:900 40px/1 Alegreya,serif;color:#fff3dc;padding:8px 12px 4px;
+  background:radial-gradient(circle,#c2202c 0,#8e1620 70%);border:3px solid var(--lead);
+  clip-path:polygon(50% 0,63% 22%,90% 10%,80% 38%,100% 50%,80% 62%,90% 90%,63% 78%,50% 100%,37% 78%,10% 90%,20% 62%,0 50%,20% 38%,10% 10%,37% 22%);
+  width:110px;height:96px;display:grid;place-items:center;z-index:6}
+.e-tally{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-50%,-50%)}
+.e-tally i{display:block;width:16px;height:22px;background:#e8dcc0;border:2px solid var(--lead);clip-path:polygon(50% 0,100% 20%,100% 80%,50% 100%,0 80%,0 20%)}
+.e-tally i.e-gone{background:#3a3430}
+.e-tally .e-bar{width:3px;height:30px;background:#ffd77a;border-radius:2px;margin:0 3px;box-shadow:0 0 6px #ffd77a}
+
+.e-dim{filter:brightness(.42) saturate(.6)}
+.e-btn{position:absolute;transform:translate(-50%,-50%);font:700 22px/1 "Alegreya Sans",sans-serif;color:var(--cream);padding:14px 24px;border-radius:8px;
+  background:url(../../../../../assets/glass/ui/pane.jpg) center/260px,linear-gradient(170deg,#3e3022,#1d1510 70%);background-blend-mode:multiply;
+  border:3px solid var(--lead);box-shadow:0 0 0 1.5px #9a7d4e,inset 0 0 0 1.5px rgba(255,228,170,.18),0 4px 10px rgba(0,0,0,.7);white-space:nowrap}
+.e-btn.e-go{color:var(--ink);background:url(../../../../../assets/glass/ui/pane.jpg) center/260px,radial-gradient(ellipse at 50% 30%,#fff0b8,#f2bd52 60%,#c98a22);
+  box-shadow:0 0 0 1.5px #ffe3a0,0 0 26px 6px rgba(255,196,90,.55),0 4px 10px rgba(0,0,0,.7)}
+.e-cue{position:absolute;z-index:20}
+/* ---------- round 1: name plates, price tags, leaded spells, lights, plaques ---------- */
+.e-mark b{right:-10px;bottom:-9px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;font:700 16px/18px "Alegreya Sans",sans-serif;border:2px solid #e3d5b2}
+.e-mark.e-has-n{margin-right:9px}
+.e-renown{padding:1px 6px 1px 3px;gap:1px;height:27px;font-size:19px}
+.e-renown svg{width:14px;height:14px}
+.e-np{position:absolute;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;overflow:hidden;
+  background:url(../../../../../assets/glass/ui/pane.jpg) center/220px,linear-gradient(175deg,#3a2c1f,#17110c 75%);background-blend-mode:multiply;
+  border:3px solid var(--lead);border-radius:4px;box-shadow:0 0 0 1.5px #8d7247,inset 0 0 0 1px rgba(255,228,170,.16),0 3px 8px rgba(0,0,0,.65);z-index:2}
+.e-np b{font:900 18px/1 Alegreya,serif;color:var(--cream)}
+.e-np span{font:700 18px/1 "Alegreya Sans",sans-serif;color:var(--cream-dim)}
+.e-np.e-np-dim{background:linear-gradient(175deg,#1d1610,#0c0907 75%);box-shadow:0 0 0 1.5px #4a3b27,0 3px 8px rgba(0,0,0,.65)}
+.e-tag{position:absolute;width:36px;height:42px;background:var(--lead);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));z-index:3}
+.e-tag-in{position:absolute;inset:3px 3px 4px;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);display:grid;justify-items:center;padding-top:5px;
+  background:url(../../../../../assets/glass/ui/pane.jpg) center/120px,linear-gradient(170deg,#ffe39a,#e3a93c 60%,#b17a1c);background-blend-mode:multiply;
+  font:900 21px/1 Alegreya,serif;color:var(--ink)}
+.e-tag-short .e-tag-in{background:linear-gradient(170deg,#d9ccb6,#a3978a 60%,#7c7166);color:#2a2119}
+.e-tag-cream .e-tag-in{background:url(../../../../../assets/glass/ui/pane.jpg) center/120px,linear-gradient(170deg,#fff6de,#e8d8b2 60%,#c4b088);background-blend-mode:multiply}
+.e-card .e-spell-came{position:absolute;inset:3.4% 6%;background:linear-gradient(160deg,#d8b46a,#9a7334 50%,#c9a258)}
+.e-card .e-spell-art{inset:6.6% 11.5%;background-size:cover;background-position:center}
+.e-light{justify-content:flex-start;padding:0 32px 0 10px;gap:8px;border-radius:18px}
+.e-light.e-light-dim{background:linear-gradient(170deg,#211910,#0d0a07 70%);box-shadow:0 0 0 1.5px #4a3b27,0 4px 10px rgba(0,0,0,.65)}
+.e-light-next{box-shadow:0 0 0 2px #ffd77a,inset 0 0 0 1.5px rgba(255,228,170,.18),0 4px 10px rgba(0,0,0,.65)}
+.e-light-you{box-shadow:0 0 0 2px #e9e2d0,inset 0 0 0 1.5px rgba(255,228,170,.18),0 4px 10px rgba(0,0,0,.65)}
+.e-rank{flex:none;width:18px;text-align:center;font:900 19px/1 Alegreya,serif;color:var(--amber-hi)}
+.e-pname{flex:1;text-align:left;font:700 18px/1 "Alegreya Sans",sans-serif;color:var(--cream);white-space:nowrap}
+.e-hp{flex:none;display:grid;place-items:center;width:30px;height:28px;font:900 18px/1 Alegreya,serif;color:#fff4dc;padding-top:2px;
+  background:radial-gradient(circle at 40% 35%,var(--ruby-hi),var(--ruby) 70%);clip-path:polygon(50% 0,100% 22%,100% 78%,50% 100%,0 78%,0 22%)}
+.e-out{flex:none;font:700 16px/1 "Alegreya Sans",sans-serif;color:var(--cream-dim)}
+.e-counter{justify-content:flex-start;padding:0 12px;gap:8px}
+.e-counter svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.e-counter span{flex:1;text-align:left;font:700 18px/1 "Alegreya Sans",sans-serif}
+.e-counter b{font:900 22px/1 Alegreya,serif}
+.e-ico{flex:none;width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.e-name{font:900 18px/1 Alegreya,serif;border:2.5px solid var(--lead);box-shadow:0 0 0 1.5px #8d7247;z-index:2;
+  background:url(../../../../../assets/glass/ui/pane.jpg) center/200px,linear-gradient(175deg,#3a2c1f,#17110c 75%);background-blend-mode:multiply}
+.e-tally-label{position:absolute;transform:translateX(-50%);white-space:nowrap;font:700 18px/1 "Alegreya Sans",sans-serif;color:var(--cream);
+  padding:4px 8px;border-radius:5px;background:var(--plate);border:1.5px solid #5d4a33}
+.e-bead{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;padding-top:2px;
+  font:900 20px/1 Alegreya,serif;color:var(--ink);background:radial-gradient(circle at 38% 34%,#fff0b8,#f0b54a 60%,#b9821f);border:3px solid var(--lead);
+  box-shadow:0 0 10px rgba(255,210,120,.8);z-index:4}
+.e-bead.e-bead-s{position:static;transform:none;flex:none;width:28px;height:28px;font-size:18px}
+.e-fallen{position:absolute;transform:translate(-50%,-50%);font:700 18px/1 "Alegreya Sans",sans-serif;color:var(--cream-dim);padding:5px 10px;
+  background:rgba(14,11,8,.92);border:2px solid var(--lead);box-shadow:0 0 0 1px #5d4a33;border-radius:4px;z-index:3}
+.e-leaded{position:absolute;padding:24px 26px;color:var(--cream);
+  background:url(../../../../../assets/glass/ui/pane.jpg) center/300px,linear-gradient(170deg,#3e2f21,#17110c 70%);background-blend-mode:multiply;
+  border:12px solid;border-image:repeating-linear-gradient(90deg,#c99a45 0 30px,#0c0a08 30px 34px,#8a5f22 34px 62px,#0c0a08 62px 66px,#b5823a 66px 96px,#0c0a08 96px 100px) 12;
+  box-shadow:0 0 0 3px var(--lead),inset 0 0 0 3px var(--lead),inset 0 0 0 5px rgba(255,228,170,.14),0 10px 30px rgba(0,0,0,.75)}
+.e-sum{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:2px 6px 0;border-radius:5px;background:#5c121a;border:2px solid var(--lead);box-shadow:0 0 0 1px #a0603a;font:900 20px/1 Alegreya,serif;color:#fff4dc}
+.e-why{display:flex;align-items:center;gap:10px;margin-top:12px}
+.e-why b{display:block;font:900 20px/1.1 Alegreya,serif}
+.e-why .e-bead-s{display:grid;font:900 18px/1 Alegreya,serif;color:var(--ink)}
+.e-why span:not(.e-bead){display:block;font:400 17px/1.25 "Alegreya Sans",sans-serif;color:var(--cream-dim)}
+.e-btn.e-go{font-size:24px;padding:16px 28px}
+/* ---------- pass 2: calm frame, states, tooltip, keyword panel ---------- */
+.e-card .e-art{background-size:cover;background-position:center 30%;transition:filter .15s}
+.e-card .e-fr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.e-card{filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.e-card.e-hover{filter:drop-shadow(0 0 3px #fff1c4) drop-shadow(0 0 14px rgba(255,226,160,.7)) drop-shadow(0 10px 12px rgba(0,0,0,.7));transform:translateY(-6px)}
+.e-st{position:absolute;display:grid;place-items:center;border-radius:50%;border:3px solid var(--lead);font-family:Alegreya,serif;font-weight:900;line-height:1;padding-top:.06em;
+  color:#fbf1da;box-shadow:0 0 0 1.5px rgba(255,236,200,.35),0 2px 4px rgba(0,0,0,.7);letter-spacing:-.03em}
+.e-st-a{background:radial-gradient(circle at 38% 32%,#8a6424,#4a3210 70%)}
+.e-st-h{background:radial-gradient(circle at 38% 32%,#86242c,#46101a 70%)}
+.e-st.e-hurt{color:#ff8f80;background:radial-gradient(circle at 38% 32%,#2a1416,#120709 70%);box-shadow:0 0 0 3px #ff5a5a,0 2px 4px rgba(0,0,0,.7)}
+.e-st.e-buff{color:#c9f7a6;box-shadow:0 0 0 3px #6fd060,0 2px 4px rgba(0,0,0,.7)}
+.e-tier{position:absolute;display:grid;place-items:center;font-family:Alegreya,serif;font-weight:900;line-height:1;color:#efe2c2;padding-top:.06em;z-index:2;letter-spacing:0}
+.e-golden .e-tier{color:#ffd65c}
+.e-pane{background:url(../../../../../assets/glass/ui/pane.jpg) center/220px,linear-gradient(165deg,#8a9a93,#64746f 70%);background-blend-mode:multiply}
+.e-down .e-pane{background:url(../../../../../assets/glass/ui/pane.jpg) center/220px,linear-gradient(165deg,#3a3f3c,#262a28 70%);background-blend-mode:multiply}
+.e-card.e-blow,.e-spell.e-blow{filter:drop-shadow(0 0 3px #fff1c4) drop-shadow(0 0 16px rgba(255,226,160,.8)) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.e-mks{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;gap:3px;z-index:2}
+.e-mk{display:grid;place-items:center;border-radius:50%;background:#17120d;border:2px solid var(--lead)}
+.e-mk svg{width:62%;height:62%;fill:none;stroke:#efe3c6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.e-spell{position:absolute;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.e-spell .e-art{position:absolute;inset:0}
+.e-spell .e-fr{position:absolute;inset:0;width:100%;height:100%}
+.e-spell.e-hover{filter:drop-shadow(0 0 3px #fff1c4) drop-shadow(0 0 14px rgba(255,226,160,.7));transform:translateY(-6px)}
+.e-tip{position:absolute;z-index:30;padding:18px 20px 20px;color:var(--cream);
+  background:url(../../../../../assets/glass/ui/pane.jpg) center/300px,linear-gradient(170deg,#3a2c1f,#15100b 70%);background-blend-mode:multiply;
+  border:3px solid var(--lead);border-radius:6px;box-shadow:0 0 0 2px #b08a4a,inset 0 0 0 1.5px rgba(255,228,170,.16),0 12px 28px rgba(0,0,0,.75)}
+.e-tip-n{font:900 28px/1 Alegreya,serif}
+.e-tip-t{margin-top:6px;font:700 18px/1 "Alegreya Sans";color:var(--cream-dim)}
+.e-tip-x{margin-top:12px;padding-top:12px;border-top:2px solid #5d4a33;font:400 21px/1.35 "Alegreya Sans"}
+.e-tip-x b{color:var(--amber-hi)}
+.e-tip-a{position:absolute;width:20px;height:20px;background:#2c2117;border-left:3px solid var(--lead);border-bottom:3px solid var(--lead);box-shadow:-2px 2px 0 0 #b08a4a}
+.e-tip-r .e-tip-a{left:-13px;transform:rotate(45deg)}
+.e-tip-l .e-tip-a{right:-13px;transform:rotate(225deg)}
+.e-kw{position:absolute;z-index:20;padding:14px 16px;display:flex;flex-direction:column;gap:12px;
+  background:rgba(14,11,8,.86);border:2px solid #4a3b27;border-left:4px solid #8a6a3a;border-radius:4px}
+.e-kw-i b{display:block;font:900 19px/1 Alegreya,serif;color:var(--amber-hi)}
+.e-kw-i span{display:block;margin-top:4px;font:400 18px/1.3 "Alegreya Sans";color:var(--cream-dim)}
+.e-cap{position:absolute;transform:translateX(-50%);font:700 18px/1 "Alegreya Sans";color:var(--cream-dim);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="1920" height="1080"></canvas>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <svg id="scene" viewBox="0 0 1920 1080"></svg>
+  <div id="ui" class="lay"></div>
+</div>
+<script>
+// ======================================================================
+// Data
+// ======================================================================
+const A = "../../../../../assets/";
+const RD = {"tier1":{"a":[110.8,778.5,62.4],"h":[448.8,778.5,62.4]},"tier2":{"a":[115.2,770.0,63.4],"h":[445.2,770.0,63.1]},"tier3":{"a":[111.2,758.5,59.6],"h":[448.0,760.5,60.0]},"tier4":{"a":[107.5,760.8,59.9],"h":[451.8,760.2,60.0]},"tier5":{"a":[110.5,751.0,65.2],"h":[448.0,750.2,65.1]},"tier6":{"a":[110.0,775.2,58.4],"h":[446.8,775.2,59.0]}};
+const ARTCLIP = "polygon(" + [[280,43.4],[537.1,183.7],[537.1,816.3],[280,956.6],[22.9,816.3],[22.9,183.7]].map(([x,y])=>`${x/5.6}% ${y/10}%`).join(",") + ")";
+const HEX = "polygon(50% 0%,100% 17%,100% 83%,50% 100%,0% 83%,0% 17%)";
+
+const TRIBE = {
+  badger:{c:"#b8653a", g:'<path d="M3.5 8.5 12 3l8.5 5.5-2.2 9L12 21.5l-6.3-4z"/><path d="M10.6 4.5h2.8v15h-2.8z" fill="#2a1a10"/><circle cx="7.6" cy="10.5" r="1.4" fill="#2a1a10"/><circle cx="16.4" cy="10.5" r="1.4" fill="#2a1a10"/>'},
+  locust:{c:"#9fae2e", g:'<path d="M11.2 22V8h1.6v14z"/><ellipse cx="12" cy="4.6" rx="1.9" ry="3"/><ellipse cx="8.6" cy="9" rx="1.8" ry="2.9" transform="rotate(-28 8.6 9)"/><ellipse cx="15.4" cy="9" rx="1.8" ry="2.9" transform="rotate(28 15.4 9)"/><ellipse cx="8.6" cy="14.2" rx="1.8" ry="2.9" transform="rotate(-28 8.6 14.2)"/><ellipse cx="15.4" cy="14.2" rx="1.8" ry="2.9" transform="rotate(28 15.4 14.2)"/>'},
+  mouse:{c:"#cf6f8e", g:'<circle cx="12" cy="14" r="6.2"/><circle cx="6.2" cy="7.2" r="3.4"/><circle cx="17.8" cy="7.2" r="3.4"/>'},
+  pigeon:{c:"#5f8fcc", g:'<path d="M4.5 20C7.5 9.5 13 5 20.5 3.5c-1 7.5-5.5 12.8-16 16.5z"/>'},
+  briar:{c:"#3f9a4c", g:'<path d="M12 2.5c5.5 3.5 7.5 9 4.2 14.5-1.1 1.9-2.6 3.3-4.2 4.5-1.6-1.2-3.1-2.6-4.2-4.5C4.5 11.5 6.5 6 12 2.5z"/><path d="M12 6v14" stroke="#16351b" stroke-width="1.6" fill="none"/><path d="M18.5 9.5l3-1.2-1.2 3z"/><path d="M5.5 9.5l-3-1.2 1.2 3z"/>'},
+  neutral:{c:"#8f8b80", g:'<path d="M12 3l7 9-7 9-7-9z"/>'}
+};
+const KW = { // stroke icons from assets/glass/keywords.json; colour = its family
+  sortie:['#c8442c','<path d="M4 19c1-8 6-13 14-13"/><path d="M14.5 3 18 6l-3.5 3.5"/>'],
+  fury:['#c8442c','<path d="M12 21c-3.6 0-6-2.5-6-6 0-3.5 3-5.5 3.5-9 2 1.5 3 3.3 3 5 1-1 1.5-2.3 1.5-3.5 2.5 2 4 4.5 4 7.5 0 3.5-2.4 6-6 6z"/>'],
+  pile:['#c8442c','<path d="M6 9l6-5 6 5M6 14l6-5 6 5M6 19l6-5 6 5"/>'],
+  thorns:['#c8442c','<path d="M3 17h18M5 17l2-6 2 6M10 17l2-8 2 8M15 17l2-6 2 6"/>'],
+  guard:['#b98a1e','<path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'],
+  grow:['#3f8a30','<path d="M12 21V11"/><path d="M12 13c-4 0-6.5-2.5-6.5-6 4 0 6.5 2.5 6.5 6zM12 11c0-3.5 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6z"/>'],
+  hmd:['#3f8a30','<circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M5.5 12c1.5-6 11.5-6 13 0"/><path d="M15 10.5l3.5 1.5 1-3.5"/>'],
+  reserve:['#7448b0','<path d="M6 21V8h9v13"/><path d="M14 9l5-5M15 4h4v4"/>'],
+  seed:['#24799a','<path d="M12 3c4 3.5 5.5 8 3.5 12.5-1.3 3-5.7 3-7 0C6.5 11 8 6.5 12 3z"/><path d="M12 7v10"/>'],
+  squire:['#66727f','<circle cx="12" cy="7" r="3.2"/><path d="M9 20h6l-1-6h-4zM7 21h10"/>'],
+  supply:['#66727f','<path d="M3 7h18v13H3zM2 4h20v4H2zM6 11l12 6M18 11 6 17"/>'],
+  hit:['#c8442c','<path d="M4 20 15 9"/><path d="M13 4l7 7M16.5 4.5l3 3"/>'],
+};
+const STAR = '<path d="M12 3.5l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.2l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>';
+const u = (tribe, id) => A + "units/" + (tribe==="briar"?"thorn":tribe==="neutral"?"shared":tribe) + "/" + id + ".jpg";
+
+// the turn-9 state (docs/workstreams/ui-ideation/map/state.md)
+const BOARD9 = [
+  {id:"famine-caller",t:"locust",tier:3,a:15,h:11,renown:7},
+  {id:"squadron-leader",t:"pigeon",tier:3,a:4,h:9},
+  {id:"bell-ringer",t:"mouse",tier:3,a:5,h:7,renown:2,kw:[["hmd"]]},
+  {id:"granary-glutton",t:"locust",tier:4,a:7,h:7},
+  {id:"wing-commander",t:"pigeon",tier:5,a:11,h:17,renown:3,kw:[["sortie"]],pips:4},
+  {id:"blackberry-sprawl",t:"briar",tier:3,a:4,h:8,kw:[["grow",2]]},
+  {id:"hedge-lancer",t:"badger",tier:3,a:6,h:12,kw:[["fury",1]]},
+];
+const SHOP9 = [
+  {id:"bramble-runner",t:"briar",tier:1,a:4,h:5,kw:[["seed"]],price:2},
+  {id:"home-guard",t:"pigeon",tier:3,a:3,h:11,kw:[["guard"],["reserve"]],price:4},
+  {id:"hayloft-aunt",t:"mouse",tier:2,a:2,h:9,kw:[["hmd"]],price:3},
+  {id:"sweetbriar",t:"briar",tier:2,a:3,h:7,price:3},
+  {id:"shrew-cutpurse",t:"mouse",tier:2,a:2,h:4,kw:[["pile",1]],price:3},
+];
+const SHOP1 = [
+  {id:"sentry",t:"pigeon",tier:1,a:2,h:5,kw:[["supply",6]],price:2},
+  {id:"hedgerow-scout",t:"mouse",tier:1,a:3,h:10,kw:[["hmd"]],price:2},
+  {id:"territorial",t:"pigeon",tier:1,a:5,h:7,kw:[["reserve"]],price:2},
+  {id:"bumblebee",t:"neutral",tier:1,a:2,h:3,price:2},
+  {id:"green-recruit",t:"locust",tier:1,a:2,h:2,price:2},
+];
+const FOE = [
+  {id:"greatsword-bearer",t:"badger",tier:4,a:7,h:15,renown:3,kw:[["squire"]]},
+  {id:"briar-king",t:"briar",tier:6,a:12,h:20,renown:4,kw:[["thorns",4]]},
+  {id:"holly-knight",t:"briar",tier:4,a:12,h:19,renown:7,kw:[["grow",2]]},
+  {id:"the-eighth-plague",t:"locust",tier:5,a:6,h:14,renown:2},
+  {id:"weasel",t:"neutral",tier:5,a:9,h:13,renown:1,pips:6},
+  {id:"gorger",t:"locust",tier:4,a:38,h:68,golden:true},
+  {id:"dame-bodkin",t:"mouse",tier:5,a:6,h:9,kw:[["pile",2]]},
+];
+const MINE_FIGHT = [
+  {id:"famine-caller",t:"locust",tier:3,a:15,h:11,renown:7},
+  {id:"squadron-leader",t:"pigeon",tier:3,a:4,h:9},
+  {id:"bell-ringer",t:"mouse",tier:3,a:5,h:7,renown:2,kw:[["hmd"]]},
+  null,
+  {id:"wing-commander",t:"pigeon",tier:5,a:11,h:17,renown:3,kw:[["sortie"]],pips:4},
+  {id:"blackberry-sprawl",t:"briar",tier:3,a:8,h:12,kw:[["grow",2]]},
+  {id:"hedge-lancer",t:"badger",tier:3,a:6,h:12,kw:[["fury",1]]},
+];
+const PLAYERS9 = [ // place order
+  ["pipkin",31],["old_mother_mousewife",28],["dame_hoolet",23],["little_king_wren",18],
+  ["march_hare",16,"next"],["hob_mumblecrust",16],["dame_farthing",11,"you"],["brother_bracken",0,"out"]
+];
+const PLAYERS1 = [["pipkin",40],["old_mother_mousewife",40],["dame_hoolet",40],["little_king_wren",40],
+  ["march_hare",40,"next"],["hob_mumblecrust",40],["dame_farthing",40,"you"],["brother_bracken",40]];
+
+
+// ======================================================================
+// Helpers
+// ======================================================================
+const ui = document.getElementById("ui");
+const svg = document.getElementById("scene");
+const el = (tag, cls, css, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(css) e.style.cssText=css; if(html!=null) e.innerHTML=html; return e; };
+const add = (e, parent=ui) => (parent.append(e), e);
+const S = (html) => svg.insertAdjacentHTML("beforeend", html);
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// name, the recruit cue, the fight cue (keyword first)
+// ======================================================================
+// Pass 2: what a card shows at rest, its frame, and the hover states
+// ======================================================================
+// At rest a card shows only what a player who knows it cannot infer: Attack, Health
+// (hurt or buffed), slot Renown, Golden, charge left, and small keyword marks
+// (owner rows 22, 23). Name, rules and reminders are hover states.
+const TEXT = {
+  "home-guard":["Home Guard","Pigeon · Tier 3","<k>Guard</k>. <k>Reserve</k>.",["guard","reserve"]],
+  "hedge-lancer":["Hedge Lancer","Badger · Tier 3","<k>Fury</k> 1. The first time it attacks each fight, it takes no damage.",["fury"]],
+  "spell-sharpen":["Sharpen","Spell · Tier 1","Give a friendly unit +2/+2.",[]],
+};
+const REMIND = {
+  guard:["Guard","Enemies must attack this first."],
+  reserve:["Reserve","In a fight, this steps from your hand into a slot a friendly unit died in. Your Guard post first. Up to 2 a fight."],
+  fury:["Fury","Whenever this attacks or is attacked, gain +N Attack, and +N more for each unit you're outnumbered by."],
+};
+// tier: the colour of the thin came inside the lead, and 1-6 clear beads in the top point
+const TIERC = {1:"#8f969c",2:"#b97a4c",3:"#b6974e",4:"#a9bccf",5:"#e8c15a",6:"#f4e7c8"};
+const HEXPTS = "50,0 100,17 100,83 50,100 0,83 0,17";
+const inset = (p) => [[50,p*1.0],[100-p*.92,17+p*.45],[100-p*.92,83-p*.45],[50,100-p],[p*.92,83-p*.45],[p*.92,17+p*.45]];
+const poly = pts => pts.map(([a,b])=>`${a}% ${b}%`).join(",");
+function mark(kind, size){
+  const [col, path] = KW[kind];
+  return `<span class="e-mk" style="width:${size}px;height:${size}px;box-shadow:inset 0 0 0 2px ${col}"><svg viewBox="0 0 24 24">${path}</svg></span>`;
+}
+// card(o) -> a positioned div; state: lit | rest | quiet | hover
+function card(o, x, y, H, extra={}){
+  const W = H*0.56, st = extra.state||"rest";
+  const c = el("div","e-card e-"+st+(o.golden?" e-golden":""),`left:${x}px;top:${y}px;width:${W}px;height:${H}px;`);
+  if (extra.filter) c.style.filter = extra.filter;
+  const lw = Math.max(4, W*.045), cw = Math.max(2, W*.02), col = o.golden ? "#ffd65c" : "#b9a06a";
+  c.append(el("div","e-art e-pane",`clip-path:polygon(${poly(inset(2.4))})`));
+  c.insertAdjacentHTML("beforeend", `<svg class="e-fr" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <polygon points="${inset(1.2).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${o.golden?"#4a3206":"#0c0a08"}" stroke-width="${lw*(o.golden?1.3:1)}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <polygon points="${inset(2.6).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${cw*(o.golden?3.2:1)}" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".92"/>
+    <polygon points="${inset(3.6).map(p=>p.join(',')).join(' ')}" fill="none" stroke="#0c0a08" stroke-width="${Math.max(1.2,cw*.6)}" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".8"/>
+    </svg>`);
+  const tw = W*.32, th = H*.13;
+  c.insertAdjacentHTML("beforeend", `<svg class="e-fr" viewBox="0 0 100 100" preserveAspectRatio="none" style="pointer-events:none">
+    <path d="M${50-16} ${2.6+16*.17/.5*.5} L50 1.4 L${50+16} ${2.6+16*.17/.5*.5} L${50+16} 12.6 L50 14.4 L${50-16} 12.6Z" fill="${o.golden?"#4a3206":"#0c0a08"}"/></svg>`);
+  c.append(el("span","e-tier",`left:${W/2-tw/2}px;top:${H*.022}px;width:${tw}px;height:${th}px;font-size:${Math.max(18,W*.16).toFixed(1)}px`, o.tier));
+  // Attack and Health: dark leaded glass discs on the lower shoulders
+  const d = Math.max(34, W*.3);
+  for (const [k,val,hurt,buff] of [["a",o.a,false,o.abuff],["h",o.hcur!=null?o.hcur:o.h,o.hcur!=null&&o.hcur<o.h,o.hbuff]]){
+    const s = String(val), fs = Math.max(18, d*(s.length>1?.5:.6));
+    c.append(el("span","e-st e-st-"+k+(hurt?" e-hurt":"")+(buff?" e-buff":""),
+      `width:${d}px;height:${d}px;left:${(k==="a"?.14:.86)*W - d/2}px;top:${.845*H - d/2}px;font-size:${fs.toFixed(1)}px`, s));
+  }
+  if (o.pips){ const p=el("div","e-pips",`top:${H*.70}px`); for(let i=0;i<o.pips;i++) p.append(el("i")); c.append(p); }
+  return c;
+}
+function placeCard(o, x, y, H, extra={}){
+  const c = card(o,x,y,H,extra); add(c, extra.parent||ui);
+  if (o.renown){ add(el("div","e-renown",`left:${x+2}px;top:${y+H*.17}px`,`<svg viewBox="0 0 24 24">${STAR}</svg>${o.renown}`), extra.parent||ui); }
+  return c;
+}
+// a spell is a round leaded rondel: lead, a pale came ring, eight short spokes
+function spellCard(s, cx, cy, d, st="lit"){
+  const c = el("div","e-spell e-"+st,`left:${cx-d/2}px;top:${cy-d/2}px;width:${d}px;height:${d}px`);
+  c.append(el("div","e-art e-pane",`clip-path:circle(43.5%)`));
+  const sp = Array.from({length:8},(_,i)=>{ const a=i*Math.PI/4+Math.PI/8, c1=Math.cos(a), s1=Math.sin(a);
+    return `<line x1="${50+41*c1}" y1="${50+41*s1}" x2="${50+46*c1}" y2="${50+46*s1}" stroke="#0c0a08" stroke-width="2.4"/>`; }).join("");
+  c.insertAdjacentHTML("beforeend", `<svg class="e-fr" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="47" fill="none" stroke="#0c0a08" stroke-width="4"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#c9d3e6" stroke-width="3.6" opacity=".85"/>${sp}
+    <circle cx="50" cy="50" r="41.5" fill="none" stroke="#0c0a08" stroke-width="2"/></svg>`);
+  return add(c);
+}
+function priceTag(cx, top, v, cls=""){
+  return add(el("div","e-tag "+cls,`left:${cx-18}px;top:${top}px`,`<div class="e-tag-in">${v}</div>`));
+}
+function coin(v, d, short){ return `<span class="e-coin${short?" e-short":""}" style="width:${d}px;height:${d}px;font-size:${Math.max(18,Math.round(d*.58))}px">${v}</span>`; }
+function gem(x,y,v,size=40){
+  const w = el("div","e-gem-wrap",`left:${x}px;top:${y}px`);
+  w.append(el("div","e-gem",`position:relative;width:${size}px;height:${size*1.1}px;font-size:${Math.max(18,Math.round(size*.52))}px`, v));
+  return add(w);
+}
+function roundel(x,y,d,img,cls=""){
+  return add(el("div","e-round "+cls,`left:${x}px;top:${y}px;width:${d}px;height:${d}px`, `<img src="${A}glass/portraits/${img}.jpg" alt="">`));
+}
+// ---- hover states ----
+// the pointer
+function pointer(x,y){ S(`<g transform="translate(${x} ${y})" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.7))"><path d="M0 0 L0 26 L7 20 L12 31 L17 29 L12 18 L21 18 Z" fill="#fff8e8" stroke="#0c0a08" stroke-width="2" stroke-linejoin="round"/></g>`); }
+// card details: a leaded tooltip pinned beside the card (right if room, else left), clamped on screen
+function tooltip(r, key){
+  const [name, type, text] = TEXT[key];
+  const w = 360, right = r.x + r.W + 18 + w < 1900;
+  const t = add(el("div","e-tip"+(right?" e-tip-r":" e-tip-l"),`left:${right ? r.x+r.W+18 : r.x-18-w}px;top:0;width:${w}px`,
+    `<div class="e-tip-n">${name}</div><div class="e-tip-t">${type}</div><div class="e-tip-x">${text.replace(/<k>/g,'<b>').replace(/<\/k>/g,'</b>')}</div><i class="e-tip-a"></i>`));
+  const h = t.offsetHeight, want = r.y + r.H*.3 - 40;
+  const top = Math.max(16, Math.min(1064 - h, want));
+  t.style.top = top+"px";
+  t.querySelector(".e-tip-a").style.top = Math.max(18, Math.min(h-30, r.y + r.H*.3 - top)) + "px";
+  return t;
+}
+// keyword reminders: one fixed place on every screen, low on the left over the oak; a setting turns them off
+function kwPanel(keys){
+  if (!keys.length) return;
+  add(el("div","e-kw",`left:24px;bottom:${1080-712}px;width:300px`,
+    keys.map(k=>`<div class="e-kw-i"><b>${REMIND[k][0]}</b><span>${REMIND[k][1]}</span></div>`).join("")));
+}
+
+// ======================================================================
+// Stand-in stained-glass forest (replaced by art/background.png when it exists)
+// ======================================================================
+function hex2rgb(h){ h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function mix(a,b,t){ return a.map((v,i)=>v+(b[i]-v)*t); }
+function rgb(c,j=0){ return `rgb(${c.map(v=>Math.max(0,Math.min(255,Math.round(v*(1+j))))).join(",")})`; }
+
+function mosaic(ctx, R, x0,y0,x1,y1, step, colourAt, lw=2.4){
+  const nx = Math.ceil((x1-x0)/step)+1, ny = Math.ceil((y1-y0)/step)+1, P=[];
+  for (let j=0;j<=ny;j++){ P[j]=[]; for(let i=0;i<=nx;i++){
+    const edge = (i===0||j===0||i===nx||j===ny);
+    P[j][i]=[x0+i*step+(edge?0:(R()-.5)*step*.62), y0+j*step+(edge?0:(R()-.5)*step*.62)]; } }
+  ctx.lineJoin="round"; ctx.strokeStyle="#0b0907"; ctx.lineWidth=lw;
+  for (let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    const a=P[j][i],b=P[j][i+1],c=P[j+1][i+1],d=P[j+1][i];
+    const polys = R()<.45 ? (R()<.5?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]]) : [[a,b,c,d]];
+    for (const p of polys){
+      const cx=p.reduce((s,q)=>s+q[0],0)/p.length, cy=p.reduce((s,q)=>s+q[1],0)/p.length;
+      ctx.beginPath(); p.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
+      ctx.fillStyle = rgb(colourAt(cx,cy), (R()-.5)*.16); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+function shape(ctx, pts){ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); }
+function leaf(ctx, x,y,len,ang,col){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(len*.5,-len*.32,len,0); ctx.quadraticCurveTo(len*.5,len*.32,0,0); ctx.closePath();
+  ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=2.6; ctx.strokeStyle="#0b0907"; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(len*.08,0); ctx.lineTo(len*.86,0); ctx.lineWidth=1.6; ctx.stroke();
+  ctx.restore();
+}
+
+function drawForest(ctx){
+  const R = rng(9);
+  const NAVY=hex2rgb("#121d36"), TEAL=hex2rgb("#1b3940"), SHAFT=hex2rgb("#6e7a5a"), MOSS=hex2rgb("#243f27"), MOSS2=hex2rgb("#2f4c2a"), POOL=hex2rgb("#4b5a33");
+  const groundY = x => 470 + 18*Math.sin(x/260) ;
+  const shafts = [[880,-40,640,1000,70],[1180,-40,1000,1000,46],[700,-40,420,900,40]];
+  function airAt(x,y){
+    let c = mix(NAVY, TEAL, Math.min(1, Math.max(0,y/480)));
+    // far trunks
+    for (const [tx,w] of [[470,54],[760,38],[1240,44],[1470,60],[1060,26]]){
+      if (Math.abs(x-tx-(y*.03)) < w/2 && y<560) c = mix(c, hex2rgb("#141a1f"), .75);
+    }
+    if (y > groundY(x)) {
+      const d = Math.hypot((x-960)/560,(y-790)/250);
+      c = mix(MOSS, MOSS2, (Math.sin(x/90)+1)/2*.6);
+      if (d<1) c = mix(c, POOL, (1-d)*.75);
+      // path out of the clearing, bottom right
+      const px = 1500 + (1080-y)*0.55;
+      if (x > px && x < px+260-(1080-y)*.15 && y>760) c = mix(hex2rgb("#4a3a28"), hex2rgb("#a07a3c"), Math.max(0,(1080-y)/320)*.85);
+    }
+    for (const [x0,y0,x1,y1,w] of shafts){
+      const t=((x-x0)*(x1-x0)+(y-y0)*(y1-y0))/((x1-x0)**2+(y1-y0)**2);
+      const px=x0+t*(x1-x0), py=y0+t*(y1-y0), dist=Math.hypot(x-px,y-py);
+      if (dist<w && t>0 && t<1) c = mix(c, SHAFT, (1-dist/w)*.42*(1-t*.6));
+    }
+    return c;
+  }
+  mosaic(ctx, R, 0,0,1920,1080, 66, airAt, 2.2);
+
+  // ---- left oak: trunk, bark panes, roots
+  const oak = [[0,0],[236,0],[214,170],[200,420],[214,640],[248,800],[330,930],[455,1035],[520,1080],[0,1080]];
+  ctx.save(); shape(ctx, oak); ctx.clip();
+  const BARK=["#3a2c24","#4a372b","#2f241e","#57412f","#40302a"].map(hex2rgb);
+  mosaic(ctx, R, 0,0,560,1080, 46, (x,y)=> BARK[Math.floor((x/38+Math.sin(y/70))%5+5)%5], 2.4);
+  // vertical bark seams
+  ctx.strokeStyle="#0b0907"; ctx.lineWidth=4;
+  for (const sx of [34,82,128,170]){ ctx.beginPath(); for(let y=0;y<=1080;y+=20){ const x=sx+10*Math.sin(y/55+sx)+ (y>760? (y-760)*sx/600:0); y?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); }
+  ctx.restore();
+  shape(ctx, oak); ctx.lineWidth=6; ctx.strokeStyle="#0b0907"; ctx.stroke();
+  // moss on the roots
+  ctx.save(); shape(ctx, oak); ctx.clip();
+  ctx.beginPath(); ctx.moveTo(180,900); ctx.quadraticCurveTo(330,960,520,1080); ctx.lineTo(0,1080); ctx.lineTo(0,1010); ctx.closePath();
+  ctx.fillStyle="#2f5a2c"; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle="#0b0907"; ctx.stroke(); ctx.restore();
+
+  // ---- right tree line: slim trunks with night gaps
+  for (const [x,w,lean] of [[1622,40,-10],[1765,30,8],[1890,60,0]]){
+    const pts=[[x-w/2,0],[x+w/2,0],[x+w/2+lean+12,1080],[x-w/2+lean-12,1080]];
+    ctx.save(); shape(ctx,pts); ctx.clip();
+    mosaic(ctx, R, x-w, 0, x+w+40, 1080, 34, (px,py)=> mix(hex2rgb("#231c19"),hex2rgb("#34291f"),(Math.sin(py/40+px)+1)/2), 2);
+    ctx.restore(); shape(ctx,pts); ctx.lineWidth=4; ctx.strokeStyle="#0b0907"; ctx.stroke();
+  }
+
+  // ---- canopy: leaves along the top
+  const GREENS=["#1c3d26","#24502f","#2e6236","#1a3322","#3a6b35","#2a4a40"];
+  for (let i=0;i<150;i++){
+    const x=R()*1980-30, y=R()*62-26 + (x<260? R()*120:0) + (x>1580? R()*140:0);
+    leaf(ctx, x, y, 46+R()*44, R()*Math.PI*2, GREENS[Math.floor(R()*GREENS.length)]);
+  }
+  // ---- bramble and fern along the bottom edge (kept away from the cards)
+  for (let i=0;i<26;i++){ const x=170+R()*420, y=1062+R()*30; leaf(ctx,x,y,30+R()*30,-Math.PI/2+(R()-.5)*2.2, GREENS[Math.floor(R()*4)]); }
+  for (let i=0;i<18;i++){ const x=1240+R()*300, y=1060+R()*30; leaf(ctx,x,y,30+R()*28,-Math.PI/2+(R()-.5)*2.2, GREENS[Math.floor(R()*4)]); }
+  // a few blackberries
+  for (const [x,y] of [[198,1050],[560,1062],[1300,1058],[1515,1050]]){
+    ctx.beginPath(); ctx.arc(x,y,7,0,7); ctx.fillStyle="#3a1638"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="#0b0907"; ctx.stroke(); }
+}
+function drawFireflies(ctx){
+  const R=rng(4);
+  for (let i=0;i<16;i++){
+    const x = [300,520,1380,1520,1600,1440,560,350][i%8] + (R()-.5)*120, y = 120+R()*320;
+    const g=ctx.createRadialGradient(x,y,0,x,y,12); g.addColorStop(0,"rgba(255,226,140,.9)"); g.addColorStop(1,"rgba(255,200,90,0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,12,0,7); ctx.fill();
+  }
+}
+
+// ======================================================================
+// Scene objects
+// ======================================================================
+// the bough the shop hangs from, and the log the hand rests on: scene objects
+const boughY = x => 62 + 10*Math.sin((x-200)/1450*Math.PI) + 3*Math.sin(x/210);
+let PANE=null;
+// a glass pane: flat colour, the mottle of real glass (pane.jpg, contrast raised), a soft light from above
+function glassPane(ctx, colour){
+  ctx.fillStyle=colour; ctx.fill();
+  if (PANE){ ctx.save(); ctx.globalCompositeOperation="overlay"; ctx.globalAlpha=.8; ctx.fillStyle=PANE; ctx.fill(); ctx.restore(); }
+}
+function glassLeaf(ctx, x,y,len,ang,col){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(len*.3,-len*.42,len*.75,-len*.3,len,0); ctx.bezierCurveTo(len*.75,len*.3,len*.3,len*.42,0,0); ctx.closePath();
+  glassPane(ctx, col);
+  ctx.lineWidth=4; ctx.strokeStyle="#100d0a"; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(len*.1,0); ctx.quadraticCurveTo(len*.5,-len*.04,len*.9,0); ctx.lineWidth=2.4; ctx.stroke();
+  ctx.restore();
+}
+function drawBough(ctx){
+  const R=rng(11);
+  const x0=226, x1=1660, th = x => 38 - (x-x0)/(x1-x0)*18 + 4*Math.sin(x/97) + 2*Math.sin(x/41);
+  const T = x=>[x, boughY(x)-th(x)/2], B = x=>[x, boughY(x)+th(x)/2], M = x=>[x, boughY(x)+2.5*Math.sin(x/60)];
+  const seams=[x0]; for(let x=x0+60;x<x1-40;x+=62+R()*58) seams.push(x); seams.push(x1);
+  const BARKC=["#5a3f2a","#6e4e33","#4a3424","#7d5a36","#62452e","#43301f","#87603a"];
+  for (let i=0;i<seams.length-1;i++){
+    const a=seams[i], b=seams[i+1];
+    for (const half of [0,1]){
+      ctx.beginPath();
+      for(let x=a;x<=b;x+=4){ const p= half?M(x):T(x); ctx.lineTo(p[0],p[1]); }
+      for(let x=b;x>=a;x-=4){ const p= half?B(x):M(x); ctx.lineTo(p[0],p[1]); }
+      ctx.closePath(); glassPane(ctx, BARKC[Math.floor(R()*BARKC.length)]);
+    }
+  }
+  ctx.lineJoin="round"; ctx.strokeStyle="#100d0a";
+  ctx.beginPath(); for(let x=x0;x<=x1;x+=4){ const p=T(x); x===x0?ctx.moveTo(...p):ctx.lineTo(...p);} ctx.lineTo(x1+14,boughY(x1)); for(let x=x1;x>=x0;x-=4) ctx.lineTo(...B(x)); ctx.closePath();
+  ctx.lineWidth=6; ctx.stroke();
+  ctx.lineWidth=3.2; ctx.beginPath(); for(let x=x0;x<=x1;x+=4){ const p=M(x); x===x0?ctx.moveTo(...p):ctx.lineTo(...p);} ctx.stroke();
+  for (const x of seams.slice(1,-1)){ ctx.beginPath(); ctx.moveTo(...T(x)); ctx.quadraticCurveTo(x+7, boughY(x), ...B(x)); ctx.stroke(); }
+  for (const x of [700,1240]){ ctx.beginPath(); ctx.ellipse(x+30,boughY(x)+2,10,6,0,0,7); glassPane(ctx,"#3e2d20"); ctx.lineWidth=3; ctx.stroke(); }
+  const G=["#3f7a3a","#2f6a4a","#5d8236","#2a5a3c","#4a7a52"];
+  for (const x of [292,372,1000,1180,1440,1560,1622]) {
+    const n=3+Math.floor(R()*2);
+    for(let k=0;k<n;k++) glassLeaf(ctx, x+(R()-.5)*30, boughY(x)-th(x)/2+5, 36+R()*20, -Math.PI/2+(k-(n-1)/2)*.75+(R()-.5)*.3, G[Math.floor(R()*G.length)]);
+  }
+}
+// the hand rests on a fallen log, leaded like the bough
+function drawLog(ctx, x0, x1, y){
+  const R=rng(5), C=["#5a3f2a","#6e4e33","#4a3424","#7d5a36","#62452e","#43301f"];
+  const seams=[x0]; for(let x=x0+50;x<x1-30;x+=55+R()*40) seams.push(x); seams.push(x1);
+  for(let i=0;i<seams.length-1;i++) for (const half of [0,1]){
+    const a=seams[i], b=seams[i+1], sl = (R()-.5)*10;
+    ctx.beginPath(); ctx.moveTo(a, half?y+19:y); ctx.lineTo(b, half?y+19:y-2); ctx.lineTo(b+sl, half?y+40:y+19); ctx.lineTo(a, half?y+40:y+19); ctx.closePath();
+    glassPane(ctx, C[Math.floor(R()*C.length)]);
+  }
+  const pts=[[x0,y],[x1,y-3],[x1+10,y+18],[x1,y+40],[x0,y+40]];
+  shape(ctx,pts); ctx.lineWidth=5; ctx.strokeStyle="#100d0a"; ctx.lineJoin="round"; ctx.stroke();
+  ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x0+8,y+19); ctx.lineTo(x1+4,y+18); ctx.stroke();
+  for (const cx of seams.slice(1,-1)){ ctx.beginPath(); ctx.moveTo(cx,y-1); ctx.lineTo(cx,y+19); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(x0,y+20,11,20,0,0,7); glassPane(ctx,"#9a7448"); ctx.lineWidth=4; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x0,y+20,5,9,0,0,7); ctx.lineWidth=2; ctx.stroke();
+  for (const mx of [x0+90, x1-120]){ ctx.beginPath(); ctx.ellipse(mx,y+1,34,6,0,0,7); glassPane(ctx,"#3f6a30"); ctx.lineWidth=2.6; ctx.stroke(); }
+}
+function chain(x, y2, col="#9a8a6a"){
+  const yb = boughY(x);
+  S(`<line x1="${x}" y1="${yb}" x2="${x}" y2="${y2}" stroke="#0b0907" stroke-width="5"/>
+     <line x1="${x}" y1="${yb}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="2.4" stroke-dasharray="6 3"/>
+     <circle cx="${x}" cy="${yb+2}" r="5" fill="#2a2019" stroke="#0b0907" stroke-width="2"/>`);
+}
+
+// ======================================================================
+// The other players: lanterns hung on twigs; health on each; name on hover (row 40)
+// ======================================================================
+const PNAME = {pipkin:"Pipkin", old_mother_mousewife:"Old Mother Mousewife", dame_hoolet:"Dame Hoolet", little_king_wren:"Little King Wren",
+  march_hare:"March Hare", hob_mumblecrust:"Hob Mumblecrust", dame_farthing:"Dame Farthing", brother_bracken:"Brother Bracken"};
+function treeLights(players, opts={}){
+  players.forEach(([who,hp,st],i)=>{
+    const x=1846, y=128+i*84, d=68;
+    S(`<g opacity="${opts.dim?.6:1}"><path d="M1922 ${y-48} C 1900 ${y-48}, 1884 ${y-42}, ${x-6} ${y-42}" stroke="#0b0907" stroke-width="9" fill="none" stroke-linecap="round"/>
+       <path d="M1922 ${y-48} C 1900 ${y-48}, 1884 ${y-42}, ${x-6} ${y-42}" stroke="#6f5239" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+       <line x1="${x}" y1="${y-42}" x2="${x}" y2="${y-d/2-2}" stroke="#0b0907" stroke-width="4"/><line x1="${x}" y1="${y-42}" x2="${x}" y2="${y-d/2-2}" stroke="#9a8a6a" stroke-width="1.6"/></g>`);
+    const out = st==="out" || hp<=0;
+    const r = roundel(x,y,d,who, out?"e-dim":""); r.classList.add("e-lantern");
+    if (st==="next") r.style.boxShadow="0 0 0 3px #ffd77a,0 0 14px 3px rgba(255,200,100,.5),0 4px 10px rgba(0,0,0,.7)";
+    if (st==="you") r.style.boxShadow="0 0 0 3px #e9e2d0,0 4px 10px rgba(0,0,0,.7)";
+    if (opts.dim && !st) r.style.filter="brightness(.6) saturate(.7)";
+    if (!out) gem(x-56, y+6, hp, 32);
+  });
+}
+function systemTags(turn){
+  add(el("div","e-plate e-sys",`left:24px;width:48px;padding:0`,`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>`));
+  add(el("div","e-plate e-sys",`left:84px;font-family:Alegreya;font-weight:900;font-size:19px`,`Turn ${turn}`));
+}
+function archiveTags(){
+  add(el("div","e-plate e-sys",`left:24px;top:76px`,`<svg viewBox="0 0 24 24"><path d="M4 5c3-1.5 6-1.5 8 .5v14c-2-2-5-2-8-.5zM20 5c-3-1.5-6-1.5-8 .5v14c2-2 5-2 8-.5z"/></svg>Journal`));
+}
+const HEAP='<path d="M2.5 19h19c-1-5-4-8-6-8-1 0-2 .7-2.5 1.5C12 10 10 8 8 8c-3 0-5 5-5.5 11z"/>';
+const WAVE='<path d="M3 10c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>';
+// your corner (bottom left): counters as named plates (row A6), portrait and health
+function yourCorner(hp, counters, opts={}){
+  (counters||[]).forEach(([icon,label,n,col],i)=>{
+    add(el("div","e-plate e-counter",`left:24px;top:${738+i*46}px;width:168px;height:40px;
+      background:url(../../../../../assets/glass/ui/pane.jpg) center/200px,linear-gradient(170deg,${col},#16110c 80%);background-blend-mode:multiply`,
+      `<svg viewBox="0 0 24 24">${icon}</svg><span>${label}</span><b>${n}</b>`));
+  });
+  roundel(108, 980, 140, "dame_farthing", opts.dim?"e-dim":"");
+  gem(164, 1036, hp, 40);
+}
+// ======================================================================
+// Pass 2, round 3: layout only. One gap G everywhere inside a zone; sizes chosen per zone.
+// Layout A (recommended): rows offset by half a card, not interlocked; gap across = gap down.
+// Layout B (mid-b): smaller cards, true honeycomb, the same G measured edge to edge.
+// ======================================================================
+const LAY = {
+  a: {shopH:200, boardH:200, G:28, interlock:false, boardTop:400},
+  b: {shopH:190, boardH:210, G:28, interlock:true,  boardTop:400},
+};
+let L = LAY.a;
+// the hand: a full row centred under the board, at 0.6 of board size, the same quarter-width gap
+const HAND_H = 120, HAND_G = 17, HAND_X = 960 - (7*HAND_H*.56 + 6*17)/2, HAND_BOTTOM = 1004;
+const SHOP_TOP = 100;
+const shopW = () => L.shopH*.56;
+const shopX0 = () => 960 - (5*shopW()+4*L.G)/2;
+const shopX = i => shopX0() + i*(shopW()+L.G);
+const spellC = i => [shopX0() + 5*shopW()+4*L.G + 2*L.G + shopW()/2 + i*(shopW()+L.G), SHOP_TOP + L.shopH/2];
+// vertical step between front and back rows so the gap is G: straight down, or edge to edge when interlocked
+function rowStep(H, W, G, interlock){
+  if (!interlock) return H + G;
+  const a=.17*H, n=Math.hypot(a, W/2), pitch=W+G;
+  return (G*n - a*(pitch/2 - W))/(W/2) + .66*H;
+}
+function boardPos(H, top, G=L.G, interlock=L.interlock){
+  const W=H*.56, pitch=W+G, x0=960-(4*W+3*G)/2, step=rowStep(H,W,G,interlock);
+  return [0,1,2,3].map(i=>[x0+i*pitch, top]).concat([0,1,2].map(i=>[x0+(i+.5)*pitch, top+step]));
+}
+
+// the hand: seven hand-sized sockets on the log, filled from the left
+function hand(cards){
+  const H=HAND_H, W=H*.56;
+  for (let i=0;i<7;i++){
+    const x = HAND_X + i*(W+HAND_G), y = HAND_BOTTOM-H, o = cards[i];
+    if (!o) { slotStone(x,y,W,H); continue; }
+    if (o.spell){ spellCard(o, x+W/2, y+H/2, W, "rest"); add(el("div","",`position:absolute;left:${x+W/2-16}px;top:${y+H/2+W/2-6}px`, coin(o.cost,32))); }
+    else placeCard(o, x, y, H, {state:"rest"});
+  }
+}
+
+// ---- shop (recruit): everything hangs from the bough; prices are gold coins under the cards (row 42) ----
+function shopCluster(gold, tier, upCost, refresh, canUp){
+  chain(445, 104);
+  const sp = Array.from({length:10},(_,a)=>{ const t=a*.62832, c=Math.cos(t), s=Math.sin(t);
+    return `<line x1="${(445+38*c).toFixed(1)}" y1="${(160+38*s).toFixed(1)}" x2="${(445+54*c).toFixed(1)}" y2="${(160+54*s).toFixed(1)}" stroke="#0c0a08" stroke-width="3.5"/>`; }).join("");
+  S(`<defs><radialGradient id="eAmb" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#f3d58a"/><stop offset=".6" stop-color="#d39a3e"/><stop offset="1" stop-color="#9a6620"/></radialGradient>
+       <radialGradient id="eRing" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#9a6a28"/><stop offset="1" stop-color="#5a3810"/></radialGradient></defs>
+     <circle cx="445" cy="160" r="54" fill="url(#eRing)" stroke="#0c0a08" stroke-width="6"/>${sp}
+     <circle cx="445" cy="160" r="38" fill="url(#eAmb)" stroke="#0c0a08" stroke-width="4"/>`);
+  add(el("div","",`position:absolute;left:405px;top:122px;width:80px;height:80px;display:grid;place-items:center;font:900 40px/1 Alegreya,serif;color:#1e1208;padding-top:4px`, gold));
+  S(`<line x1="445" y1="214" x2="445" y2="228" stroke="#0b0907" stroke-width="5"/><line x1="445" y1="214" x2="445" y2="228" stroke="#9a8a6a" stroke-width="2.4"/>`);
+  add(el("div","e-plate",`left:345px;top:228px;width:200px;height:72px;flex-direction:column;gap:5px`,
+    `<div style="display:flex;align-items:center;gap:8px;font-family:Alegreya;font-weight:900;font-size:22px">Tier ${tier}<span style="color:var(--cream-dim)">→</span>${tier+1} ${coin(upCost,32,!canUp)}</div>`
+    + (canUp?``:`<div style="font-size:18px;font-weight:700;color:var(--cream-dim)">${upCost-gold} gold short</div>`)));
+  add(el("div","e-plate",`left:345px;top:312px;width:200px;height:46px;justify-content:flex-start;padding:0 12px;border-radius:23px`,
+    `<svg class="e-ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg><span style="flex:1;text-align:left">Refresh</span>${coin(refresh,30)}`));
+  add(el("div","e-plate",`left:345px;top:368px;width:200px;height:46px;justify-content:flex-start;padding:0 12px;border-radius:23px`,
+    `<svg class="e-ico" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg><span style="flex:1;text-align:left">Freeze</span>`));
+}
+function priceCoin(cx, cy, v, short){ add(el("div","",`position:absolute;left:${cx-18}px;top:${cy-18}px`, coin(v,36,short))); }
+function shopRow(offers, spells, opts={}){
+  const W=shopW(), H=L.shopH, coinY = SHOP_TOP+H+26;
+  offers.forEach((o,i)=>{
+    const x = shopX(i);
+    chain(x+W/2, SHOP_TOP);
+    placeCard(o, x, SHOP_TOP, H, {state: opts.state && opts.state[i] || "rest"});
+    priceCoin(x+W/2, coinY, o.price, o.price>opts.gold);
+  });
+  spells.forEach((s,i)=>{
+    const [cx,cy] = spellC(i);
+    chain(cx, cy-W/2);
+    spellCard(s, cx, cy, W, opts.spellState && opts.spellState[i] || "rest");
+    priceCoin(cx, coinY, s.cost, s.cost>opts.gold);
+  });
+}
+// a warm pool of light under the bough: the scene lights the shop
+function shopLight(){
+  const fx=document.getElementById("bg").getContext("2d");
+  const g=fx.createRadialGradient(1010,240,40,1010,240,640); g.addColorStop(0,"rgba(255,214,150,.18)"); g.addColorStop(1,"rgba(255,214,150,0)");
+  fx.fillStyle=g; fx.fillRect(0,0,1920,1080);
+}
+
+// ---- board ----
+function slotStone(x,y,W,H){
+  S(`<polygon points="${x+W/2},${y} ${x+W},${y+H*.17} ${x+W},${y+H*.83} ${x+W/2},${y+H} ${x},${y+H*.83} ${x},${y+H*.17}"
+      fill="rgba(10,18,12,.42)" stroke="#0b0907" stroke-width="4"/>
+     <polygon points="${x+W/2},${y+6} ${x+W-5},${y+H*.17+3} ${x+W-5},${y+H*.83-3} ${x+W/2},${y+H-6} ${x+5},${y+H*.83-3} ${x+5},${y+H*.17+3}"
+      fill="none" stroke="rgba(190,210,170,.22)" stroke-width="2"/>`);
+}
+function board(units, opts={}){
+  const H=L.boardH, pos = boardPos(H, L.boardTop);
+  pos.forEach(([x,y],i)=>{ if(!units[i]) slotStone(x,y,H*.56,H); });
+  pos.forEach(([x,y],i)=>{ const o=units[i]; if(o) placeCard(o, x, y, H, {state: (opts.state&&opts.state[i]) || "rest"}); });
+  return pos;
+}
+// End turn: the next opponent's lantern on the path; lit only once the turn's gold is spent
+function endTurn(who, name, hp, income, accent=false){
+  const x=1790, y=962, d=112;
+  const r = roundel(x,y,d,who); if (accent) r.classList.add("e-accent");
+  gem(x+42, y+42, hp, 36);
+  add(el("div","e-btn"+(accent?" e-go":""),`left:${x}px;top:${y-92}px`,`Fight ${name}`));
+  add(el("div","e-plate",`left:${x-d/2-104}px;top:${y+4}px;height:40px;padding:0 10px;font-family:Alegreya;font-weight:900;font-size:20px`,`+${income} ${coin("",24)}`));
+}
+
+// ======================================================================
+// Views
+// ======================================================================
+function baseScene(opts={}){
+  const bg=document.getElementById("bg").getContext("2d");
+  const fx=document.getElementById("fx").getContext("2d");
+  const img = new Image();
+  return new Promise(res=>{
+    const pane = new Image(); pane.src = A+"glass/ui/pane.jpg";
+    img.onload=()=>{ bg.drawImage(img,0,0,1920,1080); finish(); };
+    img.onerror=()=>{ drawForest(bg); finish(); };
+    img.src = "background.webp";
+    function finish(){ const go=()=>{
+        if (pane.naturalWidth){ const o=document.createElement("canvas"); o.width=o.height=512; const c=o.getContext("2d");
+          c.filter="grayscale(1) brightness(.538) contrast(9)"; c.drawImage(pane,0,0); PANE = fx.createPattern(o,"repeat"); }
+        drawFireflies(fx); if(!opts.noBough) drawBough(fx);
+        if(!opts.noLog) drawLog(fx, HAND_X-14, HAND_X+7*(HAND_H*.56)+6*HAND_G+14, HAND_BOTTOM+4); res(); };
+      pane.complete? go() : (pane.onload=go, pane.onerror=go); }
+  });
+}
+const SPELLS9 = [{art:"spell-sharpen",cost:1},{art:"spell-sharpen",cost:1}];
+// buffed stats in the turn-9 board (base stats from the card data)
+function buffs9(b){ const m=b.map(o=>o&&{...o});
+  Object.assign(m[0],{abuff:true,hbuff:true}); Object.assign(m[2],{abuff:true,hbuff:true});
+  Object.assign(m[3],{abuff:true}); Object.assign(m[4],{abuff:true,hbuff:true}); return m; }
+async function recruit9(o={}){
+  await baseScene(); shopLight();
+  systemTags(9); archiveTags();
+  shopCluster(20, 5, 23, 1, false);
+  shopRow(SHOP9, SPELLS9, {gold:20, state:o.shopState, spellState:o.spellState});
+  const pos = board(buffs9(BOARD9), {state:o.boardState});
+  treeLights(PLAYERS9);
+  yourCorner(11, [[HEAP,"Compost",3,"#6a5a2c"],[WAVE,"Tide",2,"#245a70"]]);
+  hand([{spell:true,art:"spell-seek",cost:3,t:"neutral"}]);
+  endTurn("march_hare","March Hare", 16, 19, false);
+  return pos;
+}
+async function viewMid(){ await recruit9(); }
+async function viewMidB(){ L = LAY.b; await recruit9(); }
+
+async function viewHoverShop(kwOn=true){
+  await recruit9({shopState:["rest","hover","rest","rest","rest"]});
+  const W=shopW(), x=shopX(1);
+  tooltip({x, y:SHOP_TOP, W, H:L.shopH}, "home-guard");
+  pointer(x+W*.55, SHOP_TOP+L.shopH*.42);
+  if (kwOn) kwPanel(TEXT["home-guard"][3]);
+}
+async function viewHoverBoard(){
+  const pos = await recruit9({boardState:["rest","rest","rest","rest","rest","rest","hover"]});
+  const [x,y]=pos[6], H=L.boardH, W=H*.56;
+  tooltip({x, y, W, H}, "hedge-lancer");
+  pointer(x+W*.5, y+H*.62);
+  kwPanel(TEXT["hedge-lancer"][3]);
+}
+async function viewHoverSpell(){
+  await recruit9({spellState:["rest","hover"]});
+  const [cx,cy] = spellC(1), d=shopW();
+  tooltip({x:cx-d/2, y:cy-d/2, W:d, H:d}, "spell-sharpen");
+  pointer(cx+6, cy+8);
+}
+async function viewHoverLight(){
+  await recruit9();
+  const y = 132+4*78;
+  add(el("div","e-tip e-tip-r",`left:${1852-36-80-18-330}px;top:${y-56}px;width:330px`,
+    `<div class="e-tip-n">March Hare</div><div class="e-tip-t">Next opponent · Tier 5 · Health 16</div><i class="e-tip-a" style="top:44px;left:auto;right:-13px;transform:rotate(225deg)"></i>`));
+  pointer(1856, y+4);
+}
+
+async function viewFirst(){
+  await baseScene(); shopLight();
+  systemTags(1); archiveTags();
+  shopCluster(5, 1, 8, 1, false);
+  shopRow(SHOP1, SPELLS9, {gold:5});
+  const pos = board([null,null,null,null,null,null,null]);
+  treeLights(PLAYERS1);
+  yourCorner(40, []);
+  hand([]);
+  endTurn("march_hare","March Hare", 40, 7, false);
+  const W=shopW(), sx = shopX(1)+W/2, sy = SHOP_TOP+L.shopH+52;
+  const tx = pos[1][0]+L.boardH*.28, ty = pos[1][1]+L.boardH*.35;
+  const cue = el("div","e-cue",`left:0;top:0;width:1920px;height:1080px;pointer-events:none`);
+  cue.innerHTML = `<svg viewBox="0 0 1920 1080" style="position:absolute;inset:0">
+     <path d="M${sx} ${sy} C ${sx} ${sy+50}, ${tx+10} ${ty-80}, ${tx} ${ty}" stroke="#ffe29a" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/>
+     <path d="M${tx-12} ${ty-14} L${tx} ${ty} L${tx+14} ${ty-12}" stroke="#ffe29a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <div class="e-plate" style="left:1340px;top:${ty-10}px;padding:14px 20px;font-size:22px;box-shadow:0 0 0 2px #c9a45a,0 4px 10px rgba(0,0,0,.6)">Drag a card into the clearing to buy it</div>`;
+  add(cue);
+}
+
+// the fight: four rows, one gap inside each board, a wider gap between the two boards
+const F_H = 200, F_G = 28, F_SPLIT = 56;
+function fightPos(){
+  const H=F_H, W=H*.56, oBackTop = 84, oFrontTop = oBackTop+H+F_G, mineTop = oFrontTop+H+F_SPLIT;
+  const theirs = boardPos(H, oFrontTop, F_G, false);
+  const oFront = theirs.slice(0,4), oBack = theirs.slice(4).map(([x])=>[x, oBackTop]);
+  return {W, oBack, oFront, mine: boardPos(H, mineTop, F_G, false)};
+}
+function tallyAt(x,y,n,killed){
+  const t = el("div","e-tally",`left:${x}px;top:${y}px`);
+  for (let i=0;i<n;i++){ if(i===Math.ceil(n/2)) t.append(el("span","e-bar")); t.append(el("i",i<killed?"e-gone":"")); }
+  add(t);
+}
+function opponentCorner(){
+  add(el("div","e-label e-name",`left:108px;top:98px`,"March Hare"));
+  roundel(108, 190, 132, "march_hare");
+  gem(160, 242, 16, 40);
+}
+async function viewFight(){
+  await baseScene({noBough:true, noLog:true});
+  systemTags(9);
+  const {W, oBack, oFront, mine:pos} = fightPos(), H=F_H;
+  const foe = FOE.map(o=>({...o})); foe[1].hcur = 5;
+  Object.assign(foe[2],{a:24,h:31,abuff:true,hbuff:true});
+  [4,5,6].forEach((i,k)=>placeCard(foe[i], oBack[k][0], oBack[k][1], H, {state:"rest"}));
+  [0,1,2,3].forEach(i=>placeCard(foe[i], oFront[i][0], oFront[i][1], H, {state: i===1?"blow":"rest"}));
+  const mine = buffs9(MINE_FIGHT.map(o=>o||null).map((o,i)=>o||BOARD9[i])).map((o,i)=>MINE_FIGHT[i]?o:null);
+  mine[0].hcur = 7; mine[0].hbuff=false; Object.assign(mine[5],{abuff:true,hbuff:true});
+  slotStone(pos[3][0],pos[3][1],W,H);
+  [4,5,6,1,2].forEach(i=> placeCard(mine[i], pos[i][0], pos[i][1], H, {state:"rest"}));
+  const tx = oFront[1][0], ax = pos[0][0], ay = pos[0][1]-12, ty = oFront[1][1]+H;
+  S(`<path d="M${ax+W*.6} ${ay+6} Q ${ax+W*.9} ${ay-30}, ${tx+W*.3} ${ty-8}" stroke="#ffe29a" stroke-width="12" stroke-linecap="round" fill="none" opacity=".35"/>
+     <path d="M${ax+W*.6} ${ay+6} Q ${ax+W*.9} ${ay-30}, ${tx+W*.3} ${ty-8}" stroke="#fff3c4" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>`);
+  const n0 = ui.children.length;
+  placeCard(mine[0], ax, ay, H, {state:"blow"});
+  [...ui.children].slice(n0).forEach((e,k)=>e.style.zIndex = k ? 7 : 5);
+  add(el("div","e-splash",`left:${tx+W*.5}px;top:${oFront[1][1]+H*.42}px`,"−15"));
+  add(el("div","e-splash",`left:${ax+W*.5}px;top:${ay+H*.4}px;width:92px;height:80px;font-size:32px`,"−4"));
+  opponentCorner();
+  tallyAt(108, 296, 7, 0);
+  yourCorner(11, [[HEAP,"Compost",4,"#6a5a2c"],[WAVE,"Tide",2,"#245a70"]]);
+  tallyAt(108, 870, 6, 0);
+  treeLights(PLAYERS9, {dim:true});
+  add(el("div","e-btn",`left:1772px;top:960px`,`<span style="display:inline-flex;align-items:center;gap:10px"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--cream)"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg>Skip</span>`));
+}
+
+async function viewAfter(){
+  await baseScene({noBough:true, noLog:true});
+  systemTags(9);
+  const {W, oBack, oFront, mine:pos} = fightPos(), H=F_H;
+  const foe = FOE.map(o=>({...o}));
+  Object.assign(foe[0],{h:15,hcur:10}); Object.assign(foe[2],{a:24,h:31,hcur:27,abuff:true}); Object.assign(foe[4],{hcur:2});
+  Object.assign(foe[5],{hcur:57}); foe[3].hcur=14; foe[6].hcur=9;
+  const key = {5:1, 4:2, 2:3};
+  const at = i => i>=4 ? oBack[i-4] : oFront[i];
+  const fallen = (o,x,y) => {
+    const c = placeCard({...o, hcur:0}, x, y, H, {state:"down"});
+    c.querySelectorAll(".e-st").forEach(n=>n.remove());
+    S(`<g stroke="#0b0907" stroke-width="3.5" fill="none" stroke-linejoin="round">
+        <path d="M${x+W*.18} ${y+H*.22} l${W*.3} ${H*.16} l-${W*.12} ${H*.14} l${W*.42} ${H*.2}"/>
+        <path d="M${x+W*.86} ${y+H*.3} l-${W*.3} ${H*.2} l${W*.1} ${H*.22}"/></g>`);
+  };
+  [4,5,6,0,2,3].forEach(i=> placeCard(foe[i], at(i)[0], at(i)[1], H, {state: (i in key) ? "blow" : "rest"}));
+  fallen(foe[1], ...at(1));
+  Object.entries(key).forEach(([i,n])=>{ const [x,y]=at(+i); add(el("div","e-bead",`left:${x+W-10}px;top:${y+H*.12}px`, n)); });
+  MINE_FIGHT.forEach((o,i)=>{ const [x,y]=pos[i]; if (!o) { slotStone(x,y,W,H); return; } fallen(o, x, y); });
+  const box = add(el("div","e-leaded",`left:230px;top:356px;width:376px`));
+  const row = (n,name,what) => `<div class="e-why"><span class="e-bead e-bead-s">${n}</span><div><b>${name}</b><span>${what}</span></div></div>`;
+  box.innerHTML = `
+    <div style="display:flex;align-items:baseline;gap:14px"><span style="font:900 38px/1 Alegreya,serif">Big loss</span><span style="font:900 38px/1 Alegreya,serif;color:#ffa898">−13</span></div>
+    <div style="margin-top:10px;display:flex;align-items:center;gap:8px;font:700 20px/1 'Alegreya Sans'">
+      <span class="e-sum">10</span><span style="color:var(--cream-dim)">turn 9</span><b style="font:900 22px/1 Alegreya">+</b><span class="e-sum">3</span><span style="color:var(--cream-dim)">big loss</span></div>
+    <div style="margin-top:10px;font:700 19px/1.2 'Alegreya Sans';color:var(--cream-dim)">Health 11 → 0. Out in 7th place.</div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:12px;font:700 20px/1.2 'Alegreya Sans'">You killed 1 of 7
+      <span class="e-tally" style="position:static;transform:none"><i class="e-gone"></i><i></i><i></i><i></i><span class="e-bar"></span><i></i><i></i><i></i></span></div>
+    <div style="margin-top:6px;font:400 19px/1.3 'Alegreya Sans';color:var(--cream-dim)">4 kills make a small loss: 10, not 13.</div>
+    <div style="margin-top:16px;border-top:2px solid #6b5436"></div>
+    ${row(1,"Gorger","golden, 38 / 57 at the end: killed 3")}
+    ${row(2,"Weasel","hit both reservists as they arrived")}
+    ${row(3,"Holly Knight","gave its front Briars Thorns 4")}
+    <div style="display:flex;gap:12px;margin-top:20px">
+      <div class="e-btn" style="position:static;transform:none;flex:1;text-align:center;padding:12px 8px">Watch again</div>
+      <div class="e-btn e-go" style="position:static;transform:none;flex:1.3;text-align:center;padding:12px 8px;font-size:22px">See standings</div></div>`;
+  opponentCorner();
+  tallyAt(108, 296, 7, 1);
+  yourCorner(0, [[HEAP,"Compost",4,"#6a5a2c"],[WAVE,"Tide",4,"#245a70"]], {dim:true});
+  add(el("div","e-splash",`left:108px;top:980px`,"−13"));
+  tallyAt(108, 870, 6, 6);
+  treeLights([["dame_hoolet",23],["pipkin",21],["little_king_wren",18],["old_mother_mousewife",18],
+    ["march_hare",16,"next"],["hob_mumblecrust",16],["dame_farthing",0,"you"],["brother_bracken",0,"out"]], {dim:true});
+}
+
+// the frame sheet: tiers 1-6, golden, hovered, spell at board size; twice board size below
+async function viewCards(){
+  await baseScene({noBough:true, noLog:true});
+  const T = [{tier:1,a:4,h:5},{tier:2,a:2,h:9},{tier:3,a:3,h:11},{tier:4,a:7,h:7},{tier:5,a:11,h:17,pips:4},{tier:6,a:12,h:20}].map(o=>({...o,t:"neutral",id:"x"}));
+  const gold = {t:"neutral",id:"x",tier:4,a:38,h:68,golden:true};
+  const cap = (x,y,t) => add(el("div","e-cap",`left:${x}px;top:${y}px`,t));
+  const H=200, W=H*.56, p=W+70, x0=80;
+  T.forEach((o,i)=>{ placeCard(o, x0+i*p, 48, H, {state:"rest"}); cap(x0+i*p+W/2, 264, "Tier "+o.tier); });
+  placeCard(gold, x0+6*p, 48, H, {state:"rest"}); cap(x0+6*p+W/2, 264, "Golden");
+  placeCard({...T[2], renown:3, abuff:true, hcur:6}, x0+7*p, 48, H, {state:"hover"}); cap(x0+7*p+W/2, 264, "Hovered, buffed, hurt");
+  spellCard({art:"spell-sharpen"}, x0+8*p+W/2+20, 48+H/2, W, "rest"); cap(x0+8*p+W/2+20, 264, "Spell");
+  const H2=400, W2=H2*.56, p2=W2+90, y2=360;
+  placeCard(T[2], 70, y2, H2, {state:"rest"}); cap(70+W2/2, y2+414, "Tier 3, twice size");
+  placeCard(T[5], 70+p2, y2, H2, {state:"rest"}); cap(70+p2+W2/2, y2+414, "Tier 6");
+  placeCard(gold, 70+2*p2, y2, H2, {state:"rest"}); cap(70+2*p2+W2/2, y2+414, "Golden");
+  placeCard({...T[2], renown:3, abuff:true, hcur:6}, 70+3*p2, y2, H2, {state:"hover"}); cap(70+3*p2+W2/2, y2+414, "Hovered");
+  spellCard({art:"spell-sharpen"}, 70+4*p2+W2/2, y2+H2/2, W2, "rest"); cap(70+4*p2+W2/2, y2+414, "Spell");
+}
+
+// layout check: report any plate whose text overflows it (read with --dump-dom)
+function checkOverflow(){
+  const bad=[];
+  document.querySelectorAll(".e-plate, .e-tip-n, .e-tip-t, .e-tip-x, .e-kw-i").forEach(p=>{ if (p.scrollWidth > p.clientWidth+1) bad.push((p.textContent||"").trim().slice(0,30)+" "+p.scrollWidth+"/"+p.clientWidth); });
+  document.body.dataset.overflow = bad.join(" | ") || "none";
+}
+const view = new URLSearchParams(location.search).get("view") || "mid";
+({mid:viewMid, "mid-b":viewMidB, first:viewFirst, fight:viewFight, after:viewAfter, "hover-shop":()=>viewHoverShop(true), "hover-board":viewHoverBoard,
+  "hover-spell":viewHoverSpell, "keywords-off":()=>viewHoverShop(false), cards:viewCards, extra1:viewHoverLight})[view]().then(checkOverflow);
+</script>
+</body>
+</html>

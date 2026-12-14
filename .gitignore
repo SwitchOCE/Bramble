@@ -39,9 +39,10 @@ build/
 
 # Large files kept in Cloudflare R2 (tools/assets/README.md): pull them with tools/assets/assets.py
 docs/archive/design-lab/**/shots/
+docs/design/art-direction/mockups/shots/
 
 # Frame-lab masters stay local; the lab uses JPEG copies
-docs/design/art-direction/frame-lab/masters/
+docs/archive/glass-first-look/frame-lab/masters/
 
 # Species seeds concept art (16 Nov snapshot), kept in Cloudflare R2
 docs/design/art-direction/species-seeds/
@@ -57,3 +58,17 @@ docs/design/reference-sounds/**/*.wav
 
 # Rust build output (tools/league)
 tools/league/target
+
+# Fix round 20 Nov: art masters and before shots kept in R2 (tools/assets)
+docs/workstreams/fix-round-20-nov/media/**/*.png
+docs/workstreams/fix-round-20-nov/media/**/*.jpg
+
+# Night of 21 Nov films and shots (in R2, see tools/assets)
+docs/workstreams/fix-round-20-nov/night-21-nov/films/
+
+# Phone run screenshots (5 Dec): kept on the Optiplex until R2 keys are there (tools/assets)
+docs/workstreams/phone/shots/
+
+# Private QA working files and original frame masters in older checkouts
+/docs/assurance/
+/docs/design/art-direction/frame-lab/masters/

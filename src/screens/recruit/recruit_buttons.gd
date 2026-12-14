@@ -1,7 +1,6 @@
 class_name RecruitButtons
 extends RefCounted
-## The recruit screen's buttons: the shop's four (gold, upgrade, refresh, freeze), the end-turn
-## portrait in the right light, and the ability buttons on board units. Each is a pointer target;
+## The recruit screen's shop and board ability buttons. Each is a pointer target;
 ## a button whose action the state's legal_actions lacks is drawn dimmed (RecruitScreen.SHORT_DIM).
 ##
 ## A part of its screen: it draws on the screen's layers and adds the buttons to its targets.
@@ -20,48 +19,6 @@ func _init(screen: RecruitScreen) -> void:
 ## right.
 func build_shop_buttons() -> void:
 	RecruitShop.build_buttons(_screen)
-
-
-## The right light's sill: the next opponent's portrait, which ends the turn, under its words.
-func build_end_turn() -> void:
-	var height: float = _screen._stage.size.y
-	var x: float = (
-		1904.0
-		- GlassPieces.number("stage.recruit.end.margin")
-		- GlassPieces.number("stage.recruit.end.port_room")
-		- GlassPieces.number("stage.recruit.end.inset")
-	)
-	var words: GlassText = GlassText.from_rule("stage", ".lbl", "End turn")
-	words.name = "EndTurnWords"
-	words.font_px = GlassPieces.number("stage.recruit.end.label_size")
-	words.colour = GlassPieces.rule_colour("stage", ".endlbl", "color")
-	words.refresh()
-	words.position = Vector2(
-		x - GlassPieces.number("stage.recruit.end.label_left"),
-		height - GlassPieces.number("stage.recruit.end.label_up")
-	)
-	_screen._front.add_child(words)
-	var next: Dictionary = _screen.state.get("next_opponent", {})
-	var side: float = GlassPieces.number("stage.recruit.end.port")
-	var port: GlassBox = GlassParts.make_portrait(str(next.get("portrait", "")), side, [".endturn"])
-	port.name = "EndTurn"
-	port.position = Vector2(x, height - GlassPieces.number("stage.recruit.end.port_up"))
-	_screen._front.add_child(port)
-	var hp: GlassBox = GlassParts.health_badge(GlassPieces.as_int(next.get("health", 0)), [".hp"])
-	hp.position = Vector2(
-		x - GlassPieces.number("stage.recruit.end.hp_left"),
-		height - GlassPieces.number("stage.recruit.end.hp_up")
-	)
-	_screen._front.add_child(hp)
-	_screen._targets.append(
-		{
-			"kind": "button",
-			"index": 0,
-			"id": "end_turn",
-			"node": port,
-			"poly": GlassScreen._circle(port.box_size)
-		}
-	)
 
 
 ## A board unit's ability buttons, on its card (extra's `abilities`), stacked up from

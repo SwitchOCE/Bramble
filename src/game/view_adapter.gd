@@ -32,6 +32,12 @@ static func recruit_state(flow: GameFlow, message: String = "", events: Array = 
 		"tier": me.tier,
 		"refresh_cost": CoreUtil.to_int(costs["refresh"]),
 		"refreshes_left": CoreUtil.to_int(view["refreshes_left"]),
+		"refresh_step_size":
+		(
+			session.config.refresh_first_step_after
+			if me.refreshes_paid < session.config.refresh_first_step_after
+			else session.config.refresh_step_length
+		),
 		"upgrade_cost": upgrade_cost,
 		"frozen": me.frozen,
 		"health": maxi(0, me.health),
@@ -49,6 +55,7 @@ static func recruit_state(flow: GameFlow, message: String = "", events: Array = 
 		"shop_units": _shop(flow, me.shop_units, CoreUtil.to_array(costs["shop_units"]), false),
 		"shop_spells": _shop(flow, me.shop_spells, CoreUtil.to_array(costs["shop_spells"]), true),
 		"hand": _cards(flow, CoreUtil.to_array(view["hand"]), []),
+		"waiting_pile": _cards(flow, CoreUtil.to_array(view["waiting_pile"]), []),
 		"board": _cards(flow, CoreUtil.to_array(view["board"]), CoreUtil.to_array(costs["sell"])),
 		"slots": slots(flow.content, CoreUtil.to_array(view["slots"])),
 		"players": players(flow),
@@ -238,7 +245,7 @@ static func _triple_state(flow: GameFlow, events: Array) -> Dictionary:
 			uids.append(uid)
 			normals[id] = card_from_id(flow.content, flow.session, id)
 			rewards[str(uid)] = CoreUtil.to_int(event.get("reward_uid", -1))
-		elif kind in ["buy", "pick", "summon", "gain"] and uid >= 0:
+		elif kind in ["buy", "pick", "summon", "gain", "waiting_join"] and uid >= 0:
 			var arrival: Dictionary = arrivals.get(uid, {})
 			if arrival.is_empty():
 				arrival = {"kind": kind, "card": card_from_id(flow.content, flow.session, id)}
@@ -387,7 +394,7 @@ static func printed_unit(
 		"id": card_id,
 		"name": card.name,
 		"tier": card.tier,
-		"art": content.art_for(String(card_id)),
+		"art": CardArt.of(content, String(card_id)),
 		"text": str(view["text"]),
 		"attack": plain.attack(),
 		"health": plain.health(),
@@ -407,8 +414,14 @@ static func mechanic_ids(content: GameContent, card_id: String, view: Dictionary
 	return CardTerms.unit_terms(content.mechanics_of(card_id), view)["mechanics"]
 
 
-## The leaderboard: living players by Health, then the eliminated by place.
-static func players(flow: GameFlow) -> Array:
+## A player's Health as the leaderboard shows it (players' held).
+static func _shown_health(each: PlayerState, held: Dictionary) -> int:
+	return CoreUtil.to_int(held.get(each.id, each.health))
+
+
+## The leaderboard: living players by Health, then the eliminated by place. held: seat -> the
+## Health to show for it instead (a loser's old Health while the fight screen's strike counts).
+static func players(flow: GameFlow, held: Dictionary = {}) -> Array:
 	var session: GameSession = flow.session
 	var rows: Array[PlayerState] = session.players.duplicate()
 	rows.sort_custom(
@@ -417,8 +430,8 @@ static func players(flow: GameFlow) -> Array:
 				return x.alive
 			if not x.alive:
 				return x.placement < y.placement
-			if x.health != y.health:
-				return x.health > y.health
+			if _shown_health(x, held) != _shown_health(y, held):
+				return _shown_health(x, held) > _shown_health(y, held)
 			return x.id < y.id
 	)
 	var next: int = session.opponent_of(GameFlow.HUMAN)
@@ -430,7 +443,7 @@ static func players(flow: GameFlow) -> Array:
 				{
 					"name": flow.name_of(each.id),
 					"portrait": flow.portrait_of(each.id),
-					"health": maxi(0, each.health),
+					"health": maxi(0, _shown_health(each, held)),
 					"tier": each.tier,
 					"you": each.id == GameFlow.HUMAN,
 					"next": each.id == next,
@@ -628,9 +641,10 @@ static func _unit(
 		"id": str(view.get("id", card_id)),
 		"uid": CoreUtil.to_int(view.get("uid", -1)),
 		"name": card.name,
-		"art": content.art_for(card_id),
+		"art": CardArt.of(content, card_id),
 		"text": str(view.get("text", card.text)),
 		"spell": card.is_spell(),
+		"tier": card.tier,
 		"target_kind": "none",
 	}
 	if held != null:
@@ -650,7 +664,6 @@ static func _unit(
 	var golden: int = 2 if CoreUtil.to_bool(view.get("golden", false)) else 1
 	out.merge(
 		{
-			"tier": card.tier,
 			"combines": card.combines,
 			"attack": CoreUtil.to_int(view.get("attack", card.attack)),
 			"health": health,

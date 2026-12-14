@@ -31,6 +31,7 @@ Each item says what is hidden, how we know, what covers part of it today, and wh
 - **Hidden:** how the game looks and runs on a graphics card, at other resolutions and aspect ratios, with Windows display scaling, windowed or full screen, and at what frame rate.
 - **How we know:** every picture an agent has looked at came from a software renderer at exactly 1920 x 1080. The Windows build was only ever booted under wine to its first screen before the owner ran it.
 - **Covers part of it:** the export check proves the pack is complete and the exe starts.
+- **Phones:** `tools/phone/` runs the Android build on an emulator at several phone shapes, plays a game by touch and measures bars, touch targets and text sizes ([what it found](workstreams/phone/findings.md)). It draws with software at one to two seconds a frame and has no fingers: real touch feel, a real phone's GPU, speed and sound stay hidden.
 - **Also hidden by the film tool:** it renders at a fixed 60 frames a second however long each frame takes, so a film never shows a dropped frame or a hitch. On 17 Nov a reviewer timed one drop at 18.5 ms of script work without rendering, longer than the 16.7 ms a frame has at 60 a second; the film of it looked smooth.
 - **Might close it:** a run on a real Windows machine with a graphics card that takes screenshots at several window sizes and reports frame times.
 
@@ -45,7 +46,8 @@ Each item says what is hidden, how we know, what covers part of it today, and wh
 
 - **Hidden:** what the screens look like with full boards of high-tier units, golden cards, large numbers and long fights.
 - **How we know:** agent play-tests reached about turn 7. Later turns were only played by the soak, which checks rules and looks at nothing.
-- **Might close it:** saved late-game states that can be opened, shot and filmed directly.
+- **Covers part of it:** `tools/record_at_turn/` opens a game record at the start of any turn on the real buy screen, for `tools/look` and `tools/feel`; a test checks the screen holds the record's state there. Seat 0 only, the buy screen only, and nobody has judged how those screens look.
+- **Might close it:** the same for the fight screen and other window shapes: saved late-game states that can be opened, shot and filmed directly.
 
 ## 6. Balance and fun
 
@@ -59,12 +61,13 @@ Each item says what is hidden, how we know, what covers part of it today, and wh
 - **How we know:** the screenshot compare gives one average difference over the whole screen. Replacing a whole corner element moved it by about 0.5 out of 255. The compares were run by hand by the worker who made the change, not by the gate. Twice in one night a mock-up was edited to match the build instead of the build being matched to the mock-up. Seven of the track's nine mock-up pages were made by agents that night, while the owner slept: the game was matched to six of them the same night, and the seventh was drawn from the build's own data. The other two are copies of the owner's pages with one change (named plates in place of emblem chips). So a low number there says the game matches a page the owner had not seen.
 - **Covers part of it:** the compare on `main` (`tools/look/compare.py`) also scores each region of a 16 by 9 grid, names the worst regions and outlines them on its difference picture, and says which page and commit it measured. On its demo a wrong corner element scores 0.90 over the whole screen and 58 in its own region. On the track's 20 real screens on 17 Nov no region scored over 17.3; the worst were text drawn slightly differently, not wrong elements. Something much smaller than a region can still hide; its README says what else it cannot be trusted for.
 - **Might close it:** the compare in the gate, and the owner's mock-up pages being changed only by the owner.
+- **The buy screen** is the L1 look, and its mock-up page is not in this repo (it is on `ideation/ui-ux` and reads its pieces from the Optiplex; [design/look-l1/](design/look-l1/README.md)). Its places are held by `assets/glass/l1/layout.json` and the tests that read it, not by a match number. Its light is meant to differ from the mock-up (L38), so a compare must leave the lit areas out (spec section 9). The recruit pages in `docs/ideation-track-2/mockups/` and the old mock-ups `tools/glass/compare.py` reads are the earlier look: a match number against them says nothing about the buy screen.
 
 ## 8. Sound
 
 - **Hidden:** everything an agent would need to hear.
-- **How we know:** no agent can listen. There is no sound in the build yet.
-- **Might close it:** when sound arrives, agents can check that a sound is triggered and how loud the file is; whether it sounds right is a person's call.
+- **How we know:** no agent can listen. Since 21 Nov the build plays the fight's sounds: hits, blocks, destroys, deaths, summons, triggers and the result (src/sound/; Neon makes the files, docs/workstreams/sound/).
+- **Covers part of it:** tests/sound/test_sound.gd checks which cue each fight step asks for; Neon measures each file's loudness and peak. Whether it sounds right, and how late it plays on real hardware, is the owner's call.
 
 ## 9. Reviews share these limits
 
