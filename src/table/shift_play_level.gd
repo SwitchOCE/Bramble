@@ -154,7 +154,8 @@ func _explain() -> void:
 			var where := "in Reserve" if savings["in_reserve"] else "on the board"
 			lines.append("%s %s saves %d gold." % [savings["recruit"], where, _pending])
 		else:
-			lines.append("Field a new purchase or keep it ready in Reserve.")
+			lines.append("Field a new purchase. In hand, it needs Reserve.")
+			lines.append("Look for that keyword or cast Second Shift.")
 		lines.append(
 			"Only the best counts each turn. Tier 1 saves 1 gold, others %d." % savings["step"]
 		)
@@ -173,9 +174,8 @@ func _explain() -> void:
 	elif savings.has("offer_slot"):
 		offer = "No extra offer if you level now"
 		lines.append(offer)
-		lines.append("Keep a new recruit with a tribe on the board.")
-		lines.append("Level this turn before refreshing. Its shop slot")
-		lines.append("gets a tier %d unit from another tribe." % tier)
+		lines.append("Field a new recruit with a tribe. Level before refreshing.")
+		lines.append("Its shop slot gets a tier %d unit from another tribe." % tier)
 	_pane = GlassBox.new()
 	_pane.name = "SavingsTip"
 	_pane.z_index = 20

@@ -54,6 +54,19 @@ func _lines() -> Array[String]:
 	return lines
 
 
+func test_level_hint_explains_how_a_purchase_in_hand_can_qualify() -> void:
+	_hover("shop.tier")
+	await wait_process_frames(2)
+	var level := _screen._stage.get_node("LevelSaving/SavingsTip") as Control
+	assert_true(level.visible)
+	var words: Array[String] = []
+	for child: Control in level.get_children():
+		if child is GlassText:
+			words.append((child as GlassText).words)
+	assert_has(words, "Field a new purchase. In hand, it needs Reserve.")
+	assert_has(words, "Look for that keyword or cast Second Shift.")
+
+
 func test_fielding_one_starter_changes_tomorrows_budget_without_advancing_the_shop() -> void:
 	assert_false(_tip.visible)
 	_hover("right.gold")
