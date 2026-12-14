@@ -9,7 +9,7 @@ Take whichever ideas help, or try something else. [Current priorities](../../../
 
 **A purchase can matter several shops later.** Fallow made an empty corner valuable enough to chase a particular Fencing Master. Then the formation kept winning without buying anything. What might tempt that player back into the shop? A playable turn can convey an idea on its own.
 
-**The interesting part might be the neighbour.** On 17 November [the owner noticed](../../../docs/design/sources/2026-11-17a-backlog-scope-shop-tooltips-data.md) that agents undervalued utility like Hit and Cleave and overvalued stat buffs. A fighter that can trade two for one may be worth much more than its stats suggest. A second body can collect the same slot bonus again. If an effect looks too good, is the enabler doing most of the work? Weakening both cards together can erase the strategy.
+**The interesting part might be the neighbour.** If an effect looks too good, is the enabler doing most of the work? Weakening both cards together can erase the strategy.
 
 **Some comparisons worth borrowing when balance matters.** A plain fighter with more stats can give a rough sense of what an ability buys. A cheaper card doing the same job can expose a tier problem. Old Brock looked fair on a constructed board but grew unusually strong late in recorded matches. Looking at early, middle and late boards can reveal what a single fight hides. A constructed fight can show how something works. It tells us little about how often players find it.
 
