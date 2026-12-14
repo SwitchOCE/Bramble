@@ -112,4 +112,3 @@ Picture: `/data/ui-ideation/looks/L1/c/c5-fixes.png`.
 ### Panels (25 Nov, brief 44; not judged by the owner yet)
 
 The art director's design for the "all your auras" panel and the panel a heap opens is in `looks/L1/panels/` (`panels.html`, notes `panels.md`; pictures `/data/ui-ideation/looks/L1/panels/`). One slate-glass pane on the right wing of the table, nothing dimmed. Auras is a list (medallion, name, one short line, number); a heap's row opens the heap in the same pane, as small cards four across with copies stacked. Not solved: grouping copies breaks newest-first order; the fight screen has no empty wing for the pane; the pane wants one painted piece. Not in the game.
-

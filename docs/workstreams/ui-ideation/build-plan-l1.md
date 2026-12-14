@@ -93,4 +93,3 @@ It checked the plan's claims about the code against `dev` and found them true. I
 - Put the new layout in the existing `assets/glass/layout.json` instead of a second file. **Open:** that file is generated and hash-tested; the spec settles it.
 - A long-lived branch rebased over a busy `dev` invites conflicts (143 commits touched `src/screens` since 11 Nov). **For the owner:** one branch to the end, or merges into `dev` along the way.
 - The library, settings, landing screen and auras panel are named by the owner as missing; the plan should say who designs them and when. **For the owner.**
-

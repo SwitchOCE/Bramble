@@ -12,7 +12,13 @@ The original proposal used `restart/playable-main` from `origin/dev` at `efdc799
 
 Local merge `b036c6a7` joined the histories on `restart/playable-main` without changing the reset tree. The [shop trial](../../tools/shop_trial/README.md) lives separately on `experiment/shop-visitors`.
 
-## Origin · all 22 heads at inspection
+## Reconciliation · 14 December
+
+The Windows checkout now holds the original glass study and all 15 ignored reference images, verified against the manifest before removing the second checkout. The UI, wording, coordination and referee notes live under [previous work](../workstreams/README.md). The two card analysis patches and the gain-disc port had already landed. Keep the later league fixes.
+
+The measurement arms use different rules and reference sets. Their history and [reproduction index](../workstreams/third-run/comparisons.md) retain all three. Keep the tested engine, leave the proposed power check optional and leave the machine-specific referee scripts in their original commit. Of the 22 origin tips inspected, only the deliberately held PR is outside this history. The Optiplex still holds private material. Check live state before touching it.
+
+## Historical inventory · 12 December
 
 - **Baseline** — `main`, `dev` as above.
 - **Already in dev by ancestry** — `orch/balance-2`, `sound/files`, `review/fight-animation-clips`, `review/fight-anim-buffs`, `review/fight-anim-length`, `review/fight-anim-pilot`, `review/fight-anim-rotation`. Retire after confirming there are no external consumers.
@@ -22,7 +28,7 @@ Local merge `b036c6a7` joined the histories on `restart/playable-main` without c
 - **Park the league** — `league/third-run` is the unfinished referee run. Preserve `measure/baseline`, `measure/arm-b` and `measure/arm-c` together as historical comparisons.
 - **Leave out** — `balance/powercheck-skill` is an unadopted proposal from closed PR #248. `coord/port-gain-discs` is a gain animation trial. `coord/ui-anim-merge` was a UI and animation integration rehearsal. Do not bulk merge these branches.
 
-## Local checkouts
+## Checkouts at the original inspection
 
 **Windows** has this worktree and the glass mockup worktree. Local `main` matches the inspected remote. Keep the mockups and their ignored source images. Removed two merged branches and pruned 18 obsolete remote-tracking refs.
 

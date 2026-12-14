@@ -6,23 +6,19 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 ## Resume · 14 December
 
-- Owner: Windows desktop Astra. The owner resumed on 14 December. Prioritise how the game sounds and looks during ordinary play. Keep working on balance.
-- Branch: `experiment/living-grove`
-- Playable: `e55d0d92`
-- Handoff: [Living Grove](orchestration/grove.md) holds the 14 original criteria. Desktop run `grove-14dec` owns this branch through 16 December 2026 at 15:30 Sydney. Same hourly and wind-down tasks. Keep the older builds.
-- Next: [Play Trade Routes](orchestration/resume.md) for an ordinary game or open **Pass It On.cmd** beside it. Can a Locust get two Mice to win twice? Use the foldable guide or replay either turn with Esc. [Shop study](design/shop-experiment.md) gives away the moves and how often they worked.
-- Proof: 86/86 Windows checks and 1,187/1,187 project tests on the Optiplex. Replayed all ten fights of 8768 with sound. Checked swaps and the new challenge at two sizes. In `.copies/grove-chapel`, **Bramble.mp4** and **Before.mp4** replay the same purchases and 111 events with game sound. **Pass It On.mp4** shows the draw. No physical speaker or human playtest yet.
-- Pending: No active workers, captures or tests. Before resuming, check for the handoff bundle and matching playtest zip under `backups/bramble/2026-12-14/` on the Optiplex. Keep the reservation active.
+- Owner: Windows desktop. The owner stopped the scheduled work on 14 December and asked to consolidate on main. No unattended run.
+- Branch: `main`
+- Playable: `07904b5d`
+- Handoff: [Play and recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md) · [Branch reconciliation](orchestration/restart.md). The practice scene remains distinct from the standard entry point.
+- Next: [Play Trade Routes](../tools/shop_trial/README.md) or open **Second Chance** on the desktop. What is worth buying at 3 Health with 17 gold and a level costing 17?
+- Proof: 93 Windows practice checks, five challenge launchers and 1,188 project tests passed. The rendered 8771 match and real-time audio run matched all eight original fight logs. **Inheritance.mp4** follows a split gift into combat. No physical speaker or first-time-player check yet.
+- Pending: No scheduled work. Keep the held reference proposal out of main. No rule adoption or release follows from merging.
 
-Read [why these choices matter](design/judgment.md) and [how to resume](orchestration/resume.md). Replace this short checkpoint as work changes. Keep unfinished changes, active jobs, the last good commit and reproduction instructions accurate.
+## What would I do in a fresh game?
 
-## Next · What would I do in a fresh game?
+Start with [the last shop study](design/shop-experiment.md). Two ways out of one terrible position are encouraging. The question is whether a player sees them before losing. On new fields, check if the first recruit on the marked route would change where you put the second, or whether you would sell it at once. Compare against a cheap ordinary purchase. Leave prices open.
 
-1. **Who gets the next gift?** Try 8431 with the guide folded. Hand-me-down says which kind of ally gets Attack. Can I tell who that is before buying or moving? Try showing the current recipients on the table. Let an actual death change the answer. Avoid predicting who will die first. Check the trick on 8441 and fresh fields.
-2. **What do I hear when a plan comes together?** Listen to **Pass It On.mp4** from 10 seconds. The heavier contacts help, but the fourth 80 sounds much like the first. Try leaving room for a handoff to sound different from a blow. Compare against The Eighth Plague in **Bramble.mp4** from 13 seconds. Check fast combat, mute, and quieter early fights.
-3. **What does that empty slot buy me?** On 8451 the same 3/11 Guard can enter as a 19/27 from hand. Can I see why before fighting? Start with `.copies/grove-gap/README.md`. Swapping now shows the displaced fighter and both sets of numbers. Check who loses power when a hand recruit takes a seat.
-
-[Black Ribbon](design/shop-experiment.md) has a case on 560. On 507, both splitting the pair and taking the triple lost. Leave the offer rate alone. The strongest decisions still come from selected turns. On 8431 a cheap Skirmisher won 93 of the same 96 first fights as the elaborate line. Before changing prices or offers, try a buyer who values the partnership on fresh fields. Compare against selling immediately. See `.copies/grove-bonds/pairs.tsv` for 64 earlier offers. The gaps to an eight are most obvious in opponent variety, how often a mixed build changes direction, the work of shopping late and what a newcomer can see unaided. [Original criteria](orchestration/grove.md) still apply.
+The two biggest gaps are the amount of work in a late shop and the frequency of surprising mixed builds. Keep the counterexamples on 12127 and 12136. A bigger hit can arrive too late. A reserve that borrows only 4 can pass on 10. See [design judgment](design/judgment.md) for what to preserve.
 
 ## Parked
 

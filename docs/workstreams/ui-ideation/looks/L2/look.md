@@ -47,4 +47,3 @@ Each screen is composed of clean, independent art layers—no baked-in single fl
 - **Shop high-tier presence:** Tiers 4–6 breathe with a very slow, calm stained-glass backlight swell inside their oak niches (strongest on Tier 6 ruby); hovering a shop card lifts it slightly and brightens its coloured glass strip as if daylight hit it from behind.
 - **Phase transition (buy → fight):** the carved-oak shop cabinet slides/lifts smoothly out behind the stone arch as lantern light fades and the outdoor woodland fight arena illuminates behind the two armies; combat hits throw brief warm amber glass-spark bursts at the point of impact.
 - **Ambient life:** gentle lantern flicker on the oak shop sconces during buying; slow drifting fireflies or misty leaves near the stone arch perimeter (kept out of the centre card zone) during fights.
-
