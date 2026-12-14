@@ -216,6 +216,34 @@ func _gain(player: PlayerState, unit: Unit, target: int = -2) -> bool:
 	return super(player, unit, target)
 
 
+## Practice records the gesture alongside the Keepsake choice. It never enters
+## the core action list. No vacancy, departure, play or gain occurs.
+func swap_hand(player: PlayerState, action: Dictionary) -> String:
+	if _shelf == null or not player.alive or player.turn_ended or session.runs.has(player.id):
+		return "You can only swap units in your shop."
+	if not player.recruit_choices.is_empty() or not player.discover_options.is_empty():
+		return "Finish your choice first."
+	var first := _hand_index(player, action.get("uid"))
+	var second := _hand_index(player, action.get("target"))
+	if first < 0 or second < 0 or first == second:
+		return "Choose two different units in hand."
+	var unit := player.hand[first]
+	var other := player.hand[second]
+	player.hand[first] = other
+	player.hand[second] = unit
+	_log(player, {"type": "swap_hand", "uid": unit.uid, "target_uid": other.uid})
+	return ""
+
+
+static func _hand_index(player: PlayerState, uid: Variant) -> int:
+	if uid is int or uid is float:
+		for i: int in player.hand.size():
+			var unit := player.hand[i]
+			if unit.uid == uid and not unit.is_spell():
+				return i
+	return -1
+
+
 func _buy(player: PlayerState, spell: bool, index: int, target: int, slot: int) -> String:
 	_buying = -1 if spell else index
 	var error := super(player, spell, index, target, slot)

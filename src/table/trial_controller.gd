@@ -23,6 +23,7 @@ const Welcome := preload("res://src/table/grove_welcome.gd")
 const ShopCast := preload("res://src/table/grove_shop_cast.gd")
 const Delivery := preload("res://src/table/delivery.gd")
 const ShopSound := preload("res://src/table/grove_shop_sound.gd")
+const HandSwap := preload("res://src/table/hand_swap.gd")
 const RoomTone := preload("res://src/table/grove_room_tone.gd")
 const Toolbar := preload("res://src/table/grove_result_framing.gd")
 const FightTable := preload("res://src/table/grove_fight_table.gd")
@@ -61,7 +62,7 @@ func start(matched: GameFlow) -> void:
 			add_child(_shop_sound)
 			if RoomTone.enabled():
 				add_child(RoomTone.new(self))
-			var input := ShopCast.new(self)
+			var input: ShopCast = HandSwap.new(self) if trial._shelf != null else ShopCast.new(self)
 			input.cast_requested.connect(_cast_from_shop)
 			recruit._input = input
 			input.reset()
@@ -279,7 +280,14 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or key.keycode != KEY_H:
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_ESCAPE and phase == Phase.RECRUIT:
+		var input := recruit._input as HandSwap
+		if input != null and input.cancel_drag():
+			get_viewport().set_input_as_handled()
+		return
+	if key.keycode != KEY_H:
 		return
 	if phase not in [Phase.RECRUIT, Phase.FIGHT] or not can_process():
 		return
@@ -315,6 +323,8 @@ func _show_recruit(message: String, events: Array = []) -> void:
 				var tier := units[i].counter(&"trial_tier")
 				if tier > 0:
 					cards[i]["text"] = "Discover a tier %d unit." % tier
+					if zone == "hand" and trial._shelf != null and flow is KeepsakeUI.Practice:
+						cards[i]["text"] = "Drag onto the board to Discover a tier %d unit." % tier
 					cards[i]["name"] = "Tier %d reward" % tier
 					cards[i]["trial_tier"] = tier
 	else:
@@ -325,6 +335,7 @@ func _show_recruit(message: String, events: Array = []) -> void:
 				tips.append("Visitor: Refresh replaces this with a regular offer.")
 	if trial.mode == Trial.SHIFT:
 		if flow is KeepsakeUI.Practice:
+			state["hand_swaps"] = trial._shelf != null
 			for offer: Variant in state.shop_spells:
 				var card := CoreUtil.to_dict(offer)
 				var destination := ShopCast.destination(card)

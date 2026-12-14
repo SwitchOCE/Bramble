@@ -684,6 +684,10 @@ func _target_at(at: Vector2, cards_only: bool) -> Dictionary:
 
 func _target_contains(target: Dictionary, node: Control, at: Vector2) -> bool:
 	var local: Vector2 = _to_local_of(node, at)
+	if target.has("grip"):
+		var grip: Rect2 = target["grip"]
+		if grip.has_point(local):
+			return true
 	var spell: GlassSpell = node as GlassSpell
 	if spell != null and (spell.hand_disc or spell.shop_disc):
 		var centre: Vector2 = node.size / 2.0

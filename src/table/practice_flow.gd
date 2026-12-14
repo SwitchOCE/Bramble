@@ -2,6 +2,7 @@ extends GameFlow
 ## Keep this game's accepted inputs only in memory. A retry plays the same turns against the
 ## same field, then hands the player the unopened shop. No player saves or ghost files.
 
+const Trial := preload("res://src/table/trial_recruit.gd")
 const Choice := preload("res://src/table/grove_choice.gd")
 
 var turns: Array[Array] = []
@@ -53,7 +54,14 @@ func act(action: Dictionary) -> String:
 	var pending := _before_shop()
 	if pending != "":
 		return pending
-	var reason := super(action)
+	var reason: String
+	if action.get("type") == "swap_hand":
+		var trial := session.recruit as Trial
+		if trial == null or turns.is_empty() or session.over:
+			return "You can only swap units in your shop."
+		reason = trial.swap_hand(human(), action)
+	else:
+		reason = super(action)
 	if reason.is_empty():
 		turns[turns.size() - 1].append(action.duplicate(true))
 	return reason
