@@ -6,6 +6,7 @@ const ID := &"leafmould-carter"
 const TAKE := &"thorn_carter"
 const BURY := &"thorn_carter_bury"
 const COST := 3
+const BURY_HINT := "Once a turn, put a shop unit in your Compost for free."
 const CARD := {
 	"id": ID,
 	"effects": [{"mechanic": BURY}, {"mechanic": TAKE, "cost": COST, "copies": 1}],
@@ -28,7 +29,7 @@ static func install(content: GameContent) -> void:
 	content.display[String(BURY)] = {
 		"name": "Bury",
 		"icon": "bury",
-		"reminder": "Once a turn, put a shop unit in your Compost for free.",
+		"reminder": BURY_HINT,
 	}
 	# Keep the original card's place in the draw order, art, tier and stats.
 	var replacement := UnitLibrary.new()

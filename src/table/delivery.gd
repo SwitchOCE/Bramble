@@ -63,18 +63,20 @@ func _fill() -> void:
 	var heading := "Night Mail  ·  Next turn"
 	if names.is_empty():
 		var arrivals := delivered(_flow)
-		names = arrivals.mail
-		var loads: PackedStringArray = arrivals.cart
-		heading = "Night Mail  ·  Delivered"
-		if not loads.is_empty():
+		names = arrivals.cart
+		var parcels: PackedStringArray = arrivals.mail
+		if names.is_empty():
+			heading = "Night Mail  ·  Delivered"
+		else:
 			heading = "Carter  ·  From Compost"
-			if not names.is_empty():
+			if not parcels.is_empty():
+				# Board hooks run before the standing Night Mail effect.
 				heading = "Delivered"
 				for i: int in names.size():
-					names[i] = "Mail  ·  " + names[i]
-				for i: int in loads.size():
-					loads[i] = "Carter  ·  " + loads[i]
-			names.append_array(loads)
+					names[i] = "Carter  ·  " + names[i]
+				for i: int in parcels.size():
+					parcels[i] = "Mail  ·  " + parcels[i]
+		names.append_array(parcels)
 	_empty = names.is_empty()
 	if _empty:
 		return
@@ -112,16 +114,24 @@ static func delivered(flow: Practice) -> Dictionary[String, PackedStringArray]:
 	# A gift can form a golden unit, including the Carter that sent it.
 	# Read its source at payment time, before any such merge.
 	var carts: Array[int] = []
+	var waiting: Array[int] = []
+	for unit: Unit in flow.human().waiting_pile:
+		waiting.append(unit.uid)
+	var parcel := false
 	for i: int in range(first, game.events.size()):
 		var event: Dictionary = game.events[i]
 		if event.get("player") != GameFlow.HUMAN:
 			continue
 		if event.type == "trigger" and event.mechanic == Cart.TAKE:
 			carts.append(CoreUtil.to_int(event.uid))
-		elif event.type == "give_card" and event.source_uid in carts:
-			arrivals.cart.append(game.library.get_card(StringName(str(event.id))).name)
 		elif event.type == "heap_remove" and event.heap == Mail.PILE:
-			arrivals.mail.append(game.library.get_card(StringName(str(event.ids[0]))).name)
+			parcel = true
+		elif event.type == "give_card" and (parcel or event.source_uid in carts):
+			var label := game.library.get_card(StringName(str(event.id))).name
+			if event.uid in waiting:
+				label += " (waiting)"
+			arrivals["mail" if parcel else "cart"].append(label)
+			parcel = false
 	return arrivals
 
 

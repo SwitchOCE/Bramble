@@ -244,7 +244,7 @@ func test_golden_waits_for_hand_space_in_pick_order() -> void:
 	_add(CHAMPION)
 	for _i: int in game.rules.hand_limit(me) - 1:
 		_put(&"fallow", -1)
-	assert_true("second card will wait" in _hint(_preview(), 4))
+	assert_true("1 space in hand now" in _hint(_preview(), 4))
 	_put(&"fallow", -1)
 	assert_true("Full hand" in _hint(_preview(), 4))
 	_next()
@@ -316,3 +316,49 @@ func test_a_later_sale_changes_the_pick_and_survives_a_retry() -> void:
 	assert_eq(retry.repeat_before(flow.turns, 2), "")
 	retry.start_round()
 	assert_eq(retry.human().view(), me.view())
+
+
+func test_reserve_can_take_root_when_it_arrives_in_front_of_a_hedge() -> void:
+	flow.start_round()
+	_put(CARTER, 5)
+	_put(&"hedge-knight", 0)
+	_put(&"the-old-hedge", 4)
+	_add(SCOUT, 4)
+	assert_true("Root could stop" not in _hint(_preview(), 5))
+	_put(&"territorial", -1)
+	assert_true("Root could stop" in _hint(_preview(), 5))
+
+
+func test_a_triple_opens_space_for_the_second_gift() -> void:
+	flow.start_round()
+	_put(CARTER, 4, true)
+	for _i: int in 4:
+		_put(&"fallow", -1)
+	_put(BUGLER, -1)
+	_put(BUGLER, -1)
+	for id: StringName in [SCOUT, &"needle-page", BUGLER]:
+		_add(id)
+	assert_true("1 space in hand now" in _hint(_preview(), 4))
+	_next()
+	assert_true(me.waiting_pile.is_empty())
+	assert_eq(me.hand.size(), 7)
+	assert_true(me.hand.any(func(u: Unit) -> bool: return u.def.id == BUGLER and u.golden))
+	assert_true(me.hand.any(func(u: Unit) -> bool: return u.def.id == &"needle-page"))
+
+
+func test_an_extra_cousin_can_fill_the_second_space() -> void:
+	flow.start_round()
+	_put(CARTER, 4, true)
+	for _i: int in 5:
+		_put(&"fallow", -1)
+	for id: StringName in [SCOUT, &"needle-page", &"hayloft-aunt"]:
+		_add(id)
+	assert_true("2 spaces in hand now" in _hint(_preview(), 4))
+	_next()
+	assert_eq(me.hand.size(), 7)
+	assert_eq(me.waiting_pile.size(), 1)
+	assert_eq(me.waiting_pile[0].def.id, &"needle-page")
+	assert_eq(
+		preload("res://src/table/delivery.gd").delivered(flow).cart,
+		PackedStringArray(["Hayloft Aunt", "Needle Page (waiting)"])
+	)

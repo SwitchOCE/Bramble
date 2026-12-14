@@ -163,3 +163,13 @@ func test_a_rematch_keeps_the_guard_and_the_survivor_above_the_review_button() -
 	assert_lt(panel.get_rect().end.x, game.recruit.slot_xy(0).x)
 	assert_gt(panel.position.y, game.recruit.slot_xy(0).y)
 	assert_lt(panel.get_rect().end.y, game.recruit.slot_xy(4).y + game.recruit.card_box().y)
+	panel._recent.detail = "Took 4 attacks."
+	panel._fill(3, 4)
+	words.clear()
+	for child: Control in panel.get_children():
+		if child is GlassText:
+			words.append((child as GlassText).words)
+	assert_has(words, "Took 4 attacks.")
+	assert_does_not_have(words, "hit Hedge Knight.")
+	assert_has(words, "Only Needle Pikeman survived.")
+	await wait_process_frames(2)

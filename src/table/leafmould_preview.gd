@@ -26,7 +26,7 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 			_note(card, line)
 	if carts.is_empty():
 		return
-	var roots := _root_cost(state, player)
+	var roots := _root_cost(state, player, flow.session.geometry)
 	var room := flow.session.rules.hand_limit(player) - player.hand.size()
 	if flow.session.recruit.gain_waits(player):
 		room = 0
@@ -49,6 +49,8 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 
 ## Only show the result while aiming this ability. Other Briars also have a Bury button.
 static func aim(screen: RecruitScreen, card: Dictionary, terms: Dictionary) -> void:
+	if terms.has("bury") and Leafmould.BURY in card.get("mechanics", []):
+		terms["bury"]["reminder"] = Leafmould.BURY_HINT
 	if screen == null or not card.has("after_bury") or not screen.is_aiming():
 		return
 	if CoreUtil.to_dict(screen._input._aim.want).get("mechanic") != Leafmould.BURY:
@@ -87,25 +89,36 @@ static func _project(
 			line += "%d Compost · Next up, %s." % [count, " and ".join(names)]
 			if count - roots < Leafmould.COST:
 				line += " Root could stop delivery."
+			# Recruit effects and triples can change the room between cards.
 			if room <= 0:
-				line += " Full hand. Cards wait."
-			elif room < names.size():
-				line += " The second card will wait."
-			room -= names.size()
+				line += " Full hand now."
+			elif room == 1:
+				line += " 1 space in hand now."
+			elif room == 2 and (names.size() > 1 or carts.size() > 1):
+				line += " 2 spaces in hand now."
 		lines.append(line)
 	return lines
 
 
-## The cheapest current Root on each starter or eligible reserve can spend once.
-## New summons and changes to auras during the fight aren't known in the shop.
-static func _root_cost(state: Dictionary, player: PlayerState) -> int:
+## Each unit can spend once, using its cheapest Root. A reserve could enter
+## in front of a Hedge even if it doesn't have Root in hand.
+static func _root_cost(state: Dictionary, player: PlayerState, geometry: BoardGeometry) -> int:
 	var starters := player.board_units()
+	var hedge := false
+	var total := 0
+	for unit: Unit in starters:
+		if geometry.is_back(unit.slot) and unit.has_mechanic(&"thorn_grove_hedge"):
+			for slot: int in geometry.in_front_of(unit.slot):
+				if player.board[slot] != null:
+					hedge = true
+		total += _root(unit)
 	for i: int in player.hand.size():
 		var order: int = CoreUtil.to_dict(state.hand[i]).get("shift_order", 0)
 		if order > 0 and order <= state.get("reserve_limit", 0):
-			starters.append(player.hand[i])
-	var total := 0
-	for unit: Unit in starters:
-		var root: Dictionary = UnitText.totals_view(unit.hooks()).get("thorn_root", {})
-		total += CoreUtil.to_int(root.get("cost", 0))
+			total += maxi(1 if hedge else 0, _root(player.hand[i]))
 	return total
+
+
+static func _root(unit: Unit) -> int:
+	var root: Dictionary = UnitText.totals_view(unit.hooks()).get("thorn_root", {})
+	return CoreUtil.to_int(root.get("cost", 0))

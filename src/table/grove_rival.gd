@@ -363,8 +363,15 @@ func _fill(seat: int, prior: int) -> void:
 		var result := "Turn %d" % prior
 		_line(result if outcome.is_empty() else result + " · " + outcome, height, GlassUi.MUTED)
 		height += RESULT
+		var repeated: bool = (
+			scout
+			and prior == _turn - 1
+			and _fact.get("id") == ATTACKS
+			and _recent.card.uid == _fact.uid
+			and _recent.detail == Glimpse.attack_count(CoreUtil.to_int(_fact.amount))
+		)
 		# A full Fury comparison leaves room for only one personal story.
-		if not _fact.is_empty() and not (alone and scout and _recent.has("fury")):
+		if not _fact.is_empty() and not repeated and not (alone and scout and _recent.has("fury")):
 			_show_fact(height + 6)
 			height += EXTRA
 		if alone:
