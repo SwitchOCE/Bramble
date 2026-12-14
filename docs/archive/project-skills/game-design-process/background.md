@@ -1,6 +1,6 @@
 # Background: the owner's design views
 
-SKILL.md is the current guidance. This file is background for when you want the reasoning behind it or an example. Examples from specific games are there to illustrate, not as rules. Project-specific guidance lives in each project.
+GUIDE.md contains the archived process. This file is background for when you want the reasoning behind it or an example. Examples from specific games are there to illustrate, not as rules. Project-specific guidance lives in each project.
 
 ## Routes produce different games
 - **Mechanical, bottom-up:** a designer chasing a tight maths tension ends up with tight play and disjointed theme, unless they make a later top-down pass.

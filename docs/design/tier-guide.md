@@ -4,7 +4,7 @@ A short guide for designing and costing units. It replaces strict per-card budge
 
 The owner's words (12 Nov): "more important than the budget is just having it be like, instead of being really strict, have it be like pretty simplistic." Tier 6 "needs to be big, impactful … a capstone. Like a pivotal engine piece or a big scaling payoff for an engine." Tier 5 needs to be "strong enough to give you strategic direction or a lot of tempo to buy you time to find strategic direction." Tier 4 needs to be "a strong player in a composition that sets up future things, enables, gives you some stats."
 
-**Who reads it.** Designers get the whole guide, numbers included, and end each design with a tier check: one line per tier on how it fits, and where it breaks the guide on purpose. In the 12 Nov Ogre test this gave more distinctive tribes that ran hotter, and the owner preferred them: "They're more creative. They feel more powerful. I can balance them afterwards." The evidence is in `docs/archive/tier-guide-test/`. Part 2 is in ratios, so it holds when Bramble's economy and stat scale change.
+**An optional comparison.** In the 12 Nov Ogre test, designers read the whole guide, numbers included, and wrote a line per tier about where the design fit or deliberately broke the pattern. This produced more distinctive, stronger tribes. The owner preferred them. "They're more creative. They feel more powerful. I can balance them afterwards." The evidence is in `docs/archive/tier-guide-test/`. Part 2 is in ratios, so it holds when Bramble's economy and stat scale change.
 
 ## Part 1: what each tier is for
 
