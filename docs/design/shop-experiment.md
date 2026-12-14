@@ -19,6 +19,8 @@ Game 72, field 1576, on `be7dbf5f`. Buy Needle Page and Green Recruit in the fir
 
 In a replay without the second trade, the Scout took the Warden’s place and Lance Corporal stayed in the back. That cost 5 Health and the Keepsake offer changed. Spare Shell replaced Swarm Horn. Levelling, sharpening the Scout and selling Lance before the buyer took over led to sixth. Several decisions changed together.
 
+**Who else stopped shopping?** In the long win at 1 Health, Relief beat me on turn 14. Its recording ended that turn. Understudy’s ended on 15. From 16 to 21 I beat those two seats six times running, dealing 10 each time. Both had to reuse their final boards. In the win on 14 I faced no living rival past the end of its recording. The player who passed had a strong engine and rivals who could no longer improve. Compare the same opening against opponents who keep buying before changing the Warden.
+
 **How often is there a choice?** On 17001–17008, the Board buyer saw Barter in 31 of 98 shops including four openings. After other purchases it could afford a trade in 19 shops across seven games. Try one trade per shop, giving up the weakest eligible starter before arranging the formation. Use the usual buyer to pick and place the reward.
 
 | When to trade | Trades | Games with a trade | Better / same / worse place than leaving it |
