@@ -8,15 +8,15 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
 - Branch: `play/high-spells`
-- Playable: `11d9d651`
+- Playable: `f7a10ed9`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: Which expensive spells would change a late formation? Check the back row, Compost and a slot that can lose three fighters. Follow a golden preview from the shop into See boards.
-- Proof: [Let the Adder go second](design/shop-experiment.md#14-december--let-the-adder-go-second) on 17422. Swap the order in hand and watch the bite change targets. A triple can leave a golden Home Guard Waiting. Drag the reward onto the board to Discover.
+- Next: Can a player turn earned gold into a better late formation before an early pair of Squires takes over? Compare a ceiling on income against the same opening. Check what it costs to reach the last tier and still buy a fighter.
+- Proof: [Who rings first?](design/shop-experiment.md#14-december--who-rings-first) on 17424. Reverse the first two Mice and cast Dawn Chorus on the same row. Try buying Dame Bodkin and The Oakfeller instead.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?
 
-Start with [the last shop study](design/shop-experiment.md). Two ways out of one terrible position are encouraging. The question is whether a player sees them before losing. On new fields, check if the first recruit on the marked route would change where you put the second, or whether you would sell it at once. Compare against a cheap ordinary purchase. Leave prices open.
+Watch the first time a player considers spending on a full board. Can they see how to keep a favourite fighter and change its job? Look for a decision to move a Mouse before casting, put a returning ally on a Nurse Log or sacrifice a marked offer to Hedge Toll. Count a quick pass over all three as evidence too.
 
 The two biggest gaps are the amount of work in a late shop and the frequency of surprising mixed builds. Keep the counterexamples on 12127 and 12136. A bigger hit can arrive too late. A reserve that borrows only 4 can pass on 10. See [design judgment](design/judgment.md) for what to preserve.
 

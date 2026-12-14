@@ -14,9 +14,9 @@ In a fresh game, try dragging a spell onto a fighter. The preview shows what cha
 
 **Hedge Toll** costs 5. Drag it onto the middle of three shop units. You take that unit and both neighbours go into your Compost. Check the Trade Route first. Losing any marked unit this way closes the route.
 
-**Nurse Log** marks a slot for one fight. Each of the first three deaths there gives the surviving neighbours +2 Health permanently. A unit that returns can feed the same neighbours twice.
+**Nurse Log** costs 3 and marks a slot for one fight. Each of the first three deaths there gives surviving neighbours +2 Health permanently. A unit that returns can feed the same neighbours twice. Summons keep the extra Health for this fight only.
 
-Cast **Dawn Chorus** on a unit with a death effect to mark its row. At the start of the next fight, the units there trigger their death effects without dying. Move a unit out of the row to silence it. Move one in and look for a swinging bell.
+For 4 gold, cast **Dawn Chorus** on a unit whose death effect works without a killer. It marks the row. At the start of the next fight, the units there trigger their death effects from left to right without dying. Move a unit out of the row to silence it. Move one in and look for a swinging bell. The quiet bells in **See boards** show which row you chose.
 
 Drag one fighter onto another and hold. The other fighter moves to your old seat so you can read both sets of numbers before letting go. Move away to cancel the preview.
 
@@ -164,6 +164,8 @@ timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 11500 res://tools
 timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 2800 res://tools/shop_trial/grove_start_check.tscn -- --seed 100
 timeout -k 10 120 godot --headless --fixed-fps 30 --quit-after 500 res://tools/shop_trial/grove_welcome_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 500 res://tools/shop_trial/grove_shop_sound_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 20 --quit-after 360 res://tools/shop_trial/late_cast_check.tscn
+timeout -k 10 120 godot --headless --fixed-fps 60 --quit-after 400 res://tools/shop_trial/late_pins_check.tscn
 timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 5600 res://tools/shop_trial/grove_result_check.tscn -- --seed 100 --field 900
 timeout -k 10 180 godot --headless --fixed-fps 15 --quit-after 4200 res://tools/shop_trial/grove_rival_check.tscn
 timeout -k 10 120 godot --headless --fixed-fps 30 --quit-after 1800 res://tools/shop_trial/grove_grudge_check.tscn
