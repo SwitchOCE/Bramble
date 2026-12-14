@@ -65,7 +65,7 @@ func want() -> void:
 				extra
 			)
 			if info.has("keyword"):
-				_add_slot_keyword(i, str(info["keyword"]))
+				_add_slot_keyword(i, str(info.get("occupied_label", info["keyword"])))
 			if info.has("renown"):
 				_add_renown(i, GlassPieces.as_int(info["renown"]))
 			continue

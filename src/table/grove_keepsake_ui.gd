@@ -2,6 +2,7 @@ extends Control
 ## The offer sits over the whole controller, including its history button. Once picked,
 ## the Keepsake lives with the recruit screen so it leaves with the rest of the shop.
 
+const Forecast := preload("res://src/table/grove_choice.gd")
 const Practice := preload("res://src/table/practice_flow.gd")
 const Keepsakes := preload("res://src/table/grove_keepsakes.gd")
 const Choice := preload("res://src/table/grove_keepsake_view.gd")
@@ -166,9 +167,7 @@ func _standard_example() -> String:
 ## Project only the recruit bonuses which survive into combat. Auras and Renown
 ## may change the number on a card, but the loan replaces its own Attack.
 static func _own(unit: Unit) -> int:
-	var stats := unit.stats.duplicate_block()
-	stats.end_turn()
-	return stats.own_attack()
+	return Forecast.own(unit)
 
 
 func _process(_delta: float) -> void:

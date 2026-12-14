@@ -2,6 +2,7 @@ extends Node
 ## Second Shift's view only. Keep the original hover, sources, border targets and golden
 ## preview. Read its resolved terms (including granted amounts) once per new hover.
 
+const FirstSpells := preload("res://src/table/first_spells.gd")
 const Spell := preload("res://src/table/shift_spells.gd")
 const Glass := preload("res://src/table/shift_clarity_glass.gd")
 const Grudge := preload("res://src/table/grove_grudge.gd")
@@ -77,7 +78,7 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 static func _hand_me_down(card: Dictionary, flow: GameFlow, giver: Unit) -> void:
 	var gift := Inheritance.preview(flow, giver.slot, giver.slot)
 	card["shift_gift"] = gift
-	var own := giver.stats.own_attack()
+	var own := FirstSpells.opening(giver).own_attack()
 	if gift.is_empty():
 		card["shift_inheritance"] = (
 			"On death, pass this unit’s own Attack (%d) to your nearest Mouse this fight." % own

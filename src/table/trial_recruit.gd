@@ -12,27 +12,34 @@ const ShiftRules := preload("res://src/table/shift_rules.gd")
 const Trail := preload("res://src/table/grove_trail.gd")
 const GroveChoice := preload("res://src/table/grove_choice.gd")
 const Ribbon := preload("res://src/table/grove_ribbon.gd")
+const Market := preload("res://src/table/market.gd")
 
 var mode: String
 var visitors: Dictionary[int, Array] = {}
 var _opening := false
 var _shift: ShiftRules
+var _shelf: ShopOdds
 var _bought_slots: Dictionary[int, Dictionary] = {}
 var _buying := -1
 
 
-static func content_for(variant: String) -> GameContent:
+static func content_for(variant: String, market: bool = false) -> GameContent:
 	var content := GameContent.load_default()
 	if variant == SHIFT:
 		ShiftCards.install(content)
 		ShiftSpells.install(content)
 		GroveChoice.Keepsakes.install(content)
+		if market:
+			Market.install(content)
 	return content
 
 
-static func compatible(content: GameContent, variant: String) -> bool:
+static func compatible(content: GameContent, variant: String, market: bool = false) -> bool:
 	return (
 		content.errors.is_empty()
+		and (not market or variant == SHIFT)
+		and content.library.has(Market.NightMail.ID) == market
+		and content.registry.has(Market.NightMail.CAST) == market
 		and content.library.has(ShiftSpells.ID) == (variant == SHIFT)
 		and content.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled())
 		and content.registry.has(Ribbon.ID) == (variant == SHIFT and Ribbon.enabled())
@@ -66,14 +73,18 @@ static func install(game: GameSession, variant: String, trail: bool = Trail.enab
 		var trial := new(game)
 		trial.mode = variant
 		if variant == SHIFT:
+			if game.library.has(Market.NightMail.ID):
+				trial._shelf = Market.configure(game)
 			trial._shift = Trail.new(game.config) if trail else ShiftRules.new(game.config)
 			game.rules = trial._shift
 		game.recruit = trial
 
 
-static func identity(variant: String, trail: bool = Trail.enabled()) -> Dictionary:
+static func identity(
+	variant: String, trail: bool = Trail.enabled(), market: bool = false
+) -> Dictionary:
 	var build := RecordBuild.identity()
-	var source := FileAccess.get_sha256("res://src/table/trial_recruit.gd")
+	var source := _source_hash("res://src/table/trial_recruit.gd")
 	if variant == SHIFT:
 		for script: Script in [
 			ShiftCards,
@@ -85,18 +96,31 @@ static func identity(variant: String, trail: bool = Trail.enabled()) -> Dictiona
 			GroveChoice.Keepsakes,
 			GroveChoice.Keepsakes.Standard
 		]:
-			source += FileAccess.get_sha256(script.resource_path)
+			source += _source_hash(script.resource_path)
+		if market:
+			source += "/market/"
+			for script: Script in [Market, Market.NightMail, Market.HazardPay, Market.FirstSpells]:
+				source += _source_hash(script.resource_path)
 		if Graft.enabled():
 			var graft_rules: Script = Graft
-			source += FileAccess.get_sha256(graft_rules.resource_path)
+			source += _source_hash(graft_rules.resource_path)
 		if Ribbon.enabled():
 			var ribbon_rules: Script = Ribbon
-			source += FileAccess.get_sha256(ribbon_rules.resource_path)
+			source += _source_hash(ribbon_rules.resource_path)
 		if trail:
 			var trail_rules: Script = Trail
-			source += FileAccess.get_sha256(trail_rules.resource_path)
+			source += _source_hash(trail_rules.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()
 	return build
+
+
+## As in RecordBuild, hash the compiled script when a pack remaps a source path.
+static func _source_hash(path: String) -> String:
+	if FileAccess.file_exists(path + ".remap"):
+		var mapping := ConfigFile.new()
+		if mapping.load(path + ".remap") == OK:
+			path = str(mapping.get_value("remap", "path", path))
+	return FileAccess.get_sha256(path)
 
 
 static func floor_tier(turn: int) -> int:
@@ -105,6 +129,8 @@ static func floor_tier(turn: int) -> int:
 
 func start_turn(player: PlayerState, report: FightReport = null) -> void:
 	if mode == SHIFT:
+		if _shelf != null:
+			Market.FirstSpells.begin(RecruitContext.new(session, self, player))
 		ShiftSpells.expire(player)
 		_shift.begin(player)
 		_bought_slots.erase(player.id)
@@ -119,6 +145,15 @@ func end_turn(player: PlayerState) -> void:
 	super(player)
 	if mode == SHIFT:
 		_shift.finish(player)
+		if _shelf != null:
+			Market.FirstSpells.finish(RecruitContext.new(session, self, player))
+
+
+func _fill(shop: Array[StringName], size: int, odds: ShopOdds, player: PlayerState) -> void:
+	if _shelf != null and odds == session.spell_odds:
+		Market.fill_spells(shop, size, odds, player.tier, shop_rng(player))
+		return
+	super(shop, size, _shelf if _shelf != null and odds == session.unit_odds else odds, player)
 
 
 func _fill_shop(player: PlayerState) -> void:
@@ -264,6 +299,11 @@ func _combine(player: PlayerState, three: Array[Unit]) -> void:
 
 
 func targets_for(player: PlayerState, kind: Mechanic.Target, card: Unit) -> Array[int]:
+	if _shelf != null:
+		if card.def.id in Market.FirstSpells.IDS:
+			return Market.FirstSpells.targets(player, card.def.id)
+		if card.def.id == Market.HazardPay.ID:
+			return Market.HazardPay.targets(player)
 	if mode == SHIFT and card.def.id == ShiftSpells.ID:
 		return ShiftSpells.targets(player)
 	if mode == SHIFT and card.def.id == Graft.ID:

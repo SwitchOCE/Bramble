@@ -4,6 +4,7 @@ extends RefCounted
 
 enum Front { IDLE, ACTIVE, FLYING }
 
+const FirstSpells := preload("res://src/table/first_spells.gd")
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
 const Badger := preload("res://src/content/badger/lib/badger_rules.gd")
 const SWORD := &"badger_sword_heir"
@@ -170,7 +171,7 @@ static func _sword(geometry: BoardGeometry, player: PlayerState, heir: Unit) -> 
 		if ally == null:
 			continue
 		var copy := CombatUnit.from_unit(ally, -1, 0)
-		copy.stats.end_turn()
+		copy.stats = FirstSpells.opening(ally)
 		var attack := copy.stats.own_attack() * times
 		var health := copy.stats.own_health() * times
 		var fury := Badger.own_fury(copy)

@@ -21,6 +21,7 @@ var signature := ""
 var source_seed := -1
 var problem := ""
 var _args: PackedStringArray
+var _market: bool
 var _workers: Array[Worker] = []
 var _limit := 0
 var _next_seat := 1
@@ -37,8 +38,9 @@ class Worker:
 
 ## Keep each table's settings through generation, serial fallback and retries.
 ## A comparison scene running alongside this one may use a different lineup.
-func _init(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
+func _init(args: PackedStringArray = OS.get_cmdline_user_args(), market: bool = false) -> void:
 	_args = args.duplicate()
+	_market = market
 
 
 static func has_keepsakes(variant: String, field_seed: int) -> bool:
@@ -98,7 +100,10 @@ func prepare(variant: String, field_seed: int, workers: int = MAX_WORKERS) -> vo
 	_next_seat = 1
 	_variant = variant
 	source_seed = field_seed
-	_build = Trial.identity(variant, _args.has("--trail"))
+	if _market and variant != Trial.SHIFT:
+		problem = DIFFERENT_RULES
+		return
+	_build = Trial.identity(variant, _args.has("--trail"), _market)
 	signature = _build["rules_hash"]
 	_limit = clampi(workers, 0, mini(MAX_WORKERS, OS.get_processor_count() >> 1))
 
@@ -112,7 +117,7 @@ func finished() -> bool:
 func advance(content: GameContent, foreground: bool = false) -> void:
 	if finished():
 		return
-	if not Trial.compatible(content, _variant):
+	if not Trial.compatible(content, _variant, _market):
 		problem = DIFFERENT_RULES
 		cancel()
 		return
@@ -123,7 +128,7 @@ func advance(content: GameContent, foreground: bool = false) -> void:
 	var wait := foreground and _workers.size() == _limit and DisplayServer.get_name() == "headless"
 	if _workers.size() < _limit and _next_seat <= 7:
 		var fresh := Worker.new()
-		fresh.cards = Trial.content_for(_variant)
+		fresh.cards = Trial.content_for(_variant, _market)
 		_workers.append(fresh)
 	for worker: Worker in _workers:
 		if worker.thread.is_started():
@@ -162,9 +167,9 @@ func cancel() -> void:
 
 
 func add_run(content: GameContent, variant: String, field_seed: int, seat: int) -> String:
-	if not Trial.compatible(content, variant):
+	if not Trial.compatible(content, variant, _market):
 		return DIFFERENT_RULES
-	var build := Trial.identity(variant, _args.has("--trail"))
+	var build := Trial.identity(variant, _args.has("--trail"), _market)
 	if runs.is_empty():
 		source_seed = field_seed
 		signature = build["rules_hash"]
@@ -181,7 +186,7 @@ func _cut(
 	build: Dictionary,
 	stop: Semaphore = null
 ) -> Dictionary:
-	if not Trial.compatible(content, variant):
+	if not Trial.compatible(content, variant, _market):
 		return {"ok": false, "message": DIFFERENT_RULES}
 	var game := content.new_session(field_seed + seat)
 	var recipe := game.record_recipe
@@ -255,9 +260,12 @@ func _load_run(content: GameContent, seat: int, cut: Dictionary) -> String:
 
 
 func match_game(content: GameContent, variant: String, game_seed: int) -> Practice:
-	if not Trial.compatible(content, variant):
+	if not Trial.compatible(content, variant, _market):
 		return null
-	if runs.size() != 7 or signature != Trial.identity(variant, _args.has("--trail"))["rules_hash"]:
+	if (
+		runs.size() != 7
+		or signature != Trial.identity(variant, _args.has("--trail"), _market)["rules_hash"]
+	):
 		return null
 	var flow := Practice.new()
 	flow.keepsakes_enabled = has_keepsakes(variant, source_seed)

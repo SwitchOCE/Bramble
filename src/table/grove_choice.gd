@@ -2,6 +2,7 @@ extends RefCounted
 ## Each seat has its own bag. Try to offer two plays from this formation or
 ## this shop. Never roll the shop, inspect a future turn or rank tribes.
 
+const FirstSpells := preload("res://src/table/first_spells.gd")
 const Keepsakes := preload("res://src/table/grove_keepsakes.gd")
 const Shift := preload("res://src/table/shift_spells.gd")
 const TURN := 5
@@ -131,11 +132,9 @@ static func readiness(game: GameSession, player: PlayerState, id: StringName) ->
 
 ## End-of-turn expiry precedes combat. Neither auras nor Renown are lent.
 static func own(unit: Unit) -> int:
-	if unit.stats.turn_attack == 0:
+	if unit.stats.turn_attack == 0 and not unit.has_mechanic(FirstSpells.SWAP):
 		return unit.stats.own_attack()
-	var stats := unit.stats.duplicate_block()
-	stats.end_turn()
-	return stats.own_attack()
+	return FirstSpells.opening(unit).own_attack()
 
 
 static func reserve(unit: Unit) -> bool:
@@ -207,8 +206,16 @@ static func summons_heir(game: GameSession, unit: Unit) -> bool:
 	return false
 
 
-## CombatUnit.from_unit copies the unit's own Guard. A post grants Guard
-## through its slot instead, including when filled by an ordinary unit.
+## Combat copies drop auras until the fight rebuilds them. Count Guard
+## from Burr Coat as well as printed and conditional Guard.
+static func _has_guard(unit: Unit) -> bool:
+	return (
+		unit.has_mechanic(&"taunt")
+		or CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_TAUNT, 0) > 0
+	)
+
+
+## A Guard post belongs to the slot, even when the occupant changes.
 static func horn_slots(game: GameSession, player: PlayerState) -> Array[int]:
 	var slots: Array[int] = []
 	for slot: int in game.geometry.front:
@@ -216,7 +223,7 @@ static func horn_slots(game: GameSession, player: PlayerState) -> Array[int]:
 		var unit := player.board[slot]
 		if unit == null:
 			continue
-		if stationed or CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_TAUNT, 0) > 0:
+		if stationed or _has_guard(unit):
 			for behind: int in game.geometry.behind(slot):
 				if player.board[behind] == null and behind not in slots:
 					slots.append(behind)
@@ -238,10 +245,7 @@ static func _guard(game: GameSession, player: PlayerState) -> int:
 			post = true
 			break
 	for unit: Unit in player.all_cards():
-		if (
-			not unit.is_spell()
-			and (post or CombatUnit.from_unit(unit, -1, 0).query(Mechanic.Q_TAUNT, 0) > 0)
-		):
+		if not unit.is_spell() and (post or _has_guard(unit)):
 			return 1
 	return 0
 
