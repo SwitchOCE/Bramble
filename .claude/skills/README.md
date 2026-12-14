@@ -4,7 +4,7 @@
 
 ## Optional creative references
 
-Pick any useful idea, challenge it or skip these guides entirely. There is no required sequence, pitch format or review round.
+Pick any useful idea, challenge it or skip these guides entirely. There is no required sequence, pitch format or [review round](../../docs/design/sources/2026-11-12a-tier-guide-designs-and-less-review.md).
 
 - [bramble-design](bramble-design/SKILL.md) — What could make a player change their plan?
 - [bramble-motion](bramble-motion/SKILL.md) — What can a player follow as it happens?
