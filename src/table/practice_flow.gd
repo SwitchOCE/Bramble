@@ -90,18 +90,25 @@ func repeat_before(history: Array[Array], turn: int) -> String:
 	if turn < 1 or turn > history.size() or session.round_number != 0:
 		return "Missing practice turn."
 	for index: int in range(turn - 1):
-		if is_over() or not human_alive():
-			return "Practice game ended early."
-		start_round()
-		if not _offers.is_empty():
-			var actions := history[index]
-			if actions.is_empty() or CoreUtil.to_dict(actions[0]).get("type") != "keepsake":
-				return "Missing Keepsake choice for turn %d." % Choice.TURN
-		for action: Dictionary in history[index]:
-			var reason := act(action)
-			if reason != "":
-				return "Turn %d: %s" % [index + 1, reason]
-		finish_round()
+		var reason := repeat_turn(history[index])
+		if reason != "":
+			return reason
+	return ""
+
+
+## A retry can yield between turns while the entire table catches up.
+func repeat_turn(actions: Array) -> String:
+	if is_over() or not human_alive():
+		return "Practice game ended early."
+	start_round()
+	if not _offers.is_empty():
+		if actions.is_empty() or CoreUtil.to_dict(actions[0]).get("type") != "keepsake":
+			return "Missing Keepsake choice for turn %d." % Choice.TURN
+	for action: Dictionary in actions:
+		var reason := act(action)
+		if reason != "":
+			return "Turn %d: %s" % [session.round_number, reason]
+	finish_round()
 	if is_over() or not human_alive():
 		return "No shop after elimination."
 	return ""

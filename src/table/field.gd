@@ -1,7 +1,8 @@
 extends RefCounted
-## Generate the opponents locally, once per matchup. No shipped runs and no persistent store.
+## Keep the lineup for Play. Comparison games still generate local recordings.
 
 const Practice := preload("res://src/table/practice_flow.gd")
+const Live := preload("res://src/table/live_rivals.gd")
 const Choice := preload("res://src/table/grove_choice.gd")
 const Trial := preload("res://src/table/trial_recruit.gd")
 const Buyer := preload("res://src/table/buyer.gd")
@@ -23,6 +24,8 @@ var source_seed := -1
 var problem := ""
 var _args: PackedStringArray
 var _market: bool
+var _live: bool
+var _policies: Array[String] = []
 var _workers: Array[Worker] = []
 var _limit := 0
 var _next_seat := 1
@@ -39,17 +42,20 @@ class Worker:
 
 ## Keep each table's settings through generation, serial fallback and retries.
 ## A comparison scene running alongside this one may use a different lineup.
-func _init(args: PackedStringArray = OS.get_cmdline_user_args(), market: bool = false) -> void:
+func _init(
+	args: PackedStringArray = OS.get_cmdline_user_args(), market: bool = false, live: bool = false
+) -> void:
 	_args = args.duplicate()
 	_market = market
+	_live = live
 
 
 static func has_keepsakes(variant: String, field_seed: int) -> bool:
 	return variant == Trial.SHIFT and field_seed not in [GUIDED_SEED, FULL_SHIFT_SEED]
 
 
-## Reserve a separate block of seven opponent streams for a full game.
-## No draws from the player's shop or combat streams. --field 900 pins the old field.
+## Play uses this seed only to shuffle the lineup. Recorded fields also reserve
+## a block of seven opponent streams. --field 900 pins the old field.
 static func full_seed(game_seed: int, args: PackedStringArray) -> int:
 	var at := args.find("--field")
 	if at >= 0:
@@ -85,6 +91,10 @@ static func lineup(
 
 
 func generate(content: GameContent, variant: String, field_seed: int) -> String:
+	if _live:
+		prepare(variant, field_seed)
+		advance(content)
+		return problem
 	cancel()
 	for seat: int in range(1, 8):
 		problem = add_run(content, variant, field_seed, seat)
@@ -104,18 +114,32 @@ func prepare(variant: String, field_seed: int, workers: int = MAX_WORKERS) -> vo
 	if _market and variant != Trial.SHIFT:
 		problem = DIFFERENT_RULES
 		return
+	if _live:
+		if not _market or not has_keepsakes(variant, field_seed):
+			problem = DIFFERENT_RULES
+			return
+		if field_seed < 0 or field_seed > Rng.MASK:
+			problem = "Use --field with a non-negative 32-bit number."
+			return
+		_policies = lineup(variant, field_seed, _args)
+		return
 	_build = Trial.identity(variant, _args.has("--trail"), _market)
 	signature = _build["rules_hash"]
 	_limit = clampi(workers, 0, mini(MAX_WORKERS, OS.get_processor_count() >> 1))
 
 
 func finished() -> bool:
-	return runs.size() == 7 or not problem.is_empty()
+	return not problem.is_empty() or (_policies.size() == 7 if _live else runs.size() == 7)
 
 
 ## The menu never waits. Unpaced headless scenes can wait for one completion per frame
 ## on the loading screen. Only the main thread validates and publishes the finished seats.
 func advance(content: GameContent, foreground: bool = false) -> void:
+	if _live:
+		if not _policies.is_empty() and not Trial.compatible(content, _variant, _market):
+			problem = DIFFERENT_RULES
+			cancel()
+		return
 	if finished():
 		return
 	if not Trial.compatible(content, _variant, _market):
@@ -165,9 +189,12 @@ func cancel() -> void:
 	_workers.clear()
 	_limit = 0
 	runs.clear()
+	_policies.clear()
 
 
 func add_run(content: GameContent, variant: String, field_seed: int, seat: int) -> String:
+	if _live:
+		return "Cannot add a recording to a live field."
 	if not Trial.compatible(content, variant, _market):
 		return DIFFERENT_RULES
 	var build := Trial.identity(variant, _args.has("--trail"), _market)
@@ -184,6 +211,20 @@ func _ordinary_buyer() -> Buyer:
 	if _market:
 		return MarketBuyer.new()
 	return Formation.new()
+
+
+func _buyer_for(policy: String, keepsakes: bool) -> Buyer:
+	match policy:
+		ShiftBuyer.LINE:
+			return Formation.Relief.new() if keepsakes else ShiftBuyer.new()
+		GroveBuyer.LINE:
+			return Formation.Compost.new()
+		Procession.POLICY:
+			return Procession.new()
+		Understudy.POLICY:
+			return Understudy.new()
+		_:
+			return _ordinary_buyer() if keepsakes else Buyer.new()
 
 
 func _cut(
@@ -203,19 +244,7 @@ func _cut(
 	var turns: Array[Dictionary] = []
 	var buyer := Buyer.new()
 	var policy := lineup(variant, field_seed, _args)[seat - 1]
-	var recorded := buyer
-	if policy == ShiftBuyer.LINE:
-		recorded = (
-			Formation.Relief.new() if has_keepsakes(variant, field_seed) else ShiftBuyer.new()
-		)
-	elif policy == GroveBuyer.LINE:
-		recorded = Formation.Compost.new()
-	elif policy == Procession.POLICY:
-		recorded = Procession.new()
-	elif policy == Understudy.POLICY:
-		recorded = Understudy.new()
-	elif has_keepsakes(variant, field_seed):
-		recorded = _ordinary_buyer()
+	var recorded := _buyer_for(policy, has_keepsakes(variant, field_seed))
 	# Once the recorded player is eliminated its placement and complete history are final.
 	while not game.over and game.player(0).alive:
 		if stop != null and stop.try_wait():
@@ -270,17 +299,27 @@ func _load_run(content: GameContent, seat: int, cut: Dictionary) -> String:
 func match_game(content: GameContent, variant: String, game_seed: int) -> Practice:
 	if not Trial.compatible(content, variant, _market):
 		return null
-	if (
-		runs.size() != 7
-		or signature != Trial.identity(variant, _args.has("--trail"), _market)["rules_hash"]
-	):
-		return null
-	var flow := Practice.new()
+	var flow: Practice
+	if _live:
+		if _policies.size() != 7 or variant != _variant:
+			return null
+		var lobby := Live.new()
+		for policy: String in _policies:
+			lobby.add_rival(policy, _buyer_for(policy, true))
+		flow = lobby
+		flow.session = content.new_session(game_seed)
+	else:
+		if (
+			runs.size() != 7
+			or signature != Trial.identity(variant, _args.has("--trail"), _market)["rules_hash"]
+		):
+			return null
+		flow = Practice.new()
+		flow.session = content.new_async_session(game_seed, runs)
+		if flow.session == null:
+			return null
 	flow.keepsakes_enabled = has_keepsakes(variant, source_seed)
 	flow.content = content
 	flow.game_seed = game_seed
-	flow.session = content.new_async_session(game_seed, runs)
-	if flow.session == null:
-		return null
 	Trial.install(flow.session, variant, _args.has("--trail"))
 	return flow

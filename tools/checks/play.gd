@@ -41,6 +41,7 @@ func _play() -> void:
 	assert(_app.screen == game, "No Keepsake choice before the end of the game")
 	game.autoplay = false
 	var turn := original.session.round_number
+	var lobby := RecordState.state_hash(original.session)
 	var shop := ViewAdapter.recruit_state(original)
 	var options := original.keepsake_offers()
 	assert(options.size() == 2 and options[0] != options[1])
@@ -62,11 +63,16 @@ func _play() -> void:
 	assert(review._compost._tips._golden_for(query) == expected)
 	review._close_compost()
 	await _press(result._buttons, "Retry turn %d" % turn)
+	assert(_app.screen.name == "Preparing")
+	for frame: int in turn + 2:
+		if _app.screen is Game:
+			break
+		await tree.process_frame
+	assert(_app.screen is Game)
 	game = _app.screen as Game
 	var retry := game.flow as Table.Practice
-	assert(
-		retry.game_seed == original.game_seed and retry.session.run_ids == original.session.run_ids
-	)
+	assert(retry.game_seed == original.game_seed and retry.session != original.session)
+	assert(RecordState.state_hash(retry.session) == lobby)
 	assert(ViewAdapter.recruit_state(retry) == shop and retry.keepsake_offers() == options)
 	await _pick(game, options[1])
 	result = await _finish(game)
@@ -78,7 +84,7 @@ func _play() -> void:
 		assert(fresh.flow.game_seed == original.game_seed)
 	else:
 		assert(fresh.flow.game_seed != original.game_seed)
-		assert(fresh.flow.session.run_ids != original.session.run_ids)
+		assert(_app._active_field.source_seed == Table.Field.full_seed(fresh.flow.game_seed, []))
 	var first := "%s (%s)" % [Keepsakes.info(options[0])["name"], finish]
 	var second := "%s (%s)" % [Keepsakes.info(options[1])["name"], changed]
 	print(
@@ -100,7 +106,7 @@ func _open(label: String) -> Game:
 	assert(game.phase == GameController.Phase.RECRUIT and session.round_number == 1)
 	assert(game._scenario == null and game._past_boards.is_empty() and not game.autoplay)
 	assert(game.flow.human().board_count() == 0 and game.flow.human().hand.is_empty())
-	assert(session.rules is Table.Trial.Trail and session.runs.size() == 7)
+	assert(session.rules is Table.Trial.Trail and session.runs.is_empty())
 	assert(session.config.income_fast_until == 11)
 	assert(Table.Trial.compatible(_app.content, Table.Trial.SHIFT, true))
 	var offers := game.flow.human().shop_spells
@@ -108,7 +114,11 @@ func _open(label: String) -> Game:
 	var buyers := Table.Field.lineup(Table.Trial.SHIFT, field.source_seed, field._args)
 	for buyer: String in buyers:
 		assert(buyers.count(buyer) == 1)
-	assert(buyers.size() == 7 and session.runs == field.runs)
+	var live := game.flow as Table.Field.Live
+	assert(live != null and live.policies == buyers and buyers.size() == 7)
+	assert(field.runs.is_empty() and field._workers.is_empty())
+	for rival: PlayerState in session.players.slice(1):
+		assert(rival.board_count() == 0 and not rival.turn_ended)
 	return game
 
 
@@ -136,6 +146,8 @@ func _buy_and_fight(game: Game) -> void:
 			assert(fighter.has_mechanic(Market.FirstSpells.GRANTS[spell]))
 	await _click(L1Layout.rect("right.end_turn").get_center())
 	assert(game.phase == GameController.Phase.FIGHT and game.fight.is_visible_in_tree())
+	for rival: PlayerState in game.flow.session.players.slice(1):
+		assert(rival.turn_ended and rival.board_count() > 0)
 	while game.phase != GameController.Phase.RECRUIT:
 		await get_tree().process_frame
 	assert(game.flow.session.round_number == 2 and game._past_boards.size() == 1)
