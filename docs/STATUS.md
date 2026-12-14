@@ -7,8 +7,8 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `main`
-- Playable: `ebd61a44`
+- Branch: `play/living-field`
+- Playable: `3370c6a5`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: When can you stop buying and still win? Check whether rivals have stopped developing too. Try making the two lending Squires grow from new recruits. Keep the comeback and look for repetitive moves.
 - Proof: [Who replaces Green Recruit?](design/shop-experiment.md#14-december--who-replaces-green-recruit) on 72. Give up Green Recruit for Relic Seeker. Put the Seeker in the back. Can you level, buy a Scout and give it Burr Coat on two? Try leading with Wheat Raider instead.
