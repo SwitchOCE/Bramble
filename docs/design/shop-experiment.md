@@ -1,5 +1,22 @@
 # What did I give up to buy this?
 
+## 14 December · One gold short
+
+Ordinary Play on seed 14601, field 117808, with Trade Routes and all seven buyers. These are the moves from a rendered game, reconstructed through the shop actions for the comparison. Read slots 1–4 across the front and 5–7 across the back.
+
+1. Hedgerow Scout in 1, refresh, Scout in 5.
+2. Freeze the third Scout and level. Draw.
+3. Triple Scout in 1. Discover Sword-heir in 6. Husk Sentries in 2 and 3, refresh, freeze.
+4. Level, triple the Sentry in 2, Discover Gorger in 7. Move Sword-heir to 5. Both fighters in front of it can die, and one can do it twice.
+5. Compare Spare Shell with Swarm Horn. Inspect Sett Shield-bearer. Take Shell. Gleaner in 6, buy and sell the Shield-bearer, buy Bugler and cast Second Shift on it in hand. Deal 6.
+6. Level and field Bugler in 3.
+7. Bench Bugler. Fencing Master in 3, swap it with 6, then swap 3 and 7. Second Shift on Bugler again.
+8. Level, Gorger in 4, sell Bugler. Only one Gorger eats it.
+9. Sell Gleaner. Buy Sword-heir and the King Speck it reveals. Put Speck in 7 and cast Second Shift on the new Sword-heir in hand.
+10. Spend nothing for three shops. Deal 10 twice, then take 10. Open turn 13 with 97 gold.
+
+For a scripted continuation in shop 13, level, refresh three times, buy Hornet Queen, refresh, triple Gorger in 3 and take Air Marshal in 4. Refresh twice and leave the Queen in hand. Pass from there. Second on turn 18. With the same opening, stopping all actions after turn 8 gave second on turn 17, after turn 7 gave third, and after turn 4 gave fourth. The last comparison takes the automatic Keepsake. These finishes measure one field. They cannot tell us whether players would enjoy the late shops.
+
 ## 14 December · Second Chance
 
 **What could you buy instead of tier 5?** In a fresh Trade Routes game on 8771, field 71168, the recorded buyer had 3 Health and spent all 17 gold levelling. March Hare dealt 9. Open [Second Chance](../orchestration/resume.md) and choose **Retry turn 8**. Point to Sword-heir before deciding.
