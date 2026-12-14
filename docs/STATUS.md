@@ -7,7 +7,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `play/living-field`
+- Branch: `main`
 - Playable: `379c95fa`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). In Play, seven opponents shop each turn and keep what they earn in combat. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: The early Squire search still reaches the top three without buying after turn seven. Try making the lenders care about new recruits. Drop it if the same swap pays every turn. Check which rival openings win across different shops.

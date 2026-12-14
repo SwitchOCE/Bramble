@@ -19,7 +19,7 @@ Each cell gives the finish when shopping on / passing from turn eight.
 | Recorded | Squire search | 1 / 2 | 1 / 1 | 1 / 1 | 3 / 2 | 1 / 1 | 3 / 3 |
 | Shared game | Squire search | 2 / 2 | 3 / 3 | 2 / 1 | 1 / 3 | 3 / 3 | 2 / 2 |
 
-Two of the three recorded wins after passing never faced an exhausted recording. In the shared game the search still never placed below third, even after passing. In the 18 games with continued shopping, the rival playing Board won nine. Check that opening and the two Squires before giving the entire field more power.
+Two of the three recorded wins after passing never faced an exhausted recording. In the shared game the search still never placed below third, even after passing. In the 18 games with continued shopping, the rival playing Board won nine. Six of those wins came from just two starts, 17601 and 17602. The Procession buyer won all three games on 17606. The Understudy who holds a fighter in hand never placed above fifth. Check how often its substitute gets a decisive swing before giving the entire field more power.
 
 **Who remembered me?** In those same 18 games, the rival bought, sold, refreshed or levelled before 103 of 104 late fights against a living seat. A rival starter earned a permanent combat buff in 58 of them. In 12 games the scout could compare the same fighter at the start of two past fights. Only twice in 19 such comparisons had that fighter earned a permanent buff against us in the earlier fight. Position and other fights matter too.
 
