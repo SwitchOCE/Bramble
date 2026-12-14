@@ -29,6 +29,7 @@ var _index := -1
 var _fact: Dictionary
 var _recent: Dictionary
 var _survivor: Dictionary
+var _returning: Dictionary
 var _count := -1
 var _divider := 0
 var _lit := false
@@ -65,21 +66,122 @@ func _init(game: GameController) -> void:
 ## Byes and ghosts have no real seat to match. Keep the most recent meeting,
 ## even when a retry has replaced the rest of the original game.
 static func last_meeting(fights: Array, boards: Array, seat: int, turn: int) -> int:
-	if seat < 0 or seat == GameFlow.HUMAN:
-		return -1
-	var prior := 0
-	for fight: Dictionary in fights:
-		var pair: Array = fight["players"]
-		if GameFlow.HUMAN not in pair or seat not in pair:
-			continue
-		var played := CoreUtil.to_int(fight["round"])
-		if played < turn and played > prior:
-			prior = played
+	var prior := _last_against(fights, seat, turn)
 	if prior > 0:
 		for i: int in boards.size():
 			if boards[i]["turn"] == prior:
 				return i
 	return -1
+
+
+static func _last_against(fights: Array, seat: int, turn: int) -> int:
+	if seat <= GameFlow.HUMAN:
+		return 0
+	var prior := 0
+	for fight: Dictionary in fights:
+		var pair := CoreUtil.to_array(fight.get("players"))
+		if GameFlow.HUMAN not in pair or seat not in pair:
+			continue
+		var played := CoreUtil.to_int(fight.get("round"))
+		if played < turn and played > prior:
+			prior = played
+	return prior
+
+
+## During a shop, compare two completed openings. A change can come from a slot
+## or an aura. It says nothing about the next formation or lasting gains.
+static func returning_starter(session: GameSession, scout := {}) -> Dictionary:
+	var seat := session.opponent_of(GameFlow.HUMAN)
+	var prior := _last_against(session.fights, seat, session.round_number)
+	var latest := session.round_number - 1
+	if prior < 1 or prior >= latest or session.runs.has(seat):
+		return {}
+	var old := _opening(session, seat, prior)
+	var last := _opening(session, seat, latest)
+	if old.is_empty() or last.is_empty():
+		return {}
+	if scout.is_empty():
+		scout = Glimpse.last([last.fight], latest + 1, seat, session.geometry)
+	var card := CoreUtil.to_dict(scout.get("card"))
+	var uid := CoreUtil.to_int(card.get("recruit_uid"))
+	var starters: Dictionary = last.starters
+	var earlier: Dictionary = old.starters
+	var first := CoreUtil.to_dict(earlier.get(uid))
+	if (
+		not is_same(card, starters.get(uid))
+		or first.is_empty()
+		or first.id != card.id
+		or first.golden != card.golden
+		or (first.attack == card.attack and first.health == card.health)
+	):
+		return {}
+	# The review can highlight another fighter with the same name. In that
+	# case the player cannot tell which one's opening stats we mean.
+	for other: Dictionary in earlier.values():
+		if other.id == first.id and other.recruit_uid != uid:
+			return {}
+	return {
+		"seat": seat,
+		"prior": prior,
+		"latest": latest,
+		"id": card.id,
+		"recruit_uid": uid,
+		"attack": first.attack,
+		"health": first.health,
+		"latest_attack": card.attack,
+		"latest_health": card.health
+	}
+
+
+## Fight-local UIDs restart and the same seat can switch sides. Only index the
+## opening board, never a reserve, summon, new life or the current shop.
+static func _opening(session: GameSession, seat: int, played: int) -> Dictionary:
+	var fight := {}
+	for record: Dictionary in session.fights:
+		if record.get("round") != played or seat not in CoreUtil.to_array(record.get("players")):
+			continue
+		if not fight.is_empty():
+			return {}
+		fight = record
+	var pair := CoreUtil.to_array(fight.get("players"))
+	var events := CoreUtil.to_array(fight.get("events"))
+	if pair.size() != 2 or pair[0] == pair[1] or pair.min() < 0 or events.size() < 2:
+		return {}
+	var start := CoreUtil.to_dict(events[0])
+	var boards := CoreUtil.to_array(start.get("boards"))
+	var end := CoreUtil.to_dict(fight.get("result")).duplicate()
+	end["type"] = "combat_end"
+	var winner := CoreUtil.to_int(end.get("winner"))
+	if (
+		start.get("type") != "combat_start"
+		or start.get("players") != pair
+		or boards.size() != 2
+		or end != events[-1]
+		or end.get("winner") not in [-1, 0, 1]
+		or fight.get("loser") != (-2 if winner < 0 else pair[1 - winner])
+		or CoreUtil.to_array(end.get("survivors")).size() != 2
+	):
+		return {}
+	var side := pair.find(seat)
+	var starters := {}
+	for value: Variant in CoreUtil.to_array(boards[side]):
+		var unit := CoreUtil.to_dict(value)
+		var uid := CoreUtil.to_int(unit.get("recruit_uid"))
+		if (
+			uid <= 0
+			or starters.has(uid)
+			or not unit.get("recruit_uid") is int
+			or unit.get("side") != side
+			or CoreUtil.to_text(unit.get("id")).is_empty()
+			or not unit.get("golden") is bool
+			or not unit.get("attack") is int
+			or not unit.get("health") is int
+			or unit.attack < 0
+			or unit.health <= 0
+		):
+			return {}
+		starters[uid] = unit
+	return {} if starters.is_empty() else {"fight": fight, "starters": starters}
 
 
 func _process(_delta: float) -> void:
@@ -91,6 +193,7 @@ func _process(_delta: float) -> void:
 		_recent = Glimpse.last(session.fights, _turn, seat, session.geometry)
 		_fact = {}
 		_survivor = {}
+		_returning = {}
 		_shown = -1
 	if _shown != _screen.shown_count() and (_index >= 0 or not _recent.is_empty()):
 		var first := _shown == -1
@@ -102,6 +205,8 @@ func _process(_delta: float) -> void:
 			prior = CoreUtil.to_int(_game._past_boards[_index]["turn"])
 			if first:
 				_survivor = lone_survivor(_flow.content, session.fights, seat, prior)
+				if not _recent.is_empty():
+					_returning = returning_starter(session, _recent)
 			fact = recall(session.fights, seat, prior, _flow.human())
 		var count := _our_count() if _recent.has("fury") else -1
 		if first or _fact != fact or _count != count:
@@ -352,7 +457,16 @@ func _fill(seat: int, prior: int) -> void:
 	# Keep the scout alongside the survivor even on consecutive meetings.
 	var alone: bool = _survivor.get("turn") == prior
 	var scout := not _recent.is_empty() and (prior != _turn - 1 or _fact.is_empty() or alone)
-	var history := prior > 0 and (not scout or not _fact.is_empty() or alone)
+	# Leave the full Fury, survivor and fight stories in place on a busy panel.
+	var stories := int(_recent.has("fury")) + int(alone) + int(not _fact.is_empty())
+	var compare: bool = (
+		scout
+		and stories < 2
+		and _returning.get("prior") == prior
+		and _returning.seat == seat
+		and _returning.latest == _turn - 1
+	)
+	var history := prior > 0 and (not scout or not _fact.is_empty() or alone or compare)
 	_header(seat, scout)
 	var height := HEADER
 	if scout:
@@ -363,6 +477,9 @@ func _fill(seat: int, prior: int) -> void:
 		var result := "Turn %d" % prior
 		_line(result if outcome.is_empty() else result + " · " + outcome, height, GlassUi.MUTED)
 		height += RESULT
+		if compare:
+			_show_opening(height)
+			height += 40
 		var repeated: bool = (
 			scout
 			and prior == _turn - 1
@@ -382,7 +499,9 @@ func _fill(seat: int, prior: int) -> void:
 			height += 74
 	if prior > 0:
 		var action := (
-			"Review our fight · Turn %d" if scout and _fact.is_empty() else "Review turn %d"
+			"Review our fight · Turn %d"
+			if scout and _fact.is_empty() and not compare
+			else "Review turn %d"
 		)
 		var link := GlassUi.title(self, action % prior, 192, height + 10, 23, GOLD)
 		var clock := L1ColumnArt.icon(L1ColumnArt.HISTORY, GOLD, 30, 2)
@@ -436,7 +555,7 @@ func _window(data: Dictionary, height: int) -> String:
 func _show_recent() -> int:
 	var span := 106 if _recent.detail else 76
 	var fighter := _window(CoreUtil.to_dict(_recent.card), HEADER + span)
-	_line("Last turn", 62, COPPER, 21, true, CAPTION)
+	_line(Glimpse.caption(_recent), 62, COPPER, 21, true, CAPTION)
 	_line(fighter, 84, GOLD, 27, false, CAPTION)
 	_line(str(_recent.line), 117, IVORY, 23, true, CAPTION)
 	if _recent.detail:
@@ -451,6 +570,17 @@ func _show_recent() -> int:
 		_line("Your count now · %d" % _count, y + 64, GOLD)
 		span += 96
 	return span
+
+
+func _show_opening(top: int) -> void:
+	var unit := _flow.content.library.get_card(StringName(str(_returning.id)))
+	var phrase := " started at %d/%d." % [_returning.attack, _returning.health]
+	var words := unit.name.get_slice(",", 0) + phrase
+	# Long names already have a dedicated line above the miniature's stat discs.
+	var font := GlassPieces.body_font(700)
+	if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > size.x - 28:
+		words = "This fighter" + phrase
+	_line(words, top, IVORY, 23, true)
 
 
 func _show_fact(top: int) -> void:
@@ -614,8 +744,6 @@ func _draw() -> void:
 		for point: Vector2 in border:
 			tint.append(Color(1, 1, 1, 0.26 if point.x < CAPTION else 0.0))
 		draw_polygon(border, tint, uv, GlassPieces.texture("l1/l1z-quarry-slate.jpg"))
-		for x: int in [115, 270]:
-			draw_line(Vector2(x, 75), Vector2(x + 61, 75), Color("a27b55"), 1.5, true)
 	if _divider:
 		draw_line(Vector2(14, _divider), Vector2(334, _divider), Color("645240"), 2)
 	if _index >= 0:

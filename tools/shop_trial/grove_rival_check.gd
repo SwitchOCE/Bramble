@@ -149,7 +149,7 @@ func _panel_words(panel: Rival) -> Array[String]:
 		assert(not last.is_empty() and card != null)
 		var seen: Dictionary = last.card
 		var unit := _app.content.library.get_card(StringName(str(seen.id)))
-		assert("Last turn" in words and last.line in words)
+		assert(Rival.Glimpse.caption(last) in words and last.line in words)
 		assert(unit.name.get_slice(",", 0) in words)
 		assert(card.art == GlassPieces.art(CardArt.of(_app.content, str(seen.id))))
 		assert(card.attack == seen.attack and card.health == seen.health)
@@ -177,6 +177,7 @@ func _gate_warden(panel: Rival, words: Array[String]) -> void:
 	assert("Rematch" in _panel_words(panel))
 	# Synthetic stress cases. Keep the longest names and the fullest history in bounds.
 	panel._recent = {
+		"starters": 7,
 		"card": {"id": "regimental-sergeant-major", "attack": 111, "health": 125, "golden": true},
 		"line": "Their highest Attack.",
 		"detail": ""
@@ -188,6 +189,7 @@ func _gate_warden(panel: Rival, words: Array[String]) -> void:
 	var count := panel._count
 	panel._count = 7
 	panel._recent = {
+		"starters": 7,
 		"card": {"id": "hedge-knight", "attack": 4, "health": 16, "keywords": ["taunt"]},
 		"line": "Only Guard up front.",
 		"detail": "Took 3 attacks.",
