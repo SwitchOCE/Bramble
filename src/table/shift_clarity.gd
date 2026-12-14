@@ -172,6 +172,8 @@ static func refresh(screen: RecruitScreen) -> void:
 			old.queue_free()
 		if order > 0 or spell:
 			Glass.tab(node, order, order > limit, CoreUtil.to_bool(card.get("shift_loan", false)))
+			if order > 0 and screen.state.get("hand_swaps", false):
+				target["grip"] = (node.get_node("ShiftTab") as Control).get_rect()
 	if limit > 0:
 		Glass.count(screen, CoreUtil.to_int(screen.state["shift_ready"]), limit)
 
@@ -323,6 +325,11 @@ func _reserve(term: Dictionary, card: Dictionary) -> void:
 		var limit: int = _screen.state.get("reserve_limit", 0)
 		term["words"] = "Reserve %d" % order
 		var when := "Next fight only. " if card.get("shift_loan", false) else ""
+		if order > limit and limit > 0 and _screen.state.get("hand_swaps", false):
+			term["reminder"] = (
+				when + "Over the limit of %d. Drag onto a numbered Reserve to swap." % limit
+			)
+			return
 		term["reminder"] = (
 			when
 			+ (

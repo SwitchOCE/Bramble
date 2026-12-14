@@ -1,5 +1,25 @@
 # What did I give up to buy this?
 
+## 14 December · Let the Adder go second
+
+On 17422, field 140376 at `11d9d651`, I kept two Territorials in hand from the second shop. I passed up the triple on turn four. By turn seven I wanted a Needle Sister on the board and a Heath Adder waiting for a vacancy. I paid 2 for Second Shift and found the Adder third in line. Only two can come in.
+
+Here is the opening through Play's shop actions, with scripted opponents. Count slots 1–4 across the front and 5–7 across the back. I tried several alternatives in the same game. This is a selected line, not a blind first attempt.
+
+1. Hedge Knight in 1, Hedgerow Scout in 5. About Turn on the Knight.
+2. Buy both Territorials into hand. About Turn on the Scout.
+3. Level and refresh. Move the Scout to 2. Buy Lance Corporal into 5 and use the ability.
+4. Sett Shield-bearer in 6, Shrew Cutpurse in 4. Use Lance Corporal. Fallow in 3.
+5. Family Crest. Level, use Lance Corporal and put Heath Adder in 3.
+6. Relic-seeker in 7. Use Lance Corporal. Hazard Pay on the Adder. Refresh and buy Colour Sergeant into hand.
+7. Bench the Corporal and start Colour Sergeant there. Bench the Adder and put Needle Sister in 3. Cast Second Shift on the Adder and level. Leave 1 gold.
+
+**Try the same fight three ways.** Leave the Adder Waiting and take 8. Swap it into first place and still take 8. It gets +8/+8 from the front left slot and hits a Stag Beetle with only 2 Health left. Swap it into second place instead. Territorial clears the Beetle. The Adder hits a Sett Shield-bearer for 9 and venom takes the remaining 17 Health. Deal 8. Those are the targets in the replay. You can't choose them in advance.
+
+The same opening led to a second surprise. On turn sixteen I tripled Home Guard. Both my first choices disappeared into a golden Guard that was now **Waiting** behind those original Territorials. I moved it to the front and lost anyway. On seventeen, at 15 Health, I had 111 gold. Pass twice and finish second. Pay 2 to send the Adder in ahead of the golden Guard and win. Old Brock still had 324 Health after the bite. Venom finished the job. Sending the Adder second won too.
+
+Keep the hand swap. Test the triple separately. Should the golden inherit the first copy's place? And why was it so easy to leave 109 gold unspent in a game I nearly lost?
+
 ## 14 December · The empty corner
 
 On 14601, field 117808, I sold a fighter to afford a second cast of Fallow. I left a front corner empty again and took 6 damage. Two casts of Fallow made that corner worth +10/+10. On turn seven I could pay exactly 14 to level. Instead I put Fencing Master there, above a Greatsword-bearer. With Sharpen, a 10/5 became a 22/17 with Overrun before any help from neighbours. A fighter that joins two other attacks is worth protecting. I took a marked Nettle Skirmisher to get Skin-shedder. Skin-shedder gave the two Mice beside it a second life.

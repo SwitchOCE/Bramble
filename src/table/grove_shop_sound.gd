@@ -80,7 +80,7 @@ static func _cue(action: Dictionary, events: Array) -> String:
 			return "board" if CoreUtil.to_int(action.get("slot", -1)) >= 0 else "buy"
 		"play":
 			return "place" if CoreUtil.to_int(action.get("slot", -1)) >= 0 else "move"
-		"move", "to_hand", "pick":
+		"move", "to_hand", "pick", "swap_hand":
 			return "move"
 		"sell", "refresh", "upgrade", "keepsake":
 			return str(action["type"])
