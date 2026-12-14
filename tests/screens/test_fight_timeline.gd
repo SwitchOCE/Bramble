@@ -33,6 +33,14 @@ func before_all() -> void:
 	_content = GameContent.load_default()
 
 
+func after_all() -> void:
+	# The last simulated frame can land a hit just as the test process exits.
+	Sound._queued.clear()
+	for voice: AudioStreamPlayer in Sound._players:
+		voice.stop()
+	await wait_process_frames(2)
+
+
 ## [the fixture's timeline, the game's replay, the fixture's treatment] on fight `which`.
 func _both(which: String = "") -> Array:
 	var combat: Combat = Compare.fight_named(_content, which)

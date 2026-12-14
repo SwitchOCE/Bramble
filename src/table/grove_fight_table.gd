@@ -3,6 +3,7 @@ extends L1Room
 ## the middle of the table. All card, portrait, button and motion layers stay put.
 
 const Numbers := preload("res://src/table/grove_fight_numbers.gd")
+const LateSpellGlass := preload("res://src/table/late_spell_glass.gd")
 const GiftSound := preload("res://src/table/grove_gift_sound.gd")
 const INK := Color("100f10")
 const BRONZE := Color("927251")
@@ -63,6 +64,7 @@ func _lettering(node: Node) -> void:
 		# Every redraw starts with the turn, including Watch again. Only a
 		# result on this same beat will bring its inlay back.
 		_outcome.hide()
+		LateSpellGlass.dress_fight(_screen)
 		_set_type(label, Vector2(122, 169), 27, 155)
 	elif label.name == &"OpponentName":
 		_set_type(label, Vector2(1798, 252), 23, 194)

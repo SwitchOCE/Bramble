@@ -4,6 +4,7 @@ extends "res://src/table/buyer.gd"
 
 const POLICY := "procession"
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
+const Late := preload("res://src/table/late_spells.gd")
 
 
 func _value(card: UnitDef) -> int:
@@ -40,7 +41,37 @@ func _buy_best() -> bool:
 			_act({"type": "refresh"})
 			return true
 	_arrange()
+	_nurse_log()
 	return false
+
+
+## The Log stays on its slot. Once the trainers are in place, back a Molt
+## fighter with at least two neighbours. Break ties in attack order.
+func _nurse_log() -> void:
+	var offer := me.shop_spells.find(Late.NURSE_LOG)
+	if (
+		offer < 0
+		or me.hand.size() >= game.rules.hand_limit(me)
+		or me.gold < game.rules.spell_price(me, game.library.get_card(Late.NURSE_LOG))
+	):
+		return
+	var targets := Late.targets(me, Late.NURSE_LOG, game.geometry)
+	var pick := -1
+	var best := 1
+	for slot: int in game.geometry.front:
+		var fighter := me.board[slot]
+		if slot not in targets or fighter == null or not fighter.has_mechanic(&"locust_molt"):
+			continue
+		var count := 0
+		for neighbour: int in game.geometry.neighbours(slot):
+			if me.board[neighbour] != null:
+				count += 1
+		if count > best:
+			best = count
+			pick = slot
+	if pick >= 0:
+		_act({"type": "buy", "spell": true, "index": offer})
+		_act({"type": "play", "hand": me.hand.size() - 1, "target": pick})
 
 
 ## Keep their order between shops. The first back slot touches the first

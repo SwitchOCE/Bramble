@@ -308,6 +308,7 @@ func show_result(standings: Array[Dictionary], round_number: int) -> void:
 	result.history = flow.turns
 	result.outcomes = flow.outcomes
 	result.game_seed = flow.game_seed
+	result.review_content = flow.content
 	if result is GroveResult:
 		(result as GroveResult).previous_finish = _previous_finish
 		(result as GroveResult).remember(flow, _first_shop)

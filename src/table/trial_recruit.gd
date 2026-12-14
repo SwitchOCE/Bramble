@@ -40,6 +40,7 @@ static func compatible(content: GameContent, variant: String, market: bool = fal
 		and (not market or variant == SHIFT)
 		and content.library.has(Market.NightMail.ID) == market
 		and content.registry.has(Market.NightMail.CAST) == market
+		and content.registry.has(Market.LateSpells.CHORUS_MARK) == market
 		and content.library.has(ShiftSpells.ID) == (variant == SHIFT)
 		and content.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled())
 		and content.registry.has(Ribbon.ID) == (variant == SHIFT and Ribbon.enabled())
@@ -99,7 +100,9 @@ static func identity(
 			source += _source_hash(script.resource_path)
 		if market:
 			source += "/market/"
-			for script: Script in [Market, Market.NightMail, Market.HazardPay, Market.FirstSpells]:
+			for script: Script in [
+				Market, Market.NightMail, Market.HazardPay, Market.FirstSpells, Market.LateSpells
+			]:
 				source += _source_hash(script.resource_path)
 		if Graft.enabled():
 			var graft_rules: Script = Graft
@@ -130,7 +133,9 @@ static func floor_tier(turn: int) -> int:
 func start_turn(player: PlayerState, report: FightReport = null) -> void:
 	if mode == SHIFT:
 		if _shelf != null:
-			Market.FirstSpells.begin(RecruitContext.new(session, self, player))
+			var ctx := RecruitContext.new(session, self, player)
+			Market.FirstSpells.begin(ctx)
+			Market.LateSpells.begin(ctx)
 		ShiftSpells.expire(player)
 		_shift.begin(player)
 		_bought_slots.erase(player.id)
@@ -328,6 +333,8 @@ func _combine(player: PlayerState, three: Array[Unit]) -> void:
 
 func targets_for(player: PlayerState, kind: Mechanic.Target, card: Unit) -> Array[int]:
 	if _shelf != null:
+		if card.def.id in Market.LateSpells.IDS:
+			return Market.LateSpells.targets(player, card.def.id, session.geometry)
 		if card.def.id in Market.FirstSpells.IDS:
 			return Market.FirstSpells.targets(player, card.def.id)
 		if card.def.id == Market.HazardPay.ID:

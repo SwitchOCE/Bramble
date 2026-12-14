@@ -623,6 +623,7 @@ func _open_compost() -> void:
 	_compost_layer.layer = 10
 	get_viewport().add_child(_compost_layer)
 	_compost_layer.add_child(_compost)
+	_compost._tips.content = _tips.content
 
 
 ## Whether the hover detail may show now (not while a card is carried).

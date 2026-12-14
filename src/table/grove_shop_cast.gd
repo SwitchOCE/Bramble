@@ -5,6 +5,7 @@ extends "res://src/table/shift_spells.gd".HandCast
 signal cast_requested(index: int, target: int)
 
 const Trial := preload("res://src/table/trial_recruit.gd")
+const Late := preload("res://src/table/late_spells.gd")
 const SHARPEN := &"sp_sharpen"
 const DESTINATION := {"unit": "a unit on the board", "slot": "an empty slot", "shop": "a shop unit"}
 const MARKS := {
@@ -12,6 +13,8 @@ const MARKS := {
 	Trial.Market.FirstSpells.FALLOW: "+%d Renown?" % Trial.Market.FirstSpells.RENOWN,
 	Trial.Market.NightMail.ID: "Next turn",
 	Trial.Market.HazardPay.ID: "+%d gold?" % Trial.Market.HazardPay.PAYOUT,
+	Late.HEDGE_TOLL: "Take",
+	Late.NURSE_LOG: "Plant",
 }
 
 var _game: GameController
@@ -29,6 +32,13 @@ func _init(game: GameController) -> void:
 static func destination(card: Dictionary) -> String:
 	if not GlassScreen._is_spell(card) or card.id in [Trial.ShiftSpells.ID, Trial.Graft.ID]:
 		return ""
+	match card.id:
+		Late.HEDGE_TOLL:
+			return "the middle of three shop units"
+		Late.NURSE_LOG:
+			return "a slot without a Nurse Log"
+		Late.DAWN_CHORUS:
+			return "a unit with a death effect"
 	return DESTINATION.get(RecruitScreen.target_kind(card), "")
 
 
@@ -75,7 +85,10 @@ func _preview_drop(at: Vector2) -> void:
 	_board.clear_drop_preview()
 	if slot < 0:
 		return
-	var node := _screen.node_for("board" if _kind == "unit" else _kind, slot)
+	var zone := "board" if _kind == "unit" else _kind
+	if _kind == "slot" and _board.has_unit(slot):
+		zone = "board"
+	var node := _screen.node_for(zone, slot)
 	# The mark follows the target. RecruitBoard clears both on release or focus loss.
 	var label := GlassUi.title(node, _mark(slot), node.size.x * 0.5, 8, 32, Color("cdffce"))
 	label.z_index = CARRIED_Z + 1
@@ -87,11 +100,37 @@ func _preview_drop(at: Vector2) -> void:
 	label.position.x = roundf((node.size.x - label.size.x) * 0.5)
 	_board._preview_slot = slot
 	_board._drop_preview = label
+	if _spell.def.id == Late.HEDGE_TOLL:
+		for neighbour: int in [slot - 1, slot + 1]:
+			var offer := _screen.node_for("shop", neighbour)
+			_nearby(label, node, offer, "Compost", Color("ffd29a"))
+	elif _spell.def.id == Late.NURSE_LOG:
+		for neighbour: int in _game.flow.session.geometry.neighbours(slot):
+			if _board.has_unit(neighbour):
+				var ally := _screen.node_for("board", neighbour)
+				_nearby(label, node, ally, "+%d Health" % Late.HEALTH, Color("cdffce"))
 	if _spell.def.id != SHARPEN and CoreUtil.to_bool(_game.get("guidance")):
 		_explain(label, node, slot)
 
 
+## The main label travels with the target. Keep the other labels on the
+## affected cards and let the same drop or cancellation clear them all.
+static func _nearby(
+	label: GlassText, node: Control, card: Control, words: String, colour: Color
+) -> void:
+	var center := card.position + Vector2(card.size.x / 2, 8)
+	var offset := center - node.position - label.position
+	var mark := GlassUi.title(label, words, offset.x, offset.y, 24, colour)
+	mark.stroke_width = 5
+	mark.stroke_colour = Color("181721")
+	mark.refresh()
+
+
 func _mark(slot: int) -> String:
+	if _spell.def.id == Late.DAWN_CHORUS:
+		var row := _game.flow.session.geometry.row_of(slot)
+		var count := Late.singers(_game.flow.human(), row).size()
+		return "1 singer" if count == 1 else "%d singers" % count
 	if _spell.def.id == SHARPEN:
 		var params := _spell.mechanics[0].params
 		return "+%d/+%d" % [params.num(&"attack"), params.num(&"health")]
@@ -113,6 +152,26 @@ func _explain(label: GlassText, node: Control, slot: int) -> void:
 	elif _spell.def.id == Trial.Market.NightMail.ID:
 		var unit := _game.flow.session.library.get_card(_game.flow.human().shop_units[slot])
 		notes.append("%s leaves the shop now at no extra cost." % unit.name)
+	elif _spell.def.id == Late.HEDGE_TOLL:
+		var me := _game.flow.human()
+		var offers: Array = _screen.state.shop_units
+		detail.text = (
+			"Take %s. Put %s and %s in your Compost."
+			% [
+				CoreUtil.to_dict(offers[slot]).get("name", "this unit"),
+				CoreUtil.to_dict(offers[slot - 1]).get("name", "the unit on the left"),
+				CoreUtil.to_dict(offers[slot + 1]).get("name", "the unit on the right")
+			]
+		)
+		var trail: Dictionary = Trial.economy(_game.flow.session, me).get("trail", {})
+		if not trail.is_empty() and absi(CoreUtil.to_int(trail.slot) - slot) <= 1:
+			notes.append("This ends the Trade Route.")
+	elif _spell.def.id == Late.DAWN_CHORUS:
+		var geometry := _game.flow.session.geometry
+		var where := "front" if geometry.is_front(slot) else "back"
+		notes.append("The bells stay on the %s row even if you move the singers." % where)
+	elif _spell.def.id == Late.NURSE_LOG:
+		notes.append("The log stays here even if you move the fighter.")
 	var pane := GlassParts.tip_text(detail, true, notes, _screen._display_table())
 	var edge := _screen.slot_xy(GlassScreen.FRONT_SLOTS - 1).x + _screen.card_box().x
 	var x := (edge + L1Layout.middle().end.x) * 0.5
@@ -136,6 +195,10 @@ func _drop(pressed: Dictionary, at: Vector2) -> void:
 	var target := _target_value_at(at, _kind)
 	if target < 0 or target not in _shop_targets():
 		return
-	if _kind == "shop" and me.shop_units[target] != _screen.state.shop_units[target].id:
-		return
+	if _kind == "shop":
+		var reach := 1 if _spell.def.id == Late.HEDGE_TOLL else 0
+		for i: int in range(target - reach, target + reach + 1):
+			var seen := CoreUtil.to_dict(_screen.state.shop_units[i])
+			if seen.get("id") != me.shop_units[i]:
+				return
 	cast_requested.emit(index, target)

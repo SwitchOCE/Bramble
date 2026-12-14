@@ -1122,8 +1122,7 @@ func _gain_rows(
 	return out
 
 
-## A unit's Attack and Health just before log event i, from the log itself: the start boards (or
-## its summon), then every buff (its new numbers) and damage (the Health left) on it.
+## Read the latest numbers before the buff, including a lost aura or a new life.
 func _shown_before(i: int, uid: int, fallback: Vector2i) -> Vector2i:
 	var stats: Vector2i = Vector2i(-1, -1)
 	var start: Dictionary = _events[0]
@@ -1140,7 +1139,7 @@ func _shown_before(i: int, uid: int, fallback: Vector2i) -> Vector2i:
 		if _i(event.get("uid", -1)) != uid:
 			continue
 		match _kind(j):
-			"buff", "summon":
+			"buff", "summon", "reserve", "return", "stats":
 				stats = Vector2i(_i(event.get("attack", stats.x)), _i(event.get("health", stats.y)))
 			"damage":
 				stats.y = _i(event.get("health", stats.y))

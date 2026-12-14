@@ -1,6 +1,10 @@
 extends RefCounted
 ## The full game's shop. Keep Discover and the prepared practice openings independent.
 
+const LateSpells := preload("res://src/table/late_spells.gd")
+const TollGlass := preload("res://src/table/shift_spells/hedge_toll_glass.gd")
+const LogGlass := preload("res://src/table/shift_spells/nurse_log_glass.gd")
+const ChorusGlass := preload("res://src/table/shift_spells/dawn_chorus_glass.gd")
 const NightMail := preload("res://src/table/night_mail.gd")
 const FirstSpells := preload("res://src/table/first_spells.gd")
 const HazardPay := preload("res://src/table/hazard_pay.gd")
@@ -16,6 +20,10 @@ static func install(content: GameContent) -> void:
 	NightMail.install(content)
 	FirstSpells.install(content)
 	HazardPay.install(content)
+	LateSpells.install(content)
+	TollGlass.install(content, LateSpells.HEDGE_TOLL)
+	LogGlass.install(content, LateSpells.NURSE_LOG)
+	ChorusGlass.install(content, LateSpells.DAWN_CHORUS)
 	AboutTurnGlass.install(content, FirstSpells.ABOUT_TURN)
 	BurrCoatGlass.install(content, FirstSpells.BURR_COAT)
 	FallowGlass.install(content, FirstSpells.FALLOW)

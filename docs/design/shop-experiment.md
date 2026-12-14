@@ -1,5 +1,41 @@
 # What did I give up to buy this?
 
+## 14 December · Who rings first?
+
+On 17424, field 140392 at `f7a10ed9`, let the Pairs buyer shop for eight turns, including the automatic Keepsake pick. On turn nine you have 15 Health, 16 gold and Family Crest. Thimble Sentinel, Hedgerow Scout, Territorial and Hayloft Aunt stand in front. Two Needle Pages flank a Drill-sergeant behind them.
+
+**Spend 4 on Dawn Chorus.** Target the Sentinel. Watch the first two Mice trade Attack while both are still alive. Family Crest pays twice. The Aunt passes hers to the Needle Page on the right. You deal 10. Try reversing the first two Mice and casting on the same row. You take 10. Leave the spell alone and both orders lose. Swap the Scout and the Aunt instead and you can draw for free.
+
+The shop also offers Dame Bodkin with The Oakfeller behind her. The ordinary Pairs buyer replaces the Aunt and a Page, deals 13 and keeps 5 gold. Buying both the spell and the recruits deals the same 13 and leaves 1. All these paths finished sixth. Winning one fight was a real choice, but it came late.
+
+**How often did the spell matter?** On 17422–17429, each of four scripted buyers played through an ordinary field. We checked the first shelf of each turn, before any refresh. The tier-five version only worked on the back row. In 357 shops it appeared 14 times. Four had a singer in place and none had two. Letting either row sing made nine of those boards eligible. We tried tier four with either row and generated the fields again.
+
+| Buyer | Games | Saw Chorus | Could cast | Two singers together |
+|---|---:|---:|---:|---:|
+| Board | 8 | 5 | 2 | 0 |
+| Levels | 8 | 5 | 1 | 0 |
+| Procession | 8 | 4 | 4 | 2 |
+| Compost | 8 | 8 | 7 | 6 |
+
+Across those 360 shops, 35 offered Chorus and 18 allowed a cast. We replayed each of the 18. Aim at the row with more singers, taking the front on a tie, and end the shop. Compared with passing, the damage result stayed the same all 18 times. Spending the rest as usual changed some purchases as well. Only one fight improved and two got worse.
+
+We then tried the Mouse-loving Pairs buyer on those eight fields. Eight of its 91 opening shelves offered a cast. The Sentinel fight above was the only one where casting alone changed the damage result. Keep the choice of row for now. Watch whether a player will rearrange the board for this. If the spell mostly occupies a space a player would rather refresh, change what it buys or retire it.
+
+**Two other ways to spend on a full board.** In the first 32 games, 14 of the 23 Nurse Log offers found a fighter with Root or Molt beside at least two allies. That is a chance for several payouts. The neighbours still have to survive. Only 11 of the 40 Hedge Toll offers could save gold over buying the middle unit directly. Consider paying extra to feed Sweetbriar or to get two entries into Compost before a Root fight. The order of purchases matters. Taking a marked unit this way closes the Trade Route.
+
+## 14 December · When is it safe to stop shopping?
+
+At `b0379328`, an early search for Armsbearer and Sett Shield-bearer won seven of eight games on 17301–17308. Could any buyer do that by lingering on tier two?
+
+On 17401–17406, reach tier two early, fill four places and search through shop six. Stop searching with three of the chosen fighters including at least one Armsbearer. Compare with Old Campaigner and Recruiting Sergeant, requiring at least one Campaigner. Finish with the Board buyer favouring the chosen pair, then replay through shop seven and pass from there.
+
+| Search | Refreshes through seven | Places playing on | Places stopping |
+|---|---:|---|---|
+| Squires | 63 | 1, 1, 1, 5, 2, 2 | 1, 1, 1, 4, 3, 2 |
+| Pigeons | 66 | 5, 7, 5, 8, 2, 6 | 5, 7, 6, 6, 2, 6 |
+
+**On 17403 the Squires could stop and win.** A Squire behind the front line helps you stay outnumbered, grows through Grudge and lends its growth to two allies. Remove Grudge from the lenders and regenerate the field. The same opening ended shop seven with the same units in the same places, then came fifth. Across the six games it never made the last two. Rewarding the first ally to return or step in ahead of a lender also left it out of the last two. Keep the opening available while testing a way for opponents to punish it later.
+
 ## 14 December · Let the Adder go second
 
 On 17422, field 140376 at `11d9d651`, I kept two Territorials in hand from the second shop. I passed up the triple on turn four. By turn seven I wanted a Needle Sister on the board and a Heath Adder waiting for a vacancy. I paid 2 for Second Shift and found the Adder third in line. Only two can come in.
