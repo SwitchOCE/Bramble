@@ -46,6 +46,23 @@ func state(player: PlayerState) -> Dictionary:
 	return savings
 
 
+## What this formation would lose before the Discover pick. Keep the hand in
+## call order and let reserve_limit see the board without its Quartermaster.
+func saving_lost_without(player: PlayerState, starter: Unit) -> int:
+	if player.turn_ended or starter.slot < 0 or player.board[starter.slot] != starter:
+		return 0
+	var pending := CoreUtil.to_int(_saving(player).pending)
+	if pending == 0:
+		return 0
+	var after := PlayerState.new()
+	after.id = player.id
+	after.tier = player.tier
+	after.hand = player.hand
+	after.board = player.board.duplicate()
+	after.board[starter.slot] = null
+	return pending - CoreUtil.to_int(_saving(after).pending)
+
+
 func _levelled(player: PlayerState) -> bool:
 	return player.tier != _opening_tier.get(player.id, player.tier)
 

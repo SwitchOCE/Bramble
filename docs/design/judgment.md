@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**Would I give up a fighter for a choice?** In [game 72](shop-experiment.md#14-december--who-replaces-green-recruit) the last coin could buy a third fighter, a better lead or tomorrow’s extra gold. Keep Barter provisional. Name the starter and the discount at risk before the trade. Let the spell sit in hand. Watch for players spending it by habit on the weakest fighter. Four of twenty automated picks were the same Squire.
+
+**Could I close the shop for good?** [Moving Armsbearer up a tier](shop-experiment.md#14-december--what-if-armsbearer-costs-one-more) made its partner easier to collect. Rewarding the lenders for new allies ahead of them gave the buyer a reason to keep shopping. Check the opposite risk too. A pair of new fighters produced 36 points of permanent growth in each stat across three lenders.
+
 **I spent the last gold. What can I still do?** On [17426](shop-experiment.md#14-december--can-i-afford-to-let-the-warden-take-root) the third Sweetbriar emptied the purse. Bury let me choose tomorrow’s Guard. In the next shop I needed one more Compost to let that Guard return and still get the Wing Commander. Two swaps mattered more than either gift. I want the choice even when it earns no extra gold. Check that other formations can find it. The Compost buyer sold five of its seven deliveries.
 
 **What is that last gold worth?** Let the player see it. Buy a single starter on turn one, then check the purse. Tomorrow’s level leaves you one short of a refresh and a tier-two recruit. [Thirteen guaranteed gold](shop-experiment.md#14-december--what-can-one-more-gold-buy) covers even the most expensive Trade Route. A second tier-six purchase needs one more. Revisit the limit if the best use of a late turn becomes waiting for the next one.

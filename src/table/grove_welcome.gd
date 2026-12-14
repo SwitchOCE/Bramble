@@ -62,6 +62,9 @@ func _current() -> Step:
 	for action: Dictionary in _screen.state["legal_actions"]:
 		if action.type == "play" and action.target >= 0:
 			var card: Dictionary = _screen.state.hand[action.hand]
+			# Saving Barter for a higher tier is a real opening choice.
+			if card.id == ShopCast.Trial.Market.Barter.ID:
+				continue
 			if not ShopCast.destination(card).is_empty():
 				_spell = card
 				return Step.CAST

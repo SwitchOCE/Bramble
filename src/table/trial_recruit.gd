@@ -38,6 +38,8 @@ static func compatible(content: GameContent, variant: String, market: bool = fal
 	return (
 		content.errors.is_empty()
 		and (not market or variant == SHIFT)
+		and content.library.has(Market.Barter.ID) == market
+		and content.registry.has(Market.Barter.CAST) == market
 		and content.library.has(Market.NightMail.ID) == market
 		and content.registry.has(Market.NightMail.CAST) == market
 		and content.registry.has(Market.LateSpells.CHORUS_MARK) == market
@@ -106,6 +108,7 @@ static func identity(
 			source += "/market/"
 			for script: Script in [
 				Market,
+				Market.Barter,
 				Market.NightMail,
 				Market.HazardPay,
 				Market.FirstSpells,
@@ -342,16 +345,18 @@ func _combine(player: PlayerState, three: Array[Unit]) -> void:
 
 func targets_for(player: PlayerState, kind: Mechanic.Target, card: Unit) -> Array[int]:
 	if _shelf != null:
+		if card.def.id == Market.Barter.ID:
+			return Market.Barter.targets(session, player)
 		if card.def.id in Market.LateSpells.IDS:
 			return Market.LateSpells.targets(player, card.def.id, session.geometry)
 		if card.def.id in Market.FirstSpells.IDS:
 			return Market.FirstSpells.targets(player, card.def.id)
 		if card.def.id == Market.HazardPay.ID:
 			return Market.HazardPay.targets(player)
-	if mode == SHIFT and card.def.id == ShiftSpells.ID:
-		return ShiftSpells.targets(player)
-	if mode == SHIFT and card.def.id == Graft.ID:
-		return Graft.targets(player)
+	if mode == SHIFT and card.def.id in [ShiftSpells.ID, Graft.ID]:
+		return (
+			ShiftSpells.targets(player) if card.def.id == ShiftSpells.ID else Graft.targets(player)
+		)
 	return super(player, kind, card)
 
 

@@ -1,5 +1,58 @@
 # What did I give up to buy this?
 
+## 14 December · Who replaces Green Recruit?
+
+Game 72, field 1576, on `be7dbf5f`. Buy Needle Page and Green Recruit in the first two places. You have 1 gold. Keeping either purchase in the fight brings the next level down to 7. Drop Barter on Green Recruit. You give up the Recruit before you see Wheat Raider, Hayloft Aunt and Relic Seeker. Aunt brings a Cousin straight into your hand. You could start with three fighters.
+
+**Who leads?** Buy only the level on two and have the Board buyer play from three. Wheat Raider ahead of Needle Page kept all 40 Health through six fights. The same fighters in reverse order kept 31. Aunt first with the Cousin third left 14. Relic Seeker first reached tier three a turn earlier than the Raider but left just 7 Health.
+
+**Wait for a bigger trade?** Save Barter in hand. Level on two. Have the same buyer shop on three and trade Blackthorn Sapling before arranging the formation. Gleaner left 9 Health after six fights. Grenadier Guard left 1. Home Guard was out on six. Skipping Barter and keeping the last coin also left 1.
+
+**Try the Squire in the back.** This time spend the extra gold as soon as it arrives.
+
+1. Trade Green Recruit for Relic Seeker. Put the Seeker at the back left. Take 5.
+2. You have exactly 10 gold. Level for 7. Buy the first Hedgerow Scout beside the Page and give it Burr Coat. Deal 3.
+3. Move the Seeker to the back right and the Page to the back left. Lead with the Scout, then Shrew Cutpurse and Blackthorn Sapling. Put Lance Corporal in the middle of the back row. Cast Fallow on the empty front right place. Take 4.
+4. Level for 10. Buy Heath Adder. Trade Lance Corporal for Gate Warden over Padre and Squadron Leader. Put the Warden on Fallow, the Adder first and the Scout in the back middle. Draw at 31 Health.
+5. Take Swarm Horn. Level, Sharpen the Warden and sell the Scout. Deal 6.
+6. Move the Seeker to the middle so the Warden has an empty place behind it. Let the Board buyer spend the 21 gold and play on. It won on turn 14 at 31 Health. Pass every shop from here and it still won on turn 21 with 1 Health.
+
+In a replay without the second trade, the Scout took the Warden’s place and Lance Corporal stayed in the back. That cost 5 Health and the Keepsake offer changed. Spare Shell replaced Swarm Horn. Levelling, sharpening the Scout and selling Lance before the buyer took over led to sixth. Several decisions changed together.
+
+**Who else stopped shopping?** In the long win at 1 Health, Relief beat me on turn 14. Its recording ended that turn. Understudy’s ended on 15. From 16 to 21 I beat those two seats six times running, dealing 10 each time. Both had to reuse their final boards. In the win on 14 I faced no living rival past the end of its recording. The player who passed had a strong engine and rivals who could no longer improve. Compare the same opening against opponents who keep buying before changing the Warden.
+
+**How often is there a choice?** On 17001–17008, the Board buyer saw Barter in 31 of 98 shops including four openings. After other purchases it could afford a trade in 19 shops across seven games. Try one trade per shop, giving up the weakest eligible starter before arranging the formation. Use the usual buyer to pick and place the reward.
+
+| When to trade | Trades | Games with a trade | Better / same / worse place than leaving it |
+| --- | ---: | ---: | --- |
+| Through turn four | 12 | 6 | 3 / 3 / 2 |
+| Whenever possible | 20 | 7 | 4 / 3 / 1 |
+| Only if the weakest is tier two or four | 4 | 3 | 0 / 8 / 0 |
+
+The frequent trader fielded 19 picks and later sold 11. One trade cut the pending level discount. On 17001 the buyer broke a Hedge Knight pair for Aunt on turn one, traded twice more and fell from fifth to eighth. On 17004 it traded Territorial, Sentry and Nettle Sprout for three Old Campaigners across six turns and rose from eighth to fourth. Four of the 20 picks were Sett Shield-bearer. Check how often people keep a spell for the right recruit. These automated buyers only cast from the shelf.
+
+## 14 December · What if Armsbearer costs one more?
+
+Leave both Squires at tier two for now. On `39acd3c8`, repeat the [early search](#14-december--when-is-it-safe-to-stop-shopping) on 17401–17406. Compare a buyer that saves for tier three as soon as it reaches tier two, then searches through turn six. Refresh only while a target would still be affordable. Move Armsbearer alone to tier three and regenerate all seven opponents.
+
+| Buyer | Regular shop | Armsbearer at tier three | Tier three change, pass after seven |
+| --- | --- | --- | --- |
+| Board | 6, 6, 5, 8, 7, 2 | 3, 1, 3, 4, 1, 1 | 3, 1, 3, 5, 5, 1 |
+| Search tier two | 1, 1, 1, 4, 1, 1 | 1, 1, 1, 1, 1, 1 | 3, 1, 1, 1, 2, 1 |
+| Search tier three | 1, 1, 2, 3, 3, 2 | 3, 1, 5, 1, 1, 1 | 3, 1, 5, 2, 5, 1 |
+
+The tier-two buyer wants three lenders including an Armsbearer. With that goal out of reach it refreshed 123 times across six games through turn seven, up from 63. All six boards had a golden Sett Shield-bearer by then. On 17402, two golden Shield-bearers had 42 and 37 Health behind Sweetbriar and Nettle Skirmisher. They could stop there and win with the first slot empty. Moving one card made its partner easier to collect. Try giving the pair a reason to care about new front-line recruits.
+
+**What if a Squire grows when you shop?** In a separate experiment on `be7dbf5f`, replace Grudge on both lenders. At the end of the turn each gains +1/+1 per tier of each fighter bought this turn in front of it. Double for golden lenders. Regenerate all seven opponents on 17431–17436. For each buyer, play on or pass after identical first seven shops.
+
+| Buyer | Wins with Grudge, play / pass | Wins with purchases, play / pass |
+| --- | --- | --- |
+| Board | 2 / 0 | 4 / 0 |
+| Search tier two | 5 / 3 | 2 / 0 |
+| Same search, move purchases in front | 5 / 3 | 2 / 0 |
+
+In the experiment the tier-two buyer improved five of six finishes by continuing. On 17433 it came back from 5 Health. On turn 15 a golden Old Brock and a Gate Warden stood in front of three golden lenders. They gave those lenders +12/+12, +18/+18 and +6/+6 in a single shop. Try rewarding a recruit only when one Squire stands behind it. Can the player make the same comeback without filling the back row with lenders?
+
 ## 14 December · Can I afford to let the Warden take root?
 
 Try game 17426, field 140408, on `2e1f92e2`. Let the Compost buyer play the first seven shops with the automatic Keepsake. You have 21 Health and 20 gold. Leafmould Carter has just brought you a Lieutenant. The shop has your third Sweetbriar and a Hawthorn Warden with Dame Bodkin behind it.

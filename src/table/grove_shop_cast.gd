@@ -33,6 +33,8 @@ static func destination(card: Dictionary) -> String:
 	if not GlassScreen._is_spell(card) or card.id in [Trial.ShiftSpells.ID, Trial.Graft.ID]:
 		return ""
 	match card.id:
+		Trial.Market.Barter.ID:
+			return "a starter you bought"
 		Late.HEDGE_TOLL:
 			return "the middle of three shop units"
 		Late.NURSE_LOG:
@@ -127,6 +129,8 @@ static func _nearby(
 
 
 func _mark(slot: int) -> String:
+	if _spell.def.id == Trial.Market.Barter.ID:
+		return "Trade for tier %d" % Trial.Market.Barter.reward_tier(_game.flow.human().board[slot])
 	if _spell.def.id == Late.DAWN_CHORUS:
 		var row := _game.flow.session.geometry.row_of(slot)
 		var count := Late.singers(_game.flow.human(), row).size()
@@ -140,6 +144,31 @@ func _mark(slot: int) -> String:
 	return MARKS.get(_spell.def.id, _spell.def.name)
 
 
+## Releasing a held spell on bare wood lets the player click a target later.
+func barter_warning(uid: int) -> String:
+	if not is_aiming() or uid not in CoreUtil.to_array(_aim.targets):
+		return ""
+	var want := CoreUtil.to_dict(_aim.want)
+	if want.type != "play":
+		return ""
+	var me := _game.flow.human()
+	var index := CoreUtil.to_int(want.hand)
+	if index < 0 or index >= me.hand.size() or me.hand[index].def.id != Trial.Market.Barter.ID:
+		return ""
+	var starter := me.find_uid(uid)
+	return _trade_words(starter) if starter != null else ""
+
+
+func _trade_words(starter: Unit) -> String:
+	var tier := Trial.Market.Barter.reward_tier(starter)
+	var words := "Give up %s.\nDiscover a tier %d unit." % [starter.def.name, tier]
+	var rules := _game.flow.session.rules as Trial.ShiftRules
+	var lost := rules.saving_lost_without(_game.flow.human(), starter)
+	if lost > 0:
+		words += "\nYour level discount drops by %d gold." % lost
+	return words
+
+
 ## Keep the condition beside the formation, clear of the fighter and the price.
 func _explain(label: GlassText, node: Control, slot: int) -> void:
 	var card: Dictionary = _press.card
@@ -147,7 +176,9 @@ func _explain(label: GlassText, node: Control, slot: int) -> void:
 	if _press.kind == "hand":
 		detail.kind_line = "From your hand"
 	var notes := PackedStringArray()
-	if _spell.def.id == Trial.Market.FirstSpells.ABOUT_TURN:
+	if _spell.def.id == Trial.Market.Barter.ID:
+		detail.text = _trade_words(_game.flow.human().board[slot])
+	elif _spell.def.id == Trial.Market.FirstSpells.ABOUT_TURN:
 		notes.append("Borrowed stats and Renown stay put.")
 	elif _spell.def.id == Trial.Market.NightMail.ID:
 		var unit := _game.flow.session.library.get_card(_game.flow.human().shop_units[slot])
