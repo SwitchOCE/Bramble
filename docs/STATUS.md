@@ -7,7 +7,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `play/high-spells`
+- Branch: `main`
 - Playable: `f7a10ed9`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: Can a player turn earned gold into a better late formation before an early pair of Squires takes over? Compare a ceiling on income against the same opening. Check what it costs to reach the last tier and still buy a fighter.
