@@ -1,24 +1,21 @@
 ---
 name: design-critique
-description: "Review Bramble screens, game UI patterns and mock-ups, check layout and accessibility, or hand off a design."
+description: "Optional reference for Bramble screens, layout, accessibility and UI handoffs."
 ---
 
-# Read the table as a player
+# What can the player see while deciding?
 
-Start with the player's next decision and the [art direction](../../../docs/design/art-direction/README.md). Keep lead and stained glass. Use `game-ui-design` for broader methods if available. The checks below stand alone.
+These questions are optional. Follow the problem wherever it leads. [Current direction and owner decisions](../../../CLAUDE.md) take precedence, including [lead and stained glass](../../../docs/design/art-direction/README.md) and four front slots with three offset by half a slot behind them.
 
-- The board is 4 front and 3 behind, the back row offset half a slot. "I want the board to be 4 and 3 if I possibly can get it. If we really can't do it, okay, I'll reevaluate." Treat a breach as a top finding for the owner.
+- What catches the eye first? Is it competing with the offer, the price or the next attacker?
+- Can I see both allies' new numbers while dragging a card over the board? A still after the drop can miss the whole problem.
+- How would I discover the second offer or recognise a spent ability without relying on colour alone?
+- Would another arrangement make the choice easier with a full hand, a keyboard, touch or reduced motion?
 
-## Direction open to revision
+## Where earlier choices came from
 
-Check [the owner's distinction](../../../docs/design/sources/2026-11-14-layout-rules-were-suggestions.md), [L1 decisions](../../../docs/design/look-l1/decisions-l1.md) and [buy screen spec](../../../docs/design/look-l1/buy-screen-l1.md) against current instructions and the actual screen. Explain departures with evidence.
+The owner [distinguished suggestions from rules](../../../docs/design/sources/2026-11-14-layout-rules-were-suggestions.md). The [L1 decisions](../../../docs/design/look-l1/decisions-l1.md) and [buy screen spec](../../../docs/design/look-l1/buy-screen-l1.md) explain the 0.56 tall hexes, centred board, half-visible hand and control positions. Those arrangements can evolve. The buy screen leaves fight layout open.
 
-- Tall hexes have regular point angles and a 0.56 width-to-height ratio (140 × 250 at 1920 × 1080, L8 and L24). Keep unit size consistent across shop, hand and boards. Keep the board centred horizontally and stable in size across phases. It can move vertically. Give the boards the space.
-- Group tier, refresh and freeze with the shop. Check a full seven-card hand. L1 shows full-size cards half below the edge, the scoreboard left with your hero at its foot and End turn bottom right (L10, L31, L33). That spec covers buying. Check fight layout separately.
+The [L1 reader](../../../src/glass/l1_layout.gd) points to [layout data](../../../assets/glass/l1/layout.json). Some [older values](../../../assets/glass/layout.json) remain, so the actual screen is the best guide to which numbers it uses. [Design lab](../../../docs/archive/design-lab/) screenshots live under the tag `archive/design-lab-2026-11-12`. For a requested deeper audit there is an [accessibility reference](../../../docs/archive/project-skills/accessibility-review/GUIDE.md). The shared `game-ui-design` skill is optional.
 
-## Review and handoff
-
-1. At play size, follow the eye from offers to gold to board, or from attacker to target. Check grouping, aligned edges, stable counters and one action accent distinct from tier, tribe and buff colours. Check portraits, stats and badges at unit size, in greyscale and over busy art. Give colour cues a second signal.
-2. Inspect unaffordable, full, held, valid and invalid drop states as relevant. Can you see the changed numbers during drag? Check keyboard, pointer and touch targets where supported. Follow a chained trigger and consider reduced motion. Mark motion and fight feel unjudged from stills. For a requested deeper audit see [accessibility](../../../docs/archive/project-skills/accessibility-review/GUIDE.md).
-3. Trace sizes and tokens through [the L1 reader](../../../src/glass/l1_layout.gd) to [layout data](../../../assets/glass/l1/layout.json). Check actual consumers before reusing [older values](../../../assets/glass/layout.json). Compare existing components and states before adding a new pattern. [Design lab](../../../docs/archive/design-lab/) screenshots are under `archive/design-lab-2026-11-12`.
-4. Lead with the most consequential player problem, an observed example and the smallest fix worth testing. In any handoff label **each number and rule** in every table as owner decision, mock-up choice or proposal. Cite the source. Record measured implementation separately. Lab dimensions and HTML are references. Include state changes, input, screen sizes, timing, sound and reduced motion where relevant. Use `ux-copy` for wording and `bramble-motion` for beats.
+For a handoff, label each number and rule in every table as an owner decision, mock-up choice or proposal and cite its source. Record measured implementation separately. Stills alone leave motion and fight feel unjudged.

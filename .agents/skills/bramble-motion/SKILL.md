@@ -1,6 +1,6 @@
 ---
 name: bramble-motion
-description: "Plan, film or assess Bramble animation and timing."
+description: "Optional reference for Bramble animation, timing, sound and film evidence."
 ---
 
-Read the [Bramble guide](../../../.claude/skills/bramble-motion/SKILL.md) before acting. Resolve its links from that file.
+Consult the [Bramble reference](../../../.claude/skills/bramble-motion/SKILL.md) if useful. Its links are relative to that file.

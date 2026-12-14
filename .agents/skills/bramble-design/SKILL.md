@@ -1,6 +1,6 @@
 ---
 name: bramble-design
-description: "Design or cost Bramble mechanics, tribes, keywords and units."
+description: "Optional reference for Bramble mechanics, units, tribes, keywords and costing."
 ---
 
-Read the [Bramble guide](../../../.claude/skills/bramble-design/SKILL.md) before acting. Resolve its links from that file.
+Consult the [Bramble reference](../../../.claude/skills/bramble-design/SKILL.md) if useful. Its links are relative to that file.

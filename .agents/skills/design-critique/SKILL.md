@@ -1,6 +1,6 @@
 ---
 name: design-critique
-description: "Review Bramble screens, UI consistency, accessibility and design handoffs."
+description: "Optional reference for Bramble screens, layout, accessibility and UI handoffs."
 ---
 
-Read the [Bramble guide](../../../.claude/skills/design-critique/SKILL.md) before acting. Resolve its links from that file.
+Consult the [Bramble reference](../../../.claude/skills/design-critique/SKILL.md) if useful. Its links are relative to that file.

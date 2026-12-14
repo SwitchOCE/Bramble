@@ -1,13 +1,14 @@
 ---
 name: bramble-motion
-description: Make, tune, film or review any animation or motion in Bramble (attacks, hits, triggers, buffs, deaths, effects, keyword and card-specific animations, shop and screen motion, damage to the player), or brief another agent to. Says what to read, the steps from brief to the owner's verdict, and what an agent may claim. Not for still art (bramble-art) or screen layout (design-critique).
+description: "Optional reference for Bramble animation, timing, sound and film evidence."
 ---
 
-# Motion for Bramble
+# What can the player follow?
 
-**Experimental (owner, 24 Nov 2026).** The guidelines and process are drafts being tested on a pilot; they will change as we learn. The owner: "we're also not trying to lock it in as final yet. We're just trying to experiment on it." If a rule gets in the way of something that looks better on film, say so and note it; that is how the practice improves.
+Use any of these ideas or find a better approach. The current [project direction and owner decisions](../../../CLAUDE.md) take precedence.
 
-- Start with the [motion guidelines](../../../docs/workstreams/fight-animation-24-nov/practice/GUIDELINES.md) and [beat and brief examples](../../../docs/workstreams/fight-animation-24-nov/practice/PROCESS.md). These are pilot references. Keep old workstreams parked. Check current capabilities before relying on November's tool limits.
-- Name the moment the player should read. Use [the film tools](../../../tools/feel/) and [fight comparison fixture](../../../tests/screens/feel/fight_compare/) where applicable. Mark each timing as measured or estimated. Compare wind-up, contact, sound, settle and reduced motion against the same action.
-- Report what you actually inspected. Logs establish event order, stills show individual frames and offline 60 fps capture shows the authored sequence. Claim real-time playback or audible sync only if observed at that speed with the relevant output. State any dropped frames or untested devices. The owner judges feel. Pass resource paths to workers whose tools differ.
-- **A card moves toward another card only when it attacks.** Effects, keywords and buffs get their own look, often a drawn piece. A new drawn piece gets a design pass and the owner's yes on a picture before it's built (`bramble-art`).
+When a Mouse passes Attack, can you tell who received it before the next hit? A pause, a quieter background or a change in sound might help more than another flash. Could someone following the fight with reduced motion still spot the handoff?
+
+**Owner decisions.** Only an attack moves a card towards another card in combat. New drawn effects use lead and stained glass and need a design pass and the owner's approval of a picture before implementation. See [V1 and V7](../../../docs/workstreams/fight-animation-24-nov/practice/GUIDELINES.md) and [bramble-art](../bramble-art/SKILL.md). The rest of the November pilot, including its [beat examples](../../../docs/workstreams/fight-animation-24-nov/practice/PROCESS.md), is experimental.
+
+**Evidence.** The [film tools](../../../tools/feel/) and [fight fixture](../../../tests/screens/feel/fight_compare/) can help isolate a moment. Logs show order, stills show individual frames and offline capture shows the authored sequence. Distinguish estimates from measurements. Claim real-time playback or audio sync only when observed, and mention relevant dropped frames or untested devices. The owner judges feel.
