@@ -52,6 +52,15 @@ func _play() -> void:
 	for i: int in absi(at - turn):
 		await _press(result._buttons, "Previous" if at > turn else "Next")
 	assert(result._review.state["turn"] == turn)
+	# Colour Sergeant trains returning allies in Play. Both Alt previews
+	# must use this match's version even after leaving the live table.
+	var query := {"kind": "board", "card": {"id": "colour-sergeant"}}
+	var expected := ViewAdapter.printed_unit(original.content, "colour-sergeant", true)
+	var review := result._review
+	assert(review._tips._golden_for(query) == expected)
+	review._open_compost()
+	assert(review._compost._tips._golden_for(query) == expected)
+	review._close_compost()
 	await _press(result._buttons, "Retry turn %d" % turn)
 	game = _app.screen as Game
 	var retry := game.flow as Table.Practice

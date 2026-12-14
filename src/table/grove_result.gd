@@ -13,7 +13,6 @@ var featured := -1
 var survivors: Array[Dictionary] = []
 var lost := false
 var previous_finish := ""
-var _content: GameContent
 var _recordings: Array[Dictionary] = []
 var _rewatch: Rewatch
 var _questions: Dictionary[int, String] = {}
@@ -26,7 +25,6 @@ var _level_prompt: String:
 ## A first-place finish celebrates the latest win, even if the last fight was a draw.
 ## Otherwise revisit a loss. Retried turns already have their new fight in this session.
 func remember(flow: GameFlow, first_shop := 1) -> void:
-	_content = flow.content
 	watch_fight = _watch
 	var fights: Dictionary[int, Dictionary] = {}
 	for fight: Dictionary in flow.session.fights:
@@ -132,7 +130,7 @@ func _watch(index: int) -> void:
 	add_child(_rewatch)
 	_rewatch.back_requested.connect(close_review)
 	_rewatch.retry_requested.connect(retry_requested.emit.bind(index))
-	_rewatch.watch(boards[index], _recordings[index], _content, _review != null)
+	_rewatch.watch(boards[index], _recordings[index], review_content, _review != null)
 
 
 func close_review() -> void:

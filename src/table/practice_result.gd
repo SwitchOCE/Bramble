@@ -9,6 +9,7 @@ var boards: Array[Dictionary]
 var history: Array[Array]
 var outcomes: Dictionary[int, String]
 var game_seed: int
+var review_content: GameContent
 var watch_fight: Callable
 var _review: FightScreen
 var _buttons: Control
@@ -32,6 +33,7 @@ func show_board(index: int) -> void:
 		_review = GameController.FIGHT_SCENE.instantiate()
 		_review.name = "Review"
 		add_child(_review)
+		_review._tips.content = review_content
 		# Leave the entire back row clear of the controls, including keyword icons.
 		_review.pivot_offset = Vector2(960, 0)
 		_review.scale = Vector2(0.91, 0.91)
