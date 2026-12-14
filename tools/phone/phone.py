@@ -232,7 +232,7 @@ def patch_project(project: Path, seed: int) -> None:
         "architectures/arm64-v8a": "false",
         "architectures/x86": "false",
         "architectures/x86_64": "true",
-        "command_line/extra_args": f'"-- --seed {seed}"',
+        "command_line/extra_args": f'"-- --seed {seed} --ghost-field res://ghosts/field"',
     }
     for key, value in changes.items():
         section, count = re.subn(rf"^{re.escape(key)}=.*$", f"{key}={value}", section, flags=re.M)
