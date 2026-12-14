@@ -2,11 +2,13 @@
 
 A woodland auto-battler in pre-production. Buy animals, arrange them in two staggered rows and face seven recorded opponents. The next playtest asks whether you can afford to improve your board every turn and still have a late game.
 
-## Play the current experiment
+## Play Bramble
 
-With Godot 4.7.2 and Git for Windows, set `GODOT` to the editor executable. Run `tools\shop_trial\Play.cmd --understudy --procession --trail` and choose **Play**. For a guided turn choose **Practice → Play One Bad Apple**. [Practice instructions](tools/shop_trial/README.md) cover the controls and other shops.
+Open this project in Godot 4.7.2, run it with **F5** and choose **Play**. A new game prepares seven opponents locally. You can play from a clean checkout without downloading a field or setting launch options.
 
-This runs Trade Routes on the practice scene. Running the default Godot scene still opens the standard game. Practice generates its own opponents and leaves saved games alone.
+Drag a fighter from the shop onto the board. The crossed swords start the fight. Your unspent gold carries over. At the end, choose **See boards** to revisit a turn or **Play again** for a new game. Retries last until you leave the match.
+
+For a shorter game, choose **Practice → Play One Bad Apple** to take over on turn 7. The [play guide](tools/shop_trial/README.md) covers controls, prepared shops and earlier experiments.
 
 ## Development
 

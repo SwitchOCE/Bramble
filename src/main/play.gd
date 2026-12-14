@@ -1,0 +1,15 @@
+extends "res://src/table/trial.gd"
+## The ordinary game uses Trade Routes and seven distinct buyers. Only the study
+## scene lets the caller opt into those features one at a time.
+
+
+func _ready() -> void:
+	# Stored fields and records use the earlier game's rules and persistence.
+	for option: String in ["--ghost-field", "--ghost-store", "--replay-record"]:
+		if option in _launch_args:
+			get_tree().change_scene_to_file.call_deferred("res://src/main/main.tscn")
+			return
+	_launch_args.append_array(PackedStringArray(["--understudy", "--procession", "--trail"]))
+	_turn = 1
+	await super()
+	print(READY_LINE)

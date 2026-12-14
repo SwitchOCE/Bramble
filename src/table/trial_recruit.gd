@@ -1,5 +1,5 @@
 extends Recruit
-## Desktop experiment only. No changes to the shipping rules, record hash or ghost store.
+## Table rules stay separate from the stored ghost field and its record format.
 
 const CONTROL := "control"
 const VISITORS := "visitors"
@@ -54,7 +54,7 @@ static func economy(game: GameSession, player: PlayerState) -> Dictionary:
 	return savings
 
 
-static func install(game: GameSession, variant: String) -> void:
+static func install(game: GameSession, variant: String, trail: bool = Trail.enabled()) -> void:
 	assert(variant in [CONTROL, VISITORS, STAMPED, SHIFT])
 	assert(game.library.has(ShiftSpells.ID) == (variant == SHIFT))
 	assert(game.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled()))
@@ -66,14 +66,12 @@ static func install(game: GameSession, variant: String) -> void:
 		var trial := new(game)
 		trial.mode = variant
 		if variant == SHIFT:
-			trial._shift = (
-				Trail.new(game.config) if Trail.enabled() else ShiftRules.new(game.config)
-			)
+			trial._shift = Trail.new(game.config) if trail else ShiftRules.new(game.config)
 			game.rules = trial._shift
 		game.recruit = trial
 
 
-static func identity(variant: String) -> Dictionary:
+static func identity(variant: String, trail: bool = Trail.enabled()) -> Dictionary:
 	var build := RecordBuild.identity()
 	var source := FileAccess.get_sha256("res://src/table/trial_recruit.gd")
 	if variant == SHIFT:
@@ -94,7 +92,7 @@ static func identity(variant: String) -> Dictionary:
 		if Ribbon.enabled():
 			var ribbon_rules: Script = Ribbon
 			source += FileAccess.get_sha256(ribbon_rules.resource_path)
-		if Trail.enabled():
+		if trail:
 			var trail_rules: Script = Trail
 			source += FileAccess.get_sha256(trail_rules.resource_path)
 	build["rules_hash"] = ("%s/%s/%s" % [build["rules_hash"], source, variant]).sha256_text()

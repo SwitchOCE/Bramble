@@ -20,6 +20,7 @@ var runs: Dictionary[int, GhostRun] = {}
 var signature := ""
 var source_seed := -1
 var problem := ""
+var _args: PackedStringArray
 var _workers: Array[Worker] = []
 var _limit := 0
 var _next_seat := 1
@@ -32,6 +33,12 @@ class Worker:
 	var stop := Semaphore.new()
 	var cards: GameContent
 	var seat: int
+
+
+## Keep each table's settings through generation, serial fallback and retries.
+## A comparison scene running alongside this one may use a different lineup.
+func _init(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
+	_args = args.duplicate()
 
 
 static func has_keepsakes(variant: String, field_seed: int) -> bool:
@@ -52,7 +59,9 @@ static func full_seed(game_seed: int, args: PackedStringArray) -> int:
 
 ## Keep both comparison lineups. On a new field replace one pairs buyer and
 ## shuffle all seven seats so no portrait always signals the same approach.
-static func lineup(variant: String, field_seed: int) -> Array[String]:
+static func lineup(
+	variant: String, field_seed: int, args: PackedStringArray = OS.get_cmdline_user_args()
+) -> Array[String]:
 	var buyers: Array[String] = []
 	for i: int in 7:
 		buyers.append(LINES[i % LINES.size()])
@@ -64,9 +73,9 @@ static func lineup(variant: String, field_seed: int) -> Array[String]:
 		buyers[4] = GroveBuyer.LINE
 		# Replace one Relief or Levels buyer independently, before shuffling.
 		# Unchanged opponents keep their original shop streams.
-		if "--understudy" in OS.get_cmdline_user_args():
+		if "--understudy" in args:
 			buyers[6] = Understudy.POLICY
-		if "--procession" in OS.get_cmdline_user_args():
+		if "--procession" in args:
 			buyers[5] = Procession.POLICY
 		Rng.derive(field_seed, "practice-seats").shuffle(buyers)
 	return buyers
@@ -89,7 +98,7 @@ func prepare(variant: String, field_seed: int, workers: int = MAX_WORKERS) -> vo
 	_next_seat = 1
 	_variant = variant
 	source_seed = field_seed
-	_build = Trial.identity(variant)
+	_build = Trial.identity(variant, _args.has("--trail"))
 	signature = _build["rules_hash"]
 	_limit = clampi(workers, 0, mini(MAX_WORKERS, OS.get_processor_count() >> 1))
 
@@ -155,7 +164,7 @@ func cancel() -> void:
 func add_run(content: GameContent, variant: String, field_seed: int, seat: int) -> String:
 	if not Trial.compatible(content, variant):
 		return DIFFERENT_RULES
-	var build := Trial.identity(variant)
+	var build := Trial.identity(variant, _args.has("--trail"))
 	if runs.is_empty():
 		source_seed = field_seed
 		signature = build["rules_hash"]
@@ -164,7 +173,7 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	return _load_run(content, seat, _cut(content, variant, field_seed, seat, build))
 
 
-static func _cut(
+func _cut(
 	content: GameContent,
 	variant: String,
 	field_seed: int,
@@ -176,11 +185,11 @@ static func _cut(
 		return {"ok": false, "message": DIFFERENT_RULES}
 	var game := content.new_session(field_seed + seat)
 	var recipe := game.record_recipe
-	Trial.install(game, variant)
+	Trial.install(game, variant, _args.has("--trail"))
 	game.keep_fight_events = false
 	var turns: Array[Dictionary] = []
 	var buyer := Buyer.new()
-	var policy := lineup(variant, field_seed)[seat - 1]
+	var policy := lineup(variant, field_seed, _args)[seat - 1]
 	var recorded := buyer
 	if policy == ShiftBuyer.LINE:
 		recorded = (
@@ -248,7 +257,7 @@ func _load_run(content: GameContent, seat: int, cut: Dictionary) -> String:
 func match_game(content: GameContent, variant: String, game_seed: int) -> Practice:
 	if not Trial.compatible(content, variant):
 		return null
-	if runs.size() != 7 or signature != Trial.identity(variant)["rules_hash"]:
+	if runs.size() != 7 or signature != Trial.identity(variant, _args.has("--trail"))["rules_hash"]:
 		return null
 	var flow := Practice.new()
 	flow.keepsakes_enabled = has_keepsakes(variant, source_seed)
@@ -257,5 +266,5 @@ func match_game(content: GameContent, variant: String, game_seed: int) -> Practi
 	flow.session = content.new_async_session(game_seed, runs)
 	if flow.session == null:
 		return null
-	Trial.install(flow.session, variant)
+	Trial.install(flow.session, variant, _args.has("--trail"))
 	return flow

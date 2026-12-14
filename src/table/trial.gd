@@ -1,5 +1,5 @@
 extends "res://src/main/main.gd"
-## Standalone local desktop scene. Reuse the game's controller, screens and input.
+## Shared table for the ordinary game and the optional study scenes.
 
 const Trial := preload("res://src/table/trial_recruit.gd")
 const Field := preload("res://src/table/field.gd")
@@ -14,6 +14,7 @@ const Opening := preload("res://src/table/opening.gd")
 const Spell := preload("res://src/table/shift_spells.gd")
 const FIELD_SEED := 700
 
+var _launch_args := OS.get_cmdline_user_args()
 var _mode := Trial.SHIFT
 var _turn := Opening.RELIEF
 var _rematch := false
@@ -39,9 +40,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_make_cog()
 	show_start()
-	var args := OS.get_cmdline_user_args()
+	var args := _launch_args
 	var at := args.find("--trial")
 	if at < 0:
+		if args.has("--autoplay"):
+			_turn = 1
+			_headless_autoplay = DisplayServer.get_name() == "headless"
+			await start_game(true)
+			return
 		# The first content read loads every mechanic script. Keep the opening fan moving.
 		if is_processing() and OS.get_processor_count() >= 2:
 			_reader.start(GameContent.load_default)
@@ -87,7 +93,7 @@ func show_start() -> void:
 	menu.chosen.connect(_menu_sound.deal.unbind(3))
 	menu.challenge_requested.connect(_menu_sound.deal)
 	menu.chosen.connect(_choose)
-	menu.challenge_seed = Challenge.offered_seed(OS.get_cmdline_user_args())
+	menu.challenge_seed = Challenge.offered_seed(_launch_args)
 	menu.challenge_requested.connect(_choose.bind(Trial.SHIFT, 1, false, menu.challenge_seed))
 	menu.cards_requested.connect(_browse_full_game)
 	menu.quit_requested.connect(quit)
@@ -103,14 +109,14 @@ func _process(_delta: float) -> void:
 	if _pending == null:
 		_finish_read()
 		_pending_seed = _seed()
-		var source := Field.full_seed(_pending_seed, OS.get_cmdline_user_args())
+		var source := Field.full_seed(_pending_seed, _launch_args)
 		if source < 0:
 			set_process(false)
 			return
 		content = Trial.content_for(Trial.SHIFT)
 		_pending = _fields.get("shift-full")
 		if _pending == null or _pending.source_seed != source:
-			_pending = Field.new()
+			_pending = Field.new(_launch_args)
 			_pending.prepare(Trial.SHIFT, source)
 	_pending.advance(content)
 	if _pending.finished():
@@ -212,9 +218,7 @@ func start_game(autoplay: bool = false) -> void:
 	if _pending == null:
 		content = Trial.content_for(_mode)
 	var value := _game_seed()
-	var field_seed := (
-		Field.full_seed(value, OS.get_cmdline_user_args()) if full_shift else FIELD_SEED
-	)
+	var field_seed := Field.full_seed(value, _launch_args) if full_shift else FIELD_SEED
 	if field_seed < 0:
 		_failed("Use --field with a non-negative 32-bit number.")
 		return
@@ -223,7 +227,7 @@ func start_game(autoplay: bool = false) -> void:
 		key = "challenge-%d" % _challenge_seed
 	if not _fields.has(key) or _fields[key].source_seed != field_seed:
 		if _pending == null:
-			_pending = Field.new()
+			_pending = Field.new(_launch_args)
 			_pending.prepare(_mode, field_seed)
 		if not _pending.finished():
 			await _load_field()
