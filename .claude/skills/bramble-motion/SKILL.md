@@ -1,14 +1,14 @@
 ---
 name: bramble-motion
-description: Make, tune, film or review any animation or motion in Bramble (attacks, hits, triggers, buffs, deaths, effects, keyword and card-specific animations, shop and screen motion, damage to the player), or brief another agent to. Says what to read, the steps from brief to the owner's verdict, and what an agent may claim. Not for still art (bramble-art) or screen layout (design-critique).
+description: "Optional reference for Bramble animation, timing, sound and film evidence."
 ---
 
-# Motion for Bramble
+# What can the player follow?
 
-**Experimental (owner, 24 Nov 2026).** The guidelines and process are drafts being tested on a pilot; they will change as we learn. The owner: "we're also not trying to lock it in as final yet. We're just trying to experiment on it." If a rule gets in the way of something that looks better on film, say so and note it; that is how the practice improves.
+Use any of these ideas or find a better approach. The current [project direction and owner decisions](../../../CLAUDE.md) take precedence.
 
-- **Read first:** `docs/workstreams/fight-animation-24-nov/practice/GUIDELINES.md` (the rules, each with how it is checked) and `practice/PROCESS.md` (the steps, the brief and beat-spec templates, what an agent may claim).
-- **Feel is the owner's.** No agent can watch motion at speed (`docs/AGENT-BLIND-SPOTS.md`). Agents check what the per-frame log and films can show; the owner judges how it feels, on films in the comparison viewer and on a Windows build.
-- **A card moves toward another card only when it attacks.** Effects, keywords and buffs get their own look, often a drawn piece. A new drawn piece gets a design pass and the owner's yes on a picture before it's built (`bramble-art`).
-- **Film it:** `tools/feel/` (60 fps films) and the fight fixture `tests/screens/feel/fight_compare/` (per-frame log, speed charts, per-option clips for the viewer).
-- **Codex workers can't see this skill.** Put the paths above in their brief.
+When a Mouse passes Attack, can you tell who received it before the next hit? A pause, a quieter background or a change in sound might help more than another flash. Could someone following the fight with reduced motion still spot the handoff?
+
+**Owner decisions.** Only an attack moves a card towards another card in combat. New drawn effects use lead and stained glass and need a design pass and the owner's approval of a picture before implementation. See [V1 and V7](../../../docs/workstreams/fight-animation-24-nov/practice/GUIDELINES.md) and [bramble-art](../bramble-art/SKILL.md). The rest of the November pilot, including its [beat examples](../../../docs/workstreams/fight-animation-24-nov/practice/PROCESS.md), is experimental.
+
+**Evidence.** Check what the current tools can show before relying on November’s limitations. The [film tools](../../../tools/feel/) and [fight fixture](../../../tests/screens/feel/fight_compare/) can help isolate a moment. Logs show order, stills show individual frames and offline capture shows the authored sequence. Distinguish estimates from measurements. Claim real-time playback or audio sync only when observed, and mention relevant dropped frames or untested devices. The owner judges feel.

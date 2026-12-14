@@ -1,6 +1,6 @@
 ---
 name: share-build
-description: Put the latest Bramble build at the owner's fixed public download links, the ones they give to friends. Use when the owner asks for an installer deploy, to deploy, share or publish the latest build or version, to update the friend link, or asks what the download link is. Not for making a build the owner plays themselves (scripts/build_windows.sh and Play-Bramble.cmd).
+description: "Look up public Bramble download links or publish only on explicit owner request. Local play builds are separate. Mac requires an explicit Mac request."
 ---
 
 # Sharing the latest build
@@ -18,7 +18,7 @@ The Linux and Android links are reserved for later (owner, 23 Nov: "when I will 
 
 The download arrives under the build's own name (`Bramble-windows-<commit>-<date>-<time>[-label].zip`), so anyone can tell which build they have. To see what a link holds now: `curl -sI <link>` and read `content-disposition`.
 
-**The links are public.** During the transition, use the baseline on `origin/dev` in place of `origin/main` below until `efdc799c` is an ancestor of `origin/main`. Anyone who has one can download the game, with no password. Put there only a build made by the build script from committed `main`. A build from another branch goes up only when the owner asks for that branch by name.
+**The links are public.** A link lookup is read-only. Publish only on an explicit owner request. Building or deploying for Mac requires an explicit Mac request. Anyone who has one can download the game, with no password. Put there only a build made by the build script from committed `main`. A build from another branch goes up only when the owner asks for that branch by name.
 
 ## A deploy
 

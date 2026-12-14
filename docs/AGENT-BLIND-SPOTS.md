@@ -1,6 +1,6 @@
 # What agents can't see
 
-Agents build and check this game without eyes on a real screen, hands on a real mouse, or ears. This page lists what that hides, so that nobody reads "checked", "play-tested" or "reviewed" as meaning more than it does. It was written on 17 Nov 2026 from one night's work on the second ideation track (`ideation/track-2`: a playable five-tribe build made by agents).
+This is a historical account of the November setup. Check the current session’s tools and [motion guidance](../.claude/skills/bramble-motion/SKILL.md) before making claims about playback, input or sound. This page lists what that hides, so that nobody reads "checked", "play-tested" or "reviewed" as meaning more than it does. It was written on 17 Nov 2026 from one night's work on the second ideation track (`ideation/track-2`: a playable five-tribe build made by agents).
 
 The owner asked for it after the first item came to light. Asked whether to write the list up as a page for `main`, the owner said: "Yeah, build that, and I will focus on a tooling run outside on main to fix those problems." And on why it matters:
 
