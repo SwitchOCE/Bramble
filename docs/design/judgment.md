@@ -1,5 +1,9 @@
 # What should a player remember?
 
+**Their best formation made me move.** The [empty corner](shop-experiment.md#what-did-the-rivals-change) stopped winning unattended. One free swap saved a place. Keep the three rival plans provisionally. Look closer at 14602, where the scripted buyer fell a place by continuing to shop. If the same counter handles every opening, change where the rivals fight before giving them more power.
+
+**Does the Adder still have a bite?** A green glass drop sits in a silver rim while Venomous is live. The small printed reminder stays when the drop goes away. Try the Queen with Renown, Overrun and a second attack. Her top edge was crowded, and a glowing outline competed with the golden frame. Keep the left edge if the live marks are readable in motion. Revisit the double row of symbols if the small ones now get in the way.
+
 **A corner worth fighting for.** I sold a unit for the last gold to cast Fallow twice on one corner in successive shops. That cost me 6 Health and made a particular Fencing Master worth more to me than an entire level. I like that I could spend 2 gold on turn four and still be looking for the right card to use it on three turns later. I like it less that the formation from turn seven then won without another purchase. [Try the empty corner](shop-experiment.md) against the next set of rivals. See whether a change of plan pays off.
 
 **If I put a spell on a fighter, did it land?** Drop Sharpen on a Hedge Knight in the opening shop. The next fight should start with a 4/10 Guard. Putting the spell in hand is a different choice. You might be saving it for a fighter with Cleave. Keep both choices visible and make sure a miss costs nothing. Retrying the next shop should restore both the purchase and the cast.

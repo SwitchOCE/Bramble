@@ -3,6 +3,8 @@ extends Control
 ## The same coloured glass mark in a card's border and inline in its tooltip. A cost mark
 ## (`coin` in the term, an Active's "1:") is the gold coin holding the number, with no words.
 var term: Dictionary = {}
+## A larger emblem on the same card can point to this reminder too.
+var emblem: Control
 var compact: bool = false
 var coin: bool = false
 var diameter: float = 24.0

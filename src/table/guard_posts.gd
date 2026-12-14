@@ -6,7 +6,7 @@ const FirstSpells := preload("res://src/table/first_spells.gd")
 const GuardGlass := preload("res://src/table/guard_glass.gd")
 const GuardPost := preload("res://src/content/pigeon/mechanics/guard_post.gd")
 const Shoulders := preload("res://src/table/grove_guard_shoulders.gd")
-const Venom := preload("res://src/table/grove_venom_glass.gd")
+const Medals := preload("res://src/table/keyword_medals.gd")
 
 var _screen: GlassScreen
 var _recruit: RecruitScreen
@@ -34,7 +34,7 @@ func _process(_delta: float) -> void:
 	# that rebuilt the slot pills without advancing the state.
 	if _last_layout != _screen._tips.tip:
 		_refresh()
-	Venom.hover(_screen._tips)
+	Medals.hover(_screen._tips)
 	if _post != null:
 		_post.occupied = _recruit.state["board"][_slot] != null and not _lifted()
 		if _borrowed != null:
@@ -57,7 +57,7 @@ func _refresh() -> void:
 		for side: int in slots.size():
 			_row(CoreUtil.to_array(slots[side]), side)
 	_fighters()
-	Venom.hover(_screen._tips)
+	Medals.hover(_screen._tips)
 
 
 ## A scouted fighter uses the same glass as its live counterpart. Show
@@ -65,7 +65,7 @@ func _refresh() -> void:
 static func dress_card(
 	card: GlassCard, data: Dictionary, rival: bool, enabled: bool = true
 ) -> Shoulders:
-	Venom.dress(card, data, enabled)
+	Medals.dress(card, data, enabled)
 	if "taunt" not in data.get("keywords", []):
 		return null
 	var shoulders: Shoulders = card.get_node_or_null("GuardShoulders")
