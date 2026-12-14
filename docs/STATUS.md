@@ -7,8 +7,8 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `main`
-- Playable: `bccefeed`
+- Branch: `play/market-barter`
+- Playable: `39acd3c8`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: On turn one, would you spend your last gold and give up a starter you bought for a choice one tier higher? Compare casting now, saving the spell and keeping the gold. Check whether it makes the same two Squires even easier to find.
 - Proof: [Can I afford to let the Warden take root?](design/shop-experiment.md#14-december--can-i-afford-to-let-the-warden-take-root) on 17426. Spend the last gold on the third Sweetbriar. Have Carter bring a Guard for the next shop. Can Root and Carter both get paid?
