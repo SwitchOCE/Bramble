@@ -7,11 +7,11 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `play/market-barter`
-- Playable: `39acd3c8`
+- Branch: `main`
+- Playable: `ebd61a44`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: On turn one, would you spend your last gold and give up a starter you bought for a choice one tier higher? Compare casting now, saving the spell and keeping the gold. Check whether it makes the same two Squires even easier to find.
-- Proof: [Can I afford to let the Warden take root?](design/shop-experiment.md#14-december--can-i-afford-to-let-the-warden-take-root) on 17426. Spend the last gold on the third Sweetbriar. Have Carter bring a Guard for the next shop. Can Root and Carter both get paid?
+- Next: When can you stop buying and still win? Check whether rivals have stopped developing too. Try making the two lending Squires grow from new recruits. Keep the comeback and look for repetitive moves.
+- Proof: [Who replaces Green Recruit?](design/shop-experiment.md#14-december--who-replaces-green-recruit) on 72. Give up Green Recruit for Relic Seeker. Put the Seeker in the back. Can you level, buy a Scout and give it Burr Coat on two? Try leading with Wheat Raider instead.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?
