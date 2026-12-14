@@ -5,7 +5,7 @@
 #   ./scripts/check.sh --serial-tests  run the GUT step in one process
 #   ./scripts/check.sh --help        print this help
 #   GODOT=/path/to/godot             Godot binary (default: godot on PATH)
-# Steps: leftovers, tools, versions, shell, python, format, lint, import, rules, compile, tests, feel, soak, records.
+# Steps: leftovers, tools, versions, shell, python, format, lint, import, rules, compile, tests, play, feel, soak, records.
 # Any problem line in a Godot log fails its step (scripts/godot_log.sh says what counts, and
 # tools/checks/log_allowlist.txt lists the known engine noise it tolerates). Logs: build/check/.
 set -uo pipefail
@@ -319,6 +319,24 @@ step_test_shards() (
   echo "GUT total: $total_tests tests, $total_asserts asserts (${#pids[@]} shards)"
 )
 
+# The project's default Play button, a real purchase and fight, a different Keepsake on
+# retry, then a fresh game. Use a new user directory so local settings and runs cannot help.
+step_play() (
+  local log="$LOG_DIR/play.log" status=0 home
+  home="$(mktemp -d "$LOG_DIR/play.XXXXXXXX")" || return 1
+  trap 'rm -r -- "$home"' EXIT
+  export XDG_DATA_HOME="$home/data" XDG_CONFIG_HOME="$home/config" XDG_CACHE_HOME="$home/cache"
+  timeout -k 10 180 "$GODOT" --headless --fixed-fps 15 --quit-after 3000 \
+    res://tools/checks/play.tscn >"$log" 2>&1 || status=$?
+  if [ "$status" -ne 0 ] || [ -n "$(problems "$log")" ] ||
+    ! grep -q '^boot: main scene ready$' "$log" || ! grep -q '^play: PASS ' "$log"; then
+    tail -n 60 "$log"
+    echo "play failed (exit $status, full log: $log)"
+    return 1
+  fi
+  grep '^play: PASS ' "$log"
+)
+
 # A short rules soak (bot-only games with invariants), a short soak of the shipped tribes alone,
 # and proof that planted faults turn it red.
 # The long soak has its own script: scripts/soak.sh 300.
@@ -398,6 +416,7 @@ run_step "import" step_import
 run_step "rules" step_rules
 run_step "compile" step_compile
 run_step "tests" step_tests
+run_step "play" step_play
 run_step "feel" step_feel
 run_step "soak" step_soak
 run_step "records" step_records
