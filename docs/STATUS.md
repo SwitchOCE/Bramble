@@ -8,10 +8,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
 - Branch: `main`
-- Playable: `4c17724c`
+- Playable: `d61cdde1`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: Test the rivals against the [empty corner](design/shop-experiment.md). Can I still stop shopping for ten turns and win? Can I spot what I need to change before losing? Try ways to earn a particular card and spend a late surplus.
-- Proof: Two different opening spells. The [Play check](../tools/checks/play.gd) casts the first offer, fights, retries with the other Keepsake and starts again. Try turn seven of 14601. Two Fallow casts gave Fencing Master a home.
+- Next: Give a player with a full board a reason to want a particular recruit, spell or position. Compare investing in the next shop with buying power now. Watch what happens to spare gold. Can a player change who enters from Reserve before committing to the fight?
+- Proof: Three rivals have new buying and formation plans. The [empty corner](design/shop-experiment.md#what-did-the-rivals-change) on 14601 goes from first to fourth if you stop spending after seven shops. One free swap saves a place. Look for live threats on the left edge of a card. Hover a medal for its reminder.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?

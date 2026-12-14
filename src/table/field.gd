@@ -5,6 +5,7 @@ const Practice := preload("res://src/table/practice_flow.gd")
 const Choice := preload("res://src/table/grove_choice.gd")
 const Trial := preload("res://src/table/trial_recruit.gd")
 const Buyer := preload("res://src/table/buyer.gd")
+const MarketBuyer := preload("res://src/table/market_buyer.gd")
 const ShiftBuyer := preload("res://src/table/shift_buyer.gd")
 const GroveBuyer := preload("res://src/table/grove_field_buyer.gd")
 const Understudy := preload("res://src/table/grove_understudy.gd")
@@ -178,6 +179,13 @@ func add_run(content: GameContent, variant: String, field_seed: int, seat: int) 
 	return _load_run(content, seat, _cut(content, variant, field_seed, seat, build))
 
 
+## Keep the old card pool and both pinned lineups on their original buyers.
+func _ordinary_buyer() -> Buyer:
+	if _market:
+		return MarketBuyer.new()
+	return Formation.new()
+
+
 func _cut(
 	content: GameContent,
 	variant: String,
@@ -207,7 +215,7 @@ func _cut(
 	elif policy == Understudy.POLICY:
 		recorded = Understudy.new()
 	elif has_keepsakes(variant, field_seed):
-		recorded = Formation.new()
+		recorded = _ordinary_buyer()
 	# Once the recorded player is eliminated its placement and complete history are final.
 	while not game.over and game.player(0).alive:
 		if stop != null and stop.try_wait():

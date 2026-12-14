@@ -1,0 +1,120 @@
+extends GutTest
+## The same shelf should lead to recognisably different openings. No extra gold or free cards.
+
+const Field := preload("res://src/table/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Buyer := preload("res://src/table/buyer.gd")
+const Rival := preload("res://src/table/market_buyer.gd")
+const Choice := preload("res://src/table/grove_choice.gd")
+
+var content: GameContent
+
+
+func before_all() -> void:
+	content = Trial.content_for(Trial.SHIFT, true)
+
+
+func test_the_wider_shop_uses_its_own_buyer() -> void:
+	assert_true(Field.new()._ordinary_buyer() is Field.Formation)
+	assert_true(Field.new(PackedStringArray(), true)._ordinary_buyer() is Rival)
+
+
+func _check_actions(acts: Array) -> void:
+	for step: Dictionary in acts:
+		assert_eq(str(step.result), "", str(step.action))
+
+
+## At one shelf, saving for next turn is legal, but dropping below a single
+## late hit changes the choice. A rich slot belongs under the early attacker.
+func test_the_raider_will_wait_for_a_champion_if_health_allows() -> void:
+	for health: int in [40, 10]:
+		var game := content.new_session(3)
+		Trial.install(game, Trial.SHIFT, false)
+		game.start_round()
+		var me := game.player(0)
+		me.health = health
+		me.tier = 4
+		me.gold = 5
+		me.place(game.new_unit(game.library.get_card(&"territorial"), false), 0)
+		me.shop_units.assign([&"tourney-champion"])
+		me.shop_spells.assign([Rival.Mail.ID, Rival.First.FALLOW])
+		var rival := Rival.new()
+		rival.take_turn(game, me, Buyer.LEVELS)
+		_check_actions(rival.acts)
+		var saved := health == 40
+		assert_true((me.board[0] == null) == saved)
+		assert_true((Rival.First.MARK in me.slots[0].keywords) == saved)
+		assert_true(Rival.Mail.pending(game, me).size() == int(saved))
+		if not saved:
+			continue
+		game.finish_round()
+		game.start_round()
+		assert_true(me.slots[0].renown == Rival.First.RENOWN)
+		me.gold = 1
+		me.shop_units.clear()
+		me.shop_spells.assign([Rival.First.ABOUT_TURN])
+		rival.take_turn(game, me, Buyer.LEVELS)
+		_check_actions(rival.acts)
+		assert_true(
+			me.board[0].def.id == &"tourney-champion" and me.board[0].has_mechanic(Rival.First.SWAP)
+		)
+
+
+## The same four cards and three coins should invite different attacks.
+func test_a_guard_and_a_donor_want_different_escorts() -> void:
+	for policy: String in [Buyer.BOARD, Buyer.PAIRS]:
+		var game := content.new_session(103)
+		Trial.install(game, Trial.SHIFT, false)
+		game.round_number = Choice.TURN - 1
+		game.start_round()
+		var me := game.player(0)
+		me.gold = 3
+		me.shop_units.clear()
+		me.shop_spells.assign([Rival.First.BURR_COAT, Rival.Hazard.ID])
+		var team: Array[StringName] = [
+			&"sword-heir", &"fencing-master", &"gate-warden", &"hedgerow-scout"
+		]
+		for slot: int in team.size():
+			me.place(game.new_unit(game.library.get_card(team[slot]), false), slot)
+		var rival := Rival.new()
+		rival.take_turn(game, me, policy)
+		_check_actions(rival.acts)
+		var wall := policy == Buyer.BOARD
+		var front := 3 if wall else 0
+		var back := 6 if wall else 4
+		assert_true(me.board[front].def.id == (&"gate-warden" if wall else &"hedgerow-scout"))
+		assert_true(me.board[back].def.id == (&"sword-heir" if wall else &"fencing-master"))
+		assert_true(me.board[front].has_mechanic(Rival.First.COAT))
+		assert_true(me.board[front].has_mechanic(Rival.Hazard.MARK))
+		assert_true(me.gold == 0)
+
+
+func test_the_heir_and_swarm_horn_can_both_use_the_guard() -> void:
+	var game := content.new_session(103)
+	Trial.install(game, Trial.SHIFT, true)
+	game.round_number = Choice.TURN - 1
+	game.start_round()
+	var me := game.player(0)
+	me.gold = 0
+	me.shop_units.clear()
+	me.shop_spells.clear()
+	var team: Array[StringName] = [
+		&"wheat-raider",
+		&"fencing-master",
+		&"needle-page",
+		&"gate-warden",
+		&"sword-heir",
+		&"thimble-captain",
+		&"territorial"
+	]
+	for slot: int in team.size():
+		me.place(game.new_unit(game.library.get_card(team[slot]), false), slot)
+	var heir := me.board[4]
+	var guard := me.board[3]
+	assert_true(Choice.Keepsakes.grant(game, me, Choice.Keepsakes.HORN))
+	var rival := Rival.new()
+	rival.take_turn(game, me, Buyer.BOARD)
+	_check_actions(rival.acts)
+	var lanes := game.geometry.behind(guard.slot)
+	assert_has(lanes, heir.slot)
+	assert_false(Choice.horn_slots(game, me).is_empty())

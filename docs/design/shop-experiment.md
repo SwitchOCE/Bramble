@@ -18,6 +18,32 @@ Passing every shop from turn seven finished second. Levelling on seven and passi
 
 Try this formation against buyers that can pursue a payoff with their last coins. Check whether one of them gives me a reason to move a fighter, find a counter or spend my bank. Keep the cost of the lost position in view. A rival so strong that every player has to buy the biggest attacker immediately would lose what worked on turn five.
 
+### What did the rivals change?
+
+We replayed those seven shops against three buyers who could use Trade Routes, spells and a favourite formation. In the first attempt all three put their best pairs on the left. We worried that one counter would work against all three. We moved the Guards right to absorb hits while another fighter led the attack. With Swarm Horn, they fight in the middle so a Guard has space for both an heir and a Hopper behind it.
+
+On turn seven of 14601 the Guard player had two Gate Wardens over a Sword-heir. The fast leveller had Hedge Lancer and Old Campaigner over a Squadron Leader. The pairs buyer put two Hedgerow Scouts in front of Needle Page. The four other opponents kept exactly the same histories.
+
+Stopping after six shops went from second to third. Playing the seventh and stopping went from first to fourth. Try that last position on turn twelve with 14 Health and 86 gold after ignoring four shops. Each of these lines leaves the later shops untouched.
+
+- Put the Squadron Leader from this shop in place of Sword-heir on the back left. You still lose this fight, but survive the next and finish third.
+- Put the same recruit in place of Greatsword-bearer on the back right. Finish fourth.
+- Keep the 4 gold and swap Thimble Captain with the first Scout instead. Finish third for free.
+
+**Check the counterexample on 14602.** A scripted Procession buyer did better by stopping after shop seven. Here are the finishes over three matching starts.
+
+| Game | Earlier rivals, stop / continue | New rivals, stop / continue |
+|---|---|---|
+| 14601 | 6th / 1st | 6th / 1st |
+| 14602 | 3rd / 3rd | 2nd / 3rd |
+| 14603 | 5th / 5th | 6th / 6th |
+
+All 135 turns from the nine changed histories replayed with the same gold and fight formations. The buyers cast Sharpen 49 times, Burr Coat 13 times, Hazard Pay seven times, About Turn twice and Night Mail twice. None cast Fallow. Sharpen is their first choice when spending leftover gold. Test other spending orders before attributing its popularity to the price. The new opponents spoiled one easy win. Whether a player can see a way to respond before losing is still open.
+
+**Which purchase hurt on 14602?** Stop the Procession buyer after shop eight and it still takes second. On nine it replaces Dormouse Cook and Colour Sergeant with Skin-shedder and Lone Hawthorn. It loses the Cook's +7 Attack for three Mice and the Sergeant's Renown behind two fighters with Molt. The next fight still costs 10 Health. The following win becomes a draw. Stopping after any shop from nine through thirteen gives third.
+
+There is a way back. Let the buyer shop through eleven. On twelve refresh once, put Hedgerow Scout in hand and buy Tourney Champion in its place. Leave all later shops alone. Instead of losing 13, 13 and 10 Health, lose 10 twice, win on fourteen and finish second on fifteen. About Turn on the Champion makes no difference here. Use Night Mail instead to put the same Champion in the same place one turn later. The first loss costs 3 more Health and you still finish second. The saving of 4 gold is hard to care about with 31 to start and no plan for the rest. Find a shop where that saving buys something you want more than the first attack.
+
 ### What did the first level price buy?
 
 In a separate, controlled comparison, replace the first spell in shop one with Hazard Pay. Start with the leftmost unit on 16901–16916, using the earlier shop and two fields (136208 and 136272, eight starts each). Hold the opening cards and rival histories fixed. Compare buying that unit alone, adding Hazard Pay, buying both leftmost units, and adding Sharpen to the first of two. On turn two level, refresh once if there is 4 gold left, and buy the first affordable tier two or else a tier one. Repeat at first level prices of 8 and 7 for the player. The second level costs 12 in both.

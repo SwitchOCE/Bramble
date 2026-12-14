@@ -179,6 +179,11 @@ func _border_at(node: Control, here: Vector2) -> KeywordMark:
 			var rect: Rect2 = mark.hit_rect() if padded else Rect2(Vector2.ZERO, mark.size)
 			if rect.has_point(_screen._to_local_of(mark, here)):
 				return mark
+			var emblem := mark.emblem
+			if not padded and is_instance_valid(emblem) and emblem.is_visible_in_tree():
+				var face := Rect2(Vector2.ZERO, emblem.size)
+				if face.has_point(_screen._to_local_of(emblem, here)):
+					return mark
 	return null
 
 

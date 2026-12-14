@@ -14,6 +14,8 @@ In a fresh game, try dragging a spell onto a fighter. The preview shows what cha
 
 Drag one fighter onto another and hold. The other fighter moves to your old seat so you can read both sets of numbers before letting go. Move away to cancel the preview.
 
+Watch the left edge of a fighter. Green fangs mean Venomous, red slashes mean Attacks twice, the amber blade means Cleave and blue arrows mean Overrun. Point at a medal to read its rule. When a fighter spends its venom the green medal disappears.
+
 The wind and birds fade as the fight starts. Add `--no-ambience` to the launcher to leave the room quiet and keep shop and fight sounds. The game's volume and mute controls apply to all three.
 
 ## One Bad Apple
