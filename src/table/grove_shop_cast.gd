@@ -33,6 +33,8 @@ static func destination(card: Dictionary) -> String:
 	if not GlassScreen._is_spell(card) or card.id in [Trial.ShiftSpells.ID, Trial.Graft.ID]:
 		return ""
 	match card.id:
+		Trial.Market.Barter.ID:
+			return "a starter you bought"
 		Late.HEDGE_TOLL:
 			return "the middle of three shop units"
 		Late.NURSE_LOG:
@@ -127,6 +129,8 @@ static func _nearby(
 
 
 func _mark(slot: int) -> String:
+	if _spell.def.id == Trial.Market.Barter.ID:
+		return "Trade for tier %d" % Trial.Market.Barter.reward_tier(_game.flow.human().board[slot])
 	if _spell.def.id == Late.DAWN_CHORUS:
 		var row := _game.flow.session.geometry.row_of(slot)
 		var count := Late.singers(_game.flow.human(), row).size()
@@ -147,7 +151,16 @@ func _explain(label: GlassText, node: Control, slot: int) -> void:
 	if _press.kind == "hand":
 		detail.kind_line = "From your hand"
 	var notes := PackedStringArray()
-	if _spell.def.id == Trial.Market.FirstSpells.ABOUT_TURN:
+	if _spell.def.id == Trial.Market.Barter.ID:
+		var me := _game.flow.human()
+		var starter := me.board[slot]
+		var tier := Trial.Market.Barter.reward_tier(starter)
+		detail.text = "Give up %s.\nDiscover a tier %d unit." % [starter.def.name, tier]
+		var rules := _game.flow.session.rules as Trial.ShiftRules
+		var lost := rules.saving_lost_without(me, starter)
+		if lost > 0:
+			detail.text += "\nYour level discount drops by %d gold." % lost
+	elif _spell.def.id == Trial.Market.FirstSpells.ABOUT_TURN:
 		notes.append("Borrowed stats and Renown stay put.")
 	elif _spell.def.id == Trial.Market.NightMail.ID:
 		var unit := _game.flow.session.library.get_card(_game.flow.human().shop_units[slot])

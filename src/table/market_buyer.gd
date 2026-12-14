@@ -169,8 +169,38 @@ func _send_for_later() -> bool:
 	return pick >= 0 and _cast(Mail.ID, pick)
 
 
+## Reach tier two before the shop does. Spend the spare coin after buying
+## two starters so the one we keep still earns the level discount.
+func _barter() -> void:
+	var bought: Array = stats["bought"]
+	if me.tier != 1 or bought.size() < 2 or not _can_buy_spell(Trial.Market.Barter.ID):
+		return
+	var legal := Trial.Market.Barter.targets(game, me)
+	var spare: Unit = null
+	# Keep anyone as strong as a Hedge Knight, and anyone already growing.
+	var weakest := 10
+	for unit: Unit in me.board_units():
+		var strength := _strength(unit)
+		if (
+			unit.uid not in legal
+			or unit.def.tier != 1
+			or unit.def.id not in bought
+			or _copies(unit.def.id) > 1
+			or _fit(unit.def, LEADS) + _fit(unit.def, PARTNERS) > 0
+			or strength >= weakest
+			or strength > _value(unit.def)
+		):
+			continue
+		spare = unit
+		weakest = strength
+	if spare != null and _cast(Trial.Market.Barter.ID, spare.uid):
+		_settle()
+
+
 func _act(action: Dictionary) -> void:
 	if action["type"] == "end_turn":
+		if line == LEVELS:
+			_barter()
 		# Horn needs a gap behind the final Guard, including one wearing a Burr Coat.
 		var horn := Keepsakes.chosen(me) == Keepsakes.HORN
 		if horn:
