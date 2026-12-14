@@ -42,10 +42,16 @@ func _ready() -> void:
 	look.name = "Button_View_board"
 	_return = GlassUi.stage(self)
 	_return.hide()
+	# Use the chosen Keepsake's place in the right window. The shop can show
+	# another recruit on the left and a placement hint on the right at once.
+	var history := L1Layout.rect("right.past_boards")
+	var center := history.get_center().x
+	var top := L1Layout.rect("right.auras").end.y
 	for i: int in _offers.size():
 		var id := _offers[i]
 		var icon := badge(id)
-		icon.position = Vector2(376 + 80 * i, 488)
+		icon.size = Vector2(56, 56)
+		icon.position = Vector2(center - 68 + 80 * i, top + 8)
 		icon.pivot_offset = icon.size * 0.5
 		_return.add_child(icon)
 		_icons[id] = icon
@@ -55,9 +61,12 @@ func _ready() -> void:
 		_return.add_child(tip)
 		_previews[id] = tip
 	mouse_exited.connect(_clear_preview)
-	var back := GlassUi.button(
-		_return, "Choose keepsake", Vector2(292, 572), 316, _fold.bind(false)
-	)
+	var at := Vector2(center - 105, history.position.y - 68)
+	var back := GlassUi.button(_return, "Choose keepsake", at, 210, _fold.bind(false))
+	var label := back.get_child(0) as GlassText
+	label.font_px = 22
+	label.refresh()
+	label.position = ((back.box_size - label.size) * 0.5).round()
 	GlassParts.add_lit(back, GlassParts.round_poly(back.box_size))
 
 

@@ -20,6 +20,8 @@ func _run() -> void:
 		await _open(3)
 		await _read()
 		await _purchase()
+		_game.free()
+		await _folded_offer()
 	else:
 		var text := await _savings()
 		assert(_view == null and "extra offer" in text.to_lower())
@@ -35,6 +37,10 @@ func _open(tier: int) -> void:
 	flow.session = flow.content.new_session(flow.game_seed)
 	App.Trial.install(flow.session, App.Trial.SHIFT)
 	flow.human().tier = tier
+	await _start_table(flow)
+
+
+func _start_table(flow: GameFlow) -> void:
 	_game = Game.new()
 	_game.quiet = true
 	add_child(_game)
@@ -47,6 +53,46 @@ func _open(tier: int) -> void:
 	await _frames(5)
 	_level = _table._stage.get_node("LevelSaving") as Level
 	_view = _table._stage.get_node_or_null("TrailOffer") as Trail
+
+
+## The two prices used to sit underneath the return button on this turn.
+func _folded_offer() -> void:
+	var flow := App.Practice.new()
+	flow.game_seed = 14601
+	flow.content = App.Trial.content_for(App.Trial.SHIFT)
+	flow.session = flow.content.new_session(flow.game_seed)
+	App.Trial.install(flow.session, App.Trial.SHIFT)
+	flow.keepsakes_enabled = true
+	for turn: int in 4:
+		flow.start_round()
+		flow.finish_round()
+	flow.human().tier = 3
+	flow.human().place(
+		flow.session.new_unit(flow.content.library.get_card(&"husk-sentry"), false), 1
+	)
+	await _start_table(flow)
+	var choice := _game._keepsakes._choice
+	var view := choice.find_child("Button_View_board", true, false) as Control
+	var back := choice.find_child("Button_Choose_keepsake", true, false) as Control
+	await _click(view.get_global_rect().get_center())
+	assert(choice.viewing_board())
+	_move(_view.global_position)
+	await _frames(6)
+	assert(_view._panel.is_visible_in_tree() and _game._links.is_visible_in_tree())
+	assert((_view._words.get_child(0) as GlassText).words == "Bugler")
+	assert((_view._panel.get_child(4) as GlassText).words == "8 for both")
+	var controls: Array[Control] = [back]
+	controls.append_array(choice._icons.values())
+	for control: Control in controls:
+		var bounds := control.get_global_rect()
+		assert(not bounds.intersects(_view._panel.get_global_rect()))
+		assert(not bounds.intersects(_game._links._detail.get_global_rect()))
+		assert(not bounds.intersects(L1Layout.rect("right.auras")))
+		assert(not bounds.intersects(L1Layout.rect("right.past_boards")))
+	assert(back.get_global_rect().encloses((back.get_child(0) as GlassText).get_global_rect()))
+	await _snap("keepsake-offer")
+	await _click(back.get_global_rect().get_center())
+	assert(not choice.viewing_board() and flow.turns[4].is_empty())
 
 
 func _savings() -> String:
