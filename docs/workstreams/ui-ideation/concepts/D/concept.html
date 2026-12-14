@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glazier's Bench</title>
+<meta name="viewport" content="width=1920">
+<style>
+@font-face{font-family:Alegreya;src:url(../../../../../assets/glass/fonts/Alegreya[wght].ttf);font-weight:400 900}
+@font-face{font-family:"Alegreya Sans";src:url(../../../../../assets/glass/fonts/AlegreyaSans-Regular.ttf);font-weight:400}
+@font-face{font-family:"Alegreya Sans";src:url(../../../../../assets/glass/fonts/AlegreyaSans-Bold.ttf);font-weight:700}
+:root{
+  --lead:#15100b; --ink:#22170c; --ink-2:#47331f;
+  --text-lt:#f7eed6; --text-lt2:#e6d9bc; --text-lt3:#d6c29b;
+  --stone:#5b5146; --hurt:#7d0905; --up:#1b5a17;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#1c140e}
+body{position:relative;font-family:"Alegreya Sans",sans-serif;color:var(--text-lt)}
+
+/* ---------- the scene: the commissioned picture, unchanged ---------- */
+#bg{position:absolute;inset:0;overflow:hidden;background:url(background.jpg) 0 0/1920px 1080px no-repeat}
+body.raised #bg{background:url(background.jpg) -1658px -30px/5236px 2945px no-repeat}
+body.sheet #bg{background:#2b2620}
+.jamb{position:absolute;top:0;bottom:0;width:330px;background:url(g/stone.jpg) center/280px auto,var(--stone);
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.55)}
+.jamb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 3px,transparent 3px 96px)}
+
+/* ---------- glass panes in lead ---------- */
+.pane{position:absolute;border:4px solid var(--lead);border-radius:6px;
+  box-shadow:inset 0 1px 0 rgba(255,236,200,.22),inset 0 0 0 1px rgba(255,228,180,.10),inset 0 -8px 14px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.55)}
+.pane::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;
+  background:url(g/pane.jpg) center/300px auto;mix-blend-mode:soft-light;opacity:.45}
+.g-smoke,.label{background:linear-gradient(172deg,#4d4033,#3a2f25 55%,#2b221a)}
+.g-lit{background:radial-gradient(ellipse 90% 120% at 40% 30%,#fffae6,#f8e3a0 45%,#e8bb5c 100%);color:var(--ink)}
+.accent{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 0 0 2px rgba(255,238,176,.6),0 0 30px 8px rgba(255,216,120,.6),0 4px 10px rgba(0,0,0,.6)}
+.marked{outline:2px solid #e9dcbd;outline-offset:-8px}
+
+.rd{position:absolute;border-radius:50%;display:grid;place-items:center;
+  font-family:Alegreya,serif;font-weight:900;color:#1a0f05;line-height:1;background-size:118% auto;background-position:center;
+  box-shadow:0 0 0 3px var(--lead),0 3px 6px rgba(0,0,0,.6);text-shadow:0 0 5px rgba(255,242,205,.95),0 0 2px rgba(255,242,205,.95)}
+.rd span{padding-top:.07em}
+.rd.amber{background-image:url(g/rd-amber.png)}
+.rd.ruby{background-image:url(g/rd-ruby.png);color:#fff6e8;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9)}
+.rd.cream{background-image:url(g/rd-cream.png)}
+.rd.short{background-image:url(g/rd-clear.png);filter:brightness(.8)}
+
+/* ---------- cards: art matted in a calm leaded frame ---------- */
+.card{position:absolute;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.card .art{position:absolute;inset:0;background:linear-gradient(165deg,#a9ad98,#8d927e 55%,#7b806d)}
+.card .art::after{content:"";position:absolute;inset:0;background:url(g/pane.jpg) center/240px auto;mix-blend-mode:soft-light;opacity:.55}
+.card svg.fr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* no filters: layout leads the eye; only a hovered or active card lights up */
+.card.lit,.card.hover{filter:drop-shadow(0 0 2px #ffb21f) drop-shadow(0 0 9px rgba(255,165,20,.95)) drop-shadow(0 0 22px rgba(255,150,0,.55)) drop-shadow(0 16px 14px rgba(0,0,0,.4));z-index:6;transform:scale(1.05)}
+.stat{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
+.stat svg.shape{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible}
+.stat b{position:relative;font-family:Alegreya,serif;font-weight:900;line-height:1;color:#150e08;letter-spacing:-.03em;padding-top:.08em;font-variant-numeric:lining-nums}
+.stat.hurt b{color:var(--hurt)} .stat.up b{color:var(--up)}
+
+/* ---------- labels and the hover tooltip ---------- */
+.label{position:absolute;border:3px solid var(--lead);border-radius:4px;color:var(--text-lt);
+  box-shadow:inset 0 1px 0 rgba(255,236,200,.3),inset 0 0 0 1px rgba(255,228,180,.10),inset 0 -6px 10px rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.5)}
+.nm{font-family:Alegreya,serif;font-weight:800;font-size:18px;line-height:21px;color:var(--text-lt);white-space:nowrap}
+.tr{font-size:14px;line-height:16px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-lt3);font-weight:700}
+.tx{font-size:18px;line-height:22px;color:var(--text-lt2)}
+.tx b{font-weight:700;color:#fff8e6}
+.tip{position:absolute;z-index:30;width:300px;padding:14px 18px 16px;border:3px solid var(--lead);border-radius:6px;
+  background:linear-gradient(172deg,#55473a,#3d3127 55%,#2d241b);
+  box-shadow:inset 0 1px 0 rgba(255,236,200,.35),0 0 0 2px rgba(233,220,189,.5),0 12px 28px rgba(0,0,0,.65)}
+.tip .nm{font-size:24px;line-height:27px}
+.tip .tr{margin:3px 0 10px}
+.tip .tx+.tx{margin-top:6px}
+.tip .pt{position:absolute;width:22px;height:22px;background:#3d3127;border:3px solid var(--lead);transform:rotate(45deg)}
+/* keyword reminders: one fixed shelf, bottom of the left lane; never follows the pointer */
+.shelf{position:absolute;z-index:25;padding:12px 16px 14px;border:3px solid var(--lead);border-radius:6px;
+  background:linear-gradient(172deg,rgba(58,47,37,.94),rgba(38,30,23,.94));box-shadow:inset 0 1px 0 rgba(255,236,200,.22),0 4px 10px rgba(0,0,0,.5)}
+.shelf .tr{margin-bottom:8px}
+.shelf .kwn{font-family:Alegreya,serif;font-weight:800;font-size:19px;line-height:22px;color:var(--text-lt)}
+.shelf .kwt{font-size:16px;line-height:19px;color:var(--text-lt2);margin:2px 0 10px}
+
+/* ---------- window, table, slots ---------- */
+.bar{position:absolute;background:linear-gradient(90deg,#0d0906,#3b3127 45%,#0d0906);box-shadow:0 0 4px rgba(0,0,0,.5)}
+.slot{position:absolute}
+.slot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* Renown: a violet diamond at the slot's top point, the number only */
+.rn{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%) rotate(45deg);z-index:7;border:3px solid var(--lead);
+  background:linear-gradient(135deg,#8d7fd8,#4f41a0 60%,#3a2f7a);box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+.rn span{position:absolute;inset:0;transform:rotate(-45deg);display:grid;place-items:center;font-family:Alegreya,serif;font-weight:900;font-size:18px;color:#fbf6ff;padding-top:2px}
+
+/* ---------- lanes ---------- */
+.ctl{position:absolute}
+.ctl .lab{position:absolute;font-family:Alegreya,serif;font-weight:800;font-size:22px;line-height:24px;color:var(--text-lt);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+.ctl .sub{position:absolute;font-size:16px;line-height:18px;color:var(--text-lt2);text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap}
+.icon{position:absolute}
+.ctl.dim .pane{filter:saturate(.5) brightness(.85)}
+.plate{position:absolute;height:50px;display:flex;align-items:center;gap:10px;padding:0 14px 0 10px}
+.plate .lab{position:static;font-size:20px}
+.plate .val{margin-left:auto;font-family:Alegreya,serif;font-weight:900;font-size:26px;color:var(--text-lt);display:flex;align-items:center;gap:6px}
+.chg{font-size:18px;font-weight:700;color:#cdeeb6;display:flex;align-items:center;gap:3px}
+.portrait{position:absolute;border-radius:50%;background-size:cover;background-position:center;
+  box-shadow:0 0 0 5px var(--lead),0 0 0 8px #74624a,0 0 0 11px var(--lead),0 6px 14px rgba(0,0,0,.7)}
+.portrait.sm{box-shadow:0 0 0 3px var(--lead),0 0 0 5px #74624a,0 0 0 7px var(--lead),0 3px 6px rgba(0,0,0,.6)}
+.prow .place{position:absolute;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-lt3);text-shadow:0 1px 2px #000}
+.prow .pn{position:absolute;font-family:Alegreya,serif;font-weight:800;font-size:19px;line-height:21px;color:var(--text-lt);text-shadow:0 1px 2px #000}
+.prow.out{filter:saturate(.2) brightness(.7)}
+.prow .hpq{position:absolute;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#2a2119;box-shadow:0 0 0 3px var(--lead),inset 0 0 0 2px rgba(214,194,155,.45);font-family:Alegreya,serif;font-weight:900;font-size:21px;color:var(--text-lt);padding-top:2px}
+.prow .outw{position:absolute;font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-lt2)}
+.btnlab{position:absolute;font-family:Alegreya,serif;font-weight:900;color:var(--ink);white-space:nowrap}
+.btnlab.lt{color:var(--text-lt);font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+
+/* ---------- fight ---------- */
+.panel{position:absolute;border:6px solid var(--lead);border-radius:4px;overflow:hidden;
+  box-shadow:0 0 0 4px #6a5e50,0 0 0 7px var(--lead),0 12px 26px rgba(0,0,0,.55)}
+/* the fight field is the picture's own glass: theirs the green window, yours the white light table */
+.panel .q{position:absolute;inset:0;background:url(background.jpg) -760px -120px/3840px 2160px no-repeat}
+.panel.mine .q{background:radial-gradient(ellipse 48% 58% at 50% 50%,#ead9b2,#d6c095 55%,#bea67b 100%)}
+.panel.mine .q::after{content:"";position:absolute;inset:0;background:url(g/pane.jpg) center/320px auto;mix-blend-mode:soft-light;opacity:.7}
+.panel .q::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 90% at 50% 0%,rgba(255,250,215,.6),rgba(255,246,200,0) 70%);mix-blend-mode:screen}
+.transom{position:absolute;background:url(g/stone.jpg) center/280px auto,var(--stone);box-shadow:inset 0 0 0 3px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.5);z-index:1}
+.splash{position:absolute;font-family:Alegreya,serif;font-weight:900;font-size:50px;color:#fff3e0;
+  text-shadow:0 0 3px #6e0000,0 0 9px #6e0000,0 2px 0 #3a0000;transform:translate(-50%,-50%);z-index:9}
+.cursor{position:absolute;z-index:40;width:30px;height:40px;pointer-events:none}
+.sheetcap{position:absolute;font-size:16px;line-height:19px;color:var(--text-lt2);text-align:center}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="root"></div>
+
+<script>
+const A = "../../../../../assets/";
+const root=document.getElementById("root");
+const view=(new URLSearchParams(location.search).get("view"))||"mid";
+function el(tag,cls,css,html){const e=document.createElement(tag);if(cls)e.className=cls;if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;return e}
+function put(parent,tag,cls,css,html){const e=el(tag,cls,css,html);parent.append(e);return e}
+const pct=(x,y)=>`${(x/560*100).toFixed(3)}% ${(y/1000*100).toFixed(3)}%`;
+const clip=pts=>`polygon(${pts.map(([x,y])=>pct(x,y)).join(",")})`;
+const pts=p=>p.map(q=>q.join(",")).join(" ");
+
+/* ---------- grid (pass 1, kept) ---------- */
+const CX=960, CL=336, CR=1584, LL=24, LW=284, RL=1612, RW=284;
+const WIN={top:14,bottom:356}, TAB={top:362,bottom:922}, LOW={top:930,bottom:1072};
+const SHELF={top:716,bottom:922};   // the keyword shelf: bottom of the left lane, the same place in every view
+
+/* ---------- the frame: drawn, calm. Tall hexagon, one band of smoky glass, lead, and the tier as beads in the top lead ---------- */
+const OUT=[[280,6],[554,172],[554,828],[280,994],[6,828],[6,172]];
+const INN=[[280,58],[516,196],[516,804],[280,942],[44,804],[44,196]];
+const STAT={a:[118,786],h:[442,786]};
+function frameSVG(tier,{golden=false,charge=null,uid,small=false}={}){
+  const band=golden?`<linearGradient id="b${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f2c04a"/><stop offset="1" stop-color="#c88a1e"/></linearGradient>`
+                   :`<linearGradient id="b${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f6252"/><stop offset=".55" stop-color="#4c4134"/><stop offset="1" stop-color="#3a3128"/></linearGradient>`;
+  const cuts=OUT.map((p,i)=>`M${p[0]} ${p[1]} L${INN[i][0]} ${INN[i][1]}`).join(" ")+" M6 500 L44 500 M554 500 L516 500";
+  // tier: one numeral in a lead roundel at the bottom point; Charge sits as pips under the top point, well apart
+  const beads=small?"":`<circle cx="280" cy="128" r="64" fill="${golden?"#f3cf6a":"#2a221b"}" stroke="#15100b" stroke-width="10"/>
+    <text x="280" y="160" text-anchor="middle" font-family="Alegreya,serif" font-weight="900" font-size="92" fill="${golden?"#2a1a05":"#f3ead6"}">${tier}</text>`;
+  let ch="";
+  if(charge){const [tot,left]=charge, sp=46, w0=(tot-1)*sp;
+    ch=`<rect x="${280-w0/2-30}" y="${226}" width="${w0+60}" height="48" rx="24" fill="#2a221b" stroke="#15100b" stroke-width="8"/>`;
+    for(let i=0;i<tot;i++) ch+=`<circle cx="${280-w0/2+i*sp}" cy="250" r="14" fill="${i<left?"#efe6d2":"#2a221b"}" stroke="#e8dcc0" stroke-width="${i<left?0:4}"/>`;}
+  return `<svg class="fr" viewBox="0 0 560 1000" preserveAspectRatio="none"><defs>${band}</defs>
+    <path fill-rule="evenodd" d="M${pts(OUT).replace(/ /g," L")} Z M${pts(INN).replace(/ /g," L")} Z" fill="url(#b${uid})"/>
+    <path fill-rule="evenodd" d="M${pts(OUT).replace(/ /g," L")} Z M${pts(INN).replace(/ /g," L")} Z" fill="url(#gl)" opacity=".5"/>
+    <path d="${cuts}" stroke="#15100b" stroke-width="9" fill="none"/>
+    <polygon points="${pts(OUT)}" fill="none" stroke="#15100b" stroke-width="16" stroke-linejoin="round"/>
+    <polygon points="${pts(INN)}" fill="none" stroke="#15100b" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="${pts(OUT)}" fill="none" stroke="rgba(255,240,210,.22)" stroke-width="3" stroke-linejoin="round" transform="translate(0,5)"/>
+    ${beads}${ch}</svg>`;
+}
+let UID=0;
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`);
+
+/* ---------- stats (kept from pass 1: six-sided Attack, round Health, a mark when changed) ---------- */
+function statShape(kind,chg){
+  const f=chg==="up"?"#bfe3b0":chg==="hurt"?"#f0b8ae":(kind==="a"?"#e4e8ec":"#f2e6d6");
+  return kind==="a"
+   ?`<svg class="shape" viewBox="0 0 100 100"><polygon points="27,4 73,4 98,50 73,96 27,96 2,50" fill="${f}" stroke="#15100b" stroke-width="8" stroke-linejoin="round"/></svg>`
+   :`<svg class="shape" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="${f}" stroke="#15100b" stroke-width="8"/></svg>`;
+}
+function statEl(kind,v,d,fs,chg,css=""){
+  return el("span","stat "+kind+(chg?" "+chg:""),`width:${d}px;height:${d}px;${css}`,statShape(kind,chg)+`<b style="font-size:${fs}px">${v}</b>`);
+}
+const PRINTED={"famine-caller":[6,4],"squadron-leader":[4,9],"bell-ringer":[3,5],"granary-glutton":[5,7],"wing-commander":[8,14],"blackberry-sprawl":[4,8],"hedge-lancer":[6,12],"greatsword-bearer":[4,12],"briar-king":[8,16],"holly-knight":[5,12],"the-eighth-plague":[4,12],"weasel":[8,12],"gorger":[5,7],"dame-bodkin":[6,9],"home-guard":[3,11],"hayloft-aunt":[2,9],"sweetbriar":[3,7],"shrew-cutpurse":[2,4],"bramble-runner":[4,5]};
+
+/* ---------- a unit card ---------- */
+function card({folder,id,tier,atk,hp,h,x,y,golden=false,chg={},charge=null,state="rest",stats=true,small=false}){
+  const w=h*.56, uid=++UID;
+  const c=el("div",`card ${state}`+(golden?" golden":""),`left:${x-w/2}px;top:${y}px;width:${w}px;height:${h}px`);
+  const a=el("div","art");a.style.clipPath=clip(INN);c.append(a);   // no card art this round: one blank pane
+  c.insertAdjacentHTML("beforeend",frameSVG(tier,{golden,charge,uid,small:small||h<150}));
+  if(!stats) return c;
+  const d=Math.max(30,Math.round(h*.122)), fs=Math.max(18,Math.round(d*.58));
+  const P=PRINTED[id], k=golden?2:1;
+  if(P) chg={a:atk>P[0]*k?"up":null,h:hp>P[1]*k?"up":null,...Object.fromEntries(Object.entries(chg).filter(([,v])=>v))};
+  [["a",atk],["h",hp]].forEach(([key,v])=>c.append(statEl(key,v,d,fs,chg[key],`left:${STAT[key][0]/5.6}%;top:${STAT[key][1]/10}%`)));
+  return c;
+}
+/* ---------- a spell: a round medallion, not a unit's hexagon ---------- */
+function spell({art,d,x,y,state="shop"}){
+  const c=el("div",`card ${state}`,`left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px`);
+  const a=el("div","art",`inset:13%;border-radius:50%;overflow:hidden`);c.append(a);
+  let spokes="";for(let i=0;i<12;i++){const t=i*Math.PI/6;spokes+=`M${100+74*Math.cos(t)} ${100+74*Math.sin(t)} L${100+95*Math.cos(t)} ${100+95*Math.sin(t)} `}
+  c.insertAdjacentHTML("beforeend",`<svg class="fr" viewBox="0 0 200 200"><defs><radialGradient id="sp${++UID}"><stop offset=".7" stop-color="#3f8f88"/><stop offset="1" stop-color="#1d4e58"/></radialGradient></defs>
+    <path fill-rule="evenodd" d="M5 100 a95 95 0 1 0 190 0 a95 95 0 1 0 -190 0 Z M26 100 a74 74 0 1 0 148 0 a74 74 0 1 0 -148 0 Z" fill="url(#sp${UID})"/>
+    <path d="${spokes}" stroke="#15100b" stroke-width="3.5"/>
+    <circle cx="100" cy="100" r="95" fill="none" stroke="#15100b" stroke-width="7"/><circle cx="100" cy="100" r="74" fill="none" stroke="#15100b" stroke-width="5"/>
+    <circle cx="100" cy="100" r="95" fill="none" stroke="rgba(255,240,210,.25)" stroke-width="1.5" transform="translate(0,2)"/></svg>`);
+  return c;
+}
+function roundel(parent,kind,cx,cy,d,txt,fs,extra=""){
+  return put(parent,"div","rd "+kind+(extra?" "+extra:""),`left:${cx-d/2}px;top:${cy-d/2}px;width:${d}px;height:${d}px;font-size:${fs}px`,`<span>${txt}</span>`)}
+
+const ICON={
+  swords:`<svg viewBox="0 0 40 40" width="30" height="30"><g stroke-linecap="round"><path d="M7 7 L31 31 M33 7 L9 31" stroke="#15100b" stroke-width="8"/><path d="M7 7 L31 31 M33 7 L9 31" stroke="#f3ead6" stroke-width="4"/><path d="M24 30 L31 23 M16 30 L9 23" stroke="#15100b" stroke-width="7"/><path d="M24 30 L31 23 M16 30 L9 23" stroke="#e0b35a" stroke-width="3.5"/></g></svg>`,
+  refresh:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M31 14 A12 12 0 1 0 32 24" fill="none" stroke="#f7eed6" stroke-width="4.5" stroke-linecap="round"/><path d="M33.5 5.5 L32.8 16 L23 13.6 Z" fill="#f7eed6"/></svg>`,
+  freeze:`<svg viewBox="0 0 40 40" width="40" height="40"><g stroke="#f7eed6" stroke-linecap="round" fill="none"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16" stroke-width="3.6"/><path d="M15 6.5l5 4 5-4M15 33.5l5-4 5 4M5.3 17.3l6 2.7-1.3 6.4M34.7 22.7l-6-2.7 1.3-6.4M5.3 22.7l6-2.7-1.3-6.4M34.7 17.3l-6 2.7 1.3 6.4" stroke-width="2.6"/></g></svg>`,
+  upgrade:`<svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="none" stroke="#f7eed6" stroke-width="3.2" stroke-linejoin="round"/><path d="M12.5 22 L20 14.5 L27.5 22" fill="none" stroke="#f7eed6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16 V29" stroke="#f7eed6" stroke-width="4" stroke-linecap="round"/></svg>`,
+  gold:`<svg viewBox="0 0 40 40" width="40" height="40"><g stroke="#15100b" stroke-width="2.4"><ellipse cx="20" cy="30" rx="14" ry="5.5" fill="#c98a1c"/><ellipse cx="20" cy="23" rx="14" ry="5.5" fill="#e0a53a"/><ellipse cx="20" cy="16" rx="14" ry="5.5" fill="#f3c65a"/></g><ellipse cx="17" cy="15" rx="6" ry="1.8" fill="rgba(255,250,220,.8)"/></svg>`,
+  menu:`<svg viewBox="0 0 40 40" width="34" height="34"><g stroke="#f7eed6" stroke-width="4" stroke-linecap="round"><path d="M9 12h22M9 20h22M9 28h22"/></g></svg>`,
+  skip:`<svg viewBox="0 0 40 40" width="34" height="34"><path d="M6 9 L19 20 L6 31Z M20 9 L33 20 L20 31Z" fill="#f7eed6" stroke="#f7eed6" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  replay:`<svg viewBox="0 0 40 40" width="32" height="32"><path d="M9 14 A12 12 0 1 1 8 24" fill="none" stroke="#f7eed6" stroke-width="4.5" stroke-linecap="round"/><path d="M6.5 5.5 L7.2 16 L17 13.6 Z" fill="#f7eed6"/></svg>`,
+  compost:`<svg viewBox="0 0 40 40" width="32" height="32"><path d="M4 33 Q20 6 36 33 Z" fill="#9a6a38" stroke="#15100b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 24 q4 -7 8 0 M21 17 q3 -9 9 -6" fill="none" stroke="#8fd16f" stroke-width="3" stroke-linecap="round"/></svg>`,
+  tide:`<svg viewBox="0 0 40 40" width="32" height="32"><path d="M3 22 q6 -8 12 0 t12 0 t12 0 M3 31 q6 -8 12 0 t12 0 t12 0" fill="none" stroke="#c9d77a" stroke-width="3.6" stroke-linecap="round"/><path d="M20 3 l5 11 h-10z" fill="#c9d77a"/></svg>`,
+};
+
+
+/* ---------- data (turn 9; pass 1) ---------- */
+const SHOP9=[
+ {folder:"thorn",id:"bramble-runner",name:"Bramble Runner",tribe:"Briar",tier:1,atk:4,hp:5,price:2,text:"<b>Seed.</b>",kws:["Seed"]},
+ {folder:"pigeon",id:"home-guard",name:"Home Guard",tribe:"Pigeon",tier:3,atk:3,hp:11,price:4,text:"<b>Guard.</b> <b>Reserve.</b>",kws:["Reserve"]},
+ {folder:"mouse",id:"hayloft-aunt",name:"Hayloft Aunt",tribe:"Mouse",tier:2,atk:2,hp:9,price:3,text:"<b>Hand-me-down.</b><br>Recruit: Add a Cousin to your hand.",kws:["Hand-me-down","Cousin"]},
+ {folder:"thorn",id:"sweetbriar",name:"Sweetbriar",tribe:"Briar",tier:2,atk:3,hp:7,price:3,text:"Whenever a unit goes into your Compost, gain +1/+1 permanently.",kws:["Compost"]},
+ {folder:"mouse",id:"shrew-cutpurse",name:"Shrew Cutpurse",tribe:"Mouse",tier:2,atk:2,hp:4,price:3,text:"<b>Pile on 1.</b><br>After this piles on, gain 2 gold.",kws:["Pile on"]},
+];
+const SHARPEN={spell:true,art:A+"glass/art/spell-sharpen.jpg",name:"Sharpen",tribe:"Spell",price:1,text:"Give a friendly unit +2/+2."};
+const KW={
+ "Hand-me-down":"When this dies, the nearest friendly Mouse gains its Attack this fight.",
+ "Cousin":"A 2/2 Mouse with Hand-me-down.",
+ "Seed":"When this dies, add a copy of it to your Compost.",
+ "Reserve":"In a fight, this steps from your hand into a slot a friendly unit died in. Your Guard post first. Up to 2 a fight.",
+ "Compost":"Your heap. Units you bought go here when you sell them.",
+ "Pile on":"The first N times a neighbour attacks each fight, this hits the target first.",
+ "Eats":"This gains the sold unit's stats. The sold unit's death effect triggers.",
+ "Tide":"Your Locusts have this much extra Attack for the rest of the game.",
+};
+const BOARD9=[
+ {folder:"locust",id:"famine-caller",name:"Famine-caller",tribe:"Locust",tier:3,atk:15,hp:11,renown:7,text:"When this dies, <b>Tide</b> +2.",kws:["Tide"]},
+ {folder:"pigeon",id:"squadron-leader",name:"Squadron Leader",tribe:"Pigeon",tier:3,atk:4,hp:9},
+ {folder:"mouse",id:"bell-ringer",name:"Bell-ringer",tribe:"Mouse",tier:3,atk:5,hp:7,renown:2},
+ {folder:"locust",id:"granary-glutton",name:"Granary Glutton",tribe:"Locust",tier:4,atk:7,hp:7,text:"Whenever you sell a Locust, this <b>eats</b> it.",kws:["Eats"]},
+ {folder:"pigeon",id:"wing-commander",name:"Wing Commander",tribe:"Pigeon",tier:5,atk:11,hp:17,renown:3,charge:[4,4]},
+ {folder:"thorn",id:"blackberry-sprawl",name:"Blackberry Sprawl",tribe:"Briar",tier:3,atk:4,hp:8},
+ {folder:"badger",id:"hedge-lancer",name:"Hedge Lancer",tribe:"Badger",tier:3,atk:6,hp:12},
+];
+const PLAYERS9=[
+ {p:1,n:"Pipkin",f:"pipkin",hp:31},{p:2,n:"Old Mother Mousewife",f:"old_mother_mousewife",hp:28},
+ {p:3,n:"Dame Hoolet",f:"dame_hoolet",hp:23},{p:4,n:"Little King Wren",f:"little_king_wren",hp:18},
+ {p:5,n:"March Hare",f:"march_hare",hp:16,tag:"Next"},{p:6,n:"Hob Mumblecrust",f:"hob_mumblecrust",hp:16},
+ {p:7,n:"Dame Farthing",f:"dame_farthing",hp:11,you:true},{p:8,n:"Brother Bracken",f:"brother_bracken",hp:0,out:true},
+];
+const ORD=["","1st","2nd","3rd","4th","5th","6th","7th","8th"];
+
+/* ---------- round 4: one spacing rule ----------
+   Gap G = a quarter of the card's width, across between flat sides and down tip to tip.
+   Rows are offset by half a slot and never nest. Half a card's width (Z) between zones, with a lead line in it.
+   The shop and the board share one column pitch P. The centre column is redrawn as glass in lead:
+   the window (shop) over the picture's window, an amber light table below it, the hand on the picture's bench. */
+const LAY={shopH:228,boardH:228,spellD:116,handH:154};
+const CW=LAY.boardH*.56, G=Math.round(CW/4), P=CW+G, Z=Math.round(CW/2);
+const COIN_Y=40, SHOP_TOP=62;
+const WZ={top:8,bottom:SHOP_TOP+LAY.shopH+Z/2};            // the window
+const TZ={top:WZ.bottom+8,bottom:900};                      // the light table, down to the picture's bench
+const BY=SHOP_TOP+LAY.shopH+Z;                              // board front row top
+function windowGlass(cols){
+  const W=put(root,"div","",`position:absolute;left:${CL}px;top:${WZ.top}px;width:${CR-CL}px;height:${WZ.bottom-WZ.top}px;border:5px solid #15100b;border-radius:4px;overflow:hidden;
+    box-shadow:inset 0 0 0 2px rgba(255,246,214,.35),0 3px 8px rgba(0,0,0,.5)`);
+  put(W,"div","",`position:absolute;inset:0;background:radial-gradient(ellipse 50% 90% at 50% 0%,rgba(255,250,215,.7),rgba(255,246,200,0) 70%);mix-blend-mode:screen`);
+  put(W,"div","",`position:absolute;inset:0;background:url(g/pane.jpg) center/300px auto;mix-blend-mode:soft-light;opacity:.6`);
+  const h=WZ.bottom-WZ.top;
+  W.insertAdjacentHTML("beforeend",`<svg style="position:absolute;left:0;top:0" width="${CR-CL}" height="${h}">${cols.map(x=>`<path d="M${x-CL} 0 V${h}" stroke="#15100b" stroke-width="5"/><path d="M${x-CL+2} 0 V${h}" stroke="rgba(255,246,214,.3)" stroke-width="1.5"/>`).join("")}</svg>`);
+  put(root,"div","bar",`left:${CL-6}px;top:${WZ.bottom}px;width:${CR-CL+12}px;height:${TZ.top-WZ.bottom}px;background:linear-gradient(180deg,#4a3422,#2a1c11)`);
+}
+function tableGlass(rowLeadY){
+  const h=TZ.bottom-TZ.top;
+  const T=put(root,"div","",`position:absolute;left:${CL}px;top:${TZ.top}px;width:${CR-CL}px;height:${h}px;border:5px solid #15100b;border-radius:4px;overflow:hidden;
+    background:radial-gradient(ellipse 48% 58% at 50% 50%,#ead9b2,#d6c095 55%,#bea67b 100%);box-shadow:inset 0 0 0 2px rgba(255,240,200,.3),inset 0 0 60px rgba(90,60,20,.25),0 3px 8px rgba(0,0,0,.5)`);
+  put(T,"div","",`position:absolute;inset:0;background:url(g/pane.jpg) center/320px auto;mix-blend-mode:soft-light;opacity:.7`);
+  let q="";for(let k=-12;k<=24;k++){const d=k*80;q+=`M${d} 0 L${d+h*.6} ${h} M${CR-CL-d} 0 L${CR-CL-d-h*.6} ${h} `}
+  T.insertAdjacentHTML("beforeend",`<svg style="position:absolute;left:0;top:0" width="${CR-CL}" height="${h}"><path d="${q}" stroke="rgba(70,50,25,.12)" stroke-width="1.5" fill="none"/>
+    ${rowLeadY?`<path d="M0 ${rowLeadY-TZ.top} H${CR-CL}" stroke="#15100b" stroke-width="5"/><path d="M0 ${rowLeadY-TZ.top+2} H${CR-CL}" stroke="rgba(255,240,200,.35)" stroke-width="1.5"/>`:""}</svg>`);
+}
+function shopWindow(items){
+  const H=LAY.shopH,w=CW,D=LAY.spellD;
+  // units on the board's lattice (columns CX-3P … CX+P); spells after half a card's width
+  const out=[], leads=[]; let lastRight=0;
+  const pos=[]; let ui=0;
+  items.forEach((it,i)=>{
+    if(!it.spell){const cx=CX+(ui-3)*P; pos.push(cx); lastRight=cx+w/2; ui++;}
+    else{const left=(items[i-1].spell?lastRight+G:lastRight+Z); const cx=left+D/2; pos.push(cx); lastRight=cx+D/2;}
+  });
+  pos.forEach((cx,i)=>{if(i>0){const prevR=pos[i-1]+(items[i-1].spell?D:w)/2, l=cx-(items[i].spell?D:w)/2; leads.push((prevR+l)/2);}});
+  windowGlass(leads);
+  const cy=SHOP_TOP+H/2;
+  items.forEach((it,i)=>{
+    const cx=pos[i]; let c;
+    if(it.spell){c=spell({art:it.art,d:D,x:cx,y:cy,state:"shop"});root.append(c);out.push({x:cx-D/2,w:D,cx,cy,top:cy-D/2,bot:cy+D/2,c,it});}
+    else{c=card({...it,h:H,x:cx,y:SHOP_TOP,state:"shop"});root.append(c);out.push({x:cx-w/2,w,cx,cy,top:SHOP_TOP,bot:SHOP_TOP+H,c,it});}
+    roundel(root,"amber",cx,COIN_Y,36,it.price,20).style.zIndex=8;   // every price on one line, above the piece
+  });
+  return out;
+}
+function boardPos(){
+  const H=LAY.boardH;
+  return {H,w:CW,P,front:[-1.5,-.5,.5,1.5].map(k=>CX+k*P),back:[-1,0,1].map(k=>CX+k*P),yf:BY,yb:BY+H+G};
+}
+function rnAt(x,y,h,n){put(root,"div","rn",`left:${x}px;top:${y+h-4}px`,`<span>${n}</span>`)}   // Renown hangs from the slot's bottom tip
+function slotOutline(x,y,h,{renown=0,dashed=true}={}){
+  const sw=h*.56,pad=5;
+  const sl=put(root,"div","slot",`left:${x-sw/2-pad}px;top:${y-pad}px;width:${sw+2*pad}px;height:${h+2*pad}px`);
+  sl.innerHTML=`<svg viewBox="0 0 560 1000" preserveAspectRatio="none"><polygon points="280,0 560,170 560,830 280,1000 0,830 0,170" fill="rgba(60,42,20,.10)" stroke="rgba(42,30,16,.6)" stroke-dasharray="${dashed?"9 7":"none"}" vector-effect="non-scaling-stroke" style="stroke-width:2.5px" stroke-linejoin="round"/></svg>`;
+  if(renown) rnAt(x,y,h,renown);
+}
+function unitOnBoard(u,x,y,h,opts={}){
+  const c=card({...u,h,x,y,...opts});root.append(c);
+  if(u.renown) rnAt(x,y,h,u.renown);
+  return c;
+}
+const BP=boardPos();
+function lightTable(board,{state="rest"}={}){
+  tableGlass(BP.yf+BP.H+G/2);
+  const out={};
+  BP.front.forEach((x,i)=>{if(board[i]) out[i]={x,y:BP.yf,c:unitOnBoard(board[i],x,BP.yf,BP.H,{state}),u:board[i]}; else slotOutline(x,BP.yf,BP.H)});
+  BP.back.forEach((x,i)=>{if(board[i+4]) out[i+4]={x,y:BP.yb,c:unitOnBoard(board[i+4],x,BP.yb,BP.H,{state}),u:board[i+4]}; else slotOutline(x,BP.yb,BP.H)});
+  return out;
+}
+
+function shopControls({gold,income,tier,up,upShort,upNext,refresh,refreshLeft}){
+  const g=put(root,"div","ctl",`left:${LL}px;top:${WIN.top}px;width:${LW}px;height:82px`);
+  put(g,"div","pane g-smoke",`inset:0`); put(g,"div","icon",`left:14px;top:20px`,ICON.gold);
+  put(g,"div","lab",`left:68px;top:14px`,"Gold"); put(g,"div","sub",`left:68px;top:44px`,`+${income} next turn`);
+  roundel(g,"amber",LW-40,41,58,gold,30);
+  const u=put(root,"div","ctl"+(upShort?" dim":""),`left:${LL}px;top:${WIN.top+90}px;width:${LW}px;height:96px`);
+  put(u,"div","pane g-smoke",`inset:0`); put(u,"div","icon",`left:16px;top:22px`,ICON.upgrade);
+  put(u,"div","lab",`left:68px;top:12px`,"Upgrade"); put(u,"div","sub",`left:68px;top:40px`,`Tier ${tier} → ${tier+1}`);
+  put(u,"div","sub",`left:68px;top:62px`,upShort?`${upShort} short · −${upNext} next turn`:`−${upNext} next turn`);
+  roundel(u,"amber",LW-36,38,48,up,24,upShort?"short":"");
+  const r=put(root,"div","ctl",`left:${LL}px;top:${WIN.top+194}px;width:${LW}px;height:76px`);
+  put(r,"div","pane g-smoke",`inset:0`); put(r,"div","icon",`left:16px;top:18px`,ICON.refresh);
+  put(r,"div","lab",`left:68px;top:11px`,"Refresh"); put(r,"div","sub",`left:68px;top:40px`,`${refreshLeft} left at this price`);
+  roundel(r,"amber",LW-36,38,48,refresh,24);
+  const f=put(root,"div","ctl",`left:${LL}px;top:${WIN.top+278}px;width:${LW}px;height:64px`);
+  put(f,"div","pane g-smoke",`inset:0`); put(f,"div","icon",`left:16px;top:12px`,ICON.freeze); put(f,"div","lab",`left:68px;top:20px`,"Freeze");
+}
+// you: shorter than pass 1, so the keyword shelf has the lane's foot
+function youBlock({hp,counters}){
+  const S=put(root,"div","ctl",`left:${LL}px;top:${TAB.top}px;width:${LW}px;height:${SHELF.top-TAB.top}px`);
+  const pd=170,pt=34;
+  const p=put(S,"div","portrait",`left:${LW/2-pd/2}px;top:${pt}px;width:${pd}px;height:${pd}px`);p.style.backgroundImage=`url(${A}glass/portraits/dame_farthing.jpg)`;
+  roundel(S,"ruby",LW/2+58,pt+pd-18,60,hp,31);
+  counters.forEach((c,i)=>{
+    const pl=put(S,"div","plate pane g-smoke",`left:22px;width:${LW-44}px;top:${pt+pd+40+i*58}px`);
+    pl.innerHTML=`${ICON[c.icon]}<span class="lab">${c.name}</span><span class="val">${c.chg?`<span class="chg"><svg width="14" height="10" viewBox="0 0 20 12"><path d="M1 11 L10 1 L19 11 Z" fill="#3f9a37" stroke="#15100b" stroke-width="2.2"/></svg>+${c.chg}</span>`:""}${c.val}</span>`;
+  });
+}
+function playersList(players){
+  const top=WIN.top,bottom=TAB.bottom,rowH=(bottom-top+8)/8;
+  players.forEach((pl,i)=>{
+    const mk=pl.you||pl.tag;
+    const r=put(root,"div","ctl prow"+(pl.you?" you":"")+(pl.out?" out":""),`left:${RL}px;top:${top+i*rowH}px;width:${RW}px;height:${rowH-8}px`);
+    put(r,"div","pane g-smoke"+(mk?" marked":""),`inset:0`);
+    const ph=rowH-8, pd=64;
+    const p=put(r,"div","portrait sm",`left:16px;top:${(ph-pd)/2}px;width:${pd}px;height:${pd}px`);p.style.backgroundImage=`url(${A}glass/portraits/${pl.f}.jpg)`;
+    put(r,"div","pn",`left:96px;top:${ph/2-(pl.n.length>16?21:11)}px;width:${RW-96-64}px`,pl.n);
+    if(pl.tag) put(r,"div","icon",`left:58px;top:${ph/2+6}px`,ICON.swords);
+    if(!pl.out) put(r,"div","hpq",`right:16px;top:${ph/2-21}px`,`${pl.hp}`);
+  });
+}
+function bigButton({lit=true,face=null,word,sub=null,icon=null}){
+  const E=put(root,"div","ctl",`left:${RL}px;top:${LOW.top}px;width:${RW}px;height:${LOW.bottom-LOW.top}px`);
+  put(E,"div","pane "+(lit?"g-lit accent":"g-smoke"),`inset:0`);
+  if(face){const p=put(E,"div","portrait sm",`left:18px;top:26px;width:90px;height:90px`);p.style.backgroundImage=`url(${A}glass/portraits/${face}.jpg)`;}
+  if(icon) put(E,"div","icon",`left:28px;top:54px`,ICON[icon]);
+  const lx=face?126:icon?80:0;
+  put(E,"div","btnlab"+(lit?"":" lt"),`left:${lx}px;${face||icon?"":"right:0;text-align:center;"}top:${sub?34:48}px;font-size:32px;line-height:34px`,word);
+  if(sub) put(E,"div","",`position:absolute;left:${lx+1}px;top:76px;font-size:18px;font-weight:700;color:${lit?"var(--ink-2)":"var(--text-lt2)"}`,sub);
+}
+function menuAndTurn(turn,word){
+  const M=put(root,"div","ctl",`left:${LL}px;top:${LOW.top}px;width:${LW}px;height:${LOW.bottom-LOW.top}px`);
+  const b=put(M,"div","pane g-smoke",`left:0;top:34px;width:74px;height:74px`); put(b,"div","icon",`left:16px;top:16px`,ICON.menu);
+  const t=put(M,"div","pane g-smoke",`left:86px;top:34px;width:74px;height:74px`);
+  put(t,"div","lab",`left:0;right:0;text-align:center;top:18px;font-size:30px;line-height:32px`,`${turn}`);
+}
+// the hand: lies on the bench front, no tray; same spacing rule as the board
+function handTray(hand){
+  const H=LAY.handH,w=H*.56,G=Math.round(w/4),P=w+G,D=Math.round(H*.62),top=BP.yb+BP.H+Z,cy=top+H/2,out=[];
+  for(let i=0;i<7;i++){
+    const cx=CX+(i-3)*P, it=hand[i];
+    if(!it){const s=put(root,"div","slot",`left:${cx-w/2}px;top:${top}px;width:${w}px;height:${H}px`);
+      s.innerHTML=`<svg viewBox="0 0 560 1000" preserveAspectRatio="none"><polygon points="280,0 560,170 560,830 280,1000 0,830 0,170" fill="rgba(0,0,0,.16)" stroke="rgba(240,226,196,.45)" stroke-dasharray="7 6" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>`;continue;}
+    if(it.spell){root.append(spell({art:it.art,d:D,x:cx,y:cy,state:"rest"}));roundel(root,"amber",cx,cy-D/2-20,34,it.price,19).style.zIndex=8;}
+    else root.append(card({...it,h:H,x:cx,y:top}));
+    out.push({cx,it});
+  }
+  return out;
+}
+
+/* ---------- hover: the tooltip by the card, and the keyword shelf in its fixed place ---------- */
+function tooltip(it,{x,y,side}){
+  const T=put(root,"div","tip",`left:${x}px;top:${y}px`);
+  const meta=it.spell?"Spell":`${it.tribe} · Tier ${it.tier}`;
+  T.innerHTML=`<div class="nm">${it.name}</div><div class="tr">${meta}</div><div class="tx">${it.text}</div>`;
+  const pt=put(T,"div","pt","");
+  if(side==="right"){pt.style.cssText+=`;left:-14px;top:40px;border-right:none;border-top:none`}
+  if(side==="left"){pt.style.cssText+=`;right:-14px;top:40px;border-left:none;border-bottom:none`}
+  if(side==="below"){pt.style.cssText+=`;top:-14px;left:40px;border-right:none;border-bottom:none`}
+  return T;
+}
+function keywordShelf(list){
+  if(!list||!list.length||view==="keywords-off") return;
+  const S=put(root,"div","shelf",`left:${LL}px;top:${SHELF.top}px;width:${LW}px;max-max-height:${SHELF.bottom-SHELF.top}px`);
+  S.innerHTML=`<div class="tr">Keywords</div>`+list.map(k=>`<div class="kwn">${k}</div><div class="kwt">${KW[k]}</div>`).join("");
+}
+function pointer(x,y){
+  put(root,"div","cursor",`left:${x}px;top:${y}px`,`<svg viewBox="0 0 30 40" width="30" height="40"><path d="M2 2 L2 32 L10 25 L15 37 L21 34 L16 23 L27 23 Z" fill="#fffaf0" stroke="#15100b" stroke-width="2.5" stroke-linejoin="round"/></svg>`);
+}
+
+/* ---------- views ---------- */
+function viewMid({hand,boardState="rest"}={}){
+  const lights=shopWindow([...SHOP9,SHARPEN,SHARPEN]);
+  shopControls({gold:20,income:19,tier:5,up:23,upShort:3,upNext:3,refresh:1,refreshLeft:10});
+  const board=lightTable(BOARD9,{state:boardState});
+  youBlock({hp:11,counters:[{icon:"compost",name:"Compost",val:3},{icon:"tide",name:"Tide",val:2}]});
+  playersList(PLAYERS9);
+  menuAndTurn(9,"Recruit");
+  bigButton({lit:false,word:"End turn"}); // quiet while gold is unspent
+  const h=handTray(hand||[{spell:true,art:A+"glass/art/spell-seek.jpg",name:"Seek",price:3}]);
+  return {lights,board,hand:h};
+}
+// hover a shop unit: it lifts to full light; the tooltip hangs below it over the table; its keywords go to the shelf
+function viewHoverShop(){
+  const {lights}=viewMid();
+  const L=lights[2]; L.c.className="card hover";
+  tooltip(L.it,{x:L.cx-40,y:L.bot+16,side:"below"});
+  keywordShelf(L.it.kws);
+  pointer(L.cx+14,L.top+LAY.shopH*.5);
+}
+// hover a board unit: the table has room to its right, so the tooltip sits there
+function viewHoverBoard(){
+  const {board}=viewMid();
+  const B=board[3]; B.c.className="card hover";
+  tooltip(B.u,{x:B.x+BP.w/2+22,y:B.y+20,side:"right"});
+  keywordShelf(B.u.kws);
+  pointer(B.x+8,B.y+BP.H*.45);
+}
+// hover a spell: the rightmost light, so the tooltip hangs below and opens to the left; a spell with no keyword leaves the shelf empty
+function viewHoverSpell(){
+  const {lights}=viewMid();
+  const L=lights[6]; L.c.className="card hover";
+  const T=tooltip(L.it,{x:L.cx-300+40,y:L.bot+16,side:"below"});
+  T.querySelector(".pt").style.left="246px";
+  pointer(L.cx+12,L.cy+6);
+}
+
+const SHOP1=[
+ {folder:"pigeon",id:"sentry",tier:1,atk:2,hp:5,price:2},{folder:"mouse",id:"hedgerow-scout",tier:1,atk:3,hp:10,price:2},
+ {folder:"pigeon",id:"territorial",tier:1,atk:5,hp:7,price:2},{folder:"shared",id:"bumblebee",tier:1,atk:2,hp:3,price:2},
+ {folder:"locust",id:"green-recruit",tier:1,atk:2,hp:2,price:2},
+];
+function viewFirst(){
+  const lights=shopWindow([...SHOP1,SHARPEN,SHARPEN]);
+  shopControls({gold:5,income:7,tier:1,up:8,upShort:3,upNext:1,refresh:1,refreshLeft:10});
+  lightTable([null,null,null,null,null,null,null]);
+  youBlock({hp:40,counters:[]});
+  ORD.fill("");
+  playersList([{n:"Dame Farthing",f:"dame_farthing",you:true},{n:"March Hare",f:"march_hare",tag:"Next"},{n:"Pipkin",f:"pipkin"},{n:"Old Mother Mousewife",f:"old_mother_mousewife"},{n:"Dame Hoolet",f:"dame_hoolet"},{n:"Little King Wren",f:"little_king_wren"},{n:"Hob Mumblecrust",f:"hob_mumblecrust"},{n:"Brother Bracken",f:"brother_bracken"}].map(p=>({...p,hp:40})));
+  menuAndTurn(1,"Recruit");
+  bigButton({lit:false,word:"End turn"});
+  handTray([]);
+  // the one tutorial cue (teaching belongs to the tutorial): a lit ring, a dotted path, one lit line
+  const L=lights[1]; L.c.className="card lit";
+  const T=put(root,"div","",`position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20`);
+  put(T,"div","",`position:absolute;left:${L.x-16}px;top:${COIN_Y-26}px;width:${L.w+32}px;height:${L.bot-COIN_Y+38}px;border-radius:10px;border:6px solid #ffd45c;box-shadow:0 0 0 3px #15100b,0 0 26px 10px rgba(255,214,110,.95),inset 0 0 26px rgba(255,220,120,.7)`);
+  const sx=L.cx, sy=L.bot+20, ex=BP.front[1], ey=BP.yf+70;
+  T.insertAdjacentHTML("beforeend",`<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><path d="M${sx} ${sy} C ${sx} ${sy+50}, ${ex} ${ey-80}, ${ex} ${ey-14}" fill="none" stroke="#15100b" stroke-width="12" stroke-dasharray="1 16" stroke-linecap="round"/><path d="M${sx} ${sy} C ${sx} ${sy+50}, ${ex} ${ey-80}, ${ex} ${ey-14}" fill="none" stroke="#fff3b8" stroke-width="7" stroke-dasharray="1 16" stroke-linecap="round"/><path d="M${ex-13} ${ey-22} L${ex} ${ey} L${ex+13} ${ey-22} Z" fill="#fff7d2" stroke="#15100b" stroke-width="2"/></svg>`);
+  const p=put(T,"div","label g-lit",`left:${BP.front[3]+BP.w/2+30}px;top:${BP.yf+40}px;width:268px;padding:12px 18px;box-shadow:0 0 18px 5px rgba(255,238,160,.8),0 2px 5px rgba(0,0,0,.4)`);
+  p.innerHTML=`<div class="nm" style="font-size:24px;line-height:28px;color:var(--ink);white-space:normal">Drag a unit onto your board to buy it.</div>`;
+}
+
+/* ---------- the fight: only the blow being struck is lit; everything else waits in shadow ---------- */
+const OPP=[
+ {folder:"badger",id:"greatsword-bearer",tier:4,atk:7,hp:15,renown:3},
+ {folder:"thorn",id:"briar-king",tier:6,atk:12,hp:20,renown:4},
+ {folder:"thorn",id:"holly-knight",tier:4,atk:12,hp:19,renown:7},
+ {folder:"locust",id:"the-eighth-plague",tier:5,atk:6,hp:14,renown:2},
+ {folder:"shared",id:"weasel",tier:5,atk:9,hp:13,renown:1,charge:[6,6]},
+ {folder:"locust",id:"gorger",tier:4,atk:38,hp:68,golden:true},
+ {folder:"mouse",id:"dame-bodkin",tier:5,atk:6,hp:9},
+];
+const MINE=[BOARD9[0],BOARD9[1],BOARD9[2],null,BOARD9[4],{...BOARD9[5],atk:8,hp:12},BOARD9[6]];
+// the fight uses the board's rule: rows nest, one gap G=36 across and square to the slants
+const FH=200, FG=Math.round(FH*.56/4), FP=FH*.56+FG;
+const FF=[CX-1.5*FP,CX-.5*FP,CX+.5*FP,CX+1.5*FP], FB=[CX-FP,CX,CX+FP];
+const OPP_PANEL={top:4,bottom:528}, MY_PANEL={top:548,bottom:1074};
+const STEP=FH+FG;
+const oppTop=Math.round((OPP_PANEL.top+OPP_PANEL.bottom-STEP-FH)/2), myTop=Math.round((MY_PANEL.top+MY_PANEL.bottom-STEP-FH)/2);
+const FY={oppBack:oppTop,oppFront:oppTop+STEP,myFront:myTop,myBack:myTop+STEP};
+function fightFrame(){
+  document.body.classList.add("raised");
+  put(root,"div","jamb",`left:0`); put(root,"div","jamb",`right:0`);
+  put(root,"div","panel",`left:${CL}px;top:${OPP_PANEL.top}px;width:${CR-CL}px;height:${OPP_PANEL.bottom-OPP_PANEL.top}px`).append(el("div","q"));
+  put(root,"div","panel mine",`left:${CL}px;top:${MY_PANEL.top}px;width:${CR-CL}px;height:${MY_PANEL.bottom-MY_PANEL.top}px`).append(el("div","q"));
+  put(root,"div","transom",`left:${CL-12}px;top:${OPP_PANEL.bottom+6}px;width:${CR-CL+24}px;height:${MY_PANEL.top-OPP_PANEL.bottom-8}px`);
+}
+function shards(x,y,h=FH){
+  const w0=h*.56;
+  root.insertAdjacentHTML("beforeend",`<svg style="position:absolute;left:${x-w0/2}px;top:${y}px;z-index:2;opacity:.55" width="${w0}" height="${h}" viewBox="0 0 560 1000">
+   <g stroke="#1a130d" stroke-width="12" stroke-linejoin="round">
+    <polygon points="20,830 140,690 230,880 280,990" fill="rgba(150,180,205,.75)"/><polygon points="540,180 410,250 500,430 540,410" fill="rgba(215,170,80,.75)"/>
+    <polygon points="372,860 470,750 540,830 470,905" fill="rgba(120,165,110,.75)"/><polygon points="120,420 230,360 260,470 160,520" fill="rgba(160,90,140,.7)"/></g></svg>`);
+}
+function reserves(top){
+  const R=put(root,"div","ctl",`left:${LL}px;top:${top}px;width:${LW}px;height:${WIN.bottom-top}px`);
+  put(R,"div","pane g-smoke",`inset:0`);
+  [{folder:"pigeon",id:"home-guard",tier:3,atk:3,hp:11},{folder:"mouse",id:"hayloft-aunt",tier:2,atk:2,hp:9}].forEach((u,i)=>R.append(card({...u,h:150,x:84+i*116,y:30,small:true})));
+}
+function stakesPlaque(){
+  const P=put(root,"div","label",`left:${LL}px;top:${WIN.top}px;width:${LW}px;height:136px;padding:12px 16px`);
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="nm" style="font-size:22px;line-height:26px">If you lose</span><b style="font-family:Alegreya,serif;font-size:38px;line-height:40px;color:#ffd9cf">−13</b></div>
+   <div style="height:2px;background:rgba(255,236,200,.25);margin:8px 0 9px"></div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="nm" style="font-size:20px">Kills 0 of 4</span></div>`;
+}
+function fightUnit(u,x,y,state,opts={}){return unitOnBoard(u,x,y,FH,{state,...opts})}
+function viewFight(){
+  fightFrame();
+  OPP.slice(4).forEach((u,i)=>fightUnit(u,FB[i],FY.oppBack,"rest"));
+  [0,1,3].forEach(i=>fightUnit(OPP[i],FF[i],FY.oppFront,"rest"));
+  [1,2].forEach(i=>fightUnit(MINE[i],FF[i],FY.myFront,"rest"));
+  slotOutline(FF[3],FY.myFront,FH);
+  MINE.slice(4).forEach((u,i)=>fightUnit(u,FB[i],FY.myBack,"rest",i===1?{chg:{a:"up",h:"up"}}:{}));
+  // the blow: Holly Knight (grown to 24 Attack) breaks Famine-caller (11 Health); only the blow is lit
+  slotOutline(FF[0],FY.myFront,FH,{renown:7}); shards(FF[0],FY.myFront);
+  const hk=fightUnit(OPP[2],FF[2],FY.oppFront,"lit",{atk:24,hp:12,chg:{a:"up",h:"hurt"}});
+  const x1=FF[2]-60,y1=FY.oppFront+FH*.72,x2=FF[0]+44,y2=FY.myFront+70;
+  root.insertAdjacentHTML("beforeend",`<svg style="position:absolute;left:0;top:0;z-index:10;pointer-events:none" width="1920" height="1080">
+    <path d="M${x1} ${y1} C ${x1-90} ${y1+150}, ${x2+170} ${y2-90}, ${x2+14} ${y2-8}" fill="none" stroke="#15100b" stroke-width="11" stroke-linecap="round"/>
+    <path d="M${x1} ${y1} C ${x1-90} ${y1+150}, ${x2+170} ${y2-90}, ${x2+14} ${y2-8}" fill="none" stroke="#fff6d2" stroke-width="6" stroke-linecap="round"/>
+    <path d="M${x2+6} ${y2-28} L${x2-6} ${y2+8} L${x2+32} ${y2+2} Z" fill="#fff6d2" stroke="#15100b" stroke-width="2.5" stroke-linejoin="round"/></svg>`);
+  put(root,"div","splash",`left:${FF[0]}px;top:${FY.myFront+FH*.5}px`,"−24");
+  put(root,"div","splash",`left:${FF[2]+2}px;top:${FY.oppFront+FH*.42}px`,"−15");
+  stakesPlaque(); reserves(WIN.top+144);
+  youBlock({hp:11,counters:[{icon:"compost",name:"Compost",val:4},{icon:"tide",name:"Tide",val:4,chg:"2"}]});
+  playersList(PLAYERS9.map(p=>p.tag?{...p,tag:"Fighting"}:p));
+  menuAndTurn(9,"Fight");
+  bigButton({lit:false,icon:"skip",word:"Skip"});
+}
+const OPP_END=[{...OPP[0],hp:10,chg:{h:"hurt"}},null,{...OPP[2],atk:24,hp:27},OPP[3],{...OPP[4],hp:2,chg:{h:"hurt"}},{...OPP[5],hp:57,chg:{h:"hurt"}},OPP[6]];
+function viewAfter(){
+  fightFrame();
+  const lit={5:1,2:2};
+  OPP_END.slice(4).forEach((u,i)=>fightUnit(u,FB[i],FY.oppBack,lit[i+4]?"lit":"rest",{chg:u.chg||{}}));
+  OPP_END.slice(0,4).forEach((u,i)=>u?fightUnit(u,FF[i],FY.oppFront,lit[i]?"lit":"rest",{chg:u.chg||{}}):(slotOutline(FF[i],FY.oppFront,FH,{renown:4}),shards(FF[i],FY.oppFront)));
+  [[FB[1],FY.oppBack],[FF[2],FY.oppFront],[FF[1],FY.oppFront]].forEach(([x,y],i)=>roundel(root,"cream",x,y+FH*.45,44,i+1,24).style.zIndex=8);
+  const P=put(root,"div","label",`left:${CX-470}px;top:${MY_PANEL.top+46}px;width:940px;height:420px;z-index:8;padding:0;box-shadow:inset 0 1px 0 rgba(255,236,200,.3),0 0 0 5px #6a5e50,0 0 0 9px var(--lead),0 14px 30px rgba(0,0,0,.6)`);
+  const beat=(n,html)=>`<div class="rd cream" style="position:relative;width:34px;height:34px;font-size:20px"><span>${n}</span></div><div>${html}</div>`;
+  P.innerHTML=`<div style="position:absolute;left:34px;top:22px;font-family:Alegreya,serif;font-weight:900;font-size:40px;line-height:44px">Out in 7th</div>
+   <div class="tx" style="position:absolute;left:36px;top:74px;font-size:19px">March Hare broke all of your units. You broke one: Briar King.</div>
+   <div style="position:absolute;left:34px;top:116px;width:872px"><div class="tr" style="font-size:15px">What beat you</div>
+     <div class="tx" style="display:grid;grid-template-columns:38px 1fr;gap:10px 12px;margin-top:10px;align-items:center">
+       ${beat(1,"<b>Gorger</b>, golden, 38/68 at the start. Its Health was more than your whole board's Attack.")}
+       ${beat(2,"<b>Holly Knight</b>, on a slot with 7 Renown. It grew from 12/19 to 24/27 during the fight.")}
+       ${beat(3,"<b>Briar King</b>, 12/20 at the start. It gave their Briars Grow 2 before you broke it.")}</div></div>
+   <div style="position:absolute;left:34px;right:34px;top:282px;height:2px;background:rgba(255,236,200,.25)"></div>
+   <div class="tr" style="position:absolute;left:34px;top:296px;font-size:15px">At the start of the fight</div>
+   <div class="tx" style="position:absolute;left:34px;top:318px;display:flex;gap:40px"><span><b style="font-family:Alegreya,serif;font-size:20px">Their board</b>&nbsp; 90 Attack · 158 Health</span><span><b style="font-family:Alegreya,serif;font-size:20px">Your board</b>&nbsp; 49 Attack · 68 Health</span></div>`;
+  const b1=put(P,"div","pane g-smoke",`right:34px;top:340px;width:236px;height:56px`);
+  put(b1,"div","icon",`left:16px;top:8px`,ICON.replay); put(b1,"div","btnlab lt",`left:60px;top:11px;font-size:23px`,"Watch again");
+  const W=put(root,"div","label",`left:${LL}px;top:${WIN.top}px;width:${LW}px;height:${WIN.bottom-WIN.top}px;padding:16px 18px`);
+  const row=(a,b)=>`<div class="tx" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0 9px;border-bottom:2px solid rgba(255,236,200,.22)"><span>${a}</span><b style="font-family:Alegreya,serif;font-size:24px">${b}</b></div>`;
+  W.innerHTML=`<div class="nm" style="font-size:26px;line-height:30px;margin-bottom:6px">Why −13</div>${row("Lost on turn 9","10")}${row("Big loss: 1 kill of 4","+3")}
+    <div class="tx" style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-weight:700;color:#fff8e6"><span>Health 11 → 0</span><b style="font-family:Alegreya,serif;font-size:32px;color:#ffd9cf">−13</b></div>`;
+  youBlock({hp:0,counters:[{icon:"compost",name:"Compost",val:4},{icon:"tide",name:"Tide",val:4}]});
+  menuAndTurn(9,"Fight over");
+  playersList([{p:1,n:"Dame Hoolet",f:"dame_hoolet",hp:23},{p:2,n:"Pipkin",f:"pipkin",hp:21},{p:3,n:"Little King Wren",f:"little_king_wren",hp:18},{p:4,n:"Old Mother Mousewife",f:"old_mother_mousewife",hp:18},{p:5,n:"March Hare",f:"march_hare",hp:16,tag:"Beat you"},{p:6,n:"Hob Mumblecrust",f:"hob_mumblecrust",hp:16},{p:7,n:"Dame Farthing",f:"dame_farthing",hp:0,you:true,out:true},{p:8,n:"Brother Bracken",f:"brother_bracken",hp:0,out:true}]);
+  bigButton({word:"See results"});
+}
+
+/* ---------- cards: the frame sheet ---------- */
+function viewCards(){
+  document.body.classList.add("sheet");
+  const T=[
+   {folder:"thorn",id:"bramble-runner",tier:1,atk:4,hp:5},{folder:"mouse",id:"hayloft-aunt",tier:2,atk:2,hp:9},
+   {folder:"pigeon",id:"squadron-leader",tier:3,atk:4,hp:9},{folder:"locust",id:"granary-glutton",tier:4,atk:5,hp:7},
+   {folder:"pigeon",id:"wing-commander",tier:5,atk:8,hp:14,charge:[4,3]},{folder:"thorn",id:"briar-king",tier:6,atk:8,hp:16}];
+  const cap=(x,y,t,w=170)=>put(root,"div","sheetcap",`left:${x-w/2}px;top:${y}px;width:${w}px`,t);
+  const BH=LAY.boardH;
+  put(root,"div","nm",`position:absolute;left:60px;top:24px;font-size:26px`,`The frame, blank, at board and shop size (${Math.round(CW)} × ${BH}); hand ${Math.round(LAY.handH*.56)} × ${LAY.handH}`);
+  T.forEach((u,i)=>{const x=150+i*196;root.append(card({...u,h:BH,x,y:80,renown:0}));cap(x,BH+96,`Tier ${u.tier}`+(u.charge?" · Charge 3 of 4":""))});
+  const gx=150+6*196; root.append(card({folder:"locust",id:"gorger",tier:4,atk:10,hp:14,golden:true,h:BH,x:gx,y:80})); cap(gx,BH+96,"Golden: in the metal");
+  const sx=150+7*196+10; root.append(spell({art:"",d:LAY.spellD,x:sx,y:80+BH/2,state:"rest"})); cap(sx,BH+96,"Spell");
+  put(root,"div","nm",`position:absolute;left:60px;top:408px;font-size:26px`,"Twice the size (380 px)");
+  root.append(card({...T[0],h:380,x:200,y:460})); cap(200,860,"Tier 1");
+  root.append(card({...T[5],h:380,x:460,y:460})); cap(460,860,"Tier 6");
+  root.append(card({folder:"locust",id:"gorger",tier:4,atk:10,hp:14,golden:true,h:380,x:720,y:460})); cap(720,860,"Golden");
+  root.append(spell({art:"",d:224,x:990,y:650,state:"rest"})); cap(990,860,"Spell medallion");
+  // hovered: lit; golden is not lit, only gilded
+  const hx=1300; const c=card({...T[3],h:BH,x:hx,y:560,state:"hover"}); root.append(c);
+  tooltip({name:"Granary Glutton",tribe:"Locust",tier:4,text:"Whenever you sell a Locust, this <b>eats</b> it."},{x:hx+BH*.28+22,y:580,side:"right"});
+  cap(hx,580+BH,"Hovered: lit",220);
+  pointer(hx+10,560+BH*.45);
+}
+
+const V={mid:()=>viewMid(),first:viewFirst,fight:viewFight,after:viewAfter,"hover-shop":viewHoverShop,"hover-board":viewHoverBoard,"hover-spell":viewHoverSpell,"keywords-off":viewHoverShop,cards:viewCards};
+(V[view]||V.mid)();
+document.body.dataset.view=view;
+</script>
+</body>
+</html>
