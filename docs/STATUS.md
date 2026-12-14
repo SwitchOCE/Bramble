@@ -7,10 +7,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `main`
+- Branch: `play/hand-order`
 - Playable: `d61cdde1`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: Give a player with a full board a reason to want a particular recruit, spell or position. Compare investing in the next shop with buying power now. Watch what happens to spare gold. Can a player change who enters from Reserve before committing to the fight?
+- Next: Put a Waiting unit ahead of two Reserves without disturbing the board. Check that the new call order, the level saving and the retry agree. Can a player claim a triple reward straight from the hand?
 - Proof: Three rivals have new buying and formation plans. The [empty corner](design/shop-experiment.md#what-did-the-rivals-change) on 14601 goes from first to fourth if you stop spending after seven shops. One free swap saves a place. Look for live threats on the left edge of a card. Hover a medal for its reminder.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
