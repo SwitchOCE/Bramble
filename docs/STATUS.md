@@ -6,13 +6,13 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 ## Resume · 14 December
 
-- Owner: Windows desktop. The owner stopped the scheduled work on 14 December and asked to consolidate on main. No unattended run.
-- Branch: `main`
-- Playable: `07904b5d`
-- Handoff: [Play and recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md) · [Branch reconciliation](orchestration/restart.md). The practice scene remains distinct from the standard entry point.
-- Next: [Play Trade Routes](../tools/shop_trial/README.md) or open **Second Chance** on the desktop. What is worth buying at 3 Health with 17 gold and a level costing 17?
-- Proof: 93 Windows practice checks, five challenge launchers and 1,188 project tests passed. The rendered 8771 match and real-time audio run matched all eight original fight logs. **Inheritance.mp4** follows a split gift into combat. No physical speaker or first-time-player check yet.
-- Pending: No scheduled work. Keep the held reference proposal out of main. No rule adoption or release follows from merging.
+- Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
+- Branch: `play/default-table`
+- Playable: `26224878`
+- Handoff: [Play and recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md) · [Branch reconciliation](orchestration/restart.md). Keep the earlier game available for comparison. Integration leaves the new rules provisional.
+- Next: Bring [Trade Routes](../tools/shop_trial/README.md) to the default launch. Test a fresh start, a complete match, revisiting a decision and playing again.
+- Proof: The previous practice launcher can run a full match. The standard launch still needs a field of recorded opponents.
+- Pending: Check what a player discovers in an ordinary game without a guide.
 
 ## What would I do in a fresh game?
 

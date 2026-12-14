@@ -6,7 +6,7 @@ import re
 import sqlite3
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +53,7 @@ def run_state(args, problems):
     if not path.exists() and not args.begin:
         print("No local run registered. Reading the plan does not start work.")
         return not (args.check or args.close)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with sqlite3.connect(path) as db:
         if args.begin or args.close:
             db.execute("BEGIN IMMEDIATE")
@@ -68,7 +68,7 @@ def run_state(args, problems):
             return True
         if row:
             name, owner, until = row
-            deadline = datetime.fromtimestamp(until, timezone.utc)
+            deadline = datetime.fromtimestamp(until, UTC)
             print(f"Run {name} | {owner} | cutoff {deadline.astimezone().isoformat()}")
             if now >= deadline:
                 print("Expired. No continuation. Reconcile and close this run before another.")
@@ -80,8 +80,10 @@ def run_state(args, problems):
         if not args.begin:
             print("No active run. A new run requires explicit authorization.")
             return not args.check
-        if problems or os.name != "nt":
-            print("Cannot start here. Use the designated clean Windows checkout.")
+        designated = git("config", "--local", "--default", "", "--get", "bramble.runCheckout")
+        allowed = Path(designated) == ROOT if designated else os.name == "nt"
+        if problems or not allowed:
+            print("Cannot start here. Use the designated clean checkout.")
             return False
         until = datetime.fromisoformat(args.until)
         if until.tzinfo is None or until <= now:
