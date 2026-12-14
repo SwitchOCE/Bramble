@@ -1,10 +1,10 @@
 # Bramble
 
-A woodland auto-battler in pre-production. Buy animals, arrange them in two staggered rows and face seven recorded opponents. The next playtest asks whether you can afford to improve your board every turn and still have a late game.
+A woodland auto-battler in pre-production. Buy animals, arrange them in two staggered rows and face seven computer opponents. They shop each turn and keep what they earn in your fights.
 
 ## Play Bramble
 
-Open this project in Godot 4.7.2, run it with **F5** and choose **Play**. A new game prepares seven opponents locally. You can play from a clean checkout without downloading a field or setting launch options.
+Open this project in Godot 4.7.2, run it with **F5** and choose **Play**. You can play from a clean checkout without downloading a field or setting launch options.
 
 Drag a fighter from the shop onto the board. Drag a spell onto a highlighted target to cast it or into your hand to save it. The crossed swords start the fight. Your unspent gold carries over. At the end, choose **See boards** to revisit a turn or **Play again** for a new game. Retries last until you leave the match.
 
