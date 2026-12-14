@@ -7,7 +7,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `main`
+- Branch: `play/spell-market`
 - Playable: `0f7c0e1d`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: Try two different spells in the first shop. Would you risk the first fight to afford a level, a refresh and a new recruit on turn two? Check whether one price makes the answer automatic. Try slowing income growth earlier and adding ways to earn cards.
