@@ -19,3 +19,4 @@ Each reference set belongs to exactly one historical rules hash. Use the whole c
 |---|---|---|---|
 | Baseline | `276f53b72c9e63b8eb4989336afdcf236e4f688d` | `726a0b61` | Poolless engine with fight logs |
 | Arm B | `e023b54b72fda729e7bf4ff57cbde2c1fd661aa1` | `8cedef7e` | First balance pass including one-neighbour Cleave |
+| Arm C | `26801e735c09907ab6baf19cc2d73a19e25f9554` | `795c5077` | Badger changes, including Grudge, Gate Warden and Fury, plus refights |
