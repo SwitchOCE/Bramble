@@ -290,12 +290,16 @@ static func _reply(events: Array, side: int, guard: Dictionary) -> String:
 					replies.append(CoreUtil.to_int(e.amount))
 					attacker = -1
 	if hits >= 3:
-		return "Took %d attacks." % hits
+		return attack_count(hits)
 	if replies.size() == 2:
 		return "Hit back for %d, then %d." % replies
 	if hits == 1 and replies.size() == 1:
 		return "Hit back for %d." % replies
 	return ""
+
+
+static func attack_count(hits: int) -> String:
+	return "Took %d attacks." % hits
 
 
 func _portrait() -> Control:

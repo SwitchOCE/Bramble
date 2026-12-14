@@ -8,10 +8,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
 - Branch: `main`
-- Playable: `f7a10ed9`
+- Playable: `bccefeed`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: Can a player turn earned gold into a better late formation before an early pair of Squires takes over? Compare a ceiling on income against the same opening. Check what it costs to reach the last tier and still buy a fighter.
-- Proof: [Who rings first?](design/shop-experiment.md#14-december--who-rings-first) on 17424. Reverse the first two Mice and cast Dawn Chorus on the same row. Try buying Dame Bodkin and The Oakfeller instead.
+- Next: On turn one, would you spend your last gold and give up a starter you bought for a choice one tier higher? Compare casting now, saving the spell and keeping the gold. Check whether it makes the same two Squires even easier to find.
+- Proof: [Can I afford to let the Warden take root?](design/shop-experiment.md#14-december--can-i-afford-to-let-the-warden-take-root) on 17426. Spend the last gold on the third Sweetbriar. Have Carter bring a Guard for the next shop. Can Root and Carter both get paid?
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?

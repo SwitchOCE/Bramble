@@ -1,6 +1,7 @@
 extends RefCounted
 ## The full game's shop. Keep Discover and the prepared practice openings independent.
 
+const Leafmould := preload("res://src/table/leafmould.gd")
 const LateSpells := preload("res://src/table/late_spells.gd")
 const TollGlass := preload("res://src/table/shift_spells/hedge_toll_glass.gd")
 const LogGlass := preload("res://src/table/shift_spells/nurse_log_glass.gd")
@@ -13,6 +14,7 @@ const BurrCoatGlass := preload("res://src/table/shift_spells/burr_coat_glass.gd"
 const FallowGlass := preload("res://src/table/shift_spells/fallow_glass.gd")
 const HazardGlass := preload("res://src/table/shift_spells/hazard_pay_glass.gd")
 const MailGlass := preload("res://src/table/shift_spells/night_mail_glass.gd")
+const BASE_INCOME_LIMIT := 13
 const SHELF_WEIGHTS: Array[int] = [15, 15, 13, 13, 14, 15, 5]
 
 
@@ -21,6 +23,7 @@ static func install(content: GameContent) -> void:
 	FirstSpells.install(content)
 	HazardPay.install(content)
 	LateSpells.install(content)
+	Leafmould.install(content)
 	TollGlass.install(content, LateSpells.HEDGE_TOLL)
 	LogGlass.install(content, LateSpells.NURSE_LOG)
 	ChorusGlass.install(content, LateSpells.DAWN_CHORUS)

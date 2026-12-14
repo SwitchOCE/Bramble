@@ -41,6 +41,8 @@ static func compatible(content: GameContent, variant: String, market: bool = fal
 		and content.library.has(Market.NightMail.ID) == market
 		and content.registry.has(Market.NightMail.CAST) == market
 		and content.registry.has(Market.LateSpells.CHORUS_MARK) == market
+		and content.registry.has(Market.Leafmould.TAKE) == market
+		and content.registry.has(Market.Leafmould.BURY) == market
 		and content.library.has(ShiftSpells.ID) == (variant == SHIFT)
 		and content.library.has(Graft.ID) == (variant == SHIFT and Graft.enabled())
 		and content.registry.has(Ribbon.ID) == (variant == SHIFT and Ribbon.enabled())
@@ -77,6 +79,8 @@ static func install(game: GameSession, variant: String, trail: bool = Trail.enab
 			if game.library.has(Market.NightMail.ID):
 				trial._shelf = Market.configure(game)
 			trial._shift = Trail.new(game.config) if trail else ShiftRules.new(game.config)
+			if trial._shelf != null:
+				trial._shift.income_limit = Market.BASE_INCOME_LIMIT
 			game.rules = trial._shift
 		game.recruit = trial
 
@@ -101,7 +105,12 @@ static func identity(
 		if market:
 			source += "/market/"
 			for script: Script in [
-				Market, Market.NightMail, Market.HazardPay, Market.FirstSpells, Market.LateSpells
+				Market,
+				Market.NightMail,
+				Market.HazardPay,
+				Market.FirstSpells,
+				Market.LateSpells,
+				Market.Leafmould
 			]:
 				source += _source_hash(script.resource_path)
 		if Graft.enabled():

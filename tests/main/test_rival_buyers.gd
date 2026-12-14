@@ -181,3 +181,26 @@ func test_procession_backs_a_molting_slot_with_two_neighbours() -> void:
 				enemy.place(game.new_unit(game.library.get_card(&"fencing-master"), true), slot)
 			game.finish_round()
 			assert_gte(trainer.stats.own_health(), trainer.def.health + 2 * Late.HEALTH)
+
+
+func test_compost_buys_what_it_can_field_and_buries_what_it_cannot_afford() -> void:
+	var game := content.new_session(23)
+	Trial.install(game, Trial.SHIFT, true)
+	game.start_round()
+	var me := game.player(0)
+	me.tier = 4
+	me.gold = 3
+	me.place(game.new_unit(game.library.get_card(Trial.Market.Leafmould.ID), false), 4)
+	me.shop_units.assign([&"wheat-raider", &"husk-sentry", &"hawthorn-warden"])
+	me.shop_spells.clear()
+	var heap := me.heap(Field.GroveBuyer.Compost.HEAP)
+	heap.add(&"needle-page", 1)
+	heap.add(&"hedge-knight", 1)
+	var rival := Field.Formation.Compost.new()
+	rival.take_turn(game, me, Field.GroveBuyer.LINE)
+	_check_actions(rival.acts)
+	assert_eq(me.gold, 0)
+	assert_eq(me.board[0].def.id, &"wheat-raider")
+	assert_eq(me.shop_units.count(PlayerState.NO_CARD), 3)
+	assert_eq(heap.size(), 3)
+	assert_eq(str(heap.highest_except([]).id), "hawthorn-warden")

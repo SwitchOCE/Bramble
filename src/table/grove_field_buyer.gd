@@ -4,6 +4,7 @@ extends "res://src/table/buyer.gd"
 
 const LINE := "compost"
 const Compost := preload("res://src/content/thorn/lib/compost_rules.gd")
+const Cart := preload("res://src/table/leafmould.gd")
 const Late := preload("res://src/table/late_spells.gd")
 
 
@@ -17,6 +18,8 @@ func _value(card: UnitDef) -> int:
 				score += 15 if &"locust_molt" in card.keywords else 6
 			&"thorn_bury_gold", &"thorn_bury_feed", &"thorn_sweetbriar":
 				score += 14
+			Cart.TAKE:
+				score += 10 if size >= Cart.COST - 1 else 3
 			&"thorn_grow", &"thorn_ivy", &"thorn_briar_king":
 				score += 2 * mini(10, size)
 			&"thorn_root", &"thorn_grove_hedge", &"thorn_old_stump":
@@ -30,7 +33,7 @@ func _strength(unit: Unit) -> int:
 
 
 func _buy_best() -> bool:
-	if _take_toll() or _bury() or super():
+	if _take_toll() or _bury() or super() or _load_cart():
 		return true
 	if me.tier >= 2 and me.board_count() >= 5 and me.gold >= game.rules.refresh_cost(me) + 4:
 		if CoreUtil.to_int(stats["rolls"]) < 2:
@@ -98,6 +101,8 @@ func _needs_compost(card: UnitDef) -> bool:
 
 static func _uses_heap(id: StringName, params: MechanicParams, size: int) -> bool:
 	match id:
+		Cart.TAKE:
+			return size < Cart.COST
 		&"thorn_grow":
 			return true
 		&"thorn_root":
@@ -118,6 +123,34 @@ func _bury() -> bool:
 		if score < worst and _copies(id) < 2:
 			worst = score
 			pick = action
+	if pick.is_empty():
+		return false
+	_act(pick)
+	return true
+
+
+## A paid upgrade to the formation takes priority. Once the ordinary buyer
+## would refresh or pass, send the best remaining high-tier offer home.
+func _load_cart() -> bool:
+	var can_bury := false
+	for unit: Unit in me.board_units():
+		if unit.has_mechanic(Cart.BURY):
+			can_bury = true
+			break
+	if not can_bury:
+		return false
+	var pick := {}
+	var best := -1
+	var highest := 0
+	for action: Dictionary in game.legal_actions(me.id):
+		if action.get("mechanic") != Cart.BURY:
+			continue
+		var card := game.library.get_card(me.shop_units[CoreUtil.to_int(action.target)])
+		var score := _value(card)
+		if card.tier > highest or (card.tier == highest and score > best):
+			pick = action
+			highest = card.tier
+			best = score
 	if pick.is_empty():
 		return false
 	_act(pick)

@@ -4,9 +4,18 @@ extends Rules
 const STEP := 2
 const CAP := 4
 
+var income_limit := 0
 var purchases: Dictionary[int, Array] = {}
 var _saved: Dictionary[int, int] = {}
 var _opening_tier: Dictionary[int, int] = {}
+
+
+## Only Play limits the guaranteed coins. Apply board bonuses after that limit.
+func income(player: PlayerState, turn: int, used: Array[Unit] = []) -> int:
+	if income_limit <= 0:
+		return super(player, turn, used)
+	var base := mini(income_limit, super(null, turn))
+	return ask(INCOME, base, player, null, used)
 
 
 func begin(player: PlayerState) -> void:

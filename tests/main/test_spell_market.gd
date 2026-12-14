@@ -60,6 +60,26 @@ func test_discovery_and_prepared_shops_keep_their_own_odds_and_prices() -> void:
 			assert_eq(game.unit_odds.weight_of(unit.id), 7)
 
 
+func test_only_base_income_is_limited_and_only_in_play() -> void:
+	var game := flow.session
+	var incomes: Array[int] = [5, 7, 9, 11, 12, 13, 13, 13]
+	for i: int in incomes.size():
+		assert_eq(game.rules.income(me, i + 1), incomes[i])
+	game.round_number = 15
+	assert_eq(CoreUtil.to_int(ViewAdapter.recruit_state(flow).next_turn_income), 13)
+	me.gold = 4
+	me.gold_next_turn = Pay.PAYOUT
+	flow.start_round()
+	assert_eq(me.gold, 4 + 13 + Pay.PAYOUT)
+	assert_eq(me.gold_next_turn, 0)
+
+	var prepared := Trial.content_for(Trial.SHIFT).new_session(14)
+	var base := prepared.rules.income(prepared.player(0), 16)
+	Trial.install(prepared, Trial.SHIFT, true)
+	assert_gt(base, 13)
+	assert_eq(prepared.rules.income(prepared.player(0), 16), base)
+
+
 func test_one_frozen_spell_leaves_room_for_a_different_offer_on_either_side() -> void:
 	var game := flow.session
 	for slot: int in 2:
@@ -169,15 +189,34 @@ func test_night_mail_leaves_the_shop_now_and_arrives_on_retry() -> void:
 	assert_true(Mail.pending(flow.session, me).is_empty())
 	assert_eq(me.hand[0].def.id, unit)
 	var receipt := PackedStringArray([me.hand[0].def.name])
-	assert_eq(Delivery.delivered(flow), receipt)
+	assert_eq(Delivery.delivered(flow).mail, receipt)
 	assert_eq(flow.act({"type": "keepsake", "id": flow.keepsake_offers()[0]}), "")
-	assert_eq(Delivery.delivered(flow), receipt)
+	assert_eq(Delivery.delivered(flow).mail, receipt)
 	var retry := _fresh(flow.game_seed)
 	retry.keepsakes_enabled = true
 	assert_eq(retry.repeat_before(flow.turns, 5), "")
 	retry.start_round()
-	assert_eq(Delivery.delivered(retry), receipt)
+	assert_eq(Delivery.delivered(retry).mail, receipt)
 	assert_eq(retry.act(CoreUtil.to_dict(flow.turns[-1][0])), "")
 	assert_eq(retry.human().view(), me.view())
 	assert_eq(flow.act({"type": "refresh"}), "")
-	assert_true(Delivery.delivered(flow).is_empty())
+	assert_true(Delivery.delivered(flow).mail.is_empty())
+
+
+func test_deliveries_separate_the_cart_from_the_mail_and_the_cost() -> void:
+	var cart := flow.session.new_unit(cards.library.get_card(Market.Leafmould.ID), true)
+	me.place(cart, 4)
+	me.shop_units[2] = &"needle-page"
+	_cast(Mail.ID, 2)
+	var heap := me.heap(Market.Leafmould.Compost.HEAP)
+	heap.add(&"hedge-knight", 1)
+	heap.add(&"husk-sentry", cards.library.get_card(&"husk-sentry").tier)
+	heap.add(&"fencing-master", cards.library.get_card(&"fencing-master").tier)
+	flow.finish_round()
+	flow.start_round()
+	var receipt := Delivery.delivered(flow)
+	assert_eq(receipt.mail, PackedStringArray(["Needle Page"]))
+	assert_eq(receipt.cart, PackedStringArray(["Fencing Master", "Husk Sentry"]))
+	assert_eq(heap.size(), 0)
+	assert_eq(flow.act({"type": "refresh"}), "")
+	assert_true(Delivery.delivered(flow).cart.is_empty())
