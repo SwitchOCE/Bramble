@@ -2,6 +2,7 @@ extends Node
 ## Second Shift's view only. Keep the original hover, sources, border targets and golden
 ## preview. Read its resolved terms (including granted amounts) once per new hover.
 
+const LeafmouldPreview := preload("res://src/table/leafmould_preview.gd")
 const FirstSpells := preload("res://src/table/first_spells.gd")
 const Spell := preload("res://src/table/shift_spells.gd")
 const Glass := preload("res://src/table/shift_clarity_glass.gd")
@@ -71,6 +72,7 @@ static func prepare(state: Dictionary, flow: GameFlow) -> void:
 				var copy := CombatUnit.from_unit(unit, -1, 0)
 				entry["shift_first"] = copy.query(Mechanic.Q_RESERVE, 0) != 0
 				entry["shift_loan"] = not copy.has_mechanic(Spell.RESERVE)
+	LeafmouldPreview.prepare(state, flow)
 
 
 ## The board marks and the reminder read one snapshot. Never project a start-of-fight
@@ -266,6 +268,7 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 				"words": "Next in",
 				"reminder": "%s steps in if this is the first slot a death leaves open." % next,
 			}
+	LeafmouldPreview.aim(_screen as RecruitScreen, card, terms)
 	if terms.is_empty():
 		return
 	if target.kind == "discover" and DiscoverFocus.HOLLY in target.card.mechanics:

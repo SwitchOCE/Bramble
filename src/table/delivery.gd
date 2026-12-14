@@ -2,6 +2,7 @@ extends Control
 ## One receipt on the oak. A delayed recruit never counts towards the hand
 ## before arrival. Rebuild deliveries from this turn's events, including on retry.
 
+const Cart := preload("res://src/table/leafmould.gd")
 const Mail := preload("res://src/table/night_mail.gd")
 const Practice := preload("res://src/table/practice_flow.gd")
 const IVORY := Color("ffe5ab")
@@ -59,13 +60,25 @@ func _fill() -> void:
 	var names := PackedStringArray()
 	for parcel: Dictionary in Mail.pending(_flow.session, _flow.human()):
 		names.append(str(parcel.name))
-	var due := not names.is_empty()
-	if not due:
-		names = delivered(_flow)
+	var heading := "Night Mail  ·  Next turn"
+	if names.is_empty():
+		var arrivals := delivered(_flow)
+		names = arrivals.mail
+		var loads: PackedStringArray = arrivals.cart
+		heading = "Night Mail  ·  Delivered"
+		if not loads.is_empty():
+			heading = "Carter  ·  From Compost"
+			if not names.is_empty():
+				heading = "Delivered"
+				for i: int in names.size():
+					names[i] = "Mail  ·  " + names[i]
+				for i: int in loads.size():
+					loads[i] = "Carter  ·  " + loads[i]
+			names.append_array(loads)
 	_empty = names.is_empty()
 	if _empty:
 		return
-	_line("Night Mail  ·  " + ("Next turn" if due else "Delivered"), 0, 26, SKY)
+	_line(heading, 0, 26, SKY)
 	for i: int in mini(names.size(), 4):
 		var words := names[i]
 		if i == 3 and names.size() > 4:
@@ -78,26 +91,38 @@ func _fill() -> void:
 
 ## A Keepsake, Discover or Recruit target may cover the receipt before the
 ## player sees the shop. Leave it up until they actually change something.
-static func delivered(flow: Practice) -> PackedStringArray:
-	var names := PackedStringArray()
+static func delivered(flow: Practice) -> Dictionary[String, PackedStringArray]:
+	var arrivals: Dictionary[String, PackedStringArray] = {
+		"mail": PackedStringArray(), "cart": PackedStringArray()
+	}
 	if flow.turns.is_empty():
-		return names
+		return arrivals
 	for action: Dictionary in flow.turns[-1]:
 		if action.type not in ["keepsake", "pick", "recruit_target"]:
-			return names
+			return arrivals
 	var game := flow.session
-	for i: int in range(game.events.size() - 1, -1, -1):
-		var event: Dictionary = game.events[i]
+	var first := game.events.size()
+	while first > 0:
+		var event: Dictionary = game.events[first - 1]
 		if event.round != game.round_number:
 			break
+		if event.type == "turn_start" and event.get("player") == GameFlow.HUMAN:
+			break
+		first -= 1
+	# A gift can form a golden unit, including the Carter that sent it.
+	# Read its source at payment time, before any such merge.
+	var carts: Array[int] = []
+	for i: int in range(first, game.events.size()):
+		var event: Dictionary = game.events[i]
 		if event.get("player") != GameFlow.HUMAN:
 			continue
-		if event.type == "turn_start":
-			break
-		if event.type == "heap_remove" and event.heap == Mail.PILE:
-			names.append(game.library.get_card(StringName(str(event.ids[0]))).name)
-	names.reverse()
-	return names
+		if event.type == "trigger" and event.mechanic == Cart.TAKE:
+			carts.append(CoreUtil.to_int(event.uid))
+		elif event.type == "give_card" and event.source_uid in carts:
+			arrivals.cart.append(game.library.get_card(StringName(str(event.id))).name)
+		elif event.type == "heap_remove" and event.heap == Mail.PILE:
+			arrivals.mail.append(game.library.get_card(StringName(str(event.ids[0]))).name)
+	return arrivals
 
 
 func _line(words: String, y: int, px: int, tint: Color) -> void:

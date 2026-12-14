@@ -6,6 +6,7 @@ const Keeps := preload("res://src/table/grove_keepsakes.gd")
 const Choice := preload("res://src/table/grove_keepsake_view.gd")
 const Footnote := preload("res://src/table/grove_footnote.gd")
 const Glimpse := preload("res://src/table/grove_glimpse.gd")
+const Results := preload("res://src/table/grove_result.gd")
 const GuardPosts := preload("res://src/table/guard_posts.gd")
 const COPPER := Color("f2a77e")
 const GOLD := Color("ffdb91")
@@ -27,6 +28,7 @@ var _shown := -1
 var _index := -1
 var _fact: Dictionary
 var _recent: Dictionary
+var _survivor: Dictionary
 var _count := -1
 var _divider := 0
 var _lit := false
@@ -88,6 +90,7 @@ func _process(_delta: float) -> void:
 		_index = last_meeting(session.fights, _game._past_boards, seat, _turn)
 		_recent = Glimpse.last(session.fights, _turn, seat, session.geometry)
 		_fact = {}
+		_survivor = {}
 		_shown = -1
 	if _shown != _screen.shown_count() and (_index >= 0 or not _recent.is_empty()):
 		var first := _shown == -1
@@ -97,6 +100,8 @@ func _process(_delta: float) -> void:
 		var fact := {}
 		if _index >= 0:
 			prior = CoreUtil.to_int(_game._past_boards[_index]["turn"])
+			if first:
+				_survivor = lone_survivor(_flow.content, session.fights, seat, prior)
 			fact = recall(session.fights, seat, prior, _flow.human())
 		var count := _our_count() if _recent.has("fury") else -1
 		if first or _fact != fact or _count != count:
@@ -115,23 +120,67 @@ func _our_count() -> int:
 	return 0
 
 
-## Only this encounter. An uneventful rematch replaces any earlier story.
-static func recall(fights: Array, seat: int, prior: int, player: PlayerState = null) -> Dictionary:
-	if seat <= GameFlow.HUMAN:
+## The same personal encounter as the review button. Never search further
+## back for a closer loss or borrow the rival's fight against another seat.
+static func _meeting(fights: Array, seat: int, prior: int) -> Dictionary:
+	if seat <= GameFlow.HUMAN or prior < 1:
 		return {}
 	for fight: Dictionary in fights:
 		var pair: Array = fight["players"]
-		if fight.round == prior and GameFlow.HUMAN in pair and seat in pair:
-			var events := CoreUtil.to_array(fight.get("events", []))
-			var side := pair.find(seat)
-			var reward := _effect(events, side)
-			var target := _target(events, side, not reward.is_empty())
-			if not target.is_empty():
-				return target
-			if not reward.is_empty() or player == null or fight.get("loser") != GameFlow.HUMAN:
-				return reward
-			return _missed(events, pair.find(GameFlow.HUMAN), player)
+		if fight.round == prior and pair.size() == 2 and GameFlow.HUMAN in pair and seat in pair:
+			return fight
 	return {}
+
+
+## Match the final combat UID, including a fresh life, summon or reserve.
+## Reconstruct the displayed Health once per shop, only for a single survivor.
+static func lone_survivor(content: GameContent, fights: Array, seat: int, prior: int) -> Dictionary:
+	var fight := _meeting(fights, seat, prior)
+	if fight.get("loser") != GameFlow.HUMAN:
+		return {}
+	var pair: Array = fight.players
+	var side := pair.find(seat)
+	var events := CoreUtil.to_array(fight.get("events"))
+	if events.size() < 2:
+		return {}
+	var opening := CoreUtil.to_dict(events[0])
+	var ending := CoreUtil.to_dict(events[-1])
+	var result := CoreUtil.to_dict(fight.get("result"))
+	var left := CoreUtil.to_array(result.get("survivors"))
+	if (
+		result.get("winner") != side
+		or left.size() != 2
+		or CoreUtil.to_array(left[side]).size() != 1
+		or not CoreUtil.to_array(left[1 - side]).is_empty()
+		or opening.get("type") != "combat_start"
+		or opening.get("players") != pair
+		or ending.get("type") != "combat_end"
+		or ending.get("winner") != side
+		or ending.get("survivors") != left
+	):
+		return {}
+	var cards := Results._remaining(content, fight.duplicate(true))
+	if cards.size() != 1 or cards[0].uid != left[side][0] or cards[0].health <= 0:
+		return {}
+	var unit := cards[0]
+	return {"turn": prior, "name": unit.name, "slot": unit.slot, "health": unit.health}
+
+
+## Only this encounter. An uneventful rematch replaces any earlier story.
+static func recall(fights: Array, seat: int, prior: int, player: PlayerState = null) -> Dictionary:
+	var fight := _meeting(fights, seat, prior)
+	if fight.is_empty():
+		return {}
+	var pair: Array = fight.players
+	var events := CoreUtil.to_array(fight.get("events", []))
+	var side := pair.find(seat)
+	var reward := _effect(events, side)
+	var target := _target(events, side, not reward.is_empty())
+	if not target.is_empty():
+		return target
+	if not reward.is_empty() or player == null or fight.get("loser") != GameFlow.HUMAN:
+		return reward
+	return _missed(events, pair.find(GameFlow.HUMAN), player)
 
 
 ## A chance to change the order: another ally took a regular turn first.
@@ -300,10 +349,10 @@ func _fill(seat: int, prior: int) -> void:
 	for node: Node in get_children():
 		remove_child(node)
 		node.queue_free()
-	# A personal story from the same fight already describes last turn.
-	# Otherwise give the latest scout its own space above our earlier meeting.
-	var scout := not _recent.is_empty() and (prior != _turn - 1 or _fact.is_empty())
-	var history := prior > 0 and (not scout or not _fact.is_empty())
+	# Keep the scout alongside the survivor even on consecutive meetings.
+	var alone: bool = _survivor.get("turn") == prior
+	var scout := not _recent.is_empty() and (prior != _turn - 1 or _fact.is_empty() or alone)
+	var history := prior > 0 and (not scout or not _fact.is_empty() or alone)
 	_header(seat, scout)
 	var height := HEADER
 	if scout:
@@ -314,11 +363,20 @@ func _fill(seat: int, prior: int) -> void:
 		var result := "Turn %d" % prior
 		_line(result if outcome.is_empty() else result + " · " + outcome, height, GlassUi.MUTED)
 		height += RESULT
-		if not _fact.is_empty():
+		# A full Fury comparison leaves room for only one personal story.
+		if not _fact.is_empty() and not (alone and scout and _recent.has("fury")):
 			_show_fact(height + 6)
 			height += EXTRA
+		if alone:
+			var front := _flow.session.geometry.is_front(CoreUtil.to_int(_survivor.slot))
+			var row := "Front row" if front else "Back row"
+			_line("Only %s survived." % str(_survivor.name).get_slice(",", 0), height, GOLD, 25)
+			_line("%s · %d Health left" % [row, _survivor.health], height + 33, IVORY, 23, true)
+			height += 74
 	if prior > 0:
-		var action := "Review turn %d" if history else "Review our fight · Turn %d"
+		var action := (
+			"Review our fight · Turn %d" if scout and _fact.is_empty() else "Review turn %d"
+		)
 		var link := GlassUi.title(self, action % prior, 192, height + 10, 23, GOLD)
 		var clock := L1ColumnArt.icon(L1ColumnArt.HISTORY, GOLD, 30, 2)
 		clock.position = Vector2(link.position.x - 38, height + 10)

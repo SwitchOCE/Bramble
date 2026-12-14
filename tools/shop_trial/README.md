@@ -6,6 +6,8 @@ For comparisons on Windows, set `GODOT` to the editor executable. [Play.cmd](Pla
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
+Point at your gold in **Play** to plan the next turn. You can see how much you would have after levelling, refreshing and buying a unit of the new tier if one appears. Income rises to 13 gold on turn six and stays there. You keep unspent gold and can earn more from cards.
+
 In a fresh game, try dragging a spell onto a fighter. The preview shows what changes. Drag it into your hand to save it instead. **About Turn** swaps a fighter’s own Attack and Health for one fight. The swap ends on death. Borrowed stats and Renown stay put. **Burr Coat** gives a fighter Guard and Thorns 4 for the next fight.
 
 **Hazard Pay** gives you 3 gold next turn if the marked fighter dies. You pay 2 up front. **Fallow** gives a slot 5 Renown next turn if it starts the fight empty. A summon can still use the space.
@@ -13,6 +15,8 @@ In a fresh game, try dragging a spell onto a fighter. The preview shows what cha
 **Night Mail** takes a unit out of the shop now and delivers it next turn. Sending the first unit of a Trade Route closes the route. You have to buy the first unit to open the second offer.
 
 **Hedge Toll** costs 5. Drag it onto the middle of three shop units. You take that unit and both neighbours go into your Compost. Check the Trade Route first. Losing any marked unit this way closes the route.
+
+With **Leafmould Carter** on the board, press **Bury** and point at a shop unit. Check which unit would reach your hand next turn. Carter spends 3 Compost for the highest tier, taking the newest on a tie. A golden Carter takes the best two for the same price. **Root** can spend the Compost first.
 
 **Nurse Log** costs 3 and marks a slot for one fight. Each of the first three deaths there gives surviving neighbours +2 Health permanently. A unit that returns can feed the same neighbours twice. Summons keep the extra Health for this fight only.
 
@@ -23,6 +27,8 @@ Drag one fighter onto another and hold. The other fighter moves to your old seat
 In **Play**, drag a unit in your hand onto another unit in your hand to swap them. Try dragging **Waiting** onto **Reserve 1**. Check the new numbers before you let go. The board stays put. Press **Esc** during the drag to cancel.
 
 When you make a triple, look for the tier reward in your hand. Drag it onto the board to Discover a unit. A full board works too.
+
+Meeting a rival again? If you lost your last fight against them by a single survivor, look for its name, row and remaining Health beside the board. Click the panel to review that fight. Your rival has had time to shop since then.
 
 Watch the left edge of a fighter. Green fangs mean Venomous, red slashes mean Attacks twice, the amber blade means Cleave and blue arrows mean Overrun. Point at a medal to read its rule. When a fighter spends its venom the green medal disappears.
 
