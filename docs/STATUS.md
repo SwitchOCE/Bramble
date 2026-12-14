@@ -7,10 +7,10 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `main`
+- Branch: `play/compost-dividend`
 - Playable: `f7a10ed9`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: Can a player turn earned gold into a better late formation before an early pair of Squires takes over? Compare a ceiling on income against the same opening. Check what it costs to reach the last tier and still buy a fighter.
+- Next: Would you give up a place in your formation to get a fighter next turn? Try taking a shop unit through Compost, then see if Root needs the same payment first. Compare a ceiling on guaranteed income and check whether an early pair of Squires can still stop spending.
 - Proof: [Who rings first?](design/shop-experiment.md#14-december--who-rings-first) on 17424. Reverse the first two Mice and cast Dawn Chorus on the same row. Try buying Dame Bodkin and The Oakfeller instead.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
