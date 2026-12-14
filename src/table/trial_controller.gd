@@ -21,6 +21,7 @@ const Scout := preload("res://src/table/grove_signal.gd")
 const Rewatch := preload("res://src/table/grove_rewatch.gd")
 const Welcome := preload("res://src/table/grove_welcome.gd")
 const ShopCast := preload("res://src/table/grove_shop_cast.gd")
+const Delivery := preload("res://src/table/delivery.gd")
 const ShopSound := preload("res://src/table/grove_shop_sound.gd")
 const RoomTone := preload("res://src/table/grove_room_tone.gd")
 const Toolbar := preload("res://src/table/grove_result_framing.gd")
@@ -88,6 +89,8 @@ func start(matched: GameFlow) -> void:
 			recruit._stage.add_child(GraftView.new(self))
 		if practice != null and opening == 1:
 			Discover.install(recruit, matched)
+			if matched.content.library.has(Trial.Market.NightMail.ID):
+				recruit._stage.add_child(Delivery.new(self))
 			_rival = Rival.new(self)
 			recruit._stage.add_child(_rival)
 			_glimpse = Glimpse.new(self)
@@ -113,13 +116,9 @@ func start(matched: GameFlow) -> void:
 ## Buying a spell appends it to the hand. Use that exact copy, even with a twin
 ## already held. Only the play redraws the table and sounds the accepted gesture.
 func _cast_from_shop(index: int, target: int) -> void:
-	var me := flow.human()
-	if phase != Phase.RECRUIT or me.shop_spells[index] != ShopCast.SHARPEN:
+	if phase != Phase.RECRUIT:
 		return
-	var fighter := me.find_uid(target)
-	if fighter == null or fighter.slot < 0:
-		return
-	var hand := me.hand.size()
+	var hand := flow.human().hand.size()
 	var reason := flow.act({"type": "buy", "spell": true, "index": index})
 	if not reason.is_empty():
 		_show_recruit(reason)
@@ -326,10 +325,14 @@ func _show_recruit(message: String, events: Array = []) -> void:
 				tips.append("Visitor: Refresh replaces this with a regular offer.")
 	if trial.mode == Trial.SHIFT:
 		if flow is KeepsakeUI.Practice:
-			for card: Variant in state.shop_spells:
-				if card != null and card.id == ShopCast.SHARPEN:
+			for offer: Variant in state.shop_spells:
+				var card := CoreUtil.to_dict(offer)
+				var destination := ShopCast.destination(card)
+				if not destination.is_empty():
 					var hints: Array = card.reminders
-					hints.append("Drag onto a unit to cast now or into your hand to save.")
+					hints.append(
+						"Drag onto %s to cast now or into your hand to save." % destination
+					)
 		var savings := Trial.economy(flow.session, flow.human())
 		state["shift_savings"] = savings
 		state["tier_up_drop"] = savings["pending"]

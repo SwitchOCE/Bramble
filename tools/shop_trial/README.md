@@ -2,9 +2,15 @@
 
 Open the project in Godot 4.7.2 and press **F5**. The default game includes Trade Routes, Keepsakes and seven different opponent strategies. Each game generates its opponents locally and leaves older stored matches alone.
 
-For comparisons on Windows, set `GODOT` to the editor executable. [Play.cmd](Play.cmd) uses Git for Windows for its timeout. The separate study launcher lets you turn features on individually. Run `Play.cmd --understudy --procession --trail` to match the regular game.
+For comparisons on Windows, set `GODOT` to the editor executable. [Play.cmd](Play.cmd) uses Git for Windows for its timeout. The separate study launcher lets you turn features on individually. Run `Play.cmd --understudy --procession --trail` for the same lineup on the earlier spell shelf. Use **F5 → Play** for the wider shelf and current prices.
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
+
+In a fresh game, try dragging a spell onto a fighter. The preview shows what changes. Drag it into your hand to save it instead. **About Turn** swaps a fighter’s own Attack and Health for one fight. The swap ends on death. Borrowed stats and Renown stay put. **Burr Coat** gives a fighter Guard and Thorns 4 for the next fight.
+
+**Hazard Pay** gives you 3 gold next turn if the marked fighter dies. You pay 2 up front. **Fallow** gives a slot 5 Renown next turn if it starts the fight empty. A summon can still use the space.
+
+**Night Mail** takes a unit out of the shop now and delivers it next turn. Sending the first unit of a Trade Route closes the route. You have to buy the first unit to open the second offer.
 
 Drag one fighter onto another and hold. The other fighter moves to your old seat so you can read both sets of numbers before letting go. Move away to cancel the preview.
 

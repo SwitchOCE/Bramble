@@ -16,6 +16,7 @@ const FIELD_SEED := 700
 
 var _launch_args := OS.get_cmdline_user_args()
 var _mode := Trial.SHIFT
+var _market := false
 var _turn := Opening.RELIEF
 var _rematch := false
 var _challenge_seed := 0
@@ -113,10 +114,10 @@ func _process(_delta: float) -> void:
 		if source < 0:
 			set_process(false)
 			return
-		content = Trial.content_for(Trial.SHIFT)
+		content = Trial.content_for(Trial.SHIFT, _market)
 		_pending = _fields.get("shift-full")
 		if _pending == null or _pending.source_seed != source:
-			_pending = Field.new(_launch_args)
+			_pending = Field.new(_launch_args, _market)
 			_pending.prepare(Trial.SHIFT, source)
 	_pending.advance(content)
 	if _pending.finished():
@@ -144,7 +145,7 @@ func _cancel_pending() -> void:
 func _browse_full_game() -> void:
 	_mode = Trial.SHIFT
 	_finish_read()
-	content = Trial.content_for(_mode)
+	content = Trial.content_for(_mode, _market)
 	open_browser()
 
 
@@ -213,10 +214,12 @@ func start_game(autoplay: bool = false) -> void:
 	set_process(false)
 	_finish_read()
 	var full_shift := _mode == Trial.SHIFT and _turn == 1
+	# Prepared challenges also start on turn one, then play a fixed opening.
+	var market := _market and full_shift and _challenge_seed == 0
 	if _challenge_seed != 0 or not full_shift:
 		_cancel_pending()
 	if _pending == null:
-		content = Trial.content_for(_mode)
+		content = Trial.content_for(_mode, market)
 	var value := _game_seed()
 	var field_seed := Field.full_seed(value, _launch_args) if full_shift else FIELD_SEED
 	if field_seed < 0:
@@ -227,7 +230,7 @@ func start_game(autoplay: bool = false) -> void:
 		key = "challenge-%d" % _challenge_seed
 	if not _fields.has(key) or _fields[key].source_seed != field_seed:
 		if _pending == null:
-			_pending = Field.new(_launch_args)
+			_pending = Field.new(_launch_args, market)
 			_pending.prepare(_mode, field_seed)
 		if not _pending.finished():
 			await _load_field()

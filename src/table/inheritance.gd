@@ -1,6 +1,7 @@
 extends RefCounted
 ## One Hand-me-down if the giver died here now. No prediction of attacks or later deaths.
 
+const FirstSpells := preload("res://src/table/first_spells.gd")
 const MouseRules := preload("res://src/content/mouse/lib/mouse_rules.gd")
 
 
@@ -99,6 +100,7 @@ static func _gift(flow: GameFlow, board: Array[Unit], slot: int) -> Dictionary:
 		survivors[i] = copy
 	gift.sides[0] = survivors
 	var dead := CombatUnit.from_unit(giver, giver.uid, 0)
+	dead.stats = FirstSpells.opening(giver)
 	dead.slot = slot
 	dead.gone = true
 	MouseRules.hand_me_down(gift, dead)

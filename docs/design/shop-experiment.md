@@ -1,8 +1,49 @@
 # What did I give up to buy this?
 
+## 14 December · The empty corner
+
+On 14601, field 117808, I sold a fighter to afford a second cast of Fallow. I left a front corner empty again and took 6 damage. Two casts of Fallow made that corner worth +10/+10. On turn seven I could pay exactly 14 to level. Instead I put Fencing Master there, above a Greatsword-bearer. With Sharpen, a 10/5 became a 22/17 with Overrun before any help from neighbours. A fighter that joins two other attacks is worth protecting. I took a marked Nettle Skirmisher to get Skin-shedder. Skin-shedder gave the two Mice beside it a second life.
+
+This was a game through the ordinary market's shop actions with my choices and scripted rivals. I saw the offers as they came. The opponents had the same spell offers available but only knew how to buy Second Shift. None used the five new spells. The comparison uses the same seven histories and combat seeds. It is one field with a particularly good opening. Here is the line to try. Count front slots 1–4 and back slots 5–7 from the left.
+
+1. Hedgerow Scout in 1, Nettle Sprout in 2, Burr Coat on the Sprout.
+2. Second Scout in 3, both Territorials into hand, About Turn on the first Scout.
+3. Level. Triple the Scout, put it in 1 and take Sword-heir from the reward. Put it in 5 and use About Turn on the Scout.
+4. Armsbearer in 6, Wheat Raider in 3, Fallow in 4.
+5. Last Standard, level, refresh. Lance Corporal in 7. Sell the Sprout for the missing gold to cast Fallow in 4 again.
+6. Thimble Captain in 4, Harvest Piper in 2. Sell Lance Corporal and buy the Greatsword-bearer from the Captain’s route into slot 7. Sell the Piper. That brings the purse to 3, one short of Bell-ringer. Send Bell-ringer by Night Mail instead.
+7. Sell Wheat Raider. Move the Captain to 3. Put Fencing Master in 4. Buy Nettle Skirmisher into 2, return it to hand and buy Skin-shedder into 2. Sharpen the Master.
+
+Passing every shop from turn seven finished second. Levelling on seven and passing from then on also finished second. Buying the fighters instead won on turn 17, even with ten untouched shops. The winner took two 10-damage losses and drew a later fight. Leaving the board alone was hardly a safe bet. But carrying a Bell-ringer I never played to the end is a warning about how much those bargains matter.
+
+Try this formation against buyers that can pursue a payoff with their last coins. Check whether one of them gives me a reason to move a fighter, find a counter or spend my bank. Keep the cost of the lost position in view. A rival so strong that every player has to buy the biggest attacker immediately would lose what worked on turn five.
+
+### What did the first level price buy?
+
+In a separate, controlled comparison, replace the first spell in shop one with Hazard Pay. Start with the leftmost unit on 16901–16916, using the earlier shop and two fields (136208 and 136272, eight starts each). Hold the opening cards and rival histories fixed. Compare buying that unit alone, adding Hazard Pay, buying both leftmost units, and adding Sharpen to the first of two. On turn two level, refresh once if there is 4 gold left, and buy the first affordable tier two or else a tier one. Repeat at first level prices of 8 and 7 for the player. The second level costs 12 in both.
+
+Hazard Pay paid all 16 times. The lone starter lost 15 fights and drew one. The risk was the Health, more than the payout. At 8 the bet enabled a refresh every time and found 15 tier twos. Yet two starters with Sharpen were healthier after both fights in 15 of the 16 cases. At 7, banking after buying one starter matched every bet purchase and every second fight. It left one less gold. A cheaper first level also let two unbuffed starters afford another fighter on turn two. They went from one win to seven in that fight.
+
+Keep 8 for now. The bet opens a line and the other openings have a reason to exist. Check whether it still does that when the rest of the spells and the rivals change. There were only seven different first units and eight different opposing seats in this test. Nobody tried to find the best formation.
+
+### What did slower income change?
+
+On the original table at `89237500`, compare games 27901–27908 on their usual fields. One scripted buyer favoured early gold cards. The other rotated through a shopper without that preference, Procession, Understudy and Pairs twice. Each kept buying or passed after the same seven shops. Rebuild all seven opponents on each set of rules. That gives 16 pairs per version. These buyers have limited search budgets. One even missed an affordable level after a second Bury. Use their choices to find shops worth playing, not to rank builds.
+
+| Income grows by 2 until | Mean turn reaching tier 5 | Better / tied / worse for continuing after 7 | Reached a tier 6 opening |
+|---|---:|---:|---:|
+| 15 | 7.19 | 9 / 6 / 1 | 11 of 16 |
+| 11 | 7.69 | 7 / 9 / 0 | 10 of 16 |
+| 7 | 8.31 | 12 / 4 / 0 | 11 of 16 |
+| 11 with revised shop odds | 7.69 | 6 / 9 / 1 | 7 of 16 |
+
+Income rises by 1 thereafter. The switch at 11 preserved all 16 openings through shop four. The switch at 7 changed every one by then. Try 11 first. Fewer guaranteed coins alone didn't make the last shops worth playing. Some buyers still banked gold for a future that never came.
+
+At 11, changing only the shop weights per unit from 15/15/13/11/9/7 to 15/15/13/13/14/15 raised the share of tier 5 and 6 opening shops showing their own tier from 26 of 70 to 45 of 71. Yet only two of 26 upgrades to those tiers in each version led straight to buying a unit of the new tier. Buyers often kept the old offers. A player may prefer a guaranteed mixed pair on tier 5 to a chance at the same prize after paying for tier 6. Keep Discover separate. Better shop odds would otherwise make Forage pay more to buyers who sell both finds.
+
 ## 14 December · One gold short
 
-Ordinary Play on seed 14601, field 117808, with Trade Routes and all seven buyers. These are the moves from a rendered game, reconstructed through the shop actions for the comparison. Read slots 1–4 across the front and 5–7 across the back.
+Ordinary Play before the wider spell shelf on seed 14601, field 117808, with Trade Routes and all seven buyers. These are the moves from a rendered game, reconstructed through the shop actions for the comparison. Read slots 1–4 across the front and 5–7 across the back.
 
 1. Hedgerow Scout in 1, refresh, Scout in 5.
 2. Freeze the third Scout and level. Draw.

@@ -141,7 +141,7 @@ func _held_sharpen() -> void:
 	assert(_me.hand.size() == 1 and _me.hand[0].def.id == &"sp_sharpen")
 	await _check_step(Welcome.Step.BUY, "no target")
 	await _drag(_center("shop", 0), _center("slot", 1))
-	await _check_step(Welcome.Step.SHARPEN, "held spell")
+	await _check_step(Welcome.Step.CAST, "held spell")
 	var fighter := _me.board[1]
 	var attack := fighter.attack()
 	await _drag(_center("hand", 0), _center("board", 1))

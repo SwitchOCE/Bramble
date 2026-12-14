@@ -7,12 +7,31 @@ const SILVER := Color("c1d6d5")
 const LIGHT := Color("ecfff9")
 const TEAL := Color("57c8b7")
 
+const FirstSpells := preload("res://src/table/first_spells.gd")
+
 var tight := false
+var fallow := false:
+	set(value):
+		fallow = value
+		_refresh()
 var occupied := false:
 	set(value):
 		if occupied != value:
 			occupied = value
 			queue_redraw()
+			_refresh()
+
+var _harvest: GlassText
+
+
+func _refresh() -> void:
+	if _harvest == null:
+		return
+	_harvest.visible = fallow and not (tight and occupied)
+	_harvest.words = "No harvest" if occupied else "+%d Renown" % FirstSpells.RENOWN
+	_harvest.refresh()
+	_harvest.position.x = roundf(70 - _harvest.size.x * 0.5)
+	_harvest.z_index = RecruitInput.CARRIED_Z - 1 if occupied else 0
 
 
 func _ready() -> void:
@@ -22,6 +41,10 @@ func _ready() -> void:
 	words.stroke_colour = LEAD
 	words.stroke_width = 4
 	words.refresh()
+	_harvest = GlassUi.title(self, "", 70, 191, 20, Color("ffe5ab"))
+	_harvest.stroke_colour = LEAD
+	_harvest.stroke_width = 4
+	_refresh()
 
 
 func _draw() -> void:

@@ -6,7 +6,7 @@ A woodland auto-battler in pre-production. Buy animals, arrange them in two stag
 
 Open this project in Godot 4.7.2, run it with **F5** and choose **Play**. A new game prepares seven opponents locally. You can play from a clean checkout without downloading a field or setting launch options.
 
-Drag a fighter from the shop onto the board. The crossed swords start the fight. Your unspent gold carries over. At the end, choose **See boards** to revisit a turn or **Play again** for a new game. Retries last until you leave the match.
+Drag a fighter from the shop onto the board. Drag a spell onto a highlighted target to cast it or into your hand to save it. The crossed swords start the fight. Your unspent gold carries over. At the end, choose **See boards** to revisit a turn or **Play again** for a new game. Retries last until you leave the match.
 
 For a shorter game, choose **Practice → Play One Bad Apple** to take over on turn 7. The [play guide](tools/shop_trial/README.md) covers controls, prepared shops and earlier experiments.
 

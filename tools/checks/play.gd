@@ -5,6 +5,7 @@ extends Node
 const Table := preload("res://src/table/trial.gd")
 const Game := preload("res://src/table/trial_controller.gd")
 const Result := preload("res://src/table/grove_result.gd")
+const Market := preload("res://src/table/market.gd")
 const Keepsakes := preload("res://src/table/grove_keepsakes.gd")
 
 var _app: Table
@@ -91,6 +92,10 @@ func _open(label: String) -> Game:
 	assert(game._scenario == null and game._past_boards.is_empty() and not game.autoplay)
 	assert(game.flow.human().board_count() == 0 and game.flow.human().hand.is_empty())
 	assert(session.rules is Table.Trial.Trail and session.runs.size() == 7)
+	assert(session.config.income_fast_until == 11)
+	assert(Table.Trial.compatible(_app.content, Table.Trial.SHIFT, true))
+	var offers := game.flow.human().shop_spells
+	assert(offers.size() == 2 and offers[0] != offers[1] and PlayerState.NO_CARD not in offers)
 	var buyers := Table.Field.lineup(Table.Trial.SHIFT, field.source_seed, field._args)
 	for buyer: String in buyers:
 		assert(buyers.count(buyer) == 1)
@@ -108,15 +113,27 @@ func _buy_and_fight(game: Game) -> void:
 	var attack := fighter.attack()
 	var health := fighter.health()
 	gold = me.gold
-	assert(me.shop_spells[0] == &"sp_sharpen")
+	var spell := me.shop_spells[0]
+	var price := game.flow.session.library.get_card(spell).cost
 	await _drag_to_fighter(game.recruit, "spell", "board")
-	assert(me.gold == gold - 1 and me.hand.is_empty())
-	assert(fighter.attack() == attack + 2 and fighter.health() == health + 2)
+	assert(me.gold == gold - price and me.hand.is_empty())
+	assert(me.shop_spells[0] == PlayerState.NO_CARD)
+	match spell:
+		&"sp_sharpen":
+			assert(fighter.attack() == attack + 2 and fighter.health() == health + 2)
+		Market.HazardPay.ID:
+			assert(fighter.has_mechanic(Market.HazardPay.MARK))
+		_:
+			assert(fighter.has_mechanic(Market.FirstSpells.GRANTS[spell]))
 	await _click(L1Layout.rect("right.end_turn").get_center())
 	assert(game.phase == GameController.Phase.FIGHT and game.fight.is_visible_in_tree())
 	while game.phase != GameController.Phase.RECRUIT:
 		await get_tree().process_frame
 	assert(game.flow.session.round_number == 2 and game._past_boards.size() == 1)
+	for mark: StringName in [
+		Market.FirstSpells.COAT, Market.FirstSpells.SWAP, Market.HazardPay.MARK
+	]:
+		assert(not fighter.has_mechanic(mark))
 
 
 func _drag_to_fighter(screen: RecruitScreen, source: String, destination: String) -> void:

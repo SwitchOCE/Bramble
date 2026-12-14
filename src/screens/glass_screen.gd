@@ -385,11 +385,13 @@ func _reminders(card: Dictionary) -> PackedStringArray:
 ## A slot drawn with its keyword, keyword label and Renown when present.
 func slot_info(raw: Dictionary) -> Dictionary:
 	var named: String = ""
+	var entry_data: Dictionary = {}
 	for value: Variant in raw.get("keywords", []):
 		var keyword: Dictionary = value if value is Dictionary else {}
 		var entry: Dictionary = display_entry(str(keyword.get("id", "")))
 		if not entry.is_empty():
 			named = str(entry["name"])
+			entry_data = CardTerms.table_entry(str(keyword["id"]), _display_table())
 			break
 	var renown: int = _i(raw.get("renown", 0))
 	var out: Dictionary = {}
@@ -397,7 +399,10 @@ func slot_info(raw: Dictionary) -> Dictionary:
 		out["renown"] = renown
 	if named != "":
 		out["keyword"] = named
-		var label: String = str(raw.get("label", ""))
+		# A slot can promise a reward only while empty.
+		if entry_data.has("occupied_label"):
+			out["occupied_label"] = str(entry_data["occupied_label"])
+		var label := str(entry_data.get("slot_label", raw.get("label", "")))
 		out["keyword_label"] = label if label != "" else named
 	return out
 

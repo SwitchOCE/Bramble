@@ -2,7 +2,7 @@ extends Control
 ## The first shop only. Follow either a direct purchase or a buy into hand.
 ## The table stays live, and pointing at a card always gives it the space.
 
-enum Step { BUY, PLACE, HELD, MORE, FIGHT, SHARPEN }
+enum Step { BUY, PLACE, HELD, MORE, FIGHT, CAST }
 
 const ShopCast := preload("res://src/table/grove_shop_cast.gd")
 const WORDS := [
@@ -11,7 +11,6 @@ const WORDS := [
 	["Another unit in hand", "Drag it to an empty slot.", "Click the swords to fight."],
 	["Buy another unit?", "Unspent gold carries over.", "Click the swords to fight."],
 	["When you’re ready", "Click the swords to fight.", "The loser takes damage."],
-	["Cast Sharpen", "Drag it from your hand", "onto a unit on the board."],
 ]
 const GOLD := Color("ffdb91")
 const LEAD := Color("1b120d")
@@ -21,6 +20,7 @@ var _game: GameController
 var _screen: RecruitScreen
 var _step := -1
 var _shown := -1
+var _spell: Dictionary
 
 
 func _init(game: GameController) -> void:
@@ -38,7 +38,7 @@ func _process(_delta: float) -> void:
 	if _shown != _screen.shown_count():
 		_shown = _screen.shown_count()
 		var step := _current()
-		if step != _step:
+		if step != _step or step == Step.CAST:
 			_step = step
 			_fill()
 	visible = (
@@ -61,20 +61,20 @@ func _current() -> Step:
 	var place := false
 	for action: Dictionary in _screen.state["legal_actions"]:
 		if action.type == "play" and action.target >= 0:
-			if _screen.state.hand[action.hand].id == ShopCast.SHARPEN:
-				return Step.SHARPEN
+			var card: Dictionary = _screen.state.hand[action.hand]
+			if not ShopCast.destination(card).is_empty():
+				_spell = card
+				return Step.CAST
 		if action.type == "play" and action.slot >= 0 and not action.has("swap"):
-			if empty:
-				return Step.PLACE
 			# A ready reservist can already fight from hand.
 			var held: Dictionary = _screen.state["hand"][action.hand]
 			var order: int = held.get("shift_order", 0)
-			if order == 0 or order > _screen.state["shift_ready"]:
+			if empty or order == 0 or order > _screen.state["shift_ready"]:
 				place = true
 		if action.type == "buy" and not action.spell and action.has("slot"):
 			buy = true
 	if place:
-		return Step.HELD
+		return Step.PLACE if empty else Step.HELD
 	if not buy:
 		return Step.FIGHT
 	return Step.BUY if empty else Step.MORE
@@ -84,9 +84,18 @@ func _fill() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+	var lines: Array
+	if _step == Step.CAST:
+		lines = [
+			"Cast %s" % _spell.name,
+			"Drag it from your hand",
+			"onto %s." % ShopCast.destination(_spell)
+		]
+	else:
+		lines = WORDS[_step]
 	var center := size.x * 0.5
 	for i: int in 3:
-		var line: String = WORDS[_step][i]
+		var line: String = lines[i]
 		var top: int = [14, 56, 88][i]
 		var label := GlassUi.title(self, line, center, top, 31, GOLD)
 		if i > 0:

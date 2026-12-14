@@ -2,6 +2,7 @@ extends Node
 ## A Guard's shield travels with its card. A post belongs to its slot, under
 ## Renown and target lighting, and lends a shield only while occupied.
 
+const FirstSpells := preload("res://src/table/first_spells.gd")
 const GuardGlass := preload("res://src/table/guard_glass.gd")
 const GuardPost := preload("res://src/content/pigeon/mechanics/guard_post.gd")
 const Shoulders := preload("res://src/table/grove_guard_shoulders.gd")
@@ -105,13 +106,17 @@ func _fighters() -> void:
 func _row(slots: Array, side: int) -> void:
 	for i: int in slots.size():
 		var slot: Dictionary = slots[i]
+		var post := false
+		var fallow := false
 		for keyword: Dictionary in slot.get("keywords", []):
-			if keyword["id"] == GuardPost.ID:
-				_dress(i, side)
-				return
+			post = post or keyword["id"] == GuardPost.ID
+			fallow = fallow or keyword["id"] == FirstSpells.MARK
+		if post:
+			_dress(i, side, fallow)
+			return
 
 
-func _dress(index: int, side: int) -> void:
+func _dress(index: int, side: int, fallow: bool) -> void:
 	var key := "Slot_%d" % index if _recruit != null else "Slot_%d_%d" % [side, index]
 	var slot := _screen._slots.get_node(key)
 	var glass: GuardGlass = slot.get_node_or_null("GuardGlass")
@@ -121,6 +126,7 @@ func _dress(index: int, side: int) -> void:
 		slot.add_child(glass)
 		slot.move_child(glass, 0)
 	glass.visible = _enabled
+	glass.fallow = fallow
 	for child: Node in slot.get_children():
 		if child is GlassText:
 			(child as GlassText).visible = not _enabled
