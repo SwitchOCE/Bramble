@@ -7,8 +7,8 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `play/spell-market`
-- Playable: `0f7c0e1d`
+- Branch: `main`
+- Playable: `4c17724c`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: Test the rivals against the [empty corner](design/shop-experiment.md). Can I still stop shopping for ten turns and win? Can I spot what I need to change before losing? Try ways to earn a particular card and spend a late surplus.
 - Proof: Two different opening spells. The [Play check](../tools/checks/play.gd) casts the first offer, fights, retries with the other Keepsake and starts again. Try turn seven of 14601. Two Fallow casts gave Fencing Master a home.
