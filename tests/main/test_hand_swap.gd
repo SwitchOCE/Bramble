@@ -32,6 +32,8 @@ func before_each() -> void:
 func after_each() -> void:
 	GameSettings.set_muted(_muted, false)
 	GameSettings.set_drop_by_middle(_middle, false)
+	# Let the last shop redraw retire its detached cards before GUT checks for orphans.
+	await wait_process_frames(2)
 
 
 func _opening(market := true) -> Practice:

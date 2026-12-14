@@ -7,11 +7,11 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `play/hand-order`
-- Playable: `d61cdde1`
+- Branch: `main`
+- Playable: `11d9d651`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: Put a Waiting unit ahead of two Reserves without disturbing the board. Check that the new call order, the level saving and the retry agree. Can a player claim a triple reward straight from the hand?
-- Proof: Three rivals have new buying and formation plans. The [empty corner](design/shop-experiment.md#what-did-the-rivals-change) on 14601 goes from first to fourth if you stop spending after seven shops. One free swap saves a place. Look for live threats on the left edge of a card. Hover a medal for its reminder.
+- Next: Can shopping above tier two beat an early search for Armsbearer and Sett Shield-bearer? Compare another pair with the same search budget. Try spells that would tempt a rich player to change the formation.
+- Proof: [Let the Adder go second](design/shop-experiment.md#14-december--let-the-adder-go-second) on 17422. Swap the order in hand and watch the bite change targets. A triple can leave a golden Home Guard Waiting. Drag the reward onto the board to Discover.
 - Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?
