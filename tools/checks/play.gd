@@ -102,22 +102,34 @@ func _buy_and_fight(game: Game) -> void:
 	var me := game.flow.human()
 	var gold := me.gold
 	var offer := me.shop_units[0]
-	game.recruit.settle()
-	await get_tree().process_frame
-	var from := game.recruit.node_for("shop", 0).get_global_rect().get_center()
-	var to := game.recruit.node_for("slot", 1).get_global_rect().get_center()
-	_move(from)
-	_button(from, true)
-	_move(to)
-	await get_tree().process_frame
-	assert(game.recruit.is_holding())
-	_button(to, false)
+	await _drag_to_fighter(game.recruit, "shop", "slot")
 	assert(me.gold < gold and me.board[1] != null and me.board[1].def.id == offer)
+	var fighter := me.board[1]
+	var attack := fighter.attack()
+	var health := fighter.health()
+	gold = me.gold
+	assert(me.shop_spells[0] == &"sp_sharpen")
+	await _drag_to_fighter(game.recruit, "spell", "board")
+	assert(me.gold == gold - 1 and me.hand.is_empty())
+	assert(fighter.attack() == attack + 2 and fighter.health() == health + 2)
 	await _click(L1Layout.rect("right.end_turn").get_center())
 	assert(game.phase == GameController.Phase.FIGHT and game.fight.is_visible_in_tree())
 	while game.phase != GameController.Phase.RECRUIT:
 		await get_tree().process_frame
 	assert(game.flow.session.round_number == 2 and game._past_boards.size() == 1)
+
+
+func _drag_to_fighter(screen: RecruitScreen, source: String, destination: String) -> void:
+	screen.settle()
+	await get_tree().process_frame
+	var from := screen.node_for(source, 0).get_global_rect().get_center()
+	var to := screen.node_for(destination, 1).get_global_rect().get_center()
+	_move(from)
+	_button(from, true)
+	_move(to)
+	await get_tree().process_frame
+	assert(screen.is_holding())
+	_button(to, false)
 
 
 func _pick(game: Game, id: StringName) -> void:
