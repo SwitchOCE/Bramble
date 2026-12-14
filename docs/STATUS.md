@@ -7,7 +7,7 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 ## Resume · 14 December
 
 - Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
-- Branch: `play/rival-signals`
+- Branch: `main`
 - Playable: `d61cdde1`
 - Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
 - Next: Give a player with a full board a reason to want a particular recruit, spell or position. Compare investing in the next shop with buying power now. Watch what happens to spare gold. Can a player change who enters from Reserve before committing to the fight?
