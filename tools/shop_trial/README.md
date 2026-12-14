@@ -10,6 +10,8 @@ Point at your gold in **Play** to plan the next turn. You can see how much you w
 
 In a fresh game, try dragging a spell onto a fighter. The preview shows what changes. Drag it into your hand to save it instead. **About Turn** swaps a fighter’s own Attack and Health for one fight. The swap ends on death. Borrowed stats and Renown stay put. **Burr Coat** gives a fighter Guard and Thorns 4 for the next fight.
 
+**Barter** costs 1. Give up a starter you bought to Discover a unit one tier higher. Check how much of your level discount you’ll lose before you let go. You get no sale gold or Compost. You can save Barter for later, but you can’t trade the free pick again.
+
 **Hazard Pay** gives you 3 gold next turn if the marked fighter dies. You pay 2 up front. **Fallow** gives a slot 5 Renown next turn if it starts the fight empty. A summon can still use the space.
 
 **Night Mail** takes a unit out of the shop now and delivers it next turn. Sending the first unit of a Trade Route closes the route. You have to buy the first unit to open the second offer.
