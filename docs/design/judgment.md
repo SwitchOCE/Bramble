@@ -1,5 +1,11 @@
 # What should a player remember?
 
+**My best buy was worth selling immediately.** On turn 5 of 14601, I had 13 gold and a Gorger. Gleaner cost 4. The marked Sett Shield-bearer and the Bugler behind it cost 8 together. I wanted Second Shift for 2 as well. Selling the Shield-bearer gave Gorger +2/+8 and paid the missing gold. Bugler could now wait in hand, come in when a fighter fell and return with Spare Shell. I wanted an ally to fall because Gleaner hits when it does.
+
+That shop made a case for keeping the sale. It also showed a flaw in the presentation. Looking back at the board while choosing a Keepsake put the return button over the price of the second recruit. Both prices now stay visible. See the [reproduction and limits](shop-experiment.md).
+
+**Did the rest of my shopping matter?** This opening went eleven fights without a loss. Replaying the inputs and passing every turn after shop eight still finished second. So did playing on through shop thirteen and then passing. One lucky field can reward a good opening. If other buyers can coast through most of a match, give the rivals a threat worth preparing for before changing how much everything costs.
+
 **A good shop can make three players argue over the same 19 gold.** In [One Bad Apple](shop-experiment.md) I wanted to buy a Briar for the Locust behind it. The Pip it leaves behind feeds another hit. Gleaner can win for 4 instead. Then we moved the Wheat Raider we already owned and spent every coin on the level. That worked too. What I like is that those players would care about different things in the *next* shop.
 
 The double level was easy to afford and expensive in Health across fresh games. Leave prices alone for now. The risk with the new shop is that players learn to sell a perfectly good first card without reading it. In [32 other fields](shop-experiment.md), throwing the first purchase away often finished as well as trying to use both. A first card that changes where you put the second one is worth investigating. Requiring players to field both would spoil the cases where selling, waiting or making room is the clever move.
@@ -66,7 +72,7 @@ Three useful questions from other games on 13 December. [Hollow Palm](https://ww
 
 A donor returning by Root or Molt leaves the flag waiting. A different unit can claim it once. We tried always flagging the front left starter to let the player choose the donor directly. On the early test field that made only 50 loans across 88 selected placements, down from 88. Often another ally died first and took the only reservist. Keep the first death as the trigger for now. Revisit if players cannot see why one unit fell first.
 
-A regular combat buff leaked into permanent Hand-me-downs. In a constructed fight with Old Mother Needle and Widow Thimble, a Scout passed 10 twice instead of its own 3 twice. The [loan](../../tools/shop_trial/grove_standard.gd) now changes the strike without changing what a Mouse passes on. Renown and auras still apply. If the player can't predict the gift, simplify or drop it. Local research in `.copies/grove-poe/shortlist.md` and `.copies/grove-echo/` contains the sources and disposable drivers. The regular game is unchanged.
+A regular combat buff leaked into permanent Hand-me-downs. In a constructed fight with Old Mother Needle and Widow Thimble, a Scout passed 10 twice instead of its own 3 twice. The [loan](../../src/table/grove_standard.gd) now changes the strike without changing what a Mouse passes on. Renown and auras still apply. If the player can't predict the gift, simplify or drop it.
 
 **A card you sell can change the fight.** In the private Green Recruit sketch, its Hopper claims the last card added to Compost this shop. Bury a 3/10 Scout and the 8/12 Hopper survives Weasel's welcome. Bury a 10/5 Master and the 15/7 Hopper dies on arrival. Against a golden Old Campaigner the Master wins instead. Choosing a meal for a particular fight is the promising part.
 

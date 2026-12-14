@@ -2,11 +2,11 @@ extends SceneTree
 ## Headless. Run the opening through the recruit screen and real fights. Separate fixtures
 ## exercise invalid targets, expiry, merging and a frozen shop without relying on a seed.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Spells := preload("res://tools/shop_trial/shift_spells.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
-const Opening := preload("res://tools/shop_trial/opening.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Spells := preload("res://src/table/shift_spells.gd")
+const Field := preload("res://src/table/field.gd")
+const Opening := preload("res://src/table/opening.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
 const HUSK := &"husk-sentry"
 
 var _content := Trial.content_for(Trial.SHIFT)

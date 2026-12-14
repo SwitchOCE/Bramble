@@ -1,7 +1,7 @@
 extends "res://tools/shop_trial/grove_links_check.gd"
 ## Read the same giver before pickup, over a different slot and in a real fight.
 
-const Clarity := preload("res://tools/shop_trial/shift_clarity.gd")
+const Clarity := preload("res://src/table/shift_clarity.gd")
 
 
 func _run() -> void:

@@ -1,6 +1,8 @@
-# Bramble practice
+# Bramble play guide
 
-On this Windows checkout, open [Play.cmd](Play.cmd). On a new checkout, set `GODOT` to the Godot 4.7.2 editor executable. The launcher uses Git for Windows for its timeout. This is a standalone practice scene. The standard game and its ghost store stay untouched.
+Open the project in Godot 4.7.2 and press **F5**. The default game includes Trade Routes, Keepsakes and seven different opponent strategies. Each game generates its opponents locally and leaves older stored matches alone.
+
+For comparisons on Windows, set `GODOT` to the editor executable. [Play.cmd](Play.cmd) uses Git for Windows for its timeout. The separate study launcher lets you turn features on individually. Run `Play.cmd --understudy --procession --trail` to match the regular game.
 
 **Play** starts a fresh game against seven opponents. **Practice** opens the guided shops. Only the prepared positions have a guide beside the board. Fold it away and reopen it as needed.
 
@@ -127,7 +129,7 @@ In a full game, **Watch fight** on the results screen replays the featured fight
 
 **Retry turn** reopens the shop with the same seed, earlier moves and opponents. Playing from there replaces the rest of that run. Closing the game discards the history.
 
-The menu starts preparing seven opponents for the next game in the background. Practice keeps its own field. A retry reuses the same opponents, and a fresh game normally draws new ones. The [openings](opening.gd) play legal actions from seeds 4, 322, 985 and 37337. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
+The menu starts preparing seven opponents for the next game in the background. Practice keeps its own field. A retry reuses the same opponents, and a fresh game normally draws new ones. The [openings](../../src/table/opening.gd) play legal actions from seeds 4, 322, 985 and 37337. In a full game you can pass `--seed 101` to compare the same start. Ordinary offers can diverge as early as turn three.
 
 ## Checks and reproduction
 

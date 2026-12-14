@@ -3,10 +3,10 @@ extends Node
 
 enum Loan { BALLISTA, BEE, MOLT, GIFTS, AURA, HOPPER, REBORN }
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Motion := preload("res://tools/shop_trial/shift_motion.gd")
-const Keeps := preload("res://tools/shop_trial/grove_keepsakes.gd")
-const Flight := preload("res://tools/shop_trial/flight.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Motion := preload("res://src/table/shift_motion.gd")
+const Keeps := preload("res://src/table/grove_keepsakes.gd")
+const Flight := preload("res://src/table/flight.gd")
 const AMOUNT := {
 	Loan.BALLISTA: 8,
 	Loan.BEE: 2,

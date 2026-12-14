@@ -1,4 +1,6 @@
-# Run the Android build on an emulated phone and play a game by touch
+# Test the recorded-opponent game on an emulated phone by touch
+
+This driver checks the earlier start screen and the staged field. The ordinary table has its own menu and a Keepsake choice. Touch coverage of that path is still open.
 
 ```bash
 tools/phone/phone
@@ -67,7 +69,7 @@ A shape passes only when all of this holds, in one launch of the app:
 The screen is read from a probe, [`phone_probe.gd`](phone_probe.gd), which the tool adds as an
 autoload to its scratch copy of the project. It only reads; all input is `adb shell input`. So
 the APK tested differs from the shipped one by that autoload, by exporting `x86_64` instead of
-ARM, and by a fixed seed (`--seed`). None of that is committed.
+ARM, and by selecting the staged field (`--ghost-field`) and a fixed seed (`--seed`).
 
 Four planted breaks prove the checks can fail (each about three minutes with
 `--shapes phone-small --apk <an earlier run's APK>`):

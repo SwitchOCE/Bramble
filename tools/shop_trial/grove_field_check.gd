@@ -2,11 +2,11 @@ extends SceneTree
 ## Run with --headless --quit-after 2 -s res://tools/shop_trial/grove_field_check.gd.
 ## Compare real recorded opponents, then replay the last shop and fight of each full game.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
-const Formation := preload("res://tools/shop_trial/grove_field_formation.gd")
-const Keepsakes := preload("res://tools/shop_trial/grove_keepsakes.gd")
+const Field := preload("res://src/table/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
+const Formation := preload("res://src/table/grove_field_formation.gd")
+const Keepsakes := preload("res://src/table/grove_keepsakes.gd")
 
 var content := Trial.content_for(Trial.SHIFT)
 var effects := {}

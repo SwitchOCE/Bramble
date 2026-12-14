@@ -1,10 +1,10 @@
 extends Node
 ## Add --procession --understudy to play each line in the real Practice field.
 
-const Challenge := preload("res://tools/shop_trial/grove_challenge.gd")
-const Flank := preload("res://tools/shop_trial/grove_flank.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Challenge := preload("res://src/table/grove_challenge.gd")
+const Flank := preload("res://src/table/grove_flank.gd")
+const Field := preload("res://src/table/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 
 var _field := Field.new()
 var _content := Trial.content_for(Trial.SHIFT)

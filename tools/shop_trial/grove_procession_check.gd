@@ -1,9 +1,9 @@
 extends SceneTree
 ## The same checks run with either, both or neither of the opt-in rivals.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Procession := preload("res://tools/shop_trial/grove_procession.gd")
+const Field := preload("res://src/table/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Procession := preload("res://src/table/grove_procession.gd")
 
 var _content := Trial.content_for(Trial.SHIFT)
 

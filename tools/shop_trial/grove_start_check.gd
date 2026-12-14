@@ -1,4 +1,4 @@
-extends "res://tools/shop_trial/trial.gd"
+extends "res://src/table/trial.gd"
 ## Run this scene directly with --headless --fixed-fps 15 -- --seed 100.
 ## Compare the real launcher against the serial fallback under the current rules.
 

@@ -207,8 +207,9 @@ Bramble test build for Mac, $(date '+%d %b %Y %H:%M'), from commit $commit${LABE
 
 If the game does not start, please say what macOS showed.
 
-Game records stay on this Mac, in:
-~/Library/Application Support/Godot/app_userdata/Bramble/records
+Choose Play to face seven rivals. Drag a fighter from the shop to the board.
+At the end of a game, choose See boards to retry an earlier turn.
+Starting another game or leaving the match clears that history.
 EOF
 (cd "$WORK" && zip -q "$zip" README.txt) || fail "add the README"
 mv -- "$zip" "$final" || fail "move the zip to $final"

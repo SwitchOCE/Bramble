@@ -42,7 +42,7 @@ class BuildIsolationTests(unittest.TestCase):
         start, end = presets.index('name="Android APK"'), presets.index('name="Android AAB"')
         self.assertIn("architectures/x86_64=true\n", presets[start:end])
         self.assertIn("architectures/arm64-v8a=false\n", presets[start:end])
-        self.assertIn('command_line/extra_args="-- --seed 7"\n', presets[start:end])
+        self.assertIn('command_line/extra_args="-- --seed 7 --ghost-field res://ghosts/field"\n', presets[start:end])
         ours = shipped["export_presets.cfg"]
         self.assertEqual(presets[:start], ours[: ours.index('name="Android APK"')])
         self.assertEqual(presets[end:], ours[ours.index('name="Android AAB"') :])

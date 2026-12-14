@@ -6,13 +6,13 @@ The owner's brief on 12 December was to keep “the idea of improving every turn
 
 ## Resume · 14 December
 
-- Owner: Windows desktop. The owner stopped the scheduled work on 14 December and asked to consolidate on main. No unattended run.
+- Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
 - Branch: `main`
-- Playable: `07904b5d`
-- Handoff: [Play and recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md) · [Branch reconciliation](orchestration/restart.md). The practice scene remains distinct from the standard entry point.
-- Next: [Play Trade Routes](../tools/shop_trial/README.md) or open **Second Chance** on the desktop. What is worth buying at 3 Health with 17 gold and a level costing 17?
-- Proof: 93 Windows practice checks, five challenge launchers and 1,188 project tests passed. The rendered 8771 match and real-time audio run matched all eight original fight logs. **Inheritance.mp4** follows a split gift into combat. No physical speaker or first-time-player check yet.
-- Pending: No scheduled work. Keep the held reference proposal out of main. No rule adoption or release follows from merging.
+- Playable: `51e8c8f8`
+- Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). The default table generates seven opponents locally. The previous launch is preserved at `26224878` and through the recorded-field tools.
+- Next: On fresh fields, compare shopping through the end with stopping after turn seven. Look for a rival that makes you break a successful formation. Can you tell why before buying?
+- Proof: [Turn five on 14601](design/judgment.md) exposed a covered price. The new Play check buys, fights, retries the same shop with the other Keepsake and starts again. A clean Linux pack finished seed 7 without a staged field.
+- Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
 
 ## What would I do in a fresh game?
 
@@ -26,6 +26,6 @@ New tribes, hero powers, comprehensive balance runs, the four Badger and Overrun
 
 ## What runs today
 
-The comparison build is `efdc799c` from 10 December. Five tribes and eight shared units give 104 shop units. Every tier offers five units and two spells, with three ordinary placeholder spells. Gold carries. Slots form a staggered 4–3 board. Draws have fixed weights with no shared pool. Seven recorded opponents play against you. In that build the fight room uses the older layout. Today’s practice game keeps the table through the fight and adds guided turns, Keepsakes and replay. Balance and replay appeal remain open.
+Press **F5** in Godot and choose **Play**. The [play guide](../tools/shop_trial/README.md) covers Trade Routes, Keepsakes and practice positions. The shop and fight share the same table. Try **See boards** at the end to change one decision. These rules are provisional. The older comparison build is `efdc799c` from 10 December.
 
 [Rulebook v0.11](design/rulebook.md) records decisions and proposals. [Rules code](../src/core/README.md) and [card data](../src/content/) show what ships. The [November build notes](ideation-track-2/README.md) are historical. [Repository handover](orchestration/restart.md) covers branches and recovery.

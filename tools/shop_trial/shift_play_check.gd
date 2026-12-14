@@ -1,12 +1,12 @@
 extends Node
 ## Headless controller check. Keep one app alive across opening switches, review and retry.
 
-const App := preload("res://tools/shop_trial/trial.gd")
-const Menu := preload("res://tools/shop_trial/shift_menu.gd")
-const Game := preload("res://tools/shop_trial/trial_controller.gd")
-const Results := preload("res://tools/shop_trial/practice_result.gd")
-const Level := preload("res://tools/shop_trial/shift_play_level.gd")
-const Spell := preload("res://tools/shop_trial/shift_spells.gd")
+const App := preload("res://src/table/trial.gd")
+const Menu := preload("res://src/table/shift_menu.gd")
+const Game := preload("res://src/table/trial_controller.gd")
+const Results := preload("res://src/table/practice_result.gd")
+const Level := preload("res://src/table/shift_play_level.gd")
+const Spell := preload("res://src/table/shift_spells.gd")
 
 var _app := App.new()
 

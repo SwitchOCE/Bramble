@@ -191,9 +191,9 @@ Bramble test build, $(date '+%d %b %Y %H:%M'), from commit $commit${LABEL:+ ($LA
 Windows may say it protected your PC, because the game is not signed.
 Click "More info", then "Run anyway".
 
-Game records stay on this PC. In Explorer, open:
-%APPDATA%\Godot\app_userdata\Bramble\records
-Copy or zip that folder to export them. Keep this build to replay its records.
+Choose Play to face seven rivals. Drag a fighter from the shop to the board.
+At the end of a game, choose See boards to retry an earlier turn.
+Starting another game or leaving the match clears that history.
 EOF
 
 zip="$OUT/$name.zip"

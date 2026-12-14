@@ -2,11 +2,11 @@ extends SceneTree
 ## Re-run the two recorded seats with the same live opponents. Compare each
 ## action's result and each complete fight payload with the loaded ghost.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Buyer := preload("res://tools/shop_trial/buyer.gd")
-const Relief := preload("res://tools/shop_trial/shift_buyer.gd")
-const Spell := preload("res://tools/shop_trial/shift_spells.gd")
+const Field := preload("res://src/table/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Buyer := preload("res://src/table/buyer.gd")
+const Relief := preload("res://src/table/shift_buyer.gd")
+const Spell := preload("res://src/table/shift_spells.gd")
 
 var _content := Trial.content_for(Trial.SHIFT)
 var _field := Field.new()

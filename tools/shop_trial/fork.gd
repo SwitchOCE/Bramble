@@ -2,8 +2,8 @@ extends SceneTree
 ## Same natural turn-two pair as the desktop scene. Compare the next two fights.
 ## The pressure lines buy 1, 2 or as many units as possible each turn, strongest first.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Buyer := preload("res://tools/shop_trial/buyer.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Buyer := preload("res://src/table/buyer.gd")
 const Compare := preload("res://tools/shop_trial/compare.gd")
 const CHOICES: Array[String] = ["cast", "hold", "freeze", "pass", "sell"]
 var content: GameContent

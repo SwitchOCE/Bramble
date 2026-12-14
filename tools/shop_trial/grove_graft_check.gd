@@ -1,9 +1,9 @@
 extends SceneTree
 ## Run with and without --graft. Compare the natural draws before fixing a shop for casting.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Graft := preload("res://tools/shop_trial/grove_graft.gd")
-const Shift := preload("res://tools/shop_trial/shift_spells.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Graft := preload("res://src/table/grove_graft.gd")
+const Shift := preload("res://src/table/shift_spells.gd")
 const SCOUT := &"hedgerow-scout"
 const SENTRY := &"husk-sentry"
 const RUNNER := &"territorial"

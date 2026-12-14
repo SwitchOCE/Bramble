@@ -1,11 +1,11 @@
 extends SceneTree
 ## Exercise the guide through accepted moves in the same openings the menu uses.
 
-const Field := preload("res://tools/shop_trial/field.gd")
-const Opening := preload("res://tools/shop_trial/opening.gd")
-const Practice := preload("res://tools/shop_trial/practice_flow.gd")
-const Steps := preload("res://tools/shop_trial/guide_steps.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Field := preload("res://src/table/field.gd")
+const Opening := preload("res://src/table/opening.gd")
+const Practice := preload("res://src/table/practice_flow.gd")
+const Steps := preload("res://src/table/guide_steps.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 
 
 func _initialize() -> void:

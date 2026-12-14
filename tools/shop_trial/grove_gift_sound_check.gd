@@ -2,8 +2,8 @@ extends "res://tools/shop_trial/flight_check.gd"
 ## Headless at --fixed-fps 60. Real fights and player starts, including a
 ## Plague and a pair of doubled handoffs on the same death.
 
-const Table := preload("res://tools/shop_trial/grove_fight_table.gd")
-const GiftSound := preload("res://tools/shop_trial/grove_gift_sound.gd")
+const Table := preload("res://src/table/grove_fight_table.gd")
+const GiftSound := preload("res://src/table/grove_gift_sound.gd")
 
 var _sound: GiftSound
 

@@ -1,11 +1,11 @@
 extends Node
 ## Play the actual combat log on the real screen. Run at --fixed-fps 60 or 15.
 
-const Motion := preload("res://tools/shop_trial/shift_motion.gd")
-const FightTable := preload("res://tools/shop_trial/grove_fight_table.gd")
-const Flight := preload("res://tools/shop_trial/flight.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Spells := preload("res://tools/shop_trial/shift_spells.gd")
+const Motion := preload("res://src/table/shift_motion.gd")
+const FightTable := preload("res://src/table/grove_fight_table.gd")
+const Flight := preload("res://src/table/flight.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Spells := preload("res://src/table/shift_spells.gd")
 
 var _screen := FightScreen.new()
 var _motion := Motion.new()

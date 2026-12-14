@@ -1,10 +1,10 @@
 extends SceneTree
 ## Compare the shop's "if it died now" with the direct buffs logged by real fights.
 
-const Inheritance := preload("res://tools/shop_trial/inheritance.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
-const Opening := preload("res://tools/shop_trial/opening.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Inheritance := preload("res://src/table/inheritance.gd")
+const Field := preload("res://src/table/field.gd")
+const Opening := preload("res://src/table/opening.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 
 var content := GameContent.load_default()
 var flow := GameFlow.new()

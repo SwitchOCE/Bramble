@@ -2,7 +2,7 @@ extends "res://tools/shop_trial/grove_glimpse_check.gd"
 ## Two ordinary late shops, plus a constructed pair for the triple reward.
 
 const SHIFT := App.Trial.SHIFT
-const Focus := preload("res://tools/shop_trial/grove_discover_focus.gd")
+const Focus := preload("res://src/table/grove_discover_focus.gd")
 
 
 func _run() -> void:

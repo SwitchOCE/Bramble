@@ -2,7 +2,7 @@ extends SceneTree
 ## Run headlessly with -s res://tools/shop_trial/grove_cards_check.gd.
 ## Constructed shops and boards. The buys, level, move, combat and write-back use the trial.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 const HEAP := &"thorn_compost"
 const RAIDER := &"wheat-raider"
 const HEDGE := &"the-old-hedge"

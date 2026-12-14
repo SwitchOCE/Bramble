@@ -1,7 +1,7 @@
 extends SceneTree
 ## Trial-only fixtures. Set up the cash and opening shop, then use regular actions.
 ## A saved level and a new offer are distinct. Reserve counts only towards savings.
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 const SCOUT := &"hedgerow-scout"
 const SENTRY := &"husk-sentry"
 var content := Trial.content_for(Trial.SHIFT)

@@ -1,8 +1,8 @@
 extends SceneTree
 ## The Scout pair is a real opening. The later checks set up specific inventory and cash.
 
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
-const Field := preload("res://tools/shop_trial/field.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
+const Field := preload("res://src/table/field.gd")
 const SCOUT := &"hedgerow-scout"
 var _content := Trial.content_for(Trial.SHIFT)
 

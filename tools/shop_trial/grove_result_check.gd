@@ -1,10 +1,10 @@
 extends Node
 ## Through the controller, buttons and keyboard. No player history or stored runs.
 
-const App := preload("res://tools/shop_trial/trial.gd")
-const Game := preload("res://tools/shop_trial/trial_controller.gd")
-const Grove := preload("res://tools/shop_trial/grove_result.gd")
-const Trial := preload("res://tools/shop_trial/trial_recruit.gd")
+const App := preload("res://src/table/trial.gd")
+const Game := preload("res://src/table/trial_controller.gd")
+const Grove := preload("res://src/table/grove_result.gd")
+const Trial := preload("res://src/table/trial_recruit.gd")
 
 var _app := App.new()
 var _shops := {}
