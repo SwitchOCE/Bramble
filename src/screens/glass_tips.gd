@@ -204,13 +204,17 @@ func show(target: Dictionary, at: Vector2) -> void:
 	_show_card(target, at)
 
 
+func _detail_height() -> float:
+	return GlassPieces.number("stage.tip.big_per_h") * _screen._h()
+
+
 func _show_card(target: Dictionary, at: Vector2) -> void:
 	var card: Dictionary = target["card"]
 	if str(target["kind"]) == "counter":
 		show_words(target, at)
 		return
 	var g: Dictionary = _screen._g
-	var big: float = GlassPieces.number("stage.tip.big_per_h") * _screen._h()
+	var big: float = _detail_height()
 	var big_w: float = big * GlassPieces.card_units().x / GlassPieces.card_units().y
 	if hot != target["node"] or _icon_mark != null or not tip.visible:
 		clear()

@@ -432,7 +432,8 @@ func _assert_border_marks(card: Control, number: int) -> void:
 		if mark == null:
 			continue
 		words.append(mark.words)
-		assert_gte(mark.position.y, card.size.y * 0.86)
+		assert_almost_eq(mark.position.x + mark.size.x, card.size.x, 0.01)
+		assert_lte(mark.position.y + mark.size.y, card.size.y * 0.66)
 	assert_eq(words, ["Fury %d" % number, "Grudge %d" % number] as Array[String])
 
 

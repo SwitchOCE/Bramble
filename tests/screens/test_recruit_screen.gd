@@ -64,16 +64,16 @@ func test_builds_the_mockup_state() -> void:
 func test_places_follow_the_l1_geometry() -> void:
 	_make(_mockup())
 	var shop: Control = _find("Card_s0")
-	assert_eq(shop.position, Vector2(478, 52))
+	assert_eq(shop.position, Vector2(539, 109))
 	var spell: Control = _find("Card_s5")
-	assert_eq(_screen.spell_xy(0), Vector2(283, 46))
-	assert_almost_eq(spell.position + spell.size / 2.0, Vector2(341, 104), Vector2.ONE * 0.01)
+	assert_eq(_screen.spell_xy(0), Vector2(367, 93))
+	assert_almost_eq(spell.position + spell.size / 2.0, Vector2(425, 151), Vector2.ONE * 0.01)
 	var front: Control = _find("Card_b0")
-	assert_eq(front.position, Vector2(650, 386))
+	assert_eq(front.position, Vector2(619, 400))
 	var second: Control = _find("Card_b1")
-	assert_eq(second.position.x - front.position.x, 160.0)
+	assert_eq(second.position.x - front.position.x, 184.0)
 	var back: Control = _find("Card_b4")
-	assert_almost_eq(back.position, Vector2(730, 612.9), Vector2.ONE * 0.01)
+	assert_almost_eq(back.position, Vector2(711, 633), Vector2.ONE * 0.01)
 
 
 func test_hand_of_seven_is_flat_and_centred() -> void:
@@ -90,8 +90,8 @@ func test_hand_of_seven_is_flat_and_centred() -> void:
 	assert_almost_eq(middle.rotation_degrees, 0.0, 0.001, "the middle card stands straight")
 	assert_eq(first.rotation_degrees, 0.0, "the first card stands straight")
 	assert_eq(last.rotation_degrees, 0.0, "the last card stands straight")
-	assert_eq(first.position, Vector2(410, 955))
-	assert_eq(last.position, Vector2(1370, 955))
+	assert_almost_eq(first.get_rect().get_center(), Vector2(534, 991), Vector2.ONE * 0.01)
+	assert_almost_eq(last.get_rect().get_center(), Vector2(1386, 991), Vector2.ONE * 0.01)
 	assert_almost_eq(
 		first.position.x + last.position.x, 2.0 * middle.position.x, 0.01, "centred on the middle"
 	)
@@ -128,6 +128,16 @@ func test_leaderboard_lists_every_player() -> void:
 	assert_not_null(_find("Leaderboard"))
 	var players: Array = state["players"]
 	assert_eq(_count("LeaderPortrait_"), players.size())
+	var turn := L1Layout.rect("left.turn")
+	assert_eq(turn.get_center().x, L1Layout.stage_size().x * 0.5)
+	for i: int in players.size():
+		var portrait: Control = _find("LeaderPortrait_%d" % i)
+		var opposite: Control = _find("LeaderPortrait_%d" % (players.size() - i - 1))
+		var centre := portrait.get_rect().get_center()
+		assert_eq(centre.y, opposite.get_rect().get_center().y)
+		assert_eq(centre.x + opposite.get_rect().get_center().x, 2.0 * turn.get_center().x)
+		assert_false(portrait.get_rect().intersects(turn))
+		assert_lte(portrait.get_rect().end.y, L1Layout.number("shop.arch.y"))
 
 
 func test_pointing_at_a_scoreboard_portrait_shows_only_the_player_name() -> void:
@@ -139,7 +149,10 @@ func test_pointing_at_a_scoreboard_portrait_shows_only_the_player_name() -> void
 	var tip: Control = _find("Tip")
 	assert_true(tip.visible)
 	assert_eq(_texts(tip), [str(player["name"])] as Array[String])
-	assert_gt(tip.position.x, L1Layout.number("column.w"), "the name sits beside the scoreboard")
+	var area := RecruitTips.window_rect()
+	var label: Control = tip.get_child(0)
+	assert_almost_eq(tip.position.x + label.size.x * 0.5, area.get_center().x, 0.5)
+	assert_eq(tip.position.y, area.position.y)
 
 
 func test_a_player_who_is_out_looks_out_on_the_leaderboard() -> void:
@@ -400,11 +413,11 @@ func test_buttons_and_end_turn() -> void:
 	_make(state)
 	watch_signals(_screen)
 	var positions: Dictionary = {
-		"Button_gold": Vector2(1742, 34),
-		"Button_tier": Vector2(1538, 24),
-		"Button_refresh": Vector2(1538, 127),
-		"Button_freeze": Vector2(1538, 231),
-		"EndTurn": Vector2(1726, 894),
+		"Button_gold": Vector2(1633, 157),
+		"Button_tier": Vector2(1451, 72),
+		"Button_refresh": Vector2(1451, 175),
+		"Button_freeze": Vector2(1451, 278),
+		"EndTurn": Vector2(1452, 891),
 	}
 	for node_name: String in positions:
 		var button: Control = _find(node_name)
@@ -413,17 +426,21 @@ func test_buttons_and_end_turn() -> void:
 		_click(button.position + button.size / 2.0)
 	var tip: Control = _find("Tip")
 	assert_false(tip.visible, "the discount only appears on hover")
-	_move(Vector2(1582, 68))
+	_move(Vector2(1495, 116))
 	assert_true(tip.visible)
 	assert_eq((tip.get_node("TierUpDrop/Value") as GlassText).words, "−3 next turn")
-	_move(Vector2(1582, 171))
+	_move(Vector2(1495, 219))
 	assert_false(tip.visible)
 	var beads: L1RefreshBeads = _find("RefreshBeads")
 	assert_eq(beads.step, Vector2i(10, 7))
-	assert_eq(beads.position, Vector2(1582, 171))
+	assert_eq(beads.position, Vector2(1495, 219))
+	var overhang := beads.position + L1RefreshBeads.PLATE.position + Vector2(3, 12)
+	assert_eq(
+		str(_screen.target_at(overhang, false).get("id")), "refresh", "the count is clickable"
+	)
 	var income: Control = _find("NextTurnIncome")
-	assert_eq(income.get_rect().get_center(), Vector2(1798, 169))
-	assert_eq(income.size.y, 34.0)
+	assert_eq(income.get_rect().get_center(), Vector2(1694, 294))
+	assert_eq(income.size.y, 36.0)
 	assert_lte(income.get_rect().end.x, _stage().size.x)
 	assert_eq((income.get_node("Value") as GlassText).words, "+13")
 	_click(income.position + income.size / 2.0)
@@ -436,7 +453,7 @@ func test_buttons_and_end_turn() -> void:
 	assert_eq(kinds, ["upgrade", "refresh", "freeze", "end_turn"])
 
 
-func test_upgrade_caption_is_the_shared_shop_up_icon_with_tiers_and_cost_retained() -> void:
+func test_upgrade_shows_the_destination_and_price_beside_the_current_tier() -> void:
 	var state: Dictionary = _mockup()
 	_make(state)
 	var button: Control = _find("Button_tier")
@@ -444,10 +461,13 @@ func test_upgrade_caption_is_the_shared_shop_up_icon_with_tiers_and_cost_retaine
 	assert_not_null(icon)
 	assert_eq(button.size, Vector2(88, 88))
 	assert_eq(icon.size, Vector2(40, 40))
-	assert_same(icon.texture, GlassPieces.icon("shop_up", Color("fbf3dc"), 40, 2.4))
+	assert_same(
+		icon.texture, L1ColumnArt.icon_texture(RecruitShop.UPGRADE_ARROW, Color("bffded"), 40, 3.1)
+	)
 	assert_eq(icon.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the button keeps its hit area")
 	var tier: int = GlassPieces.as_int(state["tier"])
-	assert_eq(_texts(button), [str(tier)] as Array[String])
+	assert_eq(_texts(button), [str(tier + 1)] as Array[String])
+	assert_eq(_texts(_find("CurrentTier")), ["Tier", str(tier)] as Array[String])
 	var coins: Array[Node] = button.find_children("*", "GoldCoin", true, false)
 	assert_eq(coins.size(), 1)
 	assert_eq((coins[0] as GoldCoin).amount, GlassPieces.as_int(state["upgrade_cost"]))
@@ -481,15 +501,15 @@ func test_a_hovered_hand_card_stands_up_whole_with_its_detail_beside_it() -> voi
 	var turn: float = card.rotation
 	var rest_z: int = 3
 	card.z_index = rest_z
-	assert_gt(rest.y + card.size.y, 1080.0, "at rest a hand card is cut by the bottom")
+	assert_eq(rest.y + card.size.y, 1072.0, "the entire hand is in view at rest")
 	_move(Vector2(rest.x + card.size.x / 2.0, 1060.0))
-	assert_almost_eq(card.position.y + card.size.y, 1072.0, 0.5, "its foot 8 px above the bottom")
+	assert_eq(card.position.y, rest.y - 30.0, "the selected card rises above its neighbours")
 	assert_eq(card.rotation, 0.0, "unturned")
 	assert_gt(card.z_index, rest_z, "raised above its usual drawing order")
 	var tip: Control = _find("Tip")
 	assert_true(tip.visible)
 	assert_not_null(tip.get_node_or_null("Card"), "the raised hand card gets the enlarged detail")
-	assert_gt(tip.position.x, card.position.x + card.size.x, "beside it")
+	assert_lt(tip.position.x, card.position.x, "in the left window")
 	var text: GlassBox = tip.get_node("Words")
 	assert_lte(tip.position.y + text.position.y + text.box_size.y, 1080.0, "on the screen")
 	_move(Vector2(960, 300))
@@ -503,8 +523,15 @@ func test_the_hand_spell_disc_accepts_hover_and_drag_at_its_upper_left_edge() ->
 	state["hand"] = [{"id": "spell", "spell": true, "art": "spell-1", "name": "Spell", "cost": 1}]
 	_make(state)
 	var spell: GlassSpell = _screen.node_for("hand", 0)
+	assert_almost_eq(
+		spell.size,
+		spell.spell_size,
+		Vector2.ONE * 0.001,
+		"the drawing and the pointer use the same circle"
+	)
+	assert_almost_eq(spell.get_rect().get_center(), Vector2(960, 991), Vector2.ONE * 0.01)
 	# This point is inside the circle and to the left of the old hexagon's sloped edge.
-	var edge: Vector2 = Vector2(26, 20)
+	var edge: Vector2 = spell.spell_size * Vector2(26.0 / 140.0, 20.0 / 140.0)
 	var old_hex: PackedVector2Array = GlassBox.hexagon(
 		Rect2(Vector2.ZERO, spell.spell_size), spell.shoulder
 	)
@@ -578,18 +605,18 @@ func _with_uids(state: Dictionary) -> Dictionary:
 func test_a_card_keeps_its_node_and_glides_to_its_new_place() -> void:
 	var state: Dictionary = _with_uids(_mockup())
 	_make(state)
-	var hand_card: Control = _screen.node_for("hand", 2)
+	var original: Control = _screen.node_for("board", 0)
 	var moved: Dictionary = state.duplicate(true)
-	var hand: Array = moved["hand"]
 	var board: Array = moved["board"]
-	board[5] = hand.pop_at(2)
+	board[5] = board[0]
+	board[0] = null
 	_screen.show_state(moved)
 	assert_eq(SlotChecks.check(_screen), PackedStringArray(), "slot rows after state")
-	assert_same(_screen.node_for("board", 5), hand_card, "the same node, now on the board")
-	assert_ne(hand_card.position, _screen.slot_xy(5), "still on its way")
+	assert_same(_screen.node_for("board", 5), original, "the same node in another board slot")
+	assert_ne(original.position, _screen.slot_xy(5), "still on its way")
 	_screen.settle()
-	assert_eq(hand_card.position, _screen.slot_xy(5))
-	assert_almost_eq(hand_card.rotation_degrees, 0.0, 0.001)
+	assert_eq(original.position, _screen.slot_xy(5))
+	assert_almost_eq(original.rotation_degrees, 0.0, 0.001)
 
 
 func test_a_bought_card_starts_where_the_shop_card_was() -> void:
@@ -606,7 +633,12 @@ func test_a_bought_card_starts_where_the_shop_card_was() -> void:
 	_screen.show_state(bought)
 	assert_eq(SlotChecks.check(_screen), PackedStringArray(), "slot rows after state")
 	var in_hand: Control = _screen.node_for("hand", 6)
-	assert_eq(in_hand.position, shop_card.position, "it moves from the shop")
+	var middle := in_hand.get_transform() * (in_hand.size / 2.0)
+	assert_almost_eq(middle, shop_card.get_rect().get_center(), Vector2.ONE * 0.01)
+	assert_almost_eq(in_hand.size * in_hand.scale, shop_card.size, Vector2.ONE * 0.01)
+	_screen.settle()
+	assert_eq(in_hand.size.y, L1Layout.number("hand.height"))
+	assert_eq(in_hand.scale, Vector2.ONE)
 
 
 func test_a_changed_number_pops_and_a_card_that_leaves_fades() -> void:
@@ -717,7 +749,9 @@ func test_player_counters_show_value_and_keep_the_name_and_reminder_on_hover() -
 	_move(chip.global_position - frame.global_position + chip.size / 2.0)
 	var tip: Control = _find("Tip")
 	assert_true(tip.visible)
-	assert_eq(tip.position, Vector2(12, 82), "counter hover is in the left column")
+	var area := RecruitTips.window_rect()
+	var pane: Control = tip.get_node("Words")
+	assert_almost_eq(tip.position + pane.size * pane.scale * 0.5, area.get_center(), Vector2.ONE)
 	assert_eq(tip.get_child_count(), 1, "only the original words pane")
 	assert_not_null(tip.get_node_or_null("Words"))
 	assert_eq(_screen._tips.details.size(), 0, "the previous unit's keyword boxes are gone")
@@ -831,7 +865,7 @@ func test_a_heap_plate_lists_its_entries_on_hover_and_pops_when_it_changes() -> 
 	state["counters"] = [{"id": "heap", "value": 3, "entries": [runner, hedge, runner]}]
 	_make(state)
 	var plate: Control = _find("Chip_0")
-	assert_eq(plate.size, Vector2(80, 80), "an 80 px medallion")
+	assert_eq(plate.size, Vector2(72, 72), "a 72 px medallion")
 	_move(plate.position + plate.size / 2.0)
 	var words: String = " ".join(_texts(_find("Tip")))
 	assert_string_contains(words, "HEAP · 3 UNITS")

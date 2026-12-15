@@ -1,12 +1,12 @@
 class_name RecruitButtons
 extends RefCounted
-## The recruit screen's shop and board ability buttons. Each is a pointer target;
-## a button whose action the state's legal_actions lacks is drawn dimmed (RecruitScreen.SHORT_DIM).
+## Shop and board ability buttons are separate pointer targets.
+## Unavailable actions are dimmed (RecruitScreen.SHORT_DIM).
 ##
 ## A part of its screen: it draws on the screen's layers and adds the buttons to its targets.
 
-## STAND-IN: where an ability button sits on its card, as a share of the card's height.
-const ABILITY_DOWN: float = 0.62
+## The round action sits on the right seam above the Health pane.
+const ABILITY_DOWN: float = 0.54
 
 var _screen: RecruitScreen
 
@@ -15,8 +15,7 @@ func _init(screen: RecruitScreen) -> void:
 	_screen = screen
 
 
-## The shop's buttons, either side of it: gold and upgrade on the left, refresh and freeze on the
-## right.
+## The three shop actions sit together on the right, next to the purse.
 func build_shop_buttons() -> void:
 	RecruitShop.build_buttons(_screen)
 
@@ -40,9 +39,10 @@ static func add_ability_buttons(node: Control, abilities: Array, box: Vector2) -
 		elif not GlassPieces.as_bool(ability["usable"]):
 			# STAND-IN (stand-ins.html): dimmed like a button whose action is not legal
 			button.modulate = RecruitScreen.SHORT_DIM
-		button.position = Vector2(
-			(box.x - button.box_size.x) / 2.0, box.y * ABILITY_DOWN - k * (button.box_size.y + 4.0)
-		)
+		# Keep a grip on the face so a drag beginning on the button still carries its card.
+		var x := box.x - 5.0 if str(ability["name"]).is_empty() else box.x * 0.5
+		var y := box.y * ABILITY_DOWN - k * (button.box_size.y + 4.0)
+		button.position = Vector2(x, y) - button.box_size * 0.5
 		node.add_child(button)
 
 
@@ -84,6 +84,9 @@ func add_ability_targets() -> void:
 		for value: Variant in extra.get("abilities", []):
 			var ability: Dictionary = value
 			var button: GlassBox = node.get_node("Ability_" + str(ability["id"]))
+			if str(ability["name"]).is_empty():
+				# A drag starting on the outboard half of a round ability still picks up its unit.
+				target["grip"] = Rect2(button.position, button.box_size)
 			var words: Dictionary = ability_words(card, ability)
 			(
 				_screen

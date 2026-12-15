@@ -234,14 +234,30 @@ func _swap_copy(from: int, slot: int) -> void:
 	var place: Vector3 = _screen.hand_place(from, hand.size())
 	var ghost: GlassCard = _screen._make_card("hand", card, {}) as GlassCard
 	ghost.name = "SwapGhost"
-	ghost.position = Vector2(place.x, place.y - 24.0)
+	ghost.position = Vector2(place.x, place.y)
 	ghost.rotation_degrees = place.z
 	ghost.modulate = Color(0.78, 0.88, 1.0, 0.48)
 	_drop_preview.add_child(ghost)
 	ghost.pivot_offset = Vector2(ghost.size.x / 2.0, ghost.size.y)
+	# Show the displaced fighter at hand size in the gap, and identify it in
+	# the free left window. The right window stays available for ally effects.
+	var panel := RecruitTips.frame(Vector2(410, 206), SWAP_BLUE)
+	panel.name = "HandReturn"
+	panel.position = RecruitTips.window_rect().get_center() - panel.size * 0.5
+	_drop_preview.add_child(panel)
+	var portrait := _screen._unit_card(card, ghost.card_height)
+	panel.add_child(portrait)
+	portrait.position = Vector2(23.0, (panel.size.y - portrait.size.y) * 0.5)
 	var renown: int = GlassPieces.as_int(card.get("renown", 0))
-	ghost.max_health -= renown
-	ghost.set_numbers(ghost.attack - renown, ghost.health - renown)
+	for face: GlassCard in [ghost, portrait]:
+		face.max_health -= renown
+		face.set_numbers(face.attack - renown, face.health - renown)
+	GlassUi.title(panel, "Back to hand", 263, 60, 25, SWAP_BLUE)
+	var label := GlassUi.title(panel, str(card.get("name", "")), 263, 103, 29, Color("fff1c9"))
+	label.name = "ReturningName"
+	var fit := minf(1.0, 258.0 / maxf(1.0, label.size.x))
+	label.scale = Vector2.ONE * fit
+	label.position.x = 263.0 - label.size.x * fit * 0.5
 
 
 func clear_drop_preview() -> void:

@@ -61,7 +61,7 @@ func _shows(slots: Array, title := "") -> bool:
 	for label: GlassText in [links._title, links._detail]:
 		assert(label.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 		assert(label.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
-		assert(label.get_rect().end.x < L1Layout.middle().end.x)
+		assert(label.get_rect().end.x < RecruitTips.window_rect(true).end.x)
 	return links.mouse_filter == Control.MOUSE_FILTER_IGNORE
 
 
@@ -209,7 +209,7 @@ func _sword_heir() -> bool:
 	_screen._tips.hover(_screen._pointer)
 	_game._guide._sync()
 	var rest := _screen._tips.tip.position
-	assert(_shows([1], "Sword-heir’s gain") and _screen._tips.tip.position != rest)
+	assert(_shows([1], "Sword-heir’s gain") and _screen._tips.tip.position == rest)
 	_toggle()
 	assert(_shows([]) and links._shares.is_empty() and _screen._tips.tip.position == rest)
 	_toggle()
@@ -924,7 +924,7 @@ func _front(flying: Array, idle: Array = []) -> bool:
 	var panes := _game._links._front_order
 	assert(panes.is_visible_in_tree() and panes.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	assert(panes.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
-	assert(panes.get_rect().end.x < L1Layout.middle().end.x)
+	assert(panes.get_rect().end.x < RecruitTips.window_rect(true).end.x)
 	for i: int in GlassScreen.FRONT_SLOTS:
 		var number := panes._numbers[i]
 		assert(number.visible == (i not in idle) and number.words == str(i + 1))

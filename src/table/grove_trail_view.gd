@@ -1,6 +1,6 @@
 extends Control
-## A small piece of glass on the opening offer. Read the next card on the oak
-## vacated by the scout. Neither the marker nor the preview is a shop target.
+## Read the next card opposite the opening offer. Neither the marker nor the
+## preview is a shop target.
 
 const LEAD := Color("0a1b20")
 const EDGE := Color("7edaca")
@@ -26,7 +26,7 @@ func _init(screen: RecruitScreen) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	process_priority = 2
 	z_index = RecruitInput.CARRIED_Z - 1
-	_marker = GlassUi.title(self, "", 0, 0, 22, MINT)
+	_marker = GlassUi.title(self, "", 0, 0, 18, MINT)
 	_marker.stroke_width = 2
 	_marker.stroke_colour = LEAD
 	hide()
@@ -62,7 +62,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(source) or (tips.tip.visible and not reading):
 		hide()
 		return
-	var center := _screen.shop_xy(slot) + Vector2(_screen.card_box().x * 0.5, 20)
+	var center := _screen.shop_xy(slot) + Vector2(_screen.card_box().x * 0.5, -13)
 	if _tier != offer.tier:
 		_tier = offer.tier
 		_marker.words = "Tier %d next" % _tier
@@ -98,49 +98,27 @@ func _present(lead: Dictionary, offer: Dictionary) -> void:
 		if _golden
 		else ViewAdapter.card_from_id(flow.content, flow.session, id)
 	)
-	var center := (_screen.slot_xy(0).x + L1Layout.middle().position.x) * 0.5
-	# Earlier practice guides sit on the left. The full-game guide sits on the right.
-	var guide := _screen._stage.get_node_or_null("ScenarioGuide") as Control
-	if guide != null and guide.position.x < _screen.slot_xy(0).x:
-		center = L1Layout.middle().get_center().x * 2 - center
-	var top := _screen.slot_xy(0).y + 31
-	var bottom := _screen.geom("sill") - 20
-	_panel = Control.new()
+	var area := RecruitTips.window_rect(true).grow_side(SIDE_BOTTOM, -RecruitTips.CUE_HEIGHT)
+	_panel = RecruitTips.frame(area.size, EDGE)
 	_panel.name = "FollowingOffer"
-	_panel.mouse_filter = MOUSE_FILTER_IGNORE
+	_panel.position = area.position - position
 	add_child(_panel)
-	_words = GlassParts.tip_text(card, false, PackedStringArray(), _screen._display_table())
-	_words.border_colour = EDGE
-	_words.refresh()
-	var title := _words.get_child(0) as GlassText
-	while title.size.x > _words.size.x - title.position.x * 2 and title.font_px > 18:
-		title.font_px -= 1
-		title.refresh()
-	var height := bottom - top
-	_words.scale = Vector2.ONE * minf(1.0, (height - 244) / _words.size.y)
-	var box := _words.size * _words.scale
-	var art := minf(233, height - box.y - 58)
-	_panel.size = Vector2(360, art + box.y + 58)
-	_panel.position = (Vector2(center, (top + bottom) * 0.5) - position - _panel.size * 0.5).round()
+	var center := area.size.x * 0.5
 	var heading := "Golden preview" if _golden else "If you buy %s" % lead.name
-	_line(heading, 0, 26, CREAM, 180, 360)
-	_face = _screen._unit_card(card, art)
+	_line(heading, 8, 26, CREAM, center, area.size.x - 32)
+	_face = _screen._unit_card(card, RecruitTips.PORTRAIT_HEIGHT)
 	_panel.add_child(_face)
-	_face.position = Vector2(10, 43)
-	var left := _face.position.x + _face.size.x + 6
-	var width := _panel.size.x - left - 6
-	var x := left + width / 2
-	var y := _face.position.y + art / 2 - 55
-	var both := CoreUtil.to_int(lead.price) + CoreUtil.to_int(offer.price)
+	var foot := area.size.y - 45
+	_line("Regular copy" if _golden else "In the same slot", 41, 21, MINT, center, area.size.x - 32)
 	if _golden:
-		_line("Regular copy", y + 17, 25, CREAM, x, width)
-		_line("%d gold" % offer.price, y + 56, 29, GOLD, x, width)
+		_line("%d gold" % offer.price, foot, 27, GOLD, center, area.size.x - 32)
 	else:
-		_line("In its slot", y, 25, CREAM, x, width)
-		_line("%d more gold" % offer.price, y + 37, 29, MINT, x, width)
-		_line("%d for both" % both, y + 77, 25, CREAM, x, width)
-	_words.position = Vector2((_panel.size.x - box.x) * 0.5, art + 58).round()
+		var both := CoreUtil.to_int(lead.price) + CoreUtil.to_int(offer.price)
+		_line("%d more gold" % offer.price, foot, 27, MINT, center * 0.5, center - 20)
+		_line("%d for both" % both, foot, 27, GOLD, center * 1.5, center - 20)
+	_words = GlassParts.tip_text(card, false, PackedStringArray(), _screen._display_table())
 	_panel.add_child(_words)
+	RecruitTips.arrange_card(_face, _words, Rect2(0, 69, area.size.x, foot - 69))
 
 
 func _line(text: String, y: float, px: float, colour: Color, center: float, width: float) -> void:
@@ -154,12 +132,12 @@ func _line(text: String, y: float, px: float, colour: Color, center: float, widt
 func _draw() -> void:
 	var pane := PackedVector2Array(
 		[
-			Vector2(-81, 0),
-			Vector2(-62, -17),
-			Vector2(62, -17),
-			Vector2(81, 0),
-			Vector2(62, 17),
-			Vector2(-62, 17)
+			Vector2(-58, 0),
+			Vector2(-46, -14),
+			Vector2(46, -14),
+			Vector2(58, 0),
+			Vector2(46, 14),
+			Vector2(-46, 14)
 		]
 	)
 	var deep := Color("123836")
@@ -168,7 +146,3 @@ func _draw() -> void:
 	pane.append(pane[0])
 	draw_polyline(pane, LEAD, 7, true)
 	draw_polyline(pane, EDGE, 2, true)
-	for side: float in [-1, 1]:
-		var at := Vector2(side * 64, 0)
-		draw_line(at - Vector2(4, 7), at + Vector2(3, 0), MINT, 3, true)
-		draw_line(at + Vector2(3, 0), at - Vector2(4, -7), MINT, 3, true)

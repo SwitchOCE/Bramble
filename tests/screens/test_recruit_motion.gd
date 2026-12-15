@@ -5,7 +5,7 @@ extends GutTest
 
 const SCREEN: PackedScene = preload("res://src/screens/recruit/recruit_screen.tscn")
 const CoreKit := preload("res://tests/core/core_kit.gd")
-## Every move in the batch is over within this long (the waiting slide: 0.12 + 0.32 + 0.2 s).
+## Every move in the batch is over within this long (the waiting slide: 0.12 + 0.32 + 0.15 s).
 const DONE: float = 0.9
 
 var _content: GameContent
@@ -117,12 +117,16 @@ func test_a_tier_up_rolls_the_tiers_over_and_sweeps_the_shop() -> void:
 	var tier: int = _flow.human().tier
 	_screen.ask({"type": "upgrade"})
 	assert_eq(_flow.human().tier, tier + 1)
-	var tiers: GlassText = _screen._back.find_child("Tiers", true, false)
+	var tiers: GlassText = _screen._back.get_node("CurrentTier/Tiers")
+	var centre: float = tiers.position.x + tiers.size.x / 2.0
+	var destination: GlassText = _screen._back.find_child("NextTier", true, false)
+	assert_eq(destination.words, str(tier + 2), "the button offers the next upgrade")
 	assert_eq(tiers.words, str(tier), "the old level until it turns over")
 	assert_not_null(_screen._motion.get_node_or_null("TierSweep"))
 	assert_true(_screen._hover_allowed(), "a flash and a count leave hover alone")
 	await get_tree().create_timer(DONE).timeout
 	assert_eq(tiers.words, str(tier + 1))
+	assert_almost_eq(tiers.position.x + tiers.size.x / 2.0, centre, 0.01, "level stays in place")
 	assert_almost_eq(tiers.scale, Vector2.ONE, Vector2(0.001, 0.001))
 	assert_null(_screen._motion.get_node_or_null("TierSweep"))
 	assert_eq(_gold_shown(), str(_flow.human().gold))
@@ -156,4 +160,5 @@ func test_a_waiting_card_slides_from_the_stack_into_the_hand() -> void:
 		assert_almost_eq(card.position, Vector2(at.x, at.y), Vector2(0.5, 0.5))
 	var count: GlassText = _screen._front.get_node("HandCount")
 	assert_eq(count.words, "Hand 7/7")
+	assert_eq(count.position + count.size * 0.5, L1Layout.point("hand.count"))
 	assert_null(_screen._front.get_node_or_null("WaitingCountGone"))

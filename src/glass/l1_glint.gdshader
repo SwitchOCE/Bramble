@@ -22,6 +22,6 @@ void fragment() {
 	vec3 light = core.rgb * (centre + rays * 0.8) + glow.rgb * halo;
 	// COLOR comes in as the vertex colour times the inherited modulate: keep it, so the twinkle
 	// fades with its card (blend_add scales the colour by alpha).
-	// Limit the peak before tint, so dimming also scales the bright centre.
-	COLOR = vec4(min(light * shown, vec3(1.0)) * COLOR.rgb, COLOR.a);
+	// Leave headroom over the table so the larger star fades linearly at its centre.
+	COLOR = vec4(min(light * shown, vec3(0.82)) * COLOR.rgb, COLOR.a);
 }

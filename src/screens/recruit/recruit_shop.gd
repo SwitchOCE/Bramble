@@ -3,6 +3,7 @@ extends RefCounted
 ## Shop offers, their roundels and the existing sell cue.
 
 const BUTTON_INK: Color = Color("fbf3dc")
+const UPGRADE_ARROW: String = '<path d="M12 21V4M4 12l8-8 8 8"/>'
 const SELL_COIN: float = 58.0
 const SELL_CAPTION_WIDTH: float = 250.0
 const SELL_CAPTION_INSET: float = 28.0
@@ -57,27 +58,11 @@ static func geometry() -> Dictionary:
 static func build_buttons(screen: RecruitScreen) -> void:
 	RecruitColumns.build_gold(screen)
 	var tier: int = GlassPieces.as_int(screen.state.get("tier", 1))
+	_build_tier_medallion(screen, tier)
 	var upgrade_cost: Variant = screen.state.get("upgrade_cost")
 	if upgrade_cost != null or tier == GlassPieces.TIERS:
 		var upgrade: Control = _roundel(screen, "tier", upgrade_cost)
-		var stall: TextureRect = _icon(
-			"shop_up", int(L1Layout.number("shop.tier.icon")), BUTTON_INK
-		)
-		stall.name = "ShopUp"
-		stall.position = (upgrade.size - stall.size) / 2.0
-		stall.position.y -= L1Layout.number("shop.tier.icon_rise")
-		upgrade.add_child(stall)
-		var level: GlassText = GlassText.new()
-		level.name = "Tiers"
-		level.words = str(tier)
-		level.font_px = L1Layout.number("shop.tier.level_px")
-		level.weight = 700
-		level.colour = BUTTON_INK
-		level.refresh()
-		level.position = (
-			Vector2(upgrade.size.x / 2.0, L1Layout.number("shop.tier.level_y")) - level.size / 2.0
-		)
-		upgrade.add_child(level)
+		_show_destination(upgrade, tier)
 
 	var refresh: Control = _roundel(screen, "refresh", screen.state.get("refresh_cost", 0))
 	_add_centred_icon(refresh, "refresh", BUTTON_INK)
@@ -93,6 +78,47 @@ static func build_buttons(screen: RecruitScreen) -> void:
 	# STAND-IN: keep the existing frost over a frozen shop's freeze button.
 	if GlassPieces.as_bool(screen.state.get("frozen", false)):
 		GlassParts.add_frost(freeze, GlassParts.round_poly(freeze.size))
+
+
+## A single lantern balances the purse. Its readout stays put when the button is pressed.
+static func _build_tier_medallion(screen: RecruitScreen, tier: int) -> void:
+	var center := L1Layout.rect("right.gold").get_center()
+	center.x = L1Layout.stage_size().x - center.x
+	var medallion := L1ColumnArt.bezel(Rect2(center - Vector2.ONE * 62, Vector2.ONE * 124), 88)
+	medallion.name = "TierLantern"
+	var light := L1Light.make(L1Light.Shape.CIRCLE, Rect2(30, 30, 64, 64), Color("ffb73a"), "Flame")
+	light.glow(Vector3(0, 53, 0.67)).breathe(6.0, 0.0)
+	medallion.add_child(light)
+	var lantern := AtlasTexture.new()
+	lantern.atlas = GlassPieces.texture("l1/l1s-lantern-lit.png")
+	lantern.region = Rect2(27, 112, 149, 226)
+	medallion.add_child(L1ColumnArt.picture(lantern, Rect2(23, -4, 78, 119)))
+	screen._back.add_child(medallion)
+	var y := L1Layout.rect("right.income").get_center().y
+	var plate := L1ColumnArt.plaque(Rect2(center.x - 54, y - 18, 108, 36))
+	plate.name = "CurrentTier"
+	var title := _text("Tier", 23, true, Color("efd191"))
+	var level := _text(str(tier), 23, true, Color("efd191"))
+	level.name = "Tiers"
+	_row(plate, [title, level])
+	screen._back.add_child(plate)
+
+
+## Show where the purchase leads. At the cap the readout has no arrow, cost or target.
+static func _show_destination(button: Control, tier: int) -> void:
+	var at_cap := tier >= GlassPieces.TIERS
+	var center := button.size * 0.5
+	if not at_cap:
+		var arrow := L1ColumnArt.icon(UPGRADE_ARROW, Color("bffded"), 40, 3.1)
+		arrow.name = "ShopUp"
+		arrow.position = center - arrow.size * 0.5 + Vector2(-14, -3)
+		button.add_child(arrow)
+		center += Vector2(14, -4)
+	var destination := _text(str(mini(tier + 1, GlassPieces.TIERS)), 38, true, BUTTON_INK)
+	destination.name = "NextTier"
+	destination.lining = true
+	destination.position = center - destination.refresh().size * 0.5
+	button.add_child(destination)
 
 
 static func refresh_step(state: Dictionary) -> Vector2i:
@@ -129,6 +155,12 @@ static func _roundel(screen: RecruitScreen, id: String, cost: Variant = null) ->
 				-1.0,
 				true
 			)
+			button.draw_circle(
+				button.size * 0.5, button.size.x * 0.5 + 3, Color("100d0d"), true, -1, true
+			)
+			button.draw_arc(
+				button.size * 0.5, button.size.x * 0.5 + 1, 0, TAU, 64, Color("cdac75"), 2.2, true
+			)
 			button.draw_texture_rect(
 				GlassPieces.texture("l1/l1p-roundel-slate.png"),
 				Rect2(Vector2.ZERO, button.size),
@@ -151,9 +183,14 @@ static func _roundel(screen: RecruitScreen, id: String, cost: Variant = null) ->
 
 
 static func _add_target(screen: RecruitScreen, id: String, node: Control, box: Vector2) -> void:
-	screen._targets.append(
-		{"kind": "button", "index": 0, "id": id, "node": node, "poly": GlassParts.rect_poly(box)}
-	)
+	var target := {
+		"kind": "button", "index": 0, "id": id, "node": node, "poly": GlassParts.rect_poly(box)
+	}
+	if id == "refresh" and screen.state.has("refreshes_left"):
+		var badge := L1RefreshBeads.PLATE
+		badge.position += node.size * 0.5
+		target["grip"] = badge
+	screen._targets.append(target)
 
 
 static func _add_centred_icon(button: Control, id: String, tint: Color) -> void:
@@ -208,7 +245,7 @@ static func dress_card(node: Control, data: Dictionary, poor: bool) -> void:
 	var coin: GoldCoin = GoldCoin.painted_cost(
 		GlassPieces.as_int(data.get("price", 0)), diameter, poor
 	)
-	# STAND-IN: the carried offer keeps today's price visibility and carries its coin.
+	# The price travels with the lifted offer. Its tier stays on the arch.
 	coin.name = "ShopTag"
 	coin.position = Vector2(
 		(node.size.x - diameter) / 2.0, L1Layout.number("shop.price.y") - unit_xy(0).y

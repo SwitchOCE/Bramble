@@ -116,8 +116,7 @@ func _fill(budget: Dictionary) -> void:
 	box_size = Vector2(_width + 2 * PAD, _y + 13)
 	refresh()
 	# Keep today's level and refresh prices in view beside tomorrow's.
-	var tablet := L1Layout.rect("shop.tablet")
-	position = Vector2(tablet.position.x - size.x - GlassPieces.number("stage.tip.gap"), 20)
+	position = RecruitTips.popup_position(self, true)
 
 
 func _cost(action: String, price: int, left: int) -> GlassText:

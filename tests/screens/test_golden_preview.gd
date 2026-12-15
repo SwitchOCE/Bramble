@@ -464,13 +464,18 @@ func test_discover_hover_keeps_current_and_previous_options_above_the_veil() -> 
 
 func _assert_left_discover_reminders() -> void:
 	var overlay: Control = _screen._front.get_node("KeywordReminders")
-	assert_eq(overlay.position, Vector2(12, 82))
+	var area := Rect2(50, 390, 515, 485)
+	assert_eq(overlay.position, area.position)
+	var first: Control = _screen.node_for("discover", 0)
+	var left_edge := first.position.x + (first.size.x - KeywordStyle.PANE_W) * 0.5
 	var y: float = 0.0
 	for detail: GlassBox in _screen._tips.details:
 		assert_same(detail.get_parent(), overlay)
-		assert_eq(detail.scale, Vector2.ONE)
-		assert_eq(detail.position, Vector2(0.0, y))
-		y += detail.size.y + KeywordStyle.GAP
+		var rect := Rect2(overlay.position + detail.position, detail.size * detail.scale)
+		assert_true(area.grow(0.01).encloses(rect))
+		assert_lte(rect.end.x, left_edge - KeywordStyle.GAP + 0.01)
+		assert_almost_eq(detail.position.y, y, 0.01)
+		y += (detail.size.y + KeywordStyle.GAP) * detail.scale.y
 
 
 func _escape() -> void:

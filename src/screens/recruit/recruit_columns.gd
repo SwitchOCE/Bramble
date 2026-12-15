@@ -1,6 +1,6 @@
 class_name RecruitColumns
 extends RefCounted
-## The turn, scoreboard, hero, and economy readouts in the L1 recruit columns.
+## The standings above the market and paired medallions beside the shop and hand.
 
 const SWORDS: String = (
 	'<path d="M5 4l12 12M19 4L7 16M14 18l4-4M10 18l-4-4' + 'M17.5 17.5l2 2M6.5 17.5l-2 2"/>'
@@ -14,13 +14,15 @@ static var _ruby: Texture2D
 
 
 static func build_hero(screen: RecruitScreen) -> void:
-	var plate: TextureRect = L1ColumnArt.piece("l1p-plate", L1Layout.rect("left.turn"))
+	var plate := L1ColumnArt.plaque(L1Layout.rect("left.turn"), Color("315553"))
 	var turn: GlassText = L1ColumnArt.text(
 		"Turn %d" % GlassPieces.as_int(screen.state.get("turn", 1)),
 		L1Layout.number("left.turn.font"),
 		L1ColumnArt.PLATE_INK
 	)
 	turn.name = "Turn"
+	turn.family = "display"
+	turn.weight = 800
 	turn.spacing = turn.font_px * L1Layout.number("left.turn.tracking")
 	turn.shadow = L1ColumnArt.shadow(
 		L1Layout.number("left.turn.shadow_y"), L1Layout.number("left.turn.shadow_blur"), "00000099"
@@ -33,7 +35,7 @@ static func build_hero(screen: RecruitScreen) -> void:
 	var frame: Rect2 = L1Layout.rect("left.hero")
 	var target: Control = L1ColumnArt.area(frame)
 	target.name = "Hero"
-	var face: Control = L1ColumnArt.area(Rect2(Vector2.ZERO, frame.size))
+	var face := L1ColumnArt.bezel(Rect2(Vector2.ZERO, frame.size), 94)
 	target.add_child(face)
 	var opening: Rect2 = L1Layout.rect("left.hero.opening")
 	var portrait: GlassBox = GlassBox.new()
@@ -67,9 +69,8 @@ static func build_hero(screen: RecruitScreen) -> void:
 	shading.layers = [{"kind": "image", "size": "cover", "position": [50.0, 100.0]}]
 	shading.refresh()
 	portrait.add_child(shading)
-	face.add_child(L1ColumnArt.piece("l1h-hero-frame", Rect2(Vector2.ZERO, frame.size)))
 	screen._front.add_child(target)
-	_add_button(screen, "hero", target, face, GlassParts.rect_poly(target.size), "left.hero")
+	_add_button(screen, "hero", target, face, GlassParts.round_poly(target.size), "left.hero")
 
 	# STAND-IN: the same heart and fitted text also hold health of three or more digits.
 	var health: int = GlassPieces.as_int(screen.state.get("health", 0))
@@ -85,11 +86,16 @@ static func build_hero(screen: RecruitScreen) -> void:
 
 
 static func build_gold(screen: RecruitScreen) -> void:
-	var gold: TextureRect = L1ColumnArt.piece("l1p-coin", L1Layout.rect("right.gold"))
+	var rect := L1Layout.rect("right.gold")
+	screen._back.add_child(L1ColumnArt.bezel(rect, 88))
+	var gold: TextureRect = L1ColumnArt.piece("l1p-coin", rect)
 	gold.texture = GoldCoin.minted_texture(false)
 	gold.name = "Button_gold"
 	var value: GlassText = L1ColumnArt.text("", L1Layout.number("right.gold.font"), GoldCoin.INK)
 	value.name = "GoldValue"
+	value.family = "display"
+	value.weight = 900
+	value.lining = true
 	value.shadow = L1ColumnArt.shadow(1.0, 0.0, "ffe9a8")
 	gold.add_child(value)
 	screen._back.add_child(gold)
@@ -105,7 +111,7 @@ static func build_gold(screen: RecruitScreen) -> void:
 	)
 	if not screen.state.has("next_turn_income"):
 		return
-	var income: Control = L1ColumnArt.area(L1Layout.rect("right.income"))
+	var income := L1ColumnArt.plaque(L1Layout.rect("right.income"))
 	income.name = "NextTurnIncome"
 	var label: GlassText = L1ColumnArt.text(
 		"+%d" % GlassPieces.as_int(screen.state["next_turn_income"]),
@@ -152,6 +158,7 @@ static func build_end_turn(screen: RecruitScreen) -> void:
 	]
 	shadow.refresh()
 	target.add_child(shadow)
+	target.add_child(L1ColumnArt.bezel(Rect2(Vector2.ZERO, rect.size), 94))
 	target.add_child(_end_turn_light(rect.size, nothing_left(screen.state)))
 	var face: TextureRect = L1ColumnArt.piece("l1h-end-swords", Rect2(Vector2.ZERO, rect.size))
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -258,7 +265,10 @@ static func build_leaderboard(screen: RecruitScreen) -> void:
 	var step: float = L1Layout.number("left.player.step")
 	for i: int in players.size():
 		var player: Dictionary = players[i]
-		var offset: Vector2 = Vector2(0, step * i)
+		var gap := (
+			L1Layout.number("left.player.middle_gap") if i >= GlassScreen.FRONT_SLOTS else 0.0
+		)
+		var offset := Vector2(step * i + gap, 0)
 		var alive: bool = GlassPieces.as_bool(player.get("alive", true))
 		var port: GlassBox = _player_portrait(player, first.position + offset, first.size.x, alive)
 		port.name = "LeaderPortrait_%d" % i

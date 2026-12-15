@@ -1,6 +1,6 @@
 class_name L1Layout
 extends RefCounted
-## Hand-kept geometry for the L1 recruit screen, sourced from buy-screen-l1.md.
+## Table geometry. Rose Window overrides the original L1 measurements where the design changed.
 
 const PATH: String = "res://assets/glass/l1/layout.json"
 
@@ -18,7 +18,8 @@ static func entries() -> Dictionary:
 static func _value(key: String) -> Variant:
 	assert(entries().has(key), "L1 layout is missing %s" % key)
 	var entry: Dictionary = entries()[key]
-	assert(str(entry.get("from", "")).begins_with("buy-screen-l1.md §"))
+	var source := str(entry.get("from", ""))
+	assert(source == "Rose Window" or source.begins_with("buy-screen-l1.md §"))
 	return entry.get("value")
 
 
@@ -79,3 +80,28 @@ static func shop_breath(tier: int) -> float:
 static func shop_tint(tier: int) -> Color:
 	var key: String = "shop.tint.%d." % clampi(tier, 1, GlassPieces.TIERS)
 	return Color(colour(key + "base_colour"), number(key + "strength"))
+
+
+## Both screens share the same stagger. A larger hand still fits between the two medallions.
+static func slot_x(i: int) -> float:
+	var step := number("card.w") + number("card.gap")
+	var offset := i - 1.5 if i < 4 else i - 5.0
+	return (stage_size().x - number("card.w")) / 2.0 + offset * step
+
+
+static func fight_geometry() -> Dictionary:
+	var room := GlassPieces.fight_geom().duplicate()
+	room["W"] = number("card.w")
+	room["H"] = number("card.h")
+	room["g"] = number("card.gap")
+	var centre_y := stage_size().y * 0.5
+	var near := 143.0
+	var far := near + number("board.row_step")
+	var radius := number("card.h") * 0.5
+	room["oppTop"] = centre_y - far - radius
+	room["oppBot"] = centre_y - near + radius
+	room["T0"] = centre_y - 8.0
+	room["T1"] = centre_y + 8.0
+	room["boardTop"] = centre_y + near - radius
+	room["boardBot"] = centre_y + far + radius
+	return room

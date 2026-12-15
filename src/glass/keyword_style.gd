@@ -2,11 +2,11 @@ class_name KeywordStyle
 extends RefCounted
 ## Brief 2: the approved six families and unique drawings, shared with the review sheet.
 ## Keep keyword geometry and typography here so the owner's taste calls are easy to replace.
-const CARD_DIAMETER: float = 0.09
+const CARD_DIAMETER: float = 0.105
 ## At 1366x768 this is 15 px, including the browser's 186 px cards.
 const CARD_MIN_SIDE: float = 21.1
-const CARD_ROOM: float = 0.5
-const CARD_Y: float = 0.925
+const CARD_ROOM: float = 0.43
+const CARD_Y: float = 0.42
 const CARD_GAP: float = 3.0
 const PANE_W: float = 340.0
 const PAD: float = 23.0

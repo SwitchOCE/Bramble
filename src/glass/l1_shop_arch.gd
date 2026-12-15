@@ -1,11 +1,7 @@
 class_name L1ShopArch
 extends GlassBox
-## A persistent shop slot: the arch's recess, its painted stone and the tier light of the card in
-## it (buy-screen-l1.md §9, S1). Recess, then painted arch, then the light on the card, then the
-## card. The recess is lit from behind in the tier's colour at the tier's strength, the stone takes
-## a soft-light tint, light spills out of the opening over the stone and the wall round it and
-## pools on its foot, and a halo hugs the card. An empty arch is dark. The light breathes slowly,
-## tier 6 the most.
+## Each permanent bay carries the offer's tier tab and brass trim. Its recess, tinted stone,
+## halo and pool of light breathe together. Empty arches go dark and lose their tab.
 
 const STONE_SHADER: Shader = preload("res://src/glass/l1_stone_tint.gdshader")
 
@@ -28,6 +24,8 @@ var _stone: Control
 var _spill: L1Light
 var _pool: L1Light
 var _halo: L1Light
+var _tab: Control
+var _number: GlassText
 
 
 static func make(_bonus: Dictionary, box: Vector2) -> GlassBox:
@@ -71,6 +69,14 @@ func _ready() -> void:
 	add_child(_pool)
 	_halo = L1Light.make(L1Light.Shape.CARD, Rect2(Vector2.ZERO, box_size), Color.WHITE, "Halo")
 	add_child(_halo)
+	_tab = L1ColumnArt.area(Rect2(-16, 0, 34, 42))
+	_tab.name = "TierTab"
+	_tab.draw.connect(_draw_tab)
+	_number = L1ColumnArt.text("", 23, Color.WHITE)
+	_number.name = "OfferTier"
+	_number.lining = true
+	_tab.add_child(_number)
+	add_child(_tab)
 	_light_up()
 
 
@@ -104,12 +110,45 @@ static func _opening() -> Rect2:
 
 
 func _draw_stone() -> void:
-	var painted: Rect2 = L1Layout.rect("shop.arch.piece")
-	painted.position -= Vector2(
-		L1Layout.number("shop.unit.inset"),
-		L1Layout.number("shop.arch.y") + L1Layout.number("shop.unit.down")
-	)
-	_stone.draw_texture_rect(GlassPieces.texture("l1/l1z-arch.png"), painted, false)
+	var opening := _opening()
+	_stone.draw_texture_rect(GlassPieces.texture("l1/l1z-arch.png"), opening.grow(3), false)
+	L1Room.edge(_stone, _arch(opening), 4)
+	var inset := _arch(opening.grow(-6))
+	var enamel := Color(L1Layout.shop_tint(tier), 1.0) if tier > 0 else Color("4a5b63")
+	_stone.draw_polyline(inset, enamel, 2, true)
+	for side: float in [-1, 1]:
+		var at := opening.get_center() + Vector2(side * (opening.size.x * 0.5 - 5), -42)
+		L1Room.stone(_stone, at, 6)
+
+
+## Two quadratic shoulders meet at the crown. The cropped corners end at the price rail.
+static func _arch(rect: Rect2) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var tip := Vector2(rect.get_center().x, rect.position.y)
+	for side: float in [-1, 1]:
+		var x := tip.x + side * rect.size.x * 0.5
+		var corner := Vector2(x - side * 26, rect.end.y)
+		var foot := Vector2(x, rect.end.y - 24)
+		var bend := Vector2(x, tip.y + 35)
+		var shoulder := Vector2(x, tip.y + 94)
+		if side < 0:
+			points.append(corner)
+			points.append(foot)
+		for i: int in range(0 if side < 0 else 1, 17):
+			var t := i / 16.0 if side < 0 else 1.0 - i / 16.0
+			points.append(shoulder.lerp(bend, t).lerp(bend.lerp(tip, t), t))
+		if side > 0:
+			points.append(foot)
+			points.append(corner)
+	return points
+
+
+func _draw_tab() -> void:
+	var rim := GlassBox.hexagon(Rect2(Vector2.ZERO, _tab.size), 0.22)
+	_tab.draw_colored_polygon(rim, Color("0e1721"))
+	rim.append(rim[0])
+	_tab.draw_polyline(rim, Color("130e10"), 5, true)
+	_tab.draw_polyline(rim, _number.colour, 2, true)
 
 
 ## The tier's colour and strength a (buy-screen-l1.md §9), and each light a share of a.
@@ -120,6 +159,12 @@ func _light_up() -> void:
 	var tint: Color = L1Layout.shop_tint(tier) if lit else Color.BLACK
 	var a: float = tint.a if lit else 0.0
 	var colour: Color = Color(tint, 1.0)
+	_stone.queue_redraw()
+	_tab.visible = lit
+	if lit:
+		_number.colour = colour.lightened(0.29)
+		L1ColumnArt.fit_number(_number, str(tier), 23, _tab.size * 0.5, 28)
+		_tab.queue_redraw()
 	var period: float = L1Layout.number("light.shop.breathe.period")
 	var depth: float = L1Layout.shop_breath(tier)
 	var phase: float = place * L1Layout.number("light.shop.breathe.phase_step")

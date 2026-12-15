@@ -273,34 +273,40 @@ func spell_xy(k: int) -> Vector2:
 
 
 func _card_spell_size(kind: String) -> Vector2:
-	return L1Layout.rect("shop.spell").size if kind == "spell" else super(kind)
+	if kind == "spell":
+		return L1Layout.rect("shop.spell").size
+	if kind in ["hand", "waiting_pile"]:
+		return Vector2.ONE * GlassCard.card_size(_unit_height(kind)).x
+	return super(kind)
 
 
-## Four in front and three behind, with the back points nestled between the front cards.
+## The gap above the hand is independent of the horizontal space for card marks.
 func slot_xy(i: int) -> Vector2:
-	var step: float = _w() + _gap()
-	var front_width: float = FRONT_SLOTS * step - _gap()
-	var left: float = (L1Layout.stage_size().x - front_width) / 2.0
-	var angle: float = L1CardFace.point_angle()
-	var point_rise: float = _w() * tan(angle) / 2.0
-	var nesting_gap: float = _gap() * (1.0 - sin(angle) / 2.0) / cos(angle)
-	var row_step: float = snappedf(_h() - point_rise + nesting_gap, 0.1)
-	var wall: float = L1Layout.number("room.wall.h")
-	var table: float = L1Layout.number("room.table.h")
-	var top: float = roundf(wall + (table - row_step - _h()) / 2.0)
-	if i < FRONT_SLOTS:
-		return Vector2(left + i * step, top)
-	return Vector2(left + (i - FRONT_SLOTS + 0.5) * step, top + row_step)
+	var row := L1Layout.number("board.row_step")
+	var top := L1Layout.number("room.wall.h") + (L1Layout.number("room.table.h") - row - _h()) / 2.0
+	return Vector2(L1Layout.slot_x(i), top if i < FRONT_SLOTS else top + row)
 
 
-## The hand rests in a centred, flat row. STAND-IN for a hand wider than the ledge: close the gaps.
-func hand_place(i: int, n: int) -> Vector3:
-	var middle: Rect2 = L1Layout.middle()
-	var step: float = _w() + _gap()
+func _unit_height(kind: String) -> float:
+	return L1Layout.number("hand.height") if kind in ["hand", "waiting_pile"] else _h()
+
+
+## The final fan uses the current hand. A temporary fan during a refill can
+## supply its own item so spells keep their vertical alignment as seats shift.
+func hand_place(i: int, n: int, item: Dictionary = {}) -> Vector3:
+	var width := GlassCard.card_size(_unit_height("hand")).x
+	var step := L1Layout.number("hand.step")
 	if n > 1:
-		step = minf(step, (middle.size.x - _w()) / (n - 1))
-	var x: float = middle.get_center().x - _w() / 2.0 + (i - (n - 1) / 2.0) * step
-	return Vector3(x, L1Layout.number("hand.y"), 0.0)
+		var room := L1Layout.rect("right.end_turn").position.x - L1Layout.rect("left.hero").end.x
+		step = minf(step, (room - width - 24.0) / (n - 1))
+	var x := (L1Layout.stage_size().x - width) / 2.0 + (i - (n - 1) / 2.0) * step
+	var y := L1Layout.number("hand.y")
+	var hand: Array = state.get("hand", [])
+	if item.is_empty() and i >= 0 and i < hand.size():
+		item = hand[i]
+	if _is_spell(item):
+		y += (_unit_height("hand") - _card_spell_size("hand").y) / 2.0
+	return Vector3(x, y, 0.0)
 
 
 # ---- building ----

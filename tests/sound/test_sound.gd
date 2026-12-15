@@ -53,6 +53,31 @@ func _names(cues: Array[Dictionary]) -> Array[String]:
 	return out
 
 
+func test_music_keeps_one_voice_outside_the_cue_pool() -> void:
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	player.start_music()
+	var music: AudioStreamPlayer = player._music
+	assert_not_null(music)
+	if music == null:
+		return
+	var stream := music.stream as AudioStreamOggVorbis
+	assert_true(stream.loop)
+	assert_eq(stream.bar_beats, 4)
+	assert_eq(stream.bpm, 80.0)
+	assert_almost_eq(stream.get_length(), 32 * 4 * 60.0 / stream.bpm, 0.01)
+	assert_eq(music.bus, SoundPlayer.BUS)
+	assert_lt(music.volume_db, 0.0)
+	assert_false(player._players.has(music))
+	assert_true(music.playing)
+	player.start_music()
+	assert_same(player._music, music)
+	assert_eq(player.get_child_count(), SoundPlayer.VOICES + 1)
+	player.stop_music()
+	assert_false(music.playing)
+	assert_null(player._music)
+
+
 func test_every_hit_cue_the_rules_name_has_takes_that_load() -> void:
 	var cues: Dictionary = _table["cues"]
 	for cue_name: String in FIGHT_CUES:

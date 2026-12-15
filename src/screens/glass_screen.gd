@@ -230,7 +230,7 @@ func _want_card(
 ) -> void:
 	var spell: bool = kind == "spell" or _is_spell(data)
 	var disc: String = kind if spell and kind in ["hand", "spell"] else ""
-	var look: String = JSON.stringify([data, extra, spell, disc])
+	var look: String = JSON.stringify([data, extra, spell, disc, _unit_height(kind)])
 	var numbers: Vector2i = Vector2i(_i(data.get("attack", 0)), _i(data.get("health", 0)))
 	var make: Callable = func() -> Control: return _make_card(kind, data, extra)
 	_keeper.want(key, str(data.get("id", "")), look, numbers, at, turn, make, time)
@@ -238,7 +238,7 @@ func _want_card(
 	if spell:
 		outline = GlassBox.hexagon(Rect2(Vector2.ZERO, _card_spell_size(kind)), _f(_g["SS"]))
 	else:
-		outline = L1CardFace.unit_outline(GlassCard.card_size(_h()))
+		outline = L1CardFace.unit_outline(GlassCard.card_size(_unit_height(kind)))
 	_targets.append(
 		{"kind": kind, "index": index, "key": key, "poly": outline, "card": data, "extra": extra}
 	)
@@ -250,7 +250,7 @@ func _make_card(kind: String, data: Dictionary, _extra: Dictionary) -> Control:
 	if kind == "spell" or _is_spell(data):
 		node = _spell_card(data, _card_spell_size(kind), kind == "hand", kind == "spell")
 	else:
-		node = _unit_card(data, _h())
+		node = _unit_card(data, _unit_height(kind))
 	node.name = "Card_" + str(data.get("id", ""))
 	return node
 
@@ -264,6 +264,10 @@ static func card_key(kind: String, index: int, data: Dictionary) -> String:
 
 static func _is_spell(data: Dictionary) -> bool:
 	return _b(data.get("spell", false))
+
+
+func _unit_height(_kind: String) -> float:
+	return _h()
 
 
 func _card_spell_size(_kind: String) -> Vector2:
@@ -331,35 +335,28 @@ func _unit_card(unit: Dictionary, height: float) -> GlassCard:
 	card.max_health = _i(unit.get("max_health", -1))
 	card.set_numbers(card.attack, _i(unit.get("health", 0)))
 	var whole: Vector2 = GlassCard.card_size(height)
-	var places: int = maxi(
-		1,
-		floori(
-			(
-				(whole.x * KeywordStyle.CARD_ROOM + KeywordStyle.CARD_GAP)
-				/ (KeywordStyle.CARD_MIN_SIDE + KeywordStyle.CARD_GAP)
-			)
-		)
+	# Leave both stat panes clear. Stack reminders just inside the right lead,
+	# allowing space for each column of Charge or Supply.
+	var step := (
+		maxf(height * KeywordStyle.CARD_DIAMETER, KeywordStyle.CARD_MIN_SIDE)
+		+ KeywordStyle.CARD_GAP
 	)
-	var marks: Array[Dictionary] = CardTerms.pills(unit, _display_table(), places)
-	var side: float = minf(
-		maxf(height * KeywordStyle.CARD_DIAMETER, KeywordStyle.CARD_MIN_SIDE),
-		(
-			(whole.x * KeywordStyle.CARD_ROOM - KeywordStyle.CARD_GAP * (marks.size() - 1))
-			/ maxf(1, marks.size())
-		)
-	)
-	var row_w: float = side * marks.size() + KeywordStyle.CARD_GAP * (marks.size() - 1)
+	var places := maxi(1, floori((height * KeywordStyle.CARD_ROOM + KeywordStyle.CARD_GAP) / step))
+	var marks := CardTerms.pills(unit, _display_table(), places)
+	var pips := CardPips.make(CardTerms.pips(unit, _display_table()), height)
+	var edge := whole.x
+	if pips != null:
+		for pip: Control in pips.get_children():
+			edge = minf(edge, pip.position.x - 2.0)
+	var side := step - KeywordStyle.CARD_GAP
+	var top := height * KeywordStyle.CARD_Y - (marks.size() - 1) * step / 2.0
 	for i: int in marks.size():
 		var mark: KeywordMark = KeywordMark.make(marks[i], true, side)
 		mark.name = "Pill_%d" % i
 		if _b(marks[i].get("spent", false)):
 			mark.name += "_spent"
-		mark.position = Vector2(
-			(whole.x - row_w) / 2.0 + i * (side + KeywordStyle.CARD_GAP),
-			height * KeywordStyle.CARD_Y - side / 2.0
-		)
+		mark.position = Vector2(edge - side, top + i * step - side * 0.5)
 		card.add_child(mark)
-	var pips: CardPips = CardPips.make(CardTerms.pips(unit, _display_table()), height)
 	if pips != null:
 		card.add_child(pips)
 	return card

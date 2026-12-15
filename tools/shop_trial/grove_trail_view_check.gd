@@ -55,6 +55,12 @@ func _start_table(flow: GameFlow) -> void:
 	_view = _table._stage.get_node_or_null("TrailOffer") as Trail
 
 
+## The marker now sits above the offer. The fighter is the purchase target.
+func _offer_centre() -> Vector2:
+	var slot: int = _table.state.shift_savings.trail.slot
+	return _table.node_for("shop", slot).get_global_rect().get_center()
+
+
 ## The two prices used to sit underneath the return button on this turn.
 func _folded_offer() -> void:
 	var flow := App.Practice.new()
@@ -76,7 +82,7 @@ func _folded_offer() -> void:
 	var back := choice.find_child("Button_Choose_keepsake", true, false) as Control
 	await _click(view.get_global_rect().get_center())
 	assert(choice.viewing_board())
-	_move(_view.global_position)
+	_move(_offer_centre())
 	await _frames(6)
 	assert(_view._panel.is_visible_in_tree() and _game._links.is_visible_in_tree())
 	assert((_view._words.get_child(0) as GlassText).words == "Bugler")
@@ -118,7 +124,7 @@ func _level_and_refresh() -> void:
 	assert(_game.flow.human().tier == 6 and not _level.visible)
 	assert(_table.state.shift_savings.trail == offer and _view.visible)
 	assert(_view._marker.words == "Tier 6 next")
-	_move(_view.global_position)
+	_move(_offer_centre())
 	await _frames(3)
 	assert(_view._panel.is_visible_in_tree())
 	assert((_view._words.get_child(0) as GlassText).words == offer.name)
@@ -139,12 +145,13 @@ func _read() -> void:
 	await _frames(3)
 	assert(not _view.visible)
 	# H hides the idle mark. Price and rules remain available on explicit hover.
-	_move(_view.global_position)
+	_move(_offer_centre())
 	await _frames(4)
 	assert(_table._tips.hot == _table.node_for("shop", 0) and _table._tips.tip.visible)
 	assert(_view._panel.is_visible_in_tree())
 	var panel := _view._panel
-	assert(panel.get_global_rect().end.x < _table.slot_xy(0).x)
+	assert(RecruitTips.window_rect(true).encloses(panel.get_global_rect()))
+	assert(not panel.get_global_rect().intersects(_table._tips.last_box().get_global_rect()))
 	assert(panel.get_global_rect().end.y <= _table.geom("sill"))
 	assert((panel.get_child(0) as GlassText).words == "If you buy Brood Mother")
 	assert((panel.get_child(3) as GlassText).words == "5 more gold")
@@ -179,7 +186,7 @@ func _read() -> void:
 
 
 func _purchase() -> void:
-	var at := _view.global_position
+	var at := _offer_centre()
 	var hand := Vector2(660, _table.geom("sill") + 80)
 	_move(at)
 	await _frames(3)

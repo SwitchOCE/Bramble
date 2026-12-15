@@ -31,7 +31,7 @@ func test_a_spent_charge_leaves_room_for_the_other_live_abilities() -> void:
 	var live := {"keywords": ["taunt", "cleave", "venomous", "windfury", "badger_overrun"]}
 	var shield := Posts.dress_card(card, live, true)
 	assert_true(shield.visible)
-	var bottom := 0.0
+	var bottom := shield.position.y + shield.size.y * shield.scale.y
 	for key: String in ["VenomGlass", "TwiceGlass", "CleaveGlass", "OverrunGlass"]:
 		var pin := card.get_node(key) as TextureRect
 		assert_true(pin.visible)
@@ -41,7 +41,7 @@ func test_a_spent_charge_leaves_room_for_the_other_live_abilities() -> void:
 		assert_gt(pin.get_index(), card.get_node("Face").get_index())
 		assert_gt(pin.position.y, bottom)
 		bottom = pin.get_rect().end.y
-	assert_lt(bottom, 0.7 * card.size.y)
+	assert_lte(bottom, 142.0)
 	var twice := card.get_node("TwiceGlass") as Control
 	var crowded := twice.position.y
 	live["spent"] = ["venomous"]
@@ -73,7 +73,9 @@ func test_a_reused_hover_follows_the_fighter_even_when_the_next_has_no_medals() 
 	Medals.hover(tips)
 	var badge := face.get_node("CleaveGlass") as Control
 	assert_true(badge.visible)
-	assert_almost_eq(badge.size.y, (flier.get_node("CleaveGlass") as Control).size.y * 1.5, 0.1)
+	var magnification := face.card_height / flier.card_height
+	var original := flier.get_node("CleaveGlass") as Control
+	assert_almost_eq(badge.size.y, original.size.y * magnification, 0.1)
 	tips.hot = GlassCard.new()
 	add_child_autofree(tips.hot)
 	Medals.hover(tips)
@@ -98,3 +100,20 @@ func test_a_medal_opens_the_printed_reminder_only_while_live() -> void:
 	Medals.dress(card, data, true)
 	assert_null(tips._border_at(card, at))
 	assert_same(tips._border_at(card, mark.get_rect().get_center()), mark)
+
+
+func test_the_guard_shield_opens_its_reminder_on_a_hand_card() -> void:
+	var screen := GlassScreen.new()
+	autofree(screen)
+	var tips := GlassTips.new(screen)
+	var card := GlassCard.new()
+	card.card_height = 162.0
+	add_child_autofree(card)
+	screen._stage = card
+	var mark := KeywordMark.make({"id": "taunt", "name": "Guard", "reminder": "Test"}, true)
+	mark.position = Vector2(73, 56)
+	card.add_child(mark)
+	var shield := Posts.dress_card(card, {"keywords": ["taunt"]}, false)
+	var centre := shield.position + shield.size * shield.scale * 0.5
+	assert_true(Geometry2D.is_point_in_polygon(centre, L1CardFace.unit_outline(card.size)))
+	assert_same(tips._border_at(card, centre), mark)

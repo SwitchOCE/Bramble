@@ -60,7 +60,7 @@ func build() -> void:
 
 
 func _build_disc() -> void:
-	size = Vector2.ONE * L1Layout.number("card.w") if hand_disc else spell_size
+	size = spell_size
 	var face: L1CardFace = L1CardFace.new()
 	face.name = "Face"
 	face.build(size, art, true)
@@ -76,7 +76,10 @@ func _build_disc() -> void:
 				)
 			else:
 				L1CardFace.draw_shadow(
-					_shadow, L1CardFace.slab_shadow(_raised, true, 1.0), size, true
+					_shadow,
+					L1CardFace.slab_shadow(_raised, true, size.x / L1Layout.number("card.w")),
+					size,
+					true
 				)
 	)
 	add_child(_shadow)

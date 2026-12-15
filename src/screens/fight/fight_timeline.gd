@@ -44,10 +44,10 @@ extends RefCounted
 ## Frames are 1/60 s of game time at playback speed 1; frame 0 is the boards at rest. Every
 ## motion is a function of the frame (pose), so a card node the keeper rebuilds keeps its motion,
 ## and any frame rate shows the same moments.
-## No one has watched this move.
+## The contact stays planted until the damage numbers appear, without delaying the next attack.
 
 ## One card height on the 1920 x 1080 stage.
-const H: float = 250.0
+const H: float = 220.0
 ## CB1: the wind-up's lift (frames), the scale it lifts to, how far it pulls back (px), and the
 ## least it holds raised before the strike (frames).
 const LIFT: int = 10
@@ -155,20 +155,20 @@ const SWELL_HOLD: int = 3
 const SWELL_BACK: int = 14
 const COUNT: int = 8
 ## The tally over a disc: each gain re-pops it from x1.35 to x1.0 over 6 f with the running total;
-## it sinks from the last L+30 (0.1 h down, to x0.4, fading) over 6 f.
+## it sinks from the last L+30 (25 px down, to x0.4, fading) over 6 f.
 const TAG_SETTLE: int = 6
 const TAG_REPOP: float = 1.35
 const TAG_HOLD: int = 30
 const TAG_SINK: int = 6
-const SINK_PX: float = 0.1 * H
+const SINK_PX: float = 25.0
 const SINK_SCALE: float = 0.4
 ## The tally's centre stands this far above the top of its disc (at rest).
 const TAG_ABOVE: float = 38.0
-## A flying +N: born at x0.5, x0.9 after 3 f, x1.0 as it lands; a low arc at most 0.15 h high.
+## A flying +N: born at x0.5, x0.9 after 3 f, x1.0 as it lands; a low arc at most 37.5 px high.
 const BORN_SCALE: float = 0.5
 const BORN_GROWN: float = 0.9
 const BORN_FRAMES: int = 3
-const ARC_LIFT: float = 0.15 * H
+const ARC_LIFT: float = 37.5
 ## The disc's flare (the recruit's amber ring) lasts 8 f from L.
 const FLARE: int = 8
 ## The source's light ends this long after its tally is gone.
@@ -440,6 +440,19 @@ func glowing(n: float) -> Dictionary:
 # ---- one attack and what it causes ----
 
 
+## Preserve the original travel beats as the table changes size. Front neighbours
+## are near. Rear-to-rear and the two longest front-to-rear diagonals are far.
+static func strike_frames(slot: int, target_slot: int) -> int:
+	var front: int = mini(slot, target_slot)
+	var rear: int = maxi(slot, target_slot)
+	if rear < 4:
+		return 7 if rear - front <= 1 else 8
+	if front >= 4:
+		return 9
+	var rear_column: float = rear - 4 + 0.5
+	return 9 if absf(front - rear_column) > 1.5 else 8
+
+
 func _attack(at: int, to: int, last: Dictionary) -> Dictionary:
 	var event: Dictionary = _events[at]
 	var uid: int = _i(event.get("uid", -1))
@@ -449,8 +462,8 @@ func _attack(at: int, to: int, last: Dictionary) -> Dictionary:
 	var line: Vector2 = _home(target) - from_xy
 	var d: float = line.length() / H
 	var way: Vector2 = line.normalized()
-	var strike: int = 7 if d <= 1.4 else (8 if d <= 2.4 else 9)
-	var back: int = 12 if d <= 1.4 else (14 if d <= 2.4 else 16)
+	var strike: int = strike_frames(_i(event["slot"]), _i(event["target_slot"]))
+	var back: int = 2 * strike - 2
 	var lift: int = REST if last.is_empty() else _lift_at(last)
 	_lifts.append({"frame": lift, "lunge": _lunge(event)})
 	var hold0: int = lift + LIFT
@@ -533,7 +546,7 @@ func _attack(at: int, to: int, last: Dictionary) -> Dictionary:
 		"settle": -1,
 	}
 	_add(_attacker, seg)
-	# the return moves from C+1 (no frame held at contact) and is home at C + back
+	# Hold through the damage reveal and return within the original travel budget.
 	var home_at: int = release + back if hit >= 0 else FOREVER
 	var glow: Dictionary = {"key": _attacker, "from": lift, "to": home_at}
 	glows.append(glow)
@@ -1718,10 +1731,12 @@ func _return_pose(seg: Dictionary, n: float) -> Dictionary:
 	var stop: Vector2 = seg["stop"]
 	if n <= release:
 		return {"offset": stop, "scale": LIFT_SCALE}
-	var v: float = float(n - release) / _i(seg["back"])
-	if v >= 1.0:
+	var back: int = _i(seg["back"])
+	var elapsed: float = n - release
+	if elapsed >= back:
 		return {}
-	var e: float = 1.0 - pow(1.0 - v, 4.0)
+	var travel: float = maxf(0.0, elapsed - NUMBERS_AT) / (back - NUMBERS_AT)
+	var e: float = _cubic_out(travel)
 	var shrink: float = clampf(float(n - release) / SCALE_HOME, 0.0, 1.0)
 	return {"offset": stop.lerp(Vector2.ZERO, e), "scale": lerpf(LIFT_SCALE, 1.0, shrink)}
 

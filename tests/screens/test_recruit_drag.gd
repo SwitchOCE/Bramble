@@ -12,7 +12,7 @@ const SCREEN: PackedScene = preload("res://src/screens/recruit/recruit_screen.ts
 const CoreKit := preload("res://tests/core/core_kit.gd")
 const BOARD: Dictionary = {0: "brock-cub", 1: "hedge-knight", 2: "sentry", 4: "lance-corporal"}
 ## A let-go card is at its place within this long (a refused drop: the keeper's FLIGHT_TIME,
-## 0.25 s at most, then its HOP_TIME, 0.2 s).
+## 0.25 s at most, then its HOP_TIME, 0.15 s).
 const SETTLE_TIME: float = 0.6
 
 var _content: GameContent
@@ -149,7 +149,7 @@ func _shop_middle(i: int) -> Vector2:
 
 func _hand_grip(i: int) -> Vector2:
 	var place: Vector3 = _screen.hand_place(i, _screen.targets_of("hand").size())
-	return Vector2(place.x, place.y) + Vector2(_box().x / 2.0, 40.0)
+	return Vector2(place.x, place.y) + Vector2(_screen.node_for("hand", i).size.x / 2.0, 40.0)
 
 
 func _slot_node(i: int) -> Control:
@@ -310,15 +310,19 @@ func test_a_swap_moves_both_units_at_once() -> void:
 
 func test_a_hand_unit_let_go_on_an_empty_slot_is_played_there() -> void:
 	var release: Vector2 = _slot_middle(3)
+	var in_hand: Vector2 = _screen.node_for("hand", 0).size
 	var grip: Vector2 = (
 		_hand_grip(0) - Vector2(_screen.hand_place(0, 1).x, _screen.hand_place(0, 1).y)
 	)
 	_drag(_hand_grip(0), release)
 	assert_eq(str(_sent[0]["type"]), "play")
 	var card: Control = _board_node(3)
-	_at(card, release - grip, "from where it was let go")
+	var middle: Vector2 = card.get_transform() * (card.size / 2.0)
+	assert_almost_eq(middle, release - grip + in_hand / 2.0, Vector2(0.5, 0.5), "same centre")
+	assert_almost_eq(card.size * card.scale, in_hand, Vector2(0.5, 0.5), "same drawn size")
 	await _settle()
 	_at(card, _screen.slot_xy(3))
+	assert_eq(card.scale, Vector2.ONE, "at board size")
 
 
 func test_a_hand_swap_previews_then_moves_both_units() -> void:
@@ -333,7 +337,13 @@ func test_a_hand_swap_previews_then_moves_both_units() -> void:
 	var copy: Control = preview.get_node_or_null("SwapGhost")
 	assert_not_null(copy, "a pale copy of the unit waits in the hand gap")
 	var gap: Vector3 = _screen.hand_place(0, 1)
-	assert_almost_eq(copy.position.x, gap.x, 1.0, "where the carried card stood")
+	assert_almost_eq(copy.position, Vector2(gap.x, gap.y), Vector2.ONE, "in the hand gap")
+	var panel: Control = preview.get_node("HandReturn")
+	assert_true(RecruitTips.window_rect().encloses(panel.get_rect()))
+	var returning: GlassText = panel.get_node("ReturningName")
+	assert_eq(
+		returning.words, str(_screen.state["board"][0]["name"]), "the fighter leaving the board"
+	)
 	var resting: Control = _board_node(0)
 	assert_eq(_screen._board._swap_unit, resting, "the unit that will move lifts (protos.js swap)")
 	assert_true(resting.visible, "the unit itself lifts: no copy in its place")
@@ -824,7 +834,7 @@ func _over_shop_and_board() -> Vector2:
 
 
 func test_by_the_pointer_a_card_drops_where_the_pointer_is() -> void:
-	var pointer: Vector2 = _pointer_for(_slot_middle(3))
+	var pointer: Vector2 = _pointer_for(_slot_middle(3) + Vector2(-32, 50))
 	var middle: Vector2 = await _hold_low_left(pointer)
 	assert_eq(_screen._board.slot_at(pointer), 6, "the pointer over slot 6")
 	assert_eq(_screen._board.slot_at(middle), 3, "the card's middle over slot 3")
@@ -837,7 +847,7 @@ func test_by_the_pointer_a_card_drops_where_the_pointer_is() -> void:
 
 func test_by_the_middle_a_card_drops_where_its_middle_is() -> void:
 	GameSettings.set_drop_by_middle(true, false)
-	var pointer: Vector2 = _pointer_for(_slot_middle(3))
+	var pointer: Vector2 = _pointer_for(_slot_middle(3) + Vector2(-32, 50))
 	var middle: Vector2 = await _hold_low_left(pointer)
 	assert_eq(_screen._board.slot_at(pointer), 6, "the pointer over slot 6")
 	assert_eq(_screen._board.slot_at(middle), 3, "the card's middle over slot 3")
@@ -871,7 +881,7 @@ func test_by_the_pointer_the_same_hold_is_not_a_sale() -> void:
 
 
 func test_the_setting_takes_effect_while_the_screen_is_open() -> void:
-	var pointer: Vector2 = _pointer_for(_slot_middle(3))
+	var pointer: Vector2 = _pointer_for(_slot_middle(3) + Vector2(-32, 50))
 	await _hold_low_left(pointer)
 	GameSettings.set_drop_by_middle(true, false)
 	_press(pointer, false)

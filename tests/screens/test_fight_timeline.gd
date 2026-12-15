@@ -14,8 +14,10 @@ const SCREEN: PackedScene = preload("res://src/screens/fight/fight_screen.tscn")
 
 ## The fixture's options with exactly the game's picks (recommended's own: CB2 b, CB3 mild, CB8 c,
 ## CB13 c, CB14 c, CB12 b), the game's turn (CB9 aim_lean, which overrides the rotation switch's
-## set) and the two speed-ups.
-const PICKS: Dictionary = {"ROTATE": "off", "CB9": "aim_lean", "FAST": "a5", "GROUP": 3}
+## set), the two speed-ups, and Rose Window reach and impact.
+const PICKS: Dictionary = {
+	"ROTATE": "off", "CB9": "aim_lean", "FAST": "a5", "GROUP": 3, "ROSE": true
+}
 const HeroDamage := preload("res://tests/screens/feel/fight_compare/pilot_hero_damage.gd")
 const Rotate := preload("res://tests/screens/feel/fight_compare/rotate.gd")
 ## The gain fields both schedules keep.
@@ -62,6 +64,21 @@ static func _base() -> Dictionary:
 	base.erase("boards")
 	base["slots"] = [[], []]
 	return base
+
+
+## The original 140 x 250 layout had 152 px columns and 215.5 px row spacing.
+## Compare every possible attack to its original distance-based schedule.
+func test_wider_rows_preserve_all_attack_timings() -> void:
+	for slot: int in 7:
+		for target: int in 7:
+			var x: float = slot - 1.5 if slot < 4 else slot - 5.0
+			var other: float = target - 1.5 if target < 4 else target - 5.0
+			var rows: int = int(slot >= 4) + int(target >= 4)
+			var old: float = Vector2((other - x) * 152.0, 294.0 + rows * 215.5).length()
+			var frames: int = 7 if old <= 350.0 else (8 if old <= 600.0 else 9)
+			assert_eq(
+				FightTimeline.strike_frames(slot, target), frames, "%d to %d" % [slot, target]
+			)
 
 
 func test_the_game_schedules_the_fixtures_recommended_with_the_picks() -> void:

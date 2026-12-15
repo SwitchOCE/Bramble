@@ -135,6 +135,10 @@ func test_an_attack_winds_up_strikes_its_target_and_comes_home() -> void:
 		card.position.distance_to(target), gap * FightTimeline.H, 0.1, "stops short of the target"
 	)
 	assert_almost_eq(card.scale.x, FightTimeline.POP, 0.001, "the contact pop")
+	var stop: Vector2 = card.position
+	_run_to(GlassPieces.as_float(plan["contact"]) + FightTimeline.NUMBERS_AT)
+	card = _screen.node_for("board", 0)
+	assert_almost_eq(card.position, stop, Vector2(0.1, 0.1), "holds until the numbers show")
 	_run_to(GlassPieces.as_float(plan["release"]) + FightTimeline.unwind_frames())
 	card = _screen.node_for("board", 0)
 	assert_almost_eq(card.position.distance_to(home), 0.0, 0.1, "home")

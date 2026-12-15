@@ -36,27 +36,14 @@ var _lit := false
 var _pressed := false
 
 
-## Scale a board-size card down, but keep its discs and type at reading size.
-## Enlarging text from a miniature card instead would magnify 10px glyphs.
-## The larger hover has room for the keyword row too.
-class LastCard:
-	extends GlassCard
-
-	func _draw_stat(value: int, disc: Vector3, red: bool, pop: float, green: bool) -> void:
-		disc.z /= scale.x
-		var fit := minf(1.0, 3.0 / str(value).length())
-		super._draw_stat(value, disc, red, pop * maxf(1.0, fit / scale.x), green)
-
-
 func _init(game: GameController) -> void:
 	name = "Rematch"
 	_game = game
 	_screen = game.recruit
 	_flow = game.flow as Practice
 	size = Vector2(348, HEADER + RESULT + REVIEW)
-	var x := (L1Layout.middle().position.x + _screen.slot_xy(0).x) * 0.5
-	var y := (_screen.slot_xy(0).y + _screen.slot_xy(4).y + _screen.card_box().y) * 0.5
-	position = (Vector2(x, y) - size * 0.5).round()
+	# Leave the leftmost Guard post free, including its side shield.
+	position.x = RecruitTips.window_rect().end.x - size.x
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	mouse_entered.connect(_highlight.bind(true))
 	mouse_exited.connect(_highlight.bind(false))
@@ -509,8 +496,9 @@ func _fill(seat: int, prior: int) -> void:
 		add_child(clock)
 		height += REVIEW
 	mouse_filter = MOUSE_FILTER_STOP if prior > 0 else MOUSE_FILTER_IGNORE
-	position.y += (size.y - height) * 0.5
 	size.y = height
+	var middle := (_screen.slot_xy(0).y + _screen.slot_xy(4).y + _screen.card_box().y) * 0.5
+	position.y = middle - height * 0.5
 	for child: Control in get_children():
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_highlight(false)
@@ -537,11 +525,12 @@ func _window(data: Dictionary, height: int) -> String:
 	var catalog := {id: ViewAdapter.printed_unit(_flow.content, id)}
 	var replay := FightReplay.start({}, catalog)
 	var shown := replay._unit_view(data, CoreUtil.to_int(data.get("side", 0)))
-	var card := LastCard.new()
+	# Render at the review size so the numbers stay inside their two glass panes.
+	var card := GlassCard.new()
 	card.name = "LastCard"
 	card.art = GlassPieces.art(str(shown.art))
 	card.golden = shown.golden
-	card.scale = Vector2.ONE * (height - 26) / card.card_height
+	card.card_height = height - 26
 	card.base_attack = shown.base_attack
 	card.base_health = shown.base_health
 	card.max_health = shown.max_health

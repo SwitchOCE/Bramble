@@ -11,8 +11,6 @@ var _flow: GameFlow
 var _shown := -1
 var _move := NONE
 var _gift: Ribbon
-var _detail: Control
-var _rest: Array[Vector2] = []
 
 
 func _init(game: GameController) -> void:
@@ -57,9 +55,6 @@ func _sync() -> void:
 				_gift.inspecting = inspecting
 				add_child(_gift)
 				_gift.show_gift(_screen, next.x, next.y, gift)
-	# Crossing a card's keyword can replace the hover detail without changing the move.
-	if _gift != null and not _screen._input._dragging:
-		_place_detail()
 
 
 func _proposal() -> Vector2i:
@@ -105,38 +100,9 @@ func _carried(input: RecruitInput) -> Vector2i:
 	return Vector2i(from, slot) if slot >= 0 else NONE
 
 
-## Stack the two existing panes in the open wood beside the formation. The
-## keyword reminders stay in their own column. A toggle restores the exact pose.
-func _place_detail() -> void:
-	var tip := _screen._tips.tip
-	if not tip.visible:
-		return
-	var card: Control = tip.get_node_or_null("Card")
-	if card == null or card == _detail:
-		return
-	var words := _screen._tips.last_box()
-	_detail = card
-	_rest = [tip.position, card.position, words.position]
-	var table := L1Layout.middle()
-	var x := (table.position.x + _screen.slot_xy(0).x) * 0.5
-	var source_x := _screen.slot_xy(_move.x).x + _screen.card_box().x * 0.5
-	if reserve_left or source_x > table.get_center().x:
-		x = table.get_center().x * 2.0 - x
-	card.position = Vector2(-card.size.x * 0.5, 0)
-	words.position = Vector2(-words.size.x * 0.5, card.size.y + KeywordStyle.GAP)
-	var bottom := table.end.y - words.position.y - words.size.y - KeywordStyle.GAP
-	tip.position = Vector2(x, minf(_screen.geom("T0") + KeywordStyle.GAP, bottom)).round()
-
-
 func _clear() -> void:
 	if _gift != null:
 		remove_child(_gift)
 		_gift.queue_free()
 		_gift = null
-	var tip := _screen._tips.tip
-	if is_instance_valid(_detail) and _detail.get_parent() == tip:
-		tip.position = _rest[0]
-		_detail.position = _rest[1]
-		_screen._tips.last_box().position = _rest[2]
-	_detail = null
 	_move = NONE

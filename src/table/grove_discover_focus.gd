@@ -8,8 +8,6 @@ const THORNS := &"thorn_thorns"
 
 var _screen: RecruitScreen
 var _words: GlassBox
-var _picture: Control
-var _rest: Vector2
 
 
 ## Ask the actual aura about each legal placement, including Holly itself
@@ -108,15 +106,9 @@ func _clear() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
-	if is_instance_valid(_picture):
-		_picture.show()
-		if is_instance_valid(_words):
-			_words.position = _rest
-	_picture = null
 
 
-## The enlarged portrait can hide the other copy. Keep its own reminder on
-## the oak. Only the inspected unit gets a name, its twin gets a silver rim.
+## Both copies stay visible beside the inspection window.
 func _pair(starter: Dictionary) -> void:
 	var card: Dictionary = starter.card
 	if card.golden or not card.combines:
@@ -130,17 +122,7 @@ func _pair(starter: Dictionary) -> void:
 		other = target.index
 	if other < 0:
 		return
-	var tip := _screen._tips.tip
-	_picture = tip.get_node_or_null("Card") as Control
-	if _picture == null:
-		return
-	_picture.hide()
-	_rest = _words.position
 	var slot: int = starter.index
-	var edge := _screen.slot_xy(GlassScreen.FRONT_SLOTS - 1).x + _screen.card_box().x
-	var x := (edge + L1Layout.middle().end.x - _words.size.x) * 0.5
-	var y := minf(_screen.slot_xy(slot).y, _screen.geom("sill") - 16 - _words.size.y)
-	_words.position = Vector2(x, y).round() - tip.position
 	_tag(slot, str(card.name), Frame.HONEY)
 	var twin := Line2D.new()
 	twin.name = "Twin"

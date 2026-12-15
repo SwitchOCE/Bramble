@@ -158,7 +158,7 @@ func _expect_hint(slots: Array, detail: String) -> void:
 	assert(not _game._meal.visible and not _screen.is_holding())
 	for label: GlassText in [links._title, links._detail]:
 		assert(label.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
-		assert(label.get_rect().end.x < L1Layout.middle().end.x)
+		assert(label.get_rect().end.x < RecruitTips.window_rect(true).end.x)
 
 
 func _hand_top(index: int) -> Vector2:
