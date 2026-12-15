@@ -1,5 +1,7 @@
 # Art direction: lead and stained glass
 
+Rose Window fits the existing stained-glass paintings into a shorter frame. The [December studies](rose-window/README.md) preserve the alternative approaches, including the lantern-lit Relic Seeker. The November instructions below describe L1.
+
 Decided by the owner on 15 November 2026. The owner's words are in [../owner-notes/2026-11-15b-stained-glass-direction.md](../owner-notes/2026-11-15b-stained-glass-direction.md). In short: "That is the direction we're going with. Lead and stained, like lead lining, stained glass." and "this is authoritative".
 
 It replaces two earlier choices, which no longer hold: "flat figure" (earlier on 15 November; kept as history in [../../archive/flat-figure/](../../archive/flat-figure/ARCHIVED.md)) and "Ink + flat B" (1 November).

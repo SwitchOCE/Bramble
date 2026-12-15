@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rose Window · Stage a fighter</title>
+<style>
+* {box-sizing:border-box}
+body {margin:3% auto;background:#10171a;color:#f4ebd9;font:16px/1.5 system-ui;max-width:960px;padding:0 18px}
+main {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%}
+h1 {font:normal 2.2rem Georgia;color:#f2cf87} label,output {display:block;margin:20px 0 6px}
+input,select,button {font:inherit;max-width:100%} button,select {color:inherit;border:1px solid #697577;background:#1b3034;border-radius:7px;padding:9px}
+button {background:#f0cf91;color:#201b15;margin:18px 0;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+canvas {width:100%;display:block;background:#111315;border:1px solid #4c5a5c}
+small {color:#c2d9d4} @media(max-width:680px){main{display:block}}
+</style>
+<h1>Rose Window · Stage a fighter</h1>
+<main>
+<section>
+<p>Choose the full transparent character. This tool keeps the file on your device and draws a reference for the painter.</p>
+<label for="source">Character with transparency</label>
+<input id="source" type="file" accept="image/png,image/webp">
+<label for="edge">Right edge of the card</label>
+<select id="edge">
+<option value="59">Plain</option>
+<option value="55">Supply or Charge diamonds</option>
+<option value="51">Ability badge or action</option>
+</select>
+<output id="report" aria-live="polite">The six-sided area includes the bleed beneath the lead.</output>
+<button id="download" disabled>Save 896 × 1120 PNG</button>
+<p><small>Keep the same pose in the final painting. Check the character’s eyes and feet again after adding the lead and stats.</small></p>
+</section>
+<canvas id="stage" width="896" height="1120" aria-label="Painting reference"></canvas>
+</main>
+<script>
+'use strict';
+const source = document.querySelector('#source');
+const edge = document.querySelector('#edge');
+const stage = document.querySelector('#stage');
+const report = document.querySelector('#report');
+const download = document.querySelector('#download');
+const art = stage.getContext('2d');
+let actor = null;
+let outline = [];
+let generation = 0;
+
+// A convex opening needs only the first and last visible point on each scanline.
+function trace(image) {
+  const mask = document.createElement('canvas');
+  mask.width = image.width;
+  mask.height = image.height;
+  const ctx = mask.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const {data} = ctx.getImageData(0, 0, mask.width, mask.height);
+  const points = [];
+  let clear = 0;
+  for (let y = 0; y < mask.height; y++) {
+    let left = mask.width, right = -1;
+    for (let x = 0; x < mask.width; x++) {
+      const alpha = data[(y * mask.width + x) * 4 + 3];
+      if (alpha < 3) clear++;
+      if (alpha < 32) continue;
+      left = Math.min(left, x);
+      right = x;
+    }
+    if (right >= left) points.push([left, y], [right, y]);
+  }
+  if (!points.length || clear < .08 * mask.width * mask.height) {
+    throw new Error('Choose a visible character with clear space around it. Check the alpha channel.');
+  }
+  return points;
+}
+
+function fit(points, height, limit) {
+  let left = Infinity, right = -Infinity, best = null;
+  for (const [x] of points) {
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+  }
+  for (let h = 149; h > 0; h -= .5) {
+    const k = h / height;
+    if ((right - left) * k > limit + 59) continue;
+    for (let x0 = Math.ceil(-59 - left * k); x0 <= limit - right * k; x0++) {
+      let low = -111, high = 55;
+      for (const [x, y] of points) {
+        const xAbs = Math.abs(x0 + x * k);
+        low = Math.max(low, -103 + .57735 * xAbs - y * k);
+        high = Math.min(high, 46 - .319 * xAbs - y * k);
+        if (low > high) break;
+      }
+      if (low > high) continue;
+      const y0 = Math.min(high, Math.max(low, 34 - h));
+      const score = h - Math.abs(x0 + (left + right) * .5 * k) * .3 - Math.abs(y0 + h - 32) * .15;
+      if (!best || score > best.score) best = {score, x0, y0, k, h};
+    }
+    if (best && best.score > h - 4) break;
+  }
+  if (!best) throw new Error('No fit found. Check for stray pixels or empty margins.');
+  return best;
+}
+
+function render() {
+  download.disabled = true;
+  stage.width = 896;
+  art.scale(6, 6);
+  art.translate(448 / 6, 560 / 6 + 28);
+  art.fillStyle = '#111315';
+  art.fillRect(-76, -122, 152, 190);
+  art.fillStyle = '#938a7c';
+  art.fill(new Path2D('M0 -114 L69 -74 L69 35 L0 57 L-69 35 L-69 -74 Z'));
+  if (!actor) return;
+  const {x0, y0, k, h} = fit(outline, actor.height, Number(edge.value));
+  art.imageSmoothingQuality = 'high';
+  art.drawImage(actor, x0, y0, k * actor.width, h);
+  report.textContent = 'At play size the source rectangle starts at (' + x0 + ', ' + y0.toFixed(2) +
+    ') and measures ' + (k * actor.width).toFixed(2) + ' × ' + h + ' pixels.';
+  download.disabled = false;
+}
+
+source.onchange = async () => {
+  const current = ++generation;
+  const file = source.files[0];
+  actor = null;
+  render();
+  if (!file) {report.textContent = 'Choose a character.'; return}
+  const url = URL.createObjectURL(file);
+  try {
+    const next = new Image();
+    next.src = url;
+    await next.decode();
+    if (current !== generation) return;
+    outline = trace(next);
+    actor = next;
+    render();
+  } catch (err) {
+    if (current === generation) report.textContent = err.message;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+};
+edge.onchange = render;
+download.onclick = () => {
+  const a = document.createElement('a');
+  a.href = stage.toDataURL('image/png');
+  a.download = source.files[0].name.replace(/\.[^.]+$/, '') + '-stage.png';
+  a.click();
+};
+render();
+</script>
+</html>

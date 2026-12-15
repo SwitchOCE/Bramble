@@ -6,34 +6,40 @@
 
 - Owner: The lead coordinates the work. The owner chooses the creative direction and judges the playable result.
 - Branch: `main`
-- Playable: `a4cea49e`
-- Handoff: [Visual direction brief](#1-choose-the-look-of-the-table) · [Play](../README.md) · [Recovery](orchestration/resume.md). Planning agreed. No direction selected or implementation started.
-- Next: When asked to start, capture the current table and compare three high-fidelity designs for the same crowded shop, inspection and drag. Carry the comparison through to combat. Bring one recommendation and pause for owner feedback.
-- Proof: [One Bad Apple](design/shop-experiment.md#13-december--one-bad-apple), turn 7. Buy Crab-apple for the front right and The Eighth Plague for the back centre, then follow the Pip's death and the resulting hit. Compare the same actions at the same display size.
-- Pending: Owner review of the visual comparisons, then a refined favourite. A playable turn with sound and music is the next milestone. No unattended run is scheduled here.
+- Playable: `fd430a80`
+- Handoff: [Play](../README.md) · [Rose Window](#1-choose-the-look-of-the-table) · [Illustration history and staging tool](design/art-direction/rose-window/README.md) · [Recovery](orchestration/resume.md). The playable turn runs in Godot. The earlier study on the Optiplex is at `.copies/table-look-dec/turn/index.html`.
+- Next: Play through a busy shop without guidance. Check whether the upgrade destination, price and current tier are distinct, whether a swap is easy to follow, and whether the music stays in the background across several turns.
+- Proof: [One Bad Apple](design/shop-experiment.md#13-december--one-bad-apple), turn 7. Buy into hand twice from the fourth offer. Place Crab-apple front right and The Eighth Plague back centre. Gold went from 19 to 15 to 9. The friendly Pip fell fifth and Plague hit Grenadier Guard for 5, leaving it on 6 Health. Separately, preview moving Wheat Raider to the second front slot and look for the ally gaining Overrun.
+- Pending: Listening on speakers and the owner's judgement of the new upgrade control and motion. The original art stays in use. No unattended run is scheduled.
 
 ## 1. Choose the look of the table
 
+The owner on 15 December said “Feel free to redesign the cards in any way you see fit” and “I do like a symmetrical kind of feel in terms of left-right balance.” Explore smaller hexagons, new paintings, stat shapes, reminders, icons and spacing together. Keep the shop centred above the formation in this pass. The [November build instructions](design/look-l1/buy-screen-l1.md#1-ground-rules) describe that build. The requirement there to keep placeholder states and seek approval for face changes does not restrict these studies. The [original discussion of keyword placement](design/sources/2026-11-17a-backlog-scope-shop-tooltips-data.md) leaves room to change where the icons go. Keep the fighter visible.
+
+Rose Window combines Oak's recessed table with a central shop and two matching inspection windows. At 1920 × 1080 the board uses 130 × 220 faces on 184 px centres. The hand uses 162 px tall cards so the whole piece fits. Attack and Health have separate panes. The shield on a Guard post and Renown belong to the slot. Standings flank the turn above the shop. The current tier faces the gold and income display. The arrow shows where the upgrade goes. The refresh count shows how many remain at the displayed price.
+
+After playing the study the owner preferred to “stick with the existing art style stuff for now”. The prototype's lantern-lit Relic Seeker worked particularly well. Other repaints were noisy. Fit the original paintings first. The [illustrated history](design/art-direction/rose-window/README.md) preserves the separate layers, vector backgrounds, pose-specific paintings and the original prompts.
+
+The browser study offered Orchard Walk in 6/8 with two dotted-quarter beats at 95 BPM and Evening Air in 3/4 at 78 BPM. Cross-accents in the faster track drew attention away from play. [Orchard Light](../tools/sound/orchard.py) uses one 80 BPM pulse in 4/4. The 32 bars last 96 seconds. Regenerate the loop with `python3 tools/sound/orchard.py` using NumPy and FFmpeg with libvorbis. Inspect the loop point and listen alongside a purchase and a fight.
+
+The three references serve different purposes. [*The Artisan of Glimmith*](https://store.steampowered.com/app/4160210/) inspired the stained glass. Look at how its broad areas of colour remain legible in the surrounding scenery.
+
 Use *The Bazaar* as a reference for [how the scene frames play](design/sources/2026-11-11b-art-meets-in-the-middle-and-framing.md) and [how players inspect cards](design/reference-clips/README.md). Take the sense of light, depth and ethereal beauty in *Ori and the Blind Forest* as inspiration for the room and music. Give Bramble its own materials, art and score. Keep [lead and stained glass](design/art-direction/README.md) and the staggered four-over-three board.
 
-Explore three ways to make the table beautiful and easy to read.
+The first comparison explored three ways to make the table beautiful and easy to read.
 
 - **Refine the present layout.** Rework the surfaces, light, slot edges and spacing. Keep familiar controls and find a better position for the tooltip.
 - **Make the table tangible.** Try recessed settings for glass pieces, controls built into the table and a dedicated place to inspect a card. Start here as the lead's recommendation.
 - **Recompose the room.** Change where information and actions live. Use the architecture and light to frame the formation. Give this option room to surprise.
 
-Start with the hardest view. Can a player read the whole tooltip, compare the price with their gold and still see the fighter they might replace? While dragging, can they distinguish empty, occupied and legal positions and see who benefits? Revise any design that needs smaller text, missing controls or a conveniently empty board to work.
+## Current trial and what follows
 
-Show each option alongside the current game at play size. Use the same cards, numbers and text for each comparison. Show the opening shop, full shop, inspection, drag and populated fight. Use finished materials and lighting. Point out what becomes easier to see and what each choice costs. Ask which elements to keep, refine the favourite and return for approval before implementation. A still can settle composition. Weight, timing and sound need play.
-
-## What follows the visual decision
-
-2. **One exceptional turn.** Try a complete purchase, placement, fight and return at normal speed against the original. Compare original music sketches over the same actions at matched loudness. Try an upbeat but uncluttered pulse with space for glass, wood, hits and silence. Check speakers and repeated listening. Let the owner choose by ear and judge the whole turn before expanding it.
+2. **One exceptional turn.** The owner chose Rose Window after comparing the full turn. Follow a purchase into the hand, replace a fighter, then watch the first attack and the fifth volley. Test the next change in play at normal speed.
 3. **Recruitment.** Carry the chosen feel through buying, moving, selling, refreshing, freezing, levelling, combining cards and choosing rewards. Try a busy shop without guidance.
 4. **Combat.** Follow anticipation, contact, abilities, deaths and the result in a crowded fight. Keep the [motion decisions](../CLAUDE.md), including picture approval for new drawn effects. Check readability at game speed and with reduced motion.
 5. **A complete game.** Connect menus, transitions, music, results, review and retry. Check first impressions, fatigue and touch interaction across a full match.
 
-These are future outcomes. Plan each after reviewing the previous one. At each handoff update Resume with the latest evidence, the decision made, what remains open and where to stop next. Keep personal feedback and unpublished review materials private. A merge alone does not settle a creative choice.
+Review the playable turn before expanding the presentation work. At each handoff update Resume with the latest evidence, the decision made, what remains open and where to stop next. Keep personal feedback and unpublished review materials private. A merge alone does not settle a creative choice.
 
 ## Gameplay on hold
 
