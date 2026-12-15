@@ -36,7 +36,7 @@ static func apply(card: GlassCard, triple: bool) -> GlassTripleFoil:
 		mat.set_shader_parameter("colour_a", COLOUR_A)
 		mat.set_shader_parameter("colour_b", COLOUR_B)
 		# Keep the original foil's coordinate scale and clear the new rims.
-		var units: Vector2 = GlassPieces.card_units()
+		var units: Vector2 = L1CardFace.silhouette().get_size()
 		var k: float = units.y / L1Layout.number("card.h")
 		var rim: float = L1Layout.number("card.stat.rim") + L1Layout.number("card.stat.outline")
 		mat.set_shader_parameter("card_units", units)

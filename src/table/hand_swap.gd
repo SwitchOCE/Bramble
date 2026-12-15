@@ -21,8 +21,8 @@ func cancel_aim() -> void:
 		super()
 
 
-## The lower half of each resting unit is clipped off the stage. Never
-## commit a swap when the pointer was released on that hidden half.
+## A drag can leave the stage even when every hand card fits. Never
+## commit a swap when the pointer was released below the hand.
 func release(at: Vector2) -> void:
 	if at.y >= _screen._stage.size.y and cancel_drag():
 		return
@@ -41,11 +41,9 @@ func _swap_at(pressed: Dictionary, at: Vector2) -> int:
 	# even at the screen edge. Keep its horizontal aim and allow for the lift.
 	var pointer := _release_y if _release_y >= 0 else _screen._pointer.y
 	if GameSettings.drop_by_middle() and pointer >= sill:
-		if at.y < sill - CardCarry.RISE * _screen.card_box().y:
+		if at.y < sill - CardCarry.RISE * _screen._unit_height("hand"):
 			return -1
-		at.y = maxf(
-			at.y, _screen.hand_place(0, CoreUtil.to_array(_screen.state.hand).size()).y + 48
-		)
+		at.y = maxf(at.y, L1Layout.number("hand.y") + 48)
 	elif at.y < sill:
 		return -1
 	var hand := _screen.targets_of("hand")
@@ -101,7 +99,7 @@ class Preview:
 		# The rim belongs to the seat. It must pass behind the moving fighter's stats.
 		z_index = RecruitInput.CARRIED_Z - 1
 		var hand: Array = screen.state.hand
-		var face := screen.card_box()
+		var face := GlassCard.card_size(screen._unit_height("hand"))
 		var gap := screen.hand_place(from, hand.size())
 		var displaced: Dictionary = hand[to]
 		var ghost := screen._make_card("hand", displaced, {}) as GlassCard

@@ -1,6 +1,6 @@
 extends RefCounted
-## The live danger medals ride on the left lead. The printed keyword marks and
-## their reminder targets stay at the foot of the card after a charge is spent.
+## The live danger medals ride on the left lead. Printed marks still open their
+## reminders after a charge is spent.
 
 const IDS := ["venomous", "windfury", "cleave", "badger_overrun"]
 const NAMES: Array[String] = ["VenomGlass", "TwiceGlass", "CleaveGlass", "OverrunGlass"]
@@ -60,15 +60,13 @@ const OVERRUN := """
 """
 
 const PANES := [VENOM, TWICE, CLEAVE, OVERRUN]
-# Allow for a neighbouring Guard's shoulder in the 12 px fight gap. A round
-# medal can hang two pixels farther out than the square end of Overrun.
-const LEFT := -4.0
-const VENOM_LEFT := -6.0
-const TOP := 66.0
-const FOOT := 168.0
-const SIDE := 36.0
-const VENOM_SIDE := 44.0
-const CROWDED_SIDE := 32.0
+# Below the small Guard shield, above the cut into the Attack pane. A unit on
+# a Guard post has a second, fixed shield just outside the left edge.
+const LEFT := 0.0
+const TOP := 64.0
+const FOOT := 142.0
+const SIDE := 28.0
+const VENOM_SIDE := 32.0
 const GAP := 2.0
 const LIVE := &"_grove_live_medals"
 static var _textures: Dictionary[int, Texture2D] = {}
@@ -105,13 +103,13 @@ static func _place(card: GlassCard, live: int) -> void:
 	for i: int in IDS.size():
 		if (live & (1 << i)) != 0:
 			count += 1
-	# Keep even the smallest of four at least as large as a printed keyword.
-	var venom := live & 1
-	var venom_side := CROWDED_SIDE if count == IDS.size() else VENOM_SIDE
-	var space := FOOT - TOP - venom_side * venom - GAP * (count - 1)
-	var other_side := minf(SIDE, space / maxi(1, count - venom))
+	var room := FOOT - TOP - GAP * (count - 1)
+	var side_limit := room / maxi(1, count)
+	var venom_side := minf(VENOM_SIDE, side_limit)
+	var other_side := minf(SIDE, side_limit)
+	var used := other_side * count + (venom_side - other_side) * (live & 1)
 	var k := card.size / L1CardFace.draw_size()
-	var top := TOP
+	var top := TOP + (room - used) * 0.5
 	for i: int in IDS.size():
 		var pin := card.get_node_or_null(NAMES[i]) as TextureRect
 		if (live & (1 << i)) == 0:
@@ -129,9 +127,8 @@ static func _place(card: GlassCard, live: int) -> void:
 			card.add_child(pin)
 			card.move_child(pin, card.get_node("Face").get_index() + 1)
 		var side := venom_side if i == 0 else other_side
-		var left := VENOM_LEFT if side == VENOM_SIDE else LEFT
 		pin.size = Vector2.ONE * side * k
-		pin.position = Vector2(left, top) * k
+		pin.position = Vector2(LEFT, top) * k
 		pin.show()
 		# Use the existing reminder with its current numbers and wording.
 		for child: Node in card.get_children():

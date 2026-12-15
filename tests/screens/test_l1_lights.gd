@@ -174,27 +174,18 @@ func test_each_shop_spell_is_lit_in_its_tier() -> void:
 	assert_not_null(_find("SpellLight_1"))
 
 
-func test_only_lit_lanterns_and_beads_give_light() -> void:
+func test_one_steady_lantern_and_explicit_tier_and_refresh_counts() -> void:
 	var state: Dictionary = _mockup()
 	state["tier"] = 3
 	state.merge({"refresh_step_size": 10, "refreshes_left": 4})
 	_make(state)
-	for i: int in 6:
-		var light: Node = _find("LanternLight_%d" % i)
-		if i < 3:
-			assert_not_null(light, "lantern %d is lit at level 3" % i)
-		else:
-			assert_null(light, "lantern %d is dark at level 3" % i)
-	var beads: L1RefreshBeads = _find("RefreshBeads")
-	var lit: int = 0
-	for child: Node in beads.get_children():
-		if child is L1Light:
-			lit += 1
-	assert_eq(lit, 4, "one light for each refresh left")
-	var lantern: L1Light = _find("LanternLight_0")
-	assert_eq(lantern.colour, L1Layout.colour("light.lantern.light_colour"))
+	var lantern: L1Light = _find("TierLantern").get_node("Flame")
+	assert_eq(lantern.colour, Color("ffb73a"))
 	var motion: Vector4 = (lantern.material as ShaderMaterial).get_shader_parameter("motion")
-	assert_eq(motion.w, 0.0, "lanterns hold steady: no flicker by default")
+	assert_eq(motion.w, 0.0, "the lantern holds steady")
+	assert_eq((_find("CurrentTier").get_node("Tiers") as GlassText).words, "3")
+	var counter: GlassText = _find("RefreshBeads").get_node("RefreshCount")
+	assert_eq(counter.words, "4", "refreshes remaining at this price")
 
 
 func test_a_golden_unit_has_its_halo_rims_and_glint_and_a_plain_one_none() -> void:

@@ -1,12 +1,10 @@
 extends L1Room
-## Live practice shares the shop's painted room. Only the oak continues past
-## the middle of the table. All card, portrait, button and motion layers stay put.
+## The opponent takes the place of the shop in the same painted room.
 
 const Numbers := preload("res://src/table/grove_fight_numbers.gd")
 const LateSpellGlass := preload("res://src/table/late_spell_glass.gd")
 const GiftSound := preload("res://src/table/grove_gift_sound.gd")
 const INK := Color("100f10")
-const BRONZE := Color("927251")
 const BONE := Color("f4e9d5")
 
 var _screen: FightScreen
@@ -102,33 +100,8 @@ func _draw() -> void:
 	draw_texture_rect(slate, Rect2(1689, 231, 218, 42), false, low)
 
 
-func _build_table() -> void:
-	_set_surface(L1Layout.middle(), _rail)
-
-
-func _draw_middle(middle: Rect2) -> void:
-	_draw_inlay(middle.grow_individual(0, -20, 0, -20))
-	var clear := Color(0, 0, 0, 0)
-	var x := middle.position.x
-	var w := middle.size.x
-	_gradient(Rect2(x, _rail - 26, w, 22), clear, Color(0, 0, 0, 0.27))
-	_gradient(Rect2(x, _rail + 4, w, 22), Color(0, 0, 0, 0.38), clear)
-	draw_rect(Rect2(x, _rail - 6, w, 12), INK)
-	draw_rect(Rect2(x, _rail - 3, w, 6), Color("3b3530"))
-	draw_rect(Rect2(x, _rail - 1, w, 2), BRONZE)
-	for at: float in [x + 28, middle.get_center().x, middle.end.x - 28]:
-		var point := Vector2(at, _rail)
-		var lozenge := PackedVector2Array(
-			[
-				point + Vector2.LEFT * 18,
-				point + Vector2.UP * 11,
-				point + Vector2.RIGHT * 18,
-				point + Vector2.DOWN * 11
-			]
-		)
-		draw_colored_polygon(lozenge, Color("73604b"))
-		lozenge.append(lozenge[0])
-		draw_polyline(lozenge, INK, 4, true)
+func _draw_middle(_middle: Rect2) -> void:
+	fillet(self, Vector2(L1Layout.stage_size().x / 2.0, _rail), 580)
 
 
 class Inlay:

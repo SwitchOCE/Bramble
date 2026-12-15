@@ -199,7 +199,7 @@ func _explain() -> void:
 		y += line.size.y + 3
 	_pane.box_size = Vector2(width + 40, y + 15)
 	_pane.refresh()
-	_pane.position = Vector2(_roundel.position.x - width - 56, 20) - position
+	_pane.position = RecruitTips.popup_position(_pane, true) - position
 
 
 func _draw() -> void:

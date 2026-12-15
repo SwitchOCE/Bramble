@@ -143,3 +143,66 @@ static func entry(key: String, markup: String, open: Callable) -> TextureRect:
 				open.call()
 	)
 	return face
+
+
+## Short, bevelled strips for the turn, hand count and economy readouts.
+static func plaque(rect: Rect2, tint: Color = Color("27444c")) -> Control:
+	var plate := area(rect)
+	plate.draw.connect(_draw_plaque.bind(plate, tint))
+	return plate
+
+
+static func _draw_plaque(plate: Control, tint: Color) -> void:
+	var w := plate.size.x
+	var h := plate.size.y
+	var cut := minf(h * 0.45, w * 0.23)
+	var edge := PackedVector2Array(
+		[
+			Vector2(0, h / 2),
+			Vector2(cut, 0),
+			Vector2(w - cut, 0),
+			Vector2(w, h / 2),
+			Vector2(w - cut, h),
+			Vector2(cut, h)
+		]
+	)
+	var shade := Color("0b191f")
+	var brass := Color("d8b375")
+	plate.draw_polygon(edge, PackedColorArray([tint, tint, tint, shade, shade, shade]))
+	edge.append(edge[0])
+	plate.draw_polyline(edge, Color("100e11"), 7, true)
+	plate.draw_polyline(edge, brass, 2.5, true)
+	plate.draw_line(Vector2(cut, 3), Vector2(w - cut, 3), Color("fff3c068"), 1.4, true)
+
+
+## The same twelve panes surround the shop medallions and the two ends of the hand tray.
+## The opening and frame are independent of the control's pointer target.
+static func bezel(rect: Rect2, radius: float) -> Control:
+	var frame := area(rect)
+	frame.draw.connect(_draw_bezel.bind(frame, radius))
+	return frame
+
+
+static func _draw_bezel(frame: Control, radius: float) -> void:
+	var at := frame.size * 0.5
+	var lead := Color("0e1215")
+	var gold := Color("d2ae73")
+	var inner := frame.size.x * 0.5
+	frame.draw_circle(at + Vector2(0, 5), radius + 5, Color("06060a9c"), true, -1, true)
+	frame.draw_circle(at, radius + 3, lead, true, -1, true)
+	frame.draw_circle(at, radius, Color("173537"), true, -1, true)
+	frame.draw_arc(at, radius, 0, TAU, 96, gold, 3, true)
+	frame.draw_arc(at, radius - 4, 0, TAU, 96, Color("947145"), 1.5, true)
+	for i: int in 12:
+		var direction := Vector2.from_angle(i * TAU / 12)
+		var side := direction.orthogonal() * inner * 0.24
+		var root := at + direction * inner
+		var tip := at + direction * (radius - 6)
+		var points := PackedVector2Array([root - side, tip, root + side, root - direction * 4])
+		var pane := Color("e7bd74") if i % 2 == 1 else Color("98d6ca")
+		var dim := pane.darkened(0.65)
+		frame.draw_polygon(points, PackedColorArray([dim, pane, dim, dim]))
+		frame.draw_polyline(points, Color("e8c98ca8"), 1.3, true)
+		frame.draw_line(root, tip, lead, 1.25, true)
+	frame.draw_circle(at, inner + 3, lead, true, -1, true)
+	frame.draw_arc(at, inner + 1, 0, TAU, 96, gold, 2, true)

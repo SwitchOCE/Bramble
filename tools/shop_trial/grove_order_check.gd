@@ -20,7 +20,7 @@ func _run() -> void:
 	var order := links._order
 	assert(order != null and order.visible and not links.visible)
 	assert(order.get_rect().position.x > _screen.slot_xy(3).x + _screen.card_box().x)
-	assert(order.get_rect().end.x < L1Layout.middle().end.x)
+	assert(order.get_rect().end.x < RecruitTips.window_rect(true).end.x)
 	assert(order.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	for child: Control in order.get_children():
 		assert(child.mouse_filter == Control.MOUSE_FILTER_IGNORE)

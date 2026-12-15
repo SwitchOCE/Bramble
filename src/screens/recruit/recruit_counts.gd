@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## A part of its screen: it draws on the screen's layers and redraws it.
 
-## STAND-IN: the gap between the reserve limit's marks, and above the hand's count.
+## Gap between Reserve marks alongside the hand count.
 const RESERVE_GAP: float = 6.0
 
 ## While a card that left (sold) flies to where it went: the gold and counters from before, so
@@ -80,7 +80,7 @@ func show_gold(amount: int) -> void:
 		RecruitColumns.show_gold(label, amount)
 
 
-## STAND-IN: the hand count sits at the right end of the ledge.
+## The count stays on the middle of the hand rail as cards arrive.
 func build_hand_count() -> void:
 	var hand: Array = _screen.state.get("hand", [])
 	var n: int = hand.size()
@@ -92,16 +92,23 @@ func build_hand_count() -> void:
 		"Hand %d/%d" % [shown, GlassPieces.as_int(_screen.state.get("hand_limit", 7))]
 	)
 	label.name = "HandCount"
-	label.font_px = GlassPieces.number("stage.recruit.hand_label.size")
-	label.colour = GlassPieces.colour("stage.recruit.hand_label.colour")
+	label.font_px = 22
+	label.family = "display"
+	label.weight = 800
+	label.colour = L1ColumnArt.CREAM
 	label.refresh()
-	label.position = L1Layout.point("hand.count")
+	var center := L1Layout.point("hand.count")
+	if not _screen._front.has_node("HandPlate"):
+		var plate := L1ColumnArt.plaque(Rect2(center - Vector2(76, 20), Vector2(152, 40)))
+		plate.name = "HandPlate"
+		_screen._front.add_child(plate)
+	label.position = center - label.size * 0.5
 	_screen._front.add_child(label)
 
 
 ## The reserve limit by the hand: one Reserve mark for each reservist the hand can send into a
 ## fight (the state's `reserve_limit`, there only while a unit with Reserve is in the hand), in a
-## row over the hand's count, named ReserveLeft_<n>.
+## row beside the hand count, named ReserveLeft_<n>.
 func build_reserve_limit() -> void:
 	var limit: int = GlassPieces.as_int(_screen.state.get("reserve_limit", 0))
 	var label: Control = _screen._front.get_node_or_null("HandCount")
@@ -113,7 +120,9 @@ func build_reserve_limit() -> void:
 			{"name": "Reserve", "words": "Reserve"}, true, side
 		)
 		mark.name = "ReserveLeft_%d" % n
-		mark.position = label.position + Vector2(n * (side + RESERVE_GAP), -side - RESERVE_GAP)
+		mark.position = (
+			L1Layout.point("hand.count") + Vector2(86 + n * (side + RESERVE_GAP), -side * 0.5)
+		)
 		_screen._front.add_child(mark)
 
 

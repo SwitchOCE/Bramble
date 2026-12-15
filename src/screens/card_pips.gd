@@ -1,20 +1,12 @@
 class_name CardPips
 extends Control
-## STAND-IN (pitch-pigeon 3): a card's Charge and Supply as pips just over its stat discs: round
-## pips for Charge, which dim as its uses are spent in a fight and light again for the next, and
-## small square crates for Supply, which empty and stay empty. A spent pip is dimmed as a spent
-## keyword mark is (KeywordStyle.SPENT_ALPHA), in the count family's glass with the marks' lead.
-## Each kind is a row, centred; a long Supply wraps upwards. Pips are named Pip_<kind>_<n>, with
-## "_spent" added when spent. Built from CardTerms.pips.
-
-## The side of a pip against the card's height, and the smallest it gets.
-const SIDE_PER_H: float = 0.05
-const MIN_SIDE: float = 8.0
-const GAP: float = 3.0
-## Pips in one row before it wraps, and the space between the rows and over the discs.
-const PER_ROW: int = 9
-const ROW_GAP: float = 4.0
-const ABOVE_DISCS: float = 3.0
+## Charge and Supply sit on the right-hand lead, above the Health pane. A golden
+## Sentry can have more than a column of Supply. Wrap towards the painting so the
+## pips never reach into the neighbouring card’s hit area.
+const PER_COLUMN: int = 7
+const STEP: float = 14.0
+const CENTRE_Y: float = 93.0
+const SIDE: float = 12.0
 ## A Supply crate's corner, against its side.
 const CRATE_ROUND: float = 0.2
 
@@ -27,29 +19,25 @@ static func make(pips: Array[Dictionary], height: float) -> CardPips:
 	node.name = "Pips"
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	node.size = GlassCard.card_size(height)
-	var side: float = maxf(MIN_SIDE, roundf(height * SIDE_PER_H))
-	# STAND-IN: keep the original gap above the outside of the new Attack rim.
 	var k: float = height / L1Layout.number("card.h")
-	var disc: Vector3 = GlassCard.stat_disc("attack")
-	var rim: float = L1Layout.number("card.stat.rim") + L1Layout.number("card.stat.outline")
-	var bottom: float = (disc.y - disc.z - rim) * k - ABOVE_DISCS
+	var step: float = STEP * k
+	var side: float = SIDE * k
+	var edge: float = node.size.x
 	for group: Dictionary in pips:
 		var kind: String = str(group["kind"])
 		var total: int = GlassPieces.as_int(group["total"])
 		var left: int = GlassPieces.as_int(group["left"])
-		var rows: int = ceili(total / float(PER_ROW))
+		var columns: int = ceili(total / float(PER_COLUMN))
 		for n: int in total:
-			var row: int = floori(n / float(PER_ROW))
-			var in_row: int = mini(PER_ROW, total - row * PER_ROW)
-			var width: float = in_row * side + (in_row - 1) * GAP
+			var column: int = floori(n / float(PER_COLUMN))
+			var count: int = mini(PER_COLUMN, total - column * PER_COLUMN)
+			var row: float = n % PER_COLUMN - (count - 1) * 0.5
+			var centre := Vector2(edge - step * column, CENTRE_Y * k + step * row)
 			var pip: Control = _pip(kind, side, n >= left)
 			pip.name = "Pip_%s_%d%s" % [kind, n, "_spent" if n >= left else ""]
-			pip.position = Vector2(
-				(node.size.x - width) / 2.0 + (n % PER_ROW) * (side + GAP),
-				bottom - side - (rows - 1 - row) * (side + ROW_GAP)
-			)
+			pip.position = centre - Vector2.ONE * side * 0.5
 			node.add_child(pip)
-		bottom -= rows * (side + ROW_GAP)
+		edge -= step * columns
 	return node
 
 
@@ -62,10 +50,23 @@ static func _pip(kind: String, side: float, spent: bool) -> Control:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(str(family["light"]))
 	box.border_color = KeywordStyle.INK
-	box.set_border_width_all(KeywordStyle.MARK_BORDER)
+	box.set_border_width_all(maxi(1, roundi(side / 6.0)))
 	var radius: float = side / 2.0 if kind == "charge" else side * CRATE_ROUND
 	box.set_corner_radius_all(roundi(radius))
-	pip.draw.connect(func() -> void: pip.draw_style_box(box, Rect2(Vector2.ZERO, pip.size)))
+	pip.draw.connect(
+		func() -> void:
+			pip.draw_style_box(box, Rect2(Vector2.ZERO, pip.size))
+			var points := PackedVector2Array(
+				[Vector2(0.2, 0.5), Vector2(0.5, 0.18), Vector2(0.8, 0.5), Vector2(0.5, 0.82)]
+			)
+			pip.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * side)
+			pip.draw_polygon(
+				points,
+				PackedColorArray(
+					[Color("178577"), Color("fffce2"), Color("79faea"), Color("0a584e")]
+				)
+			)
+	)
 	if spent:
 		pip.modulate.a = KeywordStyle.SPENT_ALPHA
 	return pip

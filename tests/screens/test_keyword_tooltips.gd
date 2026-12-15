@@ -110,22 +110,27 @@ func _assert_clear_geometry(source: Control, context: String, screen: GlassScree
 		occupied.append(rect)
 
 
-func _assert_left_column(context: String, screen: GlassScreen = null) -> void:
+func _assert_reminder_positions(context: String, screen: GlassScreen = null) -> void:
 	if screen == null:
 		screen = _screen
 	if screen is RecruitScreen:
-		var column: Rect2 = Rect2(12, 82, 232, 838)
-		var foot: float = column.position.y
 		var reminders: Control = screen._front.get_node("KeywordReminders")
-		assert_eq(reminders.position, column.position, context)
+		var left := Rect2(50, 390, 515, 485)
+		var right := Rect2(1355, 390, 515, 485)
+		assert_eq(reminders.position, left.position, context)
 		assert_eq(reminders.get_child_count(), screen._tips.details.size(), context)
+		var foot := -1.0
 		for pane: GlassBox in screen._tips.details:
 			assert_same(pane.get_parent(), reminders, context + ": separate reminder layer")
-			assert_eq(pane.scale, Vector2.ONE, context + ": " + str(pane.name))
 			var rect: Rect2 = _stage_rect(pane, screen)
-			assert_true(column.grow(0.01).encloses(rect), context + ": " + str(rect))
-			assert_almost_eq(rect.position.y, foot, 0.01, context + ": fixed spacing")
-			foot = rect.end.y + KeywordStyle.GAP
+			assert_true(
+				left.grow(0.01).encloses(rect) or right.grow(0.01).encloses(rect),
+				context + ": " + str(rect)
+			)
+			assert_gt(pane.scale.x, 0.0, context)
+			if foot >= 0.0:
+				assert_almost_eq(rect.position.y, foot, 0.01, context + ": fixed spacing")
+			foot = rect.end.y + KeywordStyle.GAP * pane.scale.y
 		return
 	var details: Array[GlassBox] = screen._tips.details
 	var y: float = KeywordStyle.DETAIL_ORIGIN.y
@@ -138,7 +143,7 @@ func _assert_left_column(context: String, screen: GlassScreen = null) -> void:
 		y = rect.end.y + KeywordStyle.GAP * detail.scale.y
 
 
-func test_shop_knight_and_grenadier_details_stay_on_the_left_and_leave_controls_clear() -> void:
+func test_shop_knight_and_grenadier_details_leave_controls_clear() -> void:
 	var content: GameContent = GameContent.load_default()
 	var session: GameSession = content.new_session(3)
 	for card_id: String in ["hedge-knight", "grenadier-guard"]:
@@ -148,13 +153,13 @@ func test_shop_knight_and_grenadier_details_stay_on_the_left_and_leave_controls_
 		_screen.settle()
 		_hover()
 		assert_gt(_screen._tips.details.size(), 1, card_id)
-		_assert_left_column(card_id)
+		_assert_reminder_positions(card_id)
 		_assert_clear_geometry(_screen.node_for("shop", 2), card_id)
 	for control_name: String in ["Hero", "EndTurn"]:
 		assert_not_null(_screen._stage.find_child(control_name, true, false), control_name)
 
 
-func test_recruit_card_detail_is_full_size_and_adjacent_in_each_area() -> void:
+func test_recruit_card_and_rules_share_one_fixed_window_from_each_area() -> void:
 	var indices: Dictionary[String, int] = {"shop": 2, "board": 0, "hand": 2}
 	for kind: String in indices:
 		var source: Control = _screen.node_for(kind, indices[kind])
@@ -165,35 +170,30 @@ func test_recruit_card_detail_is_full_size_and_adjacent_in_each_area() -> void:
 		assert_true(tip.visible, kind)
 		var card: GlassCard = tip.get_node("Card")
 		var words: GlassBox = tip.get_node("Words")
-		assert_eq(card.size, Vector2(224, 400), kind + ": same enlarged size as dev")
+		assert_almost_eq(
+			card.size, GlassCard.card_size(250), Vector2.ONE * 0.01, kind + ": enlarged portrait"
+		)
 		assert_eq(card.scale, Vector2.ONE, kind)
 		assert_eq(words.size.x, KeywordStyle.PANE_W, kind)
 		assert_eq(words.scale, Vector2.ONE, kind)
 		var art_rect: Rect2 = _stage_rect(card)
 		var words_rect: Rect2 = _stage_rect(words)
-		var source_rect: Rect2 = _stage_rect(source)
-		var gap: float = GlassPieces.number("stage.tip.gap")
+		var area := Rect2(50, 390, 515, 485)
+		assert_true(area.grow(0.01).encloses(art_rect.merge(words_rect)), kind)
 		assert_gt(words_rect.position.x, art_rect.end.x, kind + ": words sit next to artwork")
-		if kind == "shop":
-			assert_almost_eq(words_rect.end.x, source_rect.position.x - gap, 0.01, kind)
-		else:
-			assert_almost_eq(art_rect.position.x, source_rect.end.x + gap, 0.01, kind)
-		assert_true(
-			art_rect.position.y < source_rect.end.y and art_rect.end.y > source_rect.position.y,
-			kind + ": beside the source"
-		)
+		assert_eq(tip.position, area.position, kind + ": stable reading position")
 		assert_gt(_screen._tips.details.size(), 1, kind)
-		_assert_left_column(kind)
+		_assert_reminder_positions(kind)
 		_assert_clear_geometry(source, kind)
 
 
-func test_shop_detail_stays_beside_every_card_and_leaves_the_board_clear() -> void:
+func test_shop_detail_stays_in_the_window_and_leaves_the_board_clear() -> void:
 	var units: Array = _screen.state["shop_units"]
 	var spells: Array = _screen.state["shop_spells"]
 	for i: int in units.size():
-		_assert_shop_detail("shop", i, i >= 2)
+		_assert_shop_detail("shop", i)
 	for i: int in spells.size():
-		_assert_shop_detail("spell", i, false)
+		_assert_shop_detail("spell", i)
 
 
 func test_longest_printed_rules_fit_at_the_rightmost_shop_card() -> void:
@@ -204,7 +204,7 @@ func test_longest_printed_rules_fit_at_the_rightmost_shop_card() -> void:
 	state["shop_units"][4] = longest
 	_screen.show_state(state)
 	_screen.settle()
-	_assert_shop_detail("shop", 4, true)
+	_assert_shop_detail("shop", 4)
 	var words: GlassBox = _screen._tips.last_box()
 	var bounds: Rect2 = _stage_rect(words).grow(0.01)
 	var text: String = ""
@@ -215,7 +215,7 @@ func test_longest_printed_rules_fit_at_the_rightmost_shop_card() -> void:
 	assert_eq(text, str(longest["text"]))
 
 
-func _assert_shop_detail(kind: String, index: int, flips_left: bool) -> void:
+func _assert_shop_detail(kind: String, index: int) -> void:
 	var source: Control = _screen.node_for(kind, index)
 	_screen._tips.hover(source.position + source.size / 2.0)
 	var note: String = "%s %d" % [kind, index]
@@ -223,33 +223,16 @@ func _assert_shop_detail(kind: String, index: int, flips_left: bool) -> void:
 	var art: Control = _screen._tips.tip.get_node("Card")
 	var art_rect: Rect2 = _stage_rect(art)
 	var words: Rect2 = _stage_rect(_screen._tips.last_box())
-	var source_rect: Rect2 = _stage_rect(source)
-	var gap: float = GlassPieces.number("stage.tip.gap")
-	if flips_left:
-		assert_almost_eq(words.end.x, source_rect.position.x - gap, 0.01, note)
-	else:
-		assert_almost_eq(art_rect.position.x, source_rect.end.x + gap, 0.01, note)
-	assert_lte(words.end.x, L1Layout.number("shop.tablet.x"), note + ": clear of right controls")
-	assert_lte(words.end.y, _screen.slot_xy(0).y, note + ": rules clear the board")
-	if art is GlassCard:
-		var outline: PackedVector2Array = _card_outline(art_rect)
-		for target: Dictionary in _screen.targets_of("board"):
-			var board: Control = target["node"]
-			assert_true(
-				(
-					Geometry2D
-					. intersect_polygons(outline, _card_outline(_stage_rect(board)))
-					. is_empty()
-				),
-				note + ": card art leaves " + str(board.name) + " visible"
+	var area := Rect2(50, 390, 515, 485)
+	assert_true(area.grow(0.01).encloses(art_rect.merge(words)), note)
+	for kind_at_table: String in ["board", "shop", "spell"]:
+		for target: Dictionary in _screen.targets_of(kind_at_table):
+			var other: Control = target["node"]
+			assert_false(
+				art_rect.merge(words).intersects(_stage_rect(other)),
+				note + ": leaves " + str(other.name) + " visible"
 			)
-	else:
-		assert_lte(art_rect.end.y, _screen.slot_xy(0).y, note + ": spell art clears the board")
 	_assert_clear_geometry(source, note)
-
-
-static func _card_outline(rect: Rect2) -> PackedVector2Array:
-	return Transform2D(0.0, rect.position) * L1CardFace.unit_outline(rect.size)
 
 
 func test_enlarged_hand_units_stay_on_screen_at_both_ends_of_a_full_hand() -> void:
@@ -267,14 +250,10 @@ func test_enlarged_hand_units_stay_on_screen_at_both_ends_of_a_full_hand() -> vo
 		var art_rect: Rect2 = _stage_rect(art)
 		var words: Rect2 = _stage_rect(_screen._tips.last_box())
 		var source_rect: Rect2 = _stage_rect(source)
-		var gap: float = GlassPieces.number("stage.tip.gap")
-		if index == 0:
-			assert_almost_eq(art_rect.position.x, source_rect.end.x + gap, 0.01, note)
-		else:
-			assert_almost_eq(words.end.x, source_rect.position.x - gap, 0.01, note)
-		assert_almost_eq(source_rect.end.y, 1072.0, 0.01, note)
-		assert_eq(art_rect.size, Vector2(224, 400), note)
-		assert_lte(art_rect.end.y, L1Layout.stage_size().y, note + ": art bottom")
+		assert_true(Rect2(50, 390, 515, 485).grow(0.01).encloses(art_rect.merge(words)), note)
+		assert_lt(source_rect.position.y, L1Layout.number("hand.y"), note + ": hand lifts")
+		assert_almost_eq(art.size, GlassCard.card_size(250), Vector2.ONE * 0.01, note)
+		assert_lte(source_rect.end.y, L1Layout.stage_size().y, note + ": hand stays visible")
 		_assert_clear_geometry(source, note)
 
 
@@ -358,7 +337,7 @@ func test_focus_loss_closes_and_state_refresh_rebuilds_current_hover() -> void:
 	assert_not_null(_detail("Fury"))
 
 
-func test_bottom_mark_hover_replaces_card_with_keyword_box_and_returns_to_card() -> void:
+func test_side_mark_hover_replaces_card_with_keyword_box_and_returns_to_card() -> void:
 	var card: Control = _screen.node_for("shop", 2)
 	var mark: KeywordMark = _border_mark(card, "Fury")
 	assert_not_null(mark)
@@ -384,7 +363,7 @@ func test_bottom_mark_hover_replaces_card_with_keyword_box_and_returns_to_card()
 	assert_null(tips.tip.get_node_or_null("Words"), "follow also detects entering the small icon")
 
 
-func test_bottom_mark_hover_has_padding_without_moving_the_drawing() -> void:
+func test_side_mark_hover_has_padding_without_moving_the_drawing() -> void:
 	var card: Control = _screen.node_for("shop", 2)
 	var mark: KeywordMark = _border_mark(card, "Guard")
 	assert_not_null(mark)
@@ -431,8 +410,8 @@ func test_all_shown_terms_have_unique_drawings_colours_and_reminders() -> void:
 	assert_eq(names.size(), 38)
 
 
-func test_marks_stay_in_bottom_border_for_every_tier_and_context_size() -> void:
-	for height: float in [186.0, 250.0, 350.0, 400.0]:
+func test_marks_clear_stat_panes_for_every_tier_and_context_size() -> void:
+	for height: float in [130.0, 162.0, 186.0, 220.0, 250.0, 350.0, 400.0]:
 		for tier: int in range(1, 7):
 			var card: GlassCard = _screen._unit_card(
 				{
@@ -445,14 +424,14 @@ func test_marks_stay_in_bottom_border_for_every_tier_and_context_size() -> void:
 			)
 			add_child_autofree(card)
 			var marks: Array[Node] = card.find_children("Pill*", "KeywordMark", false, false)
-			assert_eq(marks.size(), 2 if height < 250.0 else 3)
-			if height < 250.0:
+			assert_eq(marks.size(), 2 if height < 162.0 else 3)
+			if height < 162.0:
 				assert_eq((marks[1] as KeywordMark).words, "+2")
 			for node: Node in marks:
 				var mark: KeywordMark = node
-				assert_gte(mark.position.y, height * 0.86)
-				assert_lt(mark.position.x, card.size.x * 0.75)
-				assert_gt(mark.position.x, card.size.x * 0.20)
+				assert_gte(mark.position.y, height * 0.19)
+				assert_lte(mark.position.y + mark.size.y, height * 0.66)
+				assert_almost_eq(mark.position.x + mark.size.x, card.size.x, 0.01)
 				assert_gte(mark.size.y * 1366.0 / 1920.0, 15.0)
 
 
@@ -510,7 +489,7 @@ func test_hand_hover_opens_details_and_lowers_when_pointer_leaves() -> void:
 	assert_false(_screen._tips.tip.visible)
 
 
-func test_hand_bottom_mark_opens_its_keyword_without_the_card_pane() -> void:
+func test_hand_side_mark_opens_its_keyword_without_the_card_pane() -> void:
 	var card: Control = _screen.node_for("hand", 2)
 	var mark: KeywordMark = _border_mark(card)
 	assert_not_null(mark)
@@ -528,15 +507,18 @@ func test_hand_bottom_mark_opens_its_keyword_without_the_card_pane() -> void:
 func test_keyword_column_stays_fixed_and_protects_controls_at_card_area_edges() -> void:
 	var target: Dictionary = _screen.targets_of("shop")[2]
 	var card: Control = target["node"]
-	for at: Vector2 in [Vector2(370, 20), Vector2(1700, 20), Vector2(370, 800), Vector2(1700, 800)]:
+	for at: Vector2 in [
+		_screen.shop_xy(0), _screen.shop_xy(4), _screen.slot_xy(4), _screen.slot_xy(6)
+	]:
 		_screen._tips.hide()
 		card.position = at
 		_screen._tips.show(target, at + card.size / 2.0)
-		_assert_left_column("card at " + str(at))
+		_assert_reminder_positions("card at " + str(at))
 		_assert_clear_geometry(card, "card at " + str(at))
-		_screen._tips.hover(_point(_border_mark(card, "Fury")))
+		var mark := _border_mark(card, "Fury")
+		_screen._tips.show_keyword(target, mark, _point(mark))
 		assert_null(_screen._tips.tip.get_node_or_null("Words"))
-		_assert_left_column("icon at " + str(at))
+		_assert_reminder_positions("icon at " + str(at))
 		_assert_clear_geometry(card, "icon at " + str(at))
 
 
@@ -591,7 +573,7 @@ func test_fight_card_hover_and_mark_use_the_same_automatic_details() -> void:
 	fight._tips.hover(card.position + card.size / 2.0)
 	assert_eq(fight._tips.details.size(), 3)
 	_assert_clear_geometry(card, "fight card", fight)
-	_assert_left_column("fight card", fight)
+	_assert_reminder_positions("fight card", fight)
 	var mark: KeywordMark = _border_mark(card, "Guard")
 	assert_not_null(mark)
 	if mark == null:
@@ -628,9 +610,9 @@ func test_catalog_keyword_details_are_unique_bounded_and_clear_of_the_card_panes
 		var occupied: Array[Rect2] = [Rect2(card_node.position, card_node.size)]
 		for child_name: String in ["Card", "Words"]:
 			var primary: Control = tips.tip.get_node(child_name)
-			occupied.append(Rect2(tips.tip.position + primary.position, primary.size))
+			occupied.append(_stage_rect(primary))
 		_assert_clear_geometry(card_node, str(card["id"]))
-		_assert_left_column(str(card["id"]))
+		_assert_reminder_positions(str(card["id"]))
 		var seen: Dictionary = {}
 		for pane: GlassBox in tips.details:
 			# a pane's first mark names it (a cost coin's pane starts with the coin's line)

@@ -100,7 +100,7 @@ var _health_landed: bool = false
 
 
 func _geom() -> Dictionary:
-	return GlassPieces.fight_geom()
+	return L1Layout.fight_geometry()
 
 
 func _ready_line() -> String:
@@ -183,7 +183,7 @@ static func schedule(replay: FightReplay) -> void:
 	var probe: FightScreen = FightScreen.new()
 	var first: Dictionary = replay.steps[0]["state"] if not replay.steps.is_empty() else {}
 	probe.state = {"you_side": _i(first.get("you_side", 0))}
-	probe._g = GlassPieces.fight_geom()
+	probe._g = probe._geom()
 	replay.schedule(probe.unit_xy)
 	probe.free()
 
@@ -646,17 +646,8 @@ func _you() -> int:
 ## Where a unit of a side stands, by slot: yours as on the recruit screen but under the transom,
 ## theirs mirrored above it (front row at the bottom), both reading left to right.
 func unit_xy(side: int, slot: int) -> Vector2:
-	var fw: float = FRONT_SLOTS * _w() + (FRONT_SLOTS - 1) * _gap()
-	var fx: float = 960.0 - fw / 2.0
-	var x: float = (
-		fx + slot * (_w() + _gap())
-		if slot < FRONT_SLOTS
-		else fx + (_w() + _gap()) / 2.0 + (slot - FRONT_SLOTS) * (_w() + _gap())
-	)
-	var row: float = (
-		GlassPieces.number("stage.fight.board.row_drop_per_h") * _h()
-		+ GlassPieces.number("stage.fight.board.row_gap")
-	)
+	var x := L1Layout.slot_x(slot)
+	var row := L1Layout.number("board.row_step")
 	var front: bool = slot < FRONT_SLOTS
 	if side == _you():
 		return Vector2(x, _f(_g["boardTop"]) + (0.0 if front else row))
@@ -682,7 +673,9 @@ func _want_side(side: int) -> void:
 		places.append(unit_xy(side, i))
 		var raw: Dictionary = slots[i] if i < slots.size() and slots[i] is Dictionary else {}
 		bonuses.append(slot_info(raw))
-	_slots.set_row("Slot_%d_" % side, places, card_box(), bonuses)
+	_slots.set_row(
+		"Slot_%d_" % side, places, card_box(), bonuses, GlassSlot.make.bind(L1CardFace.unit_outline)
+	)
 	var lunge: Dictionary = _lunge()
 	for i: int in BOARD_SLOTS:
 		var unit: Variant = board[i] if i < board.size() else null

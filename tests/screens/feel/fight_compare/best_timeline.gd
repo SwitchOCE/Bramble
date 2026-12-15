@@ -513,10 +513,15 @@ func _attack(at: int, to: int, last: Dictionary) -> Dictionary:
 	_attacker = _key(uid)
 	var from_xy: Vector2 = _home(uid)
 	var line: Vector2 = _home(target) - from_xy
-	var d: float = line.length() / H
+	var height: float = 220.0 if options.get("ROSE", false) else H
+	var d: float = line.length() / height
 	var way: Vector2 = line.normalized()
 	var strike: int = 7 if d <= 1.4 else (8 if d <= 2.4 else 9)
 	var back: int = 12 if d <= 1.4 else (14 if d <= 2.4 else 16)
+	if options.get("ROSE", false):
+		# On the wider layout the 622 px front diagonal is still a medium strike.
+		strike = 7 if line.length() <= 350.0 else (8 if line.length() <= 650.0 else 9)
+		back = 2 * strike - 2
 	var windup: Dictionary = WINDUPS[pick("CB1")]
 	var lift_f: int = _i(windup["lift"])
 	var lift: int = REST if last.is_empty() else _lift_at(last, _attacker)
@@ -580,7 +585,7 @@ func _attack(at: int, to: int, last: Dictionary) -> Dictionary:
 	else:
 		launch = -1
 	var gap: float = _stop_gap(d, _i(event["target_slot"]) >= 4)
-	var stop: Vector2 = line - way * gap * H
+	var stop: Vector2 = line - way * gap * height
 	var pull: Vector2 = -way * _f(windup["pull"])
 	var rotation: Dictionary = _rotation()
 	var aim_share: float = _f(rotation["aim"])
@@ -1591,6 +1596,10 @@ func _return_pose(seg: Dictionary, n: float) -> Dictionary:
 	if v >= 1.0:
 		return {}
 	var e: float = 1.0 - pow(1.0 - v, 4.0)
+	if options.get("ROSE", false):
+		var home: int = release + _i(seg["back"])
+		var remaining: float = minf(1.0, (home - n) / (home - release - NUMBERS_AT))
+		e = 1.0 - remaining * remaining * remaining
 	var shrink: float = clampf(float(n - release) / SCALE_HOME, 0.0, 1.0)
 	return {"offset": stop.lerp(Vector2.ZERO, e), "scale": lerpf(lifted, 1.0, shrink)}
 

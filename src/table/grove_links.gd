@@ -154,8 +154,7 @@ func _init(game: GameController, guide: Guidance) -> void:
 	process_priority = 1
 	z_index = RecruitInput.CARRIED_Z - 1
 	_screen.visibility_changed.connect(_clear)
-	var board_edge := _screen.slot_xy(GlassScreen.FRONT_SLOTS - 1).x + _screen.card_box().x
-	var center := (board_edge + L1Layout.middle().end.x) * 0.5
+	var center := RecruitTips.window_rect(true).get_center().x
 	_gem = Vector2(center, _screen.slot_xy(0).y + _screen.card_box().y * 0.65).round()
 	_title = GlassUi.title(self, "", center, _gem.y + 14, 27, LIGHT)
 	_detail = GlassUi.title(self, "", center, _gem.y + 49, 24, Color("f5ebd3"))
@@ -380,6 +379,10 @@ func _show_carried(source: GlassCard, totals: Dictionary) -> void:
 
 func _show_cue() -> void:
 	_caption = _gem
+	if _drop < 0 and _screen._tips.tip.visible:
+		_caption.y = RecruitTips.window_rect(true).end.y - RecruitTips.CUE_HEIGHT + 14
+	_title.position.y = _caption.y + 14
+	_detail.position.y = _caption.y + 49
 	if _cue.has("shares"):
 		_show_shares()
 	if _cue.has("flight"):
@@ -415,11 +418,6 @@ func _show_cue() -> void:
 ## Keep each conditional gain attached to its source, clear of the actual stats.
 ## On a board hover the enlarged card takes one wing and the caption the other.
 func _show_shares() -> void:
-	if _drop < 0 and _guide._move != Guidance.NONE:
-		_guide._place_detail()
-		var centre := L1Layout.middle().get_center().x
-		if _screen._tips.tip.position.x > centre:
-			_caption.x = 2.0 * centre - _gem.x
 	var shares: Array[String] = _cue.shares
 	if shares.is_empty():
 		return
@@ -437,7 +435,9 @@ func _show_shares() -> void:
 		label.position.x = roundf(at.x - label.size.x * label.scale.x * 0.5)
 		label.z_index = 2
 		_shares.append(label)
-	var note := GlassUi.title(self, "No loans, auras or Renown.", _caption.x, _gem.y + 81, 21, PALE)
+	var note := GlassUi.title(
+		self, "No loans, auras or Renown.", _caption.x, _caption.y + 81, 21, PALE
+	)
 	note.family = "body"
 	note.weight = 500
 	note.refresh()

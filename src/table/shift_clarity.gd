@@ -312,8 +312,7 @@ func _present(tips: GlassTips, target: Dictionary) -> void:
 	tips._drop_details()
 	tips._keyword_parent().add_child(box)
 	tips.details.append(box)
-	if not recruit:
-		tips._layout_details(target)
+	tips._layout_details(target)
 
 
 ## Keep the two short reminders centred on their own lines in the normal

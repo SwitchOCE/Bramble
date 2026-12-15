@@ -90,7 +90,7 @@ func _button(at: Vector2, down: bool, twice := false) -> void:
 
 func _point(index: int) -> Vector2:
 	var place := _screen.hand_place(index, _me.hand.size())
-	return Vector2(place.x + _screen.card_box().x / 2, place.y + 65)
+	return Vector2(place.x + _screen.node_for("hand", index).size.x / 2, place.y + 65)
 
 
 func _move(at: Vector2) -> void:
@@ -286,8 +286,8 @@ func test_full_hand_keeps_waiting_cards_and_uses_the_chosen_drop_point() -> void
 	var last := _me.hand[6]
 	GameSettings.set_drop_by_middle(true, false)
 	# Grip the right edge, then release in the gap. The middle still covers the unit.
-	var grip := _point(6) + Vector2(60, 0)
-	var at := _point(0) + Vector2(80, -10)
+	var grip := _point(6) + Vector2(_screen.node_for("hand", 6).size.x * 0.42, 0)
+	var at := (_point(0) + _point(1)) * 0.5 - Vector2(0, 10)
 	_button(grip, true)
 	_move(at)
 	assert_true(_screen._front.has_node("HandSwap"))

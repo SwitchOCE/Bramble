@@ -301,10 +301,10 @@ func test_cb15_turns_its_share_of_the_path_and_the_cap_holds_30_degrees() -> voi
 		var got: float = _f(capped[k]["aim_deg"])
 		var uncapped: float = _f(full[k]["aim_deg"])
 		assert_almost_eq(got, clampf(uncapped, -30.0, 30.0), 0.001, "attack %d: capped at 30" % k)
-	# the far corner (-54 at 95 %) and Old Brock (-44) are capped; Sentry's diagonal (26) is not
+	# The wider columns also bring Sentry's diagonal just past the cap.
 	assert_almost_eq(_f(capped[1]["aim_deg"]), -30.0, 0.001, "far corner capped")
 	assert_almost_eq(_f(capped[6]["aim_deg"]), -30.0, 0.001, "Old Brock capped")
-	assert_almost_eq(_f(capped[3]["aim_deg"]), _f(full[3]["aim_deg"]), 0.001, "26 degrees kept")
+	assert_almost_eq(_f(capped[3]["aim_deg"]), 30.0, 0.001, "Sentry capped")
 
 
 func test_cb17_tips_by_its_strength_and_none_only_turns() -> void:
@@ -321,7 +321,7 @@ func test_cb17_tips_by_its_strength_and_none_only_turns() -> void:
 		var want: Array = wants[option]
 		assert_almost_eq(_f(at_c["length"]), _f(want[0]), 0.001, "%s: length at C" % option)
 		assert_almost_eq(_f(at_c["keystone"]), _f(want[1]), 0.001, "%s: keystone at C" % option)
-		assert_almost_eq(_f(far["aim_deg"]), -54.33, 0.05, "%s: the same 95 %% turn" % option)
+		assert_almost_eq(_f(far["aim_deg"]), -60.22, 0.05, "%s: the same 95 %% turn" % option)
 
 
 func test_a_named_cb9_option_wins_over_the_rotation_switch() -> void:

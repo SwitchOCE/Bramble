@@ -111,7 +111,10 @@ func test_a_bought_spell_changes_from_shop_coin_to_the_l1_hand_disc() -> void:
 	_screen.settle()
 	var held: GlassSpell = _screen.node_for("hand", 0)
 	assert_true(held.hand_disc, "the hand uses a full-size disc")
-	assert_eq(held.size, Vector2(140, 140), "the disc is the full width of a unit card")
+	var width := GlassCard.card_size(L1Layout.number("hand.height")).x
+	assert_almost_eq(
+		held.size, Vector2.ONE * width, Vector2.ONE * 0.001, "the disc is the width of a hand card"
+	)
 	assert_null(held.get_node_or_null("Cost"), "the approved disc shows only spell art")
 	assert_null(_coin(held), "no price coin outside the shop")
 	assert_eq(held.cost, 3, "the printed spell cost is retained")

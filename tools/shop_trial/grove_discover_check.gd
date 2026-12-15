@@ -87,7 +87,9 @@ func _pair(slot: int, other: int) -> void:
 	var table := _game.recruit
 	var focus := _focus()
 	var tip := table._tips.tip
-	assert(focus.get_child_count() == 2 and not tip.get_node("Card").get("visible"))
+	var portrait := tip.get_node("Card") as Control
+	assert(focus.get_child_count() == 2 and portrait.is_visible_in_tree())
+	assert(RecruitTips.window_rect().encloses(portrait.get_global_rect()))
 	var band := focus.get_node("Focus_%d" % slot) as Control
 	var title := band.get_child(0) as Label
 	assert(title.text == table.state.board[slot].name)

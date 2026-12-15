@@ -1,7 +1,11 @@
 class_name RecruitTips
 extends GlassTips
-## The recruit screen's card hover follows its source. Keyword reminders have their own
-## fixed overlay above the scoreboard.
+## Read the selected card on the left and the following offer on the right.
+## Both windows leave every shop and formation slot in view.
+
+const PORTRAIT_HEIGHT := 250.0
+const CUE_HEIGHT := 112.0
+const RIM := Color("ceaa6c")
 
 const PREVIEW_FIELDS: PackedStringArray = [
 	"golden", "attack", "health", "base_attack", "base_health", "max_health"
@@ -26,7 +30,7 @@ func _init(screen: GlassScreen) -> void:
 	super(screen)
 	fixed_keywords = true
 	# Wrap reminders to the column at their usual font sizes.
-	keyword_width = L1Layout.number("column.w") - L1Layout.point("left.hover").x
+	keyword_width = window_rect().size.x
 	_recruit = screen as RecruitScreen
 	screen.tree_exiting.connect(_reset_golden)
 
@@ -129,10 +133,7 @@ func _show_discount(button: Control, drop: int) -> void:
 		pane.refresh()
 		pane.add_child(words)
 		tip.add_child(pane)
-		var gap: float = GlassPieces.number("stage.tip.gap")
-		tip.position = (
-			button.position + Vector2(-pane.size.x - gap, (button.size.y - pane.size.y) / 2.0)
-		)
+		tip.position = popup_position(pane, true)
 	set_hot(button)
 	tip.show()
 
@@ -164,7 +165,7 @@ func show(target: Dictionary, at: Vector2) -> void:
 	super(target, at)
 
 
-## The portrait's player name sits beside the scoreboard.
+## Leave room beneath the name for the last known formation.
 func _show_player(target: Dictionary) -> void:
 	var node: Control = target["node"]
 	if hot != node or not tip.visible:
@@ -184,10 +185,8 @@ func _show_player(target: Dictionary) -> void:
 		box.refresh()
 		box.add_child(label)
 		tip.add_child(box)
-		tip.position = Vector2(
-			L1Layout.number("left.player_tip.x"),
-			clampf(node.position.y, 0.0, L1Layout.stage_size().y - box.size.y)
-		)
+		var area := window_rect()
+		tip.position = Vector2(area.get_center().x - box.size.x * 0.5, area.position.y).round()
 	set_hot(node)
 	tip.show()
 
@@ -303,88 +302,121 @@ func _set_raised(on: bool) -> void:
 		(standing as GlassSpell).set_raised(on)
 
 
-## Keep the card and its words together near their source, clear of the side columns.
-func _layout_details(target: Dictionary) -> void:
-	var y: float = 0.0
-	for box: GlassBox in details:
-		box.position.y = y
-		y += box.size.y + KeywordStyle.GAP
-	var words: GlassBox = tip.get_node_or_null("Words")
-	if words == null:
-		return
-	var kind: String = str(target["kind"])
-	var node: Control = target["node"]
-	if kind == "hand" and not _recruit.is_aiming():
-		stand(node)
-	var card: Control = tip.get_node_or_null("Card")
-	var art: Rect2 = card.get_rect() if card != null else Rect2()
-	var source: Rect2 = _source_rect(node)
-	var preferred: Vector2 = tip.position
-	var middle: Rect2 = L1Layout.middle()
-	var gap: float = GlassPieces.number("stage.tip.gap")
-	var wall: float = L1Layout.number("room.wall.h")
-	var in_shop: bool = kind in ["shop", "spell"] and source.position.y < wall
-	var right_edge: float = L1Layout.number("shop.tablet.x") if in_shop else middle.end.x
-	var text_rect: Rect2 = words.get_rect()
-	if kind != "discover":
-		if kind in ["ability", "ability_off"]:
-			source = _source_rect(node.get_parent() as Control)
-		preferred.x = source.end.x + gap
-		if preferred.x + text_rect.end.x > right_edge - KeywordStyle.GAP:
-			preferred.x = source.position.x - gap - text_rect.end.x
-		if kind == "hand":
-			preferred.y = source.end.y - maxf(art.end.y, text_rect.end.y)
-		elif kind == "board":
-			preferred.y = maxf(preferred.y, wall + KeywordStyle.GAP)
-	# The repeated words must still lie over their Discover option's text pane.
-	var columns: Array[Rect2] = [
-		Rect2(Vector2.ZERO, Vector2(middle.position.x, middle.size.y)),
-		Rect2(
-			Vector2(right_edge, 0.0), Vector2(L1Layout.stage_size().x - right_edge, middle.size.y)
-		),
+static func window_rect(right := false) -> Rect2:
+	var area := L1Layout.rect("left.hover")
+	if right:
+		area.position.x = L1Layout.stage_size().x - area.end.x
+	return area
+
+
+static func popup_position(pane: Control, right := false) -> Vector2:
+	var area := window_rect(right)
+	var fit := minf(1.0, minf(area.size.x / pane.size.x, area.size.y / pane.size.y))
+	pane.scale = Vector2.ONE * fit
+	return area.get_center() - pane.size * fit * 0.5
+
+
+func _detail_height() -> float:
+	return PORTRAIT_HEIGHT
+
+
+## One dark pane behind the portrait and its rules. The same inlay frames the
+## next offer. The original words and keyword controls keep their hit areas.
+static func frame(dimensions: Vector2, rim := RIM) -> GlassBox:
+	var panel := GlassBox.new()
+	panel.name = "Inspection"
+	panel.box_size = dimensions
+	panel.layers = [{"kind": "radial", "at": [30, 0], "stops": [["#254248", 0], ["#0c1d22", 100]]}]
+	panel.radii = Vector4.ONE * 18
+	panel.border_width = 2
+	panel.border_colour = rim
+	panel.shadows = [
+		{"inset": false, "x": 0, "y": 8, "blur": 20, "spread": 0, "colour": "#000000a0"}
 	]
-	var places: Array[Vector2] = KeywordLayout.arrange(
-		art, text_rect, preferred, source, [], columns
+	panel.refresh()
+	return panel
+
+
+static func arrange_card(card: Control, words: GlassBox, area: Rect2) -> void:
+	# The rules sit directly on the dark inlay. Keep the existing typesetting.
+	words.layers = []
+	words.shadows = []
+	words.border_colour = Color.TRANSPARENT
+	words.refresh()
+	var title := words.get_child(0) as GlassText
+	while title.size.x > words.size.x - title.position.x * 2.0 and title.font_px > 18:
+		title.font_px -= 1
+		title.refresh()
+	var fit := minf(1.0, (area.size.y - 16.0) / words.size.y)
+	words.scale = Vector2.ONE * fit
+	var width := area.size.x - words.size.x * fit
+	card.position = (
+		area.position + Vector2((width - card.size.x) * 0.5, (area.size.y - card.size.y) * 0.5)
 	)
-	assert(not places.is_empty(), "Recruit card detail must fit clear of its source and columns")
-	if not places.is_empty():
-		tip.position = places[0]
-		var beside: bool = (
-			tip.position.x >= source.end.x or tip.position.x + text_rect.end.x <= source.position.x
-		)
-		if in_shop and beside:
-			_raise_shop_detail(art, text_rect, card is GlassCard)
+	words.position = area.position + Vector2(width, (area.size.y - words.size.y * fit) * 0.5)
 
 
-## Keep the rules above the board. A unit's bottom point can nest between the front row's top
-## points when its full-height copy is taller than the space above them.
-func _raise_shop_detail(art: Rect2, words: Rect2, is_unit: bool) -> void:
-	var board_top: float = _recruit.slot_xy(0).y
-	var art_foot: float = board_top
-	if is_unit:
-		var art_center: float = tip.position.x + art.get_center().x
-		var half_card: float = _recruit.card_box().x / 2.0
-		var clearance: float = art.size.x / 2.0
-		for slot: int in GlassScreen.FRONT_SLOTS:
-			var center: float = _recruit.slot_xy(slot).x + half_card
-			clearance = minf(clearance, absf(center - art_center))
-		art_foot += clearance * tan(L1CardFace.point_angle())
-	var max_top: float = minf(art_foot - art.end.y, board_top - words.end.y)
-	tip.position.y = minf(tip.position.y, maxf(0.0, floorf(max_top - 2.0)))
+func _layout_details(target: Dictionary) -> void:
+	var area := window_rect()
+	var words := tip.get_node_or_null("Words") as GlassBox
+	var card := tip.get_node_or_null("Card") as Control
+	var kind := str(target["kind"])
+	if kind == "hand" and not _recruit.is_aiming() and words != null:
+		var selected: Control = target["node"]
+		stand(selected)
+	if kind == "discover":
+		# The option already has a portrait. Keep the repeated rules on that
+		# option and the reminder stack clear of the first option's text.
+		for option: Dictionary in _recruit.targets_of("discover"):
+			var node: Control = option.node
+			var edge := node.position.x + (node.size.x - KeywordStyle.PANE_W) * 0.5
+			area.size.x = minf(area.size.x, edge - area.position.x - KeywordStyle.GAP)
+	elif words != null:
+		tip.position = area.position
+		# Retain room for terms under an offer even with exceptionally long rules.
+		var height := minf(310.0, maxf(PORTRAIT_HEIGHT, words.size.y) + 24.0)
+		var primary := Rect2(Vector2.ZERO, Vector2(area.size.x, height))
+		if card != null:
+			var panel := tip.get_node_or_null("Inspection") as GlassBox
+			if panel == null:
+				panel = frame(primary.size)
+				tip.add_child(panel)
+				tip.move_child(panel, 0)
+				arrange_card(card, words, primary)
+		else:
+			primary.size.y = words.size.y
+			words.position = Vector2((area.size.x - words.size.x) * 0.5, 0.0)
+		area.position.y += primary.size.y + KeywordStyle.GAP
+		area.size.y -= primary.size.y + KeywordStyle.GAP
+	if details.is_empty():
+		return
+	var total := -KeywordStyle.GAP
+	for box: GlassBox in details:
+		total += box.size.y + KeywordStyle.GAP
+	# A long glossary can take the opposite window unless that slot has a
+	# following offer. Keep the foot of that window free for the board cue.
+	var savings: Dictionary = _recruit.state.get("shift_savings", {})
+	var offer: Dictionary = savings.get("trail", {})
+	var follows: bool = kind == "shop" and offer.get("slot", -1) == target.get("index", -2)
+	if total > area.size.y and words != null and kind != "discover" and not follows:
+		area = window_rect(true)
+		if _screen._stage.has_node("GroveLinks"):
+			area = area.grow_side(SIDE_BOTTOM, -CUE_HEIGHT)
+	var fit := minf(1.0, minf(area.size.x / keyword_width, area.size.y / total))
+	var at := area.position - _keywords.position
+	at.x += (area.size.x - keyword_width * fit) * 0.5
+	for box: GlassBox in details:
+		box.position = at
+		box.scale = Vector2.ONE * fit
+		at.y += (box.size.y + KeywordStyle.GAP) * fit
 
 
 func show_words(target: Dictionary, at: Vector2) -> void:
 	super(target, at)
-	# Counter readouts keep their existing pane in the left column.
-	var column: Rect2 = L1Layout.rect("left.hover")
-	var words: GlassBox = last_box()
-	var fit: float = minf(1.0, minf(column.size.x / words.size.x, column.size.y / words.size.y))
-	tip.position = column.position
-	words.position = Vector2((column.size.x - words.size.x * fit) / 2.0, 0.0)
-	words.scale = Vector2.ONE * fit
+	tip.position = popup_position(last_box())
 
 
-## An ability's name, cost and rules sit beside its card.
+## An ability has words alone, with the same glossary as a card.
 func _show_ability(target: Dictionary) -> void:
 	var node: Control = target["node"]
 	if hot != node or _icon_mark != null or not tip.visible:
@@ -393,7 +425,6 @@ func _show_ability(target: Dictionary) -> void:
 		tip.add_child(
 			GlassParts.tip_text(words, false, PackedStringArray(), _screen._display_table())
 		)
-	tip.position.y = _source_rect(node).position.y
 	tip.visible = true
 	open_details(target)
 	set_hot(node)

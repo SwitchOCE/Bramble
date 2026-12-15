@@ -21,52 +21,56 @@ var occupied := false:
 			queue_redraw()
 			_refresh()
 
+var _title: GlassText
 var _harvest: GlassText
 
 
 func _refresh() -> void:
 	if _harvest == null:
 		return
+	_title.visible = not occupied
 	_harvest.visible = fallow and not (tight and occupied)
 	_harvest.words = "No harvest" if occupied else "+%d Renown" % FirstSpells.RENOWN
 	_harvest.refresh()
-	_harvest.position.x = roundf(70 - _harvest.size.x * 0.5)
+	_harvest.position.x = roundf((size.x - _harvest.size.x) * 0.5)
+	_harvest.position.y = 27.0 if occupied else 164.0
 	_harvest.z_index = RecruitInput.CARRIED_Z - 1 if occupied else 0
 
 
 func _ready() -> void:
 	name = "GuardGlass"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var words := GlassUi.title(self, "Guard post", 70, 165, 23, LIGHT)
-	words.stroke_colour = LEAD
-	words.stroke_width = 4
-	words.refresh()
-	_harvest = GlassUi.title(self, "", 70, 191, 20, Color("ffe5ab"))
+	size = L1CardFace.draw_size()
+	_title = GlassUi.title(self, "Guard post", size.x * 0.5, 136, 23, LIGHT)
+	_title.stroke_colour = LEAD
+	_title.stroke_width = 4
+	_title.refresh()
+	_harvest = GlassUi.title(self, "", size.x * 0.5, 164, 20, Color("ffe5ab"))
 	_harvest.stroke_colour = LEAD
 	_harvest.stroke_width = 4
 	_refresh()
 
 
 func _draw() -> void:
-	var box := L1CardFace.draw_size()
 	var inset := Vector2(3, 3) if tight else Vector2(6, 7)
-	var frame := Transform2D(0.0, -inset) * L1CardFace.unit_outline(box + 2.0 * inset)
+	var frame := Transform2D(0.0, -inset) * L1CardFace.unit_outline(size + 2.0 * inset)
 	_inlay(frame)
 	frame.append(frame[0])
 	draw_polyline(frame, Color("080d10"), 7.0 if tight else 11.0, true)
 	draw_polyline(frame, SILVER, 5.0 if tight else 7.0, true)
 	draw_polyline(frame, Color("214451"), 3.0 if tight else 4.0, true)
 	draw_polyline(frame, TEAL, 1.5 if tight else 2.0, true)
-	# An escutcheon riveted to the left jamb remains visible around a full slot.
+	# The board and fight both leave 54px between cards. The occupied post sits
+	# in this gap, outside the fighter, with room for its neighbour's pips.
 	if occupied:
-		_shield(Vector2(-6, 104) if tight else Vector2(-10, 104), 0.24 if tight else 0.34)
+		draw_shield(self, Vector2(-20, 102), 0.46)
 	else:
-		_shield(Vector2(70, 104), 1.0)
+		draw_shield(self, Vector2(size.x * 0.5, 89), 0.88)
 
 
 ## Deep blue at the rebate, lighter cut panes under the shield.
 func _inlay(frame: PackedVector2Array) -> void:
-	var heart := Vector2(70, 104)
+	var heart := Vector2(size.x * 0.5, 89)
 	var panes: Array[Color] = [
 		Color("27575c"),
 		Color("1b484b"),
@@ -96,8 +100,8 @@ func _inlay(frame: PackedVector2Array) -> void:
 		draw_line(a, heart, Color("07191f80"), 2.2, true)
 
 
-func _shield(at: Vector2, k: float) -> void:
-	draw_set_transform(at, 0.0, Vector2.ONE * k)
+static func draw_shield(on: CanvasItem, at: Vector2, k: float, star_colour := LIGHT) -> void:
+	on.draw_set_transform(at, 0.0, Vector2.ONE * k)
 	var panes := PackedVector2Array(
 		[
 			Vector2(0, -43),
@@ -127,11 +131,11 @@ func _shield(at: Vector2, k: float) -> void:
 	]
 	for i: int in glass.size():
 		var piece := PackedVector2Array([Vector2.ZERO, panes[i], panes[i + 1]])
-		draw_colored_polygon(piece, glass[i])
-		draw_line(Vector2.ZERO, panes[i], Color("1a3845"), 1.4, true)
-	draw_polyline(panes, LEAD, 11, true)
-	draw_polyline(panes, SILVER, 5, true)
-	draw_polyline(panes.slice(7), LIGHT, 3, true)
+		on.draw_colored_polygon(piece, glass[i])
+		on.draw_line(Vector2.ZERO, panes[i], Color("1a3845"), 1.4, true)
+	on.draw_polyline(panes, LEAD, 11, true)
+	on.draw_polyline(panes, SILVER, 5, true)
+	on.draw_polyline(panes.slice(7), LIGHT, 3, true)
 	var star := PackedVector2Array(
 		[
 			Vector2(0, -28),
@@ -144,5 +148,5 @@ func _shield(at: Vector2, k: float) -> void:
 			Vector2(-5, -8)
 		]
 	)
-	draw_colored_polygon(star, LIGHT)
-	draw_set_transform(Vector2.ZERO)
+	on.draw_colored_polygon(star, star_colour)
+	on.draw_set_transform(Vector2.ZERO)

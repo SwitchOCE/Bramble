@@ -16,6 +16,9 @@ const RIGHT: StringName = &"OakRight"
 ## The limiter is a safety net for many hits at once, not the mix.
 const LIMIT_CEILING_DB: float = -1.0
 const VOICES: int = 16
+const MUSIC_PATH := "res://assets/audio/orchard_light.ogg"
+## The voice plays at -34.6 LUFS before the shared volume, leaving room for the shop foley.
+const MUSIC_DB := -5.0
 
 ## Every cue asked for, while keep_log is on: {cue, file, at_ms, gain_db, pitch, dropped}.
 ## dropped is "" when it played, else why not (missing, voices, gap, busy, masked).
@@ -25,6 +28,7 @@ var table: Dictionary = {}
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _players: Array[AudioStreamPlayer] = []
+var _music: AudioStreamPlayer
 ## player -> cue name it is playing
 var _playing_cue: Dictionary = {}
 var _streams: Dictionary = {}
@@ -48,6 +52,39 @@ func _ready() -> void:
 		add_child(player)
 		_players.append(player)
 	apply_settings()
+
+
+## One uninterrupted 4/4 phrase across the menu, shop and combat. The audio clock owns the
+## loop. Keep music out of the effect pool and on the same volume, mute and limiter as the cues.
+func start_music() -> void:
+	if _music != null:
+		return
+	var score: AudioStreamOggVorbis
+	# A local install may have an older import cache. Exports use the imported stream.
+	if FileAccess.file_exists(MUSIC_PATH):
+		score = AudioStreamOggVorbis.load_from_file(MUSIC_PATH)
+	elif ResourceLoader.exists(MUSIC_PATH):
+		score = load(MUSIC_PATH) as AudioStreamOggVorbis
+	if score == null:
+		push_warning("sound: could not load %s" % MUSIC_PATH)
+		return
+	score.loop = true
+	score.bpm = 80.0
+	score.bar_beats = 4
+	_music = AudioStreamPlayer.new()
+	_music.name = "OrchardLight"
+	_music.bus = BUS
+	_music.stream = score
+	_music.volume_db = MUSIC_DB
+	add_child(_music)
+	_music.play()
+
+
+func stop_music() -> void:
+	if _music != null:
+		_music.stop()
+		_music.queue_free()
+		_music = null
 
 
 ## Reads the table; an unreadable one leaves every cue silent (and says so once).

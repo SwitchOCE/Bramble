@@ -239,7 +239,9 @@ func test_browser_marks_and_automatic_details_work_with_search_focus_in_both_con
 			for child: Node in node.get_children():
 				var mark: KeywordMark = child as KeywordMark
 				if mark != null:
-					assert_gte(mark.position.y, BrowserLook.CARD_H * 0.86)
+					assert_gte(mark.position.y, BrowserLook.CARD_H * 0.19)
+					assert_lte(mark.get_rect().end.y, BrowserLook.CARD_H * 0.66)
+					assert_lte(mark.get_rect().end.x, node.size.x + 0.01)
 					assert_gte(mark.size.y * 768.0 / 1080.0, 15.0)
 			if str(card["id"]) == "hedge-knight":
 				chosen = target

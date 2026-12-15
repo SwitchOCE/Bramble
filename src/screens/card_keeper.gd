@@ -5,7 +5,7 @@ extends RefCounted
 ## tween, a number that changed pops, a card that leaves fades, a new one fades in. A card that
 ## shows up under a new key where one with the same card id left (a shop card bought into the
 ## hand) starts from where that one was. A new state arriving mid-tween wins: each tween starts
-## from wherever the card is now. STAND-IN timing: no motion is designed yet.
+## from wherever the card is now.
 ##
 ## Per state: want() each card in drawing order, then commit(), which returns the nodes by key.
 
@@ -30,7 +30,7 @@ const POP_SCALE: float = 1.5
 ## is from there; going somewhere it was not put (home after a refused drop, to the hand after a
 ## buy onto a unit) it flies there in 8 to 15 frames, setting off gently and arriving at speed (20
 ## px a frame or more), leaning as it travels, so the eye can follow it. Then it hops back up and
-## swells a little and settles, in one smooth rise and fall of 12 frames. Its numbers, when they
+## settles over 9 frames. Its numbers, when they
 ## differ from what it showed while carried (a slot's bonus), count up as it lands.
 const DROP_TIME: float = 4.0 / 60.0
 const DROP_TIME_MOST: float = 6.0 / 60.0
@@ -45,11 +45,10 @@ const FLIGHT_ARRIVE: float = 1200.0
 ## HOME_DISTANCE of its height from its place flies.
 const PUT_MARGIN: float = 0.35
 const HOME_DISTANCE: float = 0.5
-## The hop: its height as a share of the card's height (16 px on a 250 px card), its swell, and
-## its time.
-const HOP: float = 0.064
-const SWELL: float = 1.06
-const HOP_TIME: float = 12.0 / 60.0
+## A short rebound that leaves the row above clear, even on a full board.
+const HOP: float = 0.025
+const SWELL: float = 1.025
+const HOP_TIME: float = 9.0 / 60.0
 const ROLL_TIME: float = 0.2
 
 ## Where the cards are drawn; the keeper owns its children.
@@ -355,6 +354,12 @@ func _place(entry: Dictionary, old: Dictionary, first: bool) -> Control:
 		node.position = was.position
 		node.rotation_degrees = was.rotation_degrees
 		node.scale = was.scale
+		# Hand and board use different card sizes. Match the old image in stage space,
+		# including a grip off centre, before easing to the destination's natural size.
+		if was is GlassCard and node is GlassCard and was.size != node.size:
+			node.pivot_offset = node.size / 2.0
+			node.position = was.get_transform() * (was.size / 2.0) - node.pivot_offset
+			node.scale = was.scale * was.size / node.size
 		if _landing.has(was):
 			_landing.erase(was)
 			_landing[node] = true
@@ -399,6 +404,11 @@ func _place(entry: Dictionary, old: Dictionary, first: bool) -> Control:
 	return node
 
 
+## Rebound peaks a third of the way through and reaches rest at zero velocity.
+static func rebound(t: float) -> float:
+	return 6.75 * t * (1.0 - t) * (1.0 - t)
+
+
 ## A let-go card to its place (a drop, or a flight), then its hop, its numbers counting from
 ## what it showed while carried to the state's.
 func _land(node: Control, at: Vector2, turn: float, shown: Vector2i, numbers: Vector2i) -> void:
@@ -431,12 +441,12 @@ func _land(node: Control, at: Vector2, turn: float, shown: Vector2i, numbers: Ve
 				set_pivot(node, node.size / 2.0)
 	)
 	var hop: Callable = func(t: float) -> void:
-		var up: float = sin(PI * t)
+		var up: float = rebound(t)
 		node.position.y = at.y - node.size.y * HOP * up
 		node.scale = Vector2.ONE * (1.0 + (SWELL - 1.0) * up)
 		if t >= 0.5:
 			_unhold(node)
-	tween.tween_method(hop, 0.0, 1.0, HOP_TIME / speed)
+	tween.tween_method(hop, 0.0, 1.0, HOP_TIME / speed).set_trans(Tween.TRANS_LINEAR)
 	tween.tween_callback(func() -> void: _landed(node))
 	if shown.x >= 0 and shown != numbers and node is GlassCard:
 		_roll(node as GlassCard, shown, numbers, arrive / speed)
@@ -469,6 +479,8 @@ func _fly(tween: Tween, node: Control, at: Vector2, turn: float, time: float) ->
 			-speed_x * CardCarry.TILT_PER_SPEED, -CardCarry.TILT_MAX, CardCarry.TILT_MAX
 		)
 		node.position = from.lerp(at, eased)
+		var arc: float = minf(absf(at.x - from.x) * 0.08, node.size.y * 0.14)
+		node.position.y -= 4.0 * arc * eased * (1.0 - eased)
 		node.rotation_degrees = lerpf(from_turn, turn, eased) + lean * sin(PI * t)
 		var size: Vector2 = start["scale"]
 		node.scale = size.lerp(Vector2.ONE, eased)

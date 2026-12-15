@@ -11,13 +11,12 @@ const HELD_SHADOWS: Array[Dictionary] = [
 	{"x": 0.0, "y": 22.0, "blur": 18.0, "colour": Color(0.0, 0.0, 0.0, 0.55)},
 ]
 const GLINT_SHADER: Shader = preload("res://src/glass/l1_glint.gdshader")
-static var _stat_settings: Dictionary[bool, Texture2D] = {}
 
 var art: Texture2D
 var attack: int = 0
 var health: int = 0
-## The card's height in pixels; its width follows the L1 proportions.
-var card_height: float = 250.0
+## The card's height in pixels. Its width follows the window proportions.
+var card_height: float = L1Layout.number("card.h")
 ## What the card prints and its Health before damage, when known (-1: not): set_numbers colours
 ## the numbers from them.
 var base_attack: int = -1
@@ -30,8 +29,7 @@ var up_attack: bool = false
 var up_health: bool = false
 ## Attack below what the card prints, in the damaged red.
 var down_attack: bool = false
-## A golden unit uses gilt lead and stat rims, with its light (buy-screen-l1.md §9, G1 to G3): a
-## warm halo behind it, light round its Attack and Health rims, and a glint along the gilt.
+## The golden card has a gilt edge, a warm halo and a light behind each number.
 var golden: bool = false:
 	set(value):
 		golden = value
@@ -65,7 +63,7 @@ func _ready() -> void:
 	_face = L1CardFace.new()
 	_face.name = "Face"
 	_face.show_behind_parent = true
-	_face.build(size, art)
+	_face.build(size, art, false, true)
 	_face.set_gilt(golden, _glint_phase())
 	add_child(_face)
 	_make_shadows()
@@ -180,8 +178,7 @@ func _glint_phase() -> float:
 	return float(get_instance_id() % 997) / 997.0
 
 
-## Adds or removes the golden light: GoldenHalo behind the card, GoldenRims round the Attack and
-## Health discs (over the face, under the discs), GoldenGlint (the twinkle) over the card.
+## Keep the golden light over the glass and under the type.
 func _light_golden() -> void:
 	for light_name: String in ["GoldenHalo", "GoldenRim_attack", "GoldenRim_health", "GoldenGlint"]:
 		var old: Node = get_node_or_null(light_name)
@@ -277,7 +274,8 @@ func _k() -> float:
 	return card_height / L1Layout.number("card.h")
 
 
-## The centre and radius of the cream face in L1 design pixels; the rims sit outside it.
+## Centre and reading radius in design pixels. The stat panes, foil, damage previews
+## and gain animations all use these same anchors.
 static func stat_disc(stat: String) -> Vector3:
 	var r: float = L1Layout.number("card.stat.d") / 2.0
 	var centre: Vector2 = L1Layout.point("card.stat." + stat) + Vector2.ONE * r
@@ -289,70 +287,56 @@ func _draw() -> void:
 	_draw_stat(health, stat_disc("health"), hurt, number_pop.y, up_health and not hurt)
 
 
+## Keep double digits at full height. Longer values use a smaller cut of the same
+## type before fitting their width, so e.g. 111 and 888 have the same cap height.
+func _stat_font_size(digits: String) -> int:
+	var px: float = L1Layout.number("card.stat.font_px") * _k()
+	return maxi(1, roundi(px * (0.79 if digits.length() > 2 else 1.0)))
+
+
 func _draw_stat(value: int, disc: Vector3, red: bool, pop: float, green: bool) -> void:
 	var k: float = _k()
 	var centre: Vector2 = Vector2(disc.x, disc.y) * k
-	var outer: float = (
-		(disc.z + L1Layout.number("card.stat.rim") + L1Layout.number("card.stat.outline")) * k
-	)
-	draw_texture_rect(
-		_stat_setting(golden), Rect2(centre - Vector2.ONE * outer, Vector2.ONE * 2.0 * outer), false
-	)
+	# A gain or placement preview can draw only the changed stat over an existing card.
+	# Give those travelling numbers their own backing to hide the old value underneath.
+	if _face == null:
+		var radius: float = (disc.z + L1Layout.number("card.stat.rim")) * k
+		draw_circle(centre, radius, Color("17131c"), true, -1.0, true)
+		draw_arc(centre, radius, 0.0, TAU, 32, Color("f3cd85"), maxf(k * 2, 1.0), true)
 
 	var digits: String = str(value)
-	var font: Font = GlassPieces.body_font(700, true)
-	var font_size: int = maxi(1, roundi(L1Layout.number("card.stat.font_px") * k))
+	var font: Font = GlassPieces.display_font(900, true)
+	var font_size: int = _stat_font_size(digits)
 	var width: float = font.get_string_size(digits, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	# STAND-IN (§11): keep long values centred and fit them to the face.
 	var fit: float = minf(1.0, 2.0 * disc.z * k / maxf(1.0, width))
 	var baseline: float = (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
-	baseline += L1Layout.number("card.stat.baseline_em") * font_size
+	# Centre the ink of Alegreya's lining figures rather than its full line box.
+	baseline -= L1Layout.number("card.stat.baseline_em") * font_size
 	draw_set_transform(centre, 0.0, Vector2(fit, 1.0) * pop)
 	var at: Vector2 = Vector2(-width / 2.0, baseline)
-	var colour: Color = Color("2a2118")
+	var colour := Color("fff4d5")
 	if red or green:
 		colour = L1Layout.colour("card.stat.lowered_colour" if red else "card.stat.raised_colour")
-		draw_string_outline(
-			font, at, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 1, Color("120e0b")
-		)
+	draw_string_outline(
+		font,
+		at,
+		digits,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		maxi(1, roundi(k * 2)),
+		Color("241420")
+	)
 	draw_string(font, at, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
 	draw_set_transform(Vector2.ZERO)
-
-
-static func _stat_setting(gilt: bool) -> Texture2D:
-	if not _stat_settings.has(gilt):
-		var d: float = L1Layout.number("card.stat.d")
-		var r: float = d / 2.0
-		var rim: float = r + L1Layout.number("card.stat.rim")
-		var outer: float = rim + L1Layout.number("card.stat.outline")
-		var at: Vector2 = Vector2.ONE * (outer - r) + L1Layout.point("card.stat.focus") * d
-		var reach: float = at.distance_to(Vector2.ONE * (outer + r))
-		var diameter: float = outer * 2.0
-		var svg: String = (
-			'<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s">' % [diameter, diameter]
-			+ (
-				'<defs><radialGradient id="face" gradientUnits="userSpaceOnUse" cx="%s" cy="%s" r="%s">'
-				% [at.x, at.y, reach]
-			)
-			+ (
-				'<stop offset="0" stop-color="#fbf3df"/><stop offset="%s" stop-color="#e6d6b4"/>'
-				% L1Layout.number("card.stat.face_stop")
-			)
-			+ '<stop offset="1" stop-color="#c9b48d"/></radialGradient></defs>'
-			+ _circle(outer, outer, "#fff0b8" if gilt else "#555b58")
-			+ _circle(outer, rim, "#d9a24a" if gilt else "#1c201f")
-			+ _circle(outer, r, "url(#face)")
-			+ "</svg>"
-		)
-		var img: Image = Image.new()
-		img.load_svg_from_string(svg, 4.0)
-		img.generate_mipmaps()
-		_stat_settings[gilt] = ImageTexture.create_from_image(img)
-	return _stat_settings[gilt]
-
-
-static func _circle(centre: float, radius: float, fill: String) -> String:
-	return '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % [centre, centre, radius, fill]
+	if _face != null and (red or green):
+		# Up and down cuts are still distinguishable without colour.
+		var sign_x: float = -1.0 if centre.x < size.x * 0.5 else 1.0
+		var tip := centre + Vector2(sign_x * 23.0, -13.0) * k
+		draw_set_transform(tip, PI if red else 0.0, Vector2.ONE * k)
+		var mark := PackedVector2Array([Vector2(-4, 3), Vector2(0, -4), Vector2(4, 3)])
+		draw_colored_polygon(mark, colour)
+		draw_set_transform(Vector2.ZERO)
 
 
 func _draw_shadow(on: Control, spec: Dictionary) -> void:

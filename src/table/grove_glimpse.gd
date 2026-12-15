@@ -377,13 +377,12 @@ func _process(delta: float) -> void:
 	if not visible:
 		var plate := _screen._tips.tip
 		var edge := plate.position.y + (plate.get_child(0) as Control).size.y + 12
-		var top := _screen.slot_xy(0).y - 11
-		var bottom := _screen.slot_xy(4).y + _screen.card_box().y + 11
-		position.x = roundf((L1Layout.middle().position.x + _screen.slot_xy(0).x - size.x) / 2)
-		position.y = maxf(top, edge) if edge + size.y <= bottom else plate.position.y - size.y - 12
+		var area := RecruitTips.window_rect()
+		position.x = roundf(area.get_center().x - size.x * 0.5)
+		position.y = minf(edge, area.end.y - size.y)
 		if not _flow.keepsake_offers().is_empty():
 			# Leave the medallions and the return button free.
-			position.y = roundf(bottom - size.y)
+			position.y = area.end.y - size.y
 		show()
 	modulate.a = minf(1.0, (_wait - DWELL) / 0.1)
 

@@ -106,8 +106,8 @@ func _read(slots: Array, attack: int) -> void:
 		labels.append(child.get_rect())
 	var tip := _screen._tips.tip
 	for panel: Control in tip.get_children():
-		var bounds := Rect2(tip.position + panel.position, panel.size)
-		assert(L1Layout.middle().encloses(bounds))
+		var bounds := Rect2(tip.position + panel.position, panel.size * panel.scale)
+		assert(RecruitTips.window_rect().grow(0.01).encloses(bounds))
 		for i: int in GlassScreen.BOARD_SLOTS:
 			var place := Rect2(_screen.slot_xy(i), _screen.card_box())
 			assert(not place.grow(12).intersects(bounds))
@@ -115,11 +115,11 @@ func _read(slots: Array, attack: int) -> void:
 
 func _controls() -> void:
 	var tip := _screen._tips.tip
-	var stacked := tip.position
+	var reading := tip.position
 	_toggle()
-	assert(_game._guide._gift == null and tip.position != stacked)
+	assert(_game._guide._gift == null and tip.position == reading)
 	_toggle()
-	assert(tip.position == stacked)
+	assert(tip.position == reading)
 	_point(0, "Pill_0")
 	assert(_screen._tips._icon_mark.words == "Molt" and _game._guide._gift == null)
 	_point(0, "Pill_1")

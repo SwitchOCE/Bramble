@@ -9,6 +9,14 @@ func _ready() -> void:
 		if option in _launch_args:
 			get_tree().change_scene_to_file.call_deferred("res://src/main/main.tscn")
 			return
+	# Embedded play scenes can run alongside one another in comparison tools.
+	if (
+		get_tree().current_scene == self
+		and AudioServer.get_driver_name() != "Dummy"
+		and not _launch_args.has("--no-ambience")
+	):
+		Sound.start_music()
+		tree_exiting.connect(Sound.stop_music)
 	_launch_args.append_array(PackedStringArray(["--understudy", "--procession", "--trail"]))
 	# Keep explicitly requested comparison fields on their original card pool.
 	var field := Field.full_seed(0, _launch_args)

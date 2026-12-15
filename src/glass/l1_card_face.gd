@@ -24,12 +24,16 @@ static func unit_outline(box: Vector2) -> PackedVector2Array:
 	return GlassBox.hexagon(Rect2(Vector2.ZERO, box), box.x * tan(point_angle()) / (2.0 * box.y))
 
 
-func build(box: Vector2, art: Texture2D, circle: bool = false) -> void:
+## The home screen, heap and preview silhouettes still use the full painting. Only a
+## numbered unit needs the shorter aperture and the two stat panes.
+func build(box: Vector2, art: Texture2D, circle: bool = false, numbered: bool = false) -> void:
 	size = box
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var reference: Vector2 = Vector2.ONE * draw_size().x if circle else draw_size()
 	var scale_to_size: float = box.x / reference.x
+	# Miniatures can have their own aspect ratio. Keep the shader and hit shape together.
+	reference.y = box.y / scale_to_size
 	var crop: Rect2 = L1Layout.rect("hand.spell.art" if circle else "card.art")
 	var source: Vector2 = GlassPieces.card_units()
 	var angle: float = point_angle()
@@ -39,6 +43,9 @@ func build(box: Vector2, art: Texture2D, circle: bool = false) -> void:
 	mat.set_shader_parameter("face_scale", scale_to_size)
 	mat.set_shader_parameter("slopes", Vector2(sin(angle), cos(angle)))
 	mat.set_shader_parameter("circle", circle)
+	mat.set_shader_parameter("numbered", numbered)
+	if numbered:
+		mat.set_shader_parameter("pane", GlassPieces.texture("ui/pane.jpg"))
 	mat.set_shader_parameter(
 		"lead_width", L1Layout.number("hand.spell.ring" if circle else "card.lead.width")
 	)
@@ -83,6 +90,7 @@ func set_gilt(on: bool, phase: float = 0.0, animate: bool = true) -> void:
 	var glint: Color = L1Layout.colour("light.golden.glint_colour")
 	glint.a = L1Layout.number("light.golden.glint.strength") if on and animate else 0.0
 	mat.set_shader_parameter("glint_colour", glint)
+	mat.set_shader_parameter("gilded", on)
 	mat.set_shader_parameter("glint", glint_timing(phase))
 	var key: String = "card.gilt" if on else "card.lead"
 	var angle: float = deg_to_rad(L1Layout.number(key + ".angle"))
@@ -168,6 +176,8 @@ static func silhouette(circle: bool = false) -> Texture2D:
 				% [box.x / 2.0, box.x / 2.0, box.x / 2.0]
 			)
 		else:
+			# Art files keep their old aspect ratio. The mask follows the visible card.
+			box.x = roundf(box.y * draw_size().x / draw_size().y)
 			var points: PackedStringArray = []
 			for p: Vector2 in unit_outline(box):
 				points.append("%.3f,%.3f" % [p.x, p.y])

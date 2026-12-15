@@ -4,7 +4,7 @@ extends Node2D
 ## accepted prototypes (docs/design/mockups/fix-round-20-nov/anim-recruit/, protos.js): refresh,
 ## tier-up, gold counting down as it is spent, a hand card swapped onto an occupied slot, a waiting
 ## card sliding into the hand when room frees, the waiting count popping, and a shop card's price
-## tag dropping off as it is lifted. Every time below is the prototype's, in seconds from the
+## tag dropping off as it is lifted. Times are in seconds from the
 ## moment the new state arrives (the click, or the let-go). The taste calls are logged in
 ## docs/workstreams/fix-round-20-nov/night-21-nov/taste-anim-recruit.md.
 ##
@@ -33,8 +33,8 @@ const IN_STEP: float = 0.05
 const SWEEP_W: float = 260.0
 const SWEEP_TIME: float = 0.48
 ## protos.js swap: the unit under a carried hand card lifts 12 px to 0.94 over 0.14 s; let go, it
-## arcs 120 px up into the hand in 0.28 s, leaning 6 degrees, then hops. It dims to the swap's blue
-## (recruit/NOTES.md 3, PR 241's tint), not the prototype's grey 0.85, and clears on the way.
+## arcs up to 72 px into the hand in 0.28 s, leaning 6 degrees, then settles. It dims blue
+## and clears on the way.
 const SWAP_LIFT: float = 12.0
 const SWAP_SCALE: float = 0.94
 const SWAP_TINT: Color = Color(0.67, 0.75, 0.83, 0.72)
@@ -43,7 +43,7 @@ const SWAP_TIME: float = 0.28
 ## 0.32 s and hops; the rest of the hand closes the gap in 0.2 s and opens again 0.2 s in.
 const JOIN_AFTER: float = 0.12
 const JOIN_TIME: float = 0.32
-const HOP_TIME: float = 0.2
+const HOP_TIME: float = CardKeeper.HOP_TIME
 ## Drawn over the cards, under nothing (a flying card is the top of the stage).
 const FLYING_Z: int = 8
 
@@ -276,14 +276,15 @@ func _tier_up(before: Dictionary) -> void:
 				button.modulate = Color(v.x, v.x, v.x)
 				button.scale = Vector2.ONE * v.y
 		)
-		var tiers: GlassText = button.find_child("Tiers", true, false) as GlassText
+		var tiers: GlassText = _screen._back.get_node_or_null("CurrentTier/Tiers") as GlassText
 		if tiers != null:
 			var words: String = tiers.words
+			var centre: float = tiers.position.x + tiers.size.x / 2.0
 			var old: int = GlassPieces.as_int(before.get("tier", 1))
 			var show_level: Callable = func(level: String) -> void:
 				_set_words(tiers, level)
 				_centre_pivot(tiers)
-				tiers.position.x = (button.size.x - tiers.size.x) / 2.0
+				tiers.position.x = centre - tiers.size.x / 2.0
 			show_level.call(str(old))
 			_tl().frames(
 				0.02,
@@ -413,8 +414,10 @@ func _swap(before: Dictionary, action: Dictionary) -> void:
 		var foot: Vector2 = Vector2(node.size.x / 2.0, node.size.y)
 		var middle: Vector2 = node.size / 2.0
 		node.pivot_offset = middle
+		var board_size: Vector2 = _screen.card_box()
+		var origin: Vector2 = _screen.slot_xy(slot) + (board_size - node.size) / 2.0
 		var from: Dictionary = GlassMotion.pose(
-			_screen.slot_xy(slot) - Vector2(0.0, SWAP_LIFT), 0.0, SWAP_SCALE
+			origin - Vector2(0.0, SWAP_LIFT), 0.0, SWAP_SCALE * board_size.y / node.size.y
 		)
 		var rest: Dictionary = GlassMotion.pose(
 			_about_middle(Vector2(place.x, place.y), place.z, foot, middle), place.z
@@ -422,7 +425,9 @@ func _swap(before: Dictionary, action: Dictionary) -> void:
 		GlassMotion.apply(node, from)
 		node.modulate = SWAP_TINT
 		node.z_index = FLYING_Z
-		_tl().fly(node, from, rest, 0.0, SWAP_TIME, "arrive", 120.0, -6.0)
+		var arc: float = minf(72.0, absf(place.y - origin.y) * 0.18)
+		var lean: float = -6.0 * signf(place.x - origin.x)
+		_tl().fly(node, from, rest, 0.0, SWAP_TIME, "arrive", arc, lean)
 		_tl().frames(
 			0.0,
 			0.2,
@@ -430,11 +435,7 @@ func _swap(before: Dictionary, action: Dictionary) -> void:
 			GlassMotion.OUT,
 			func(v: float) -> void: node.modulate = SWAP_TINT.lerp(Color.WHITE, v)
 		)
-		_tl().phase(
-			SWAP_TIME,
-			HOP_TIME,
-			func(u: float) -> void: GlassMotion.apply(node, GlassMotion.hop(rest, node.size.y, u))
-		)
+		_tl().phase(SWAP_TIME, HOP_TIME, func(u: float) -> void: _rebound(node, rest, u))
 		_tl().on_end(
 			func() -> void:
 				if is_instance_valid(node):
@@ -444,6 +445,13 @@ func _swap(before: Dictionary, action: Dictionary) -> void:
 					CardKeeper.set_pivot(node, foot)
 		)
 		return
+
+
+static func _rebound(node: Control, rest: Dictionary, u: float) -> void:
+	var up: float = CardKeeper.rebound(u)
+	GlassMotion.apply(node, rest)
+	node.position.y -= node.size.y * CardKeeper.HOP * up
+	node.scale *= 1.0 + (CardKeeper.SWELL - 1.0) * up
 
 
 ## The top left a card turned about its middle needs to sit where it sits turned about its foot.
@@ -483,7 +491,9 @@ func _join(before: Dictionary) -> void:
 			if _screen._keeper.is_landing(node):
 				continue
 			_screen._keeper.stop(node)
-			var dip: Vector3 = _screen.hand_place(j, staying.size())
+			var dip: Vector3 = _screen.hand_place(
+				j, staying.size(), CoreUtil.to_dict(staying[j]["card"])
+			)
 			_tl().fly(
 				node,
 				_pose_of(node),
@@ -500,7 +510,9 @@ func _join(before: Dictionary) -> void:
 		_screen._keeper.stop(node)
 		var index: int = target["index"]
 		var place: Vector3 = _screen.hand_place(index, n)
-		var dip_place: Vector3 = _screen.hand_place(staying.find(target), staying.size())
+		var dip_place: Vector3 = _screen.hand_place(
+			staying.find(target), staying.size(), CoreUtil.to_dict(target["card"])
+		)
 		var from: Dictionary = (
 			GlassMotion.pose(Vector2(dip_place.x, dip_place.y), dip_place.z)
 			if left > 0
@@ -539,11 +551,7 @@ func _join(before: Dictionary) -> void:
 				var v: float = lerpf(0.86, 1.0, u)
 				node.modulate = Color(v, v, v)
 		)
-		_tl().phase(
-			at + JOIN_TIME,
-			HOP_TIME,
-			func(u: float) -> void: GlassMotion.apply(node, GlassMotion.hop(rest, node.size.y, u))
-		)
+		_tl().phase(at + JOIN_TIME, HOP_TIME, func(u: float) -> void: _rebound(node, rest, u))
 		_tl().on_end(
 			func() -> void:
 				if is_instance_valid(node):
@@ -639,6 +647,7 @@ func _hand_count(shown: int, at: float) -> void:
 			if label != null:
 				var limit: int = GlassPieces.as_int(_screen.state.get("hand_limit", 7))
 				_set_words(label, "Hand %d/%d" % [shown, limit])
+				label.position = L1Layout.point("hand.count") - label.size * 0.5
 	)
 
 

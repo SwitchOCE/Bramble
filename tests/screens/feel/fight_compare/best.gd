@@ -35,7 +35,7 @@ func make_replay(base: Dictionary, events: Array, catalog: Dictionary, damage: i
 	# where each unit stands: the fight screen's own layout, from a screen never shown
 	var probe: FightScreen = FightScreen.new()
 	probe.state = {"you_side": GlassPieces.as_int(base.get("you_side", 0))}
-	probe._g = GlassPieces.fight_geom()
+	probe._g = probe._geom() if options.get("ROSE", false) else GlassPieces.fight_geom()
 	timeline.call("build", played, made.get("snaps"), probe.unit_xy)
 	probe.free()
 	made.set("timeline", timeline)
