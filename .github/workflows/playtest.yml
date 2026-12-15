@@ -1,0 +1,139 @@
+# No web builds or logs are uploaded to GitHub. Only the editor and template are cached.
+name: Private playtest
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/playtest.yml"
+      - "tools/web/**"
+      - "tools/checks/pack_contents.py"
+      - "tools/checks/pck_files.gd"
+      - "tools/versions.env"
+      - "scripts/install_export_templates.sh"
+      - "project.godot"
+      - "export_presets.cfg"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/playtest.yml"
+      - "tools/web/**"
+      - "tools/checks/pack_contents.py"
+      - "tools/checks/pck_files.gd"
+      - "tools/versions.env"
+      - "scripts/install_export_templates.sh"
+      - "project.godot"
+      - "export_presets.cfg"
+      - "icon.svg*"
+      - "src/**"
+      - "assets/**"
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: "Full SHA of a previously verified release. Leave empty to build main."
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playtest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Ordinary PRs still use ci.yml. Exercise the web pipeline itself without a
+  # deployment environment or any credentials when its tooling changes.
+  web-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - &versions
+        name: Read tool pins
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >> "$GITHUB_ENV"
+      - &node
+        uses: actions/setup-node@v6
+        if: inputs.rollback == ''
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - &test
+        name: Test the Worker, packaging and promotion
+        if: inputs.rollback == ''
+        run: |
+          node --test tools/web/*.test.mjs
+          python3 -m unittest discover -s tools/web
+      - &cache
+        name: Cache web toolchain
+        if: inputs.rollback == ''
+        uses: actions/cache@v6
+        id: tools
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: web-tools-${{ hashFiles('tools/versions.env', 'scripts/install_export_templates.sh') }}
+      - &install
+        name: Install verified Godot editor and single-threaded release template
+        if: inputs.rollback == '' && steps.tools.outputs.cache-hit != 'true'
+        run: |
+          tag="${GODOT_VERSION}-stable"
+          name="Godot_v${tag}_linux.x86_64"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/editor.zip" \
+            "https://github.com/godotengine/godot/releases/download/${tag}/${name}.zip"
+          echo "$GODOT_LINUX_SHA512  $RUNNER_TEMP/editor.zip" | sha512sum -c -
+          mkdir -p ~/godot
+          unzip -p "$RUNNER_TEMP/editor.zip" "$name" > ~/godot/godot
+          chmod +x ~/godot/godot
+          ./scripts/install_export_templates.sh "$GODOT_VERSION" "$GODOT_TEMPLATES_SHA512" \
+            ~/.local/share/godot/export_templates/"${GODOT_VERSION}".stable web_nothreads_release.zip
+      - &build
+        name: Export, check the pack and play in Chromium
+        if: inputs.rollback == ''
+        run: |
+          GODOT="$HOME/godot/godot" python3 tools/web/build.py build/web
+          python3 tools/web/package.py build/web build/site "$GITHUB_SHA"
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund \
+            "playwright@${PLAYWRIGHT_VERSION}"
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          "$NODE_PATH/.bin/playwright" install --with-deps chromium
+          timeout -k 10 600 node tools/web/smoke.cjs build/site
+
+  # Configure 'playtest' for the main branch only, with the private bucket
+  # and Worker verified before enabling PLAYTEST_ENABLED in repository variables.
+  publish:
+    if: >-
+      vars.PLAYTEST_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: playtest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *versions
+      - *node
+      - *test
+      - *cache
+      - *install
+      - *build
+      - name: Verify stored bytes and promote
+        env:
+          PLAYTEST_ORIGIN: ${{ secrets.PLAYTEST_ORIGIN }}
+          PLAYTEST_DEPLOY_KEY: ${{ secrets.PLAYTEST_DEPLOY_KEY }}
+          ROLLBACK: ${{ inputs.rollback }}
+        run: |
+          if [ -n "$ROLLBACK" ]; then
+            python3 tools/web/publish.py rollback -- "$ROLLBACK"
+          else
+            python3 tools/web/publish.py deploy build/site "$GITHUB_SHA"
+          fi
