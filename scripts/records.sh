@@ -11,7 +11,7 @@ mkdir -p "$(dirname "$log")"
 # shellcheck source=scripts/godot_log.sh
 . scripts/godot_log.sh
 godot_log_init "$(dirname "$log")"
-timeout "${RECORDS_TIMEOUT:-1800}" "${GODOT:-godot}" --headless -s res://tools/checks/records.gd -- "$@" >"$log" 2>&1
+timeout -k 10 "${RECORDS_TIMEOUT:-1800}" "${GODOT:-godot}" --headless -s res://tools/checks/records.gd -- "$@" >"$log" 2>&1
 status=$?
 grep '^records:' "$log"
 bad="$(godot_log_problems "$log")"

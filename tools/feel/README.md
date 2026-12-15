@@ -146,6 +146,6 @@ H.264 (`-crf 18`). The AVI is written to a work folder under `${FEEL_TMP:-~/.cac
 ## Needs
 
 `godot` (the version in `tools/versions.env`), `xvfb-run` (package `xvfb`), `ffmpeg` and
-`ffprobe`, Python 3 for `strips`. `ffmpeg` is not installed in CI or the cloud sessions and is not
-pinned in `tools/versions.env`. `check.sh` exits 77 (skipped, not passed) with one line saying
-which is missing where `xvfb-run`, `ffmpeg` or `ffprobe` is.
+`ffprobe`, Python 3 for `strips`. CI installs the runner's FFmpeg, Xvfb, Xauth and Mesa packages.
+If a required tool is missing, `tools/feel/check.sh` names it and exits 77. The local gate
+reports the skip. CI treats it as a failure.

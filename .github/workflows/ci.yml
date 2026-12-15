@@ -1,55 +1,65 @@
-# Pull requests: the quality gate (scripts/check.sh), skipped when only docs, the art/research
-# tools or the large-files list changed (scripts/docs_only.sh). PRs labelled "exports", and manual runs: export builds too
-# (Linux, Windows, Android APK, Android AAB through Gradle) via scripts/export_smoke.sh. Every
-# version and checksum comes from tools/versions.env.
+# The PR gate always runs full gameplay and rendered checks for code changes.
+# Presentation PRs omit the bot soak. Manual runs default to full coverage and
+# native smoke builds. No game binaries leave the runner.
 name: CI
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+    inputs:
+      ui_timing:
+        description: Time just the presentation gate on this revision
+        type: boolean
+        default: false
 
 # A newer push cancels the older run. Label events get their own group, so adding the "exports"
 # label right after a push can't cancel that push's gate.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && 'label' || 'code' }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.event.action == 'labeled' && 'label' || 'code' }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  # Runs on every pull request, so a docs-only one still has a result to wait on. A manual run,
-  # or a file list that can't be fetched, counts as code.
+  # The checkout is the proposed merge. Compare its entire tree to the base
+  # with both sides of renames, including on PRs too large for the files API.
   changes:
-    # Adding a label doesn't change the code; the gate already ran for this commit.
     if: github.event.action != 'labeled'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
     outputs:
-      code: ${{ steps.files.outputs.code }}
+      scope: ${{ steps.files.outputs.scope }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
-      - name: Docs only?
+      - name: Choose checks
         id: files
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TIMING: ${{ github.event_name == 'workflow_dispatch' && inputs.ui_timing }}
         run: |
-          code=true
-          if [ -n "$PR" ] && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
-            --jq '.[] | .filename, (.previous_filename // empty)' >"$RUNNER_TEMP/files"; then
-            ./scripts/docs_only.sh <"$RUNNER_TEMP/files" && code=false
+          scope=full
+          if [ "$TIMING" = true ]; then
+            scope=ui
+          elif [ -n "$BASE" ] && [ "$(git rev-parse HEAD^1)" = "$BASE" ] &&
+              git diff --name-only -z --no-renames "$BASE" HEAD >"$RUNNER_TEMP/files"; then
+            scope=$(./scripts/docs_only.sh --scope0 <"$RUNNER_TEMP/files")
           fi
-          echo "code=$code" >>"$GITHUB_OUTPUT"
+          echo "scope=$scope" >>"$GITHUB_OUTPUT"
+          case "$scope" in
+            docs) echo "Docs only. Skipping the game gate." ;;
+            ui) echo "Presentation checks. Skipping the bot soak." ;;
+            full) echo "Full game gate." ;;
+            *) exit 1 ;;
+          esac
 
   check:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.scope != 'docs'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -96,8 +106,16 @@ jobs:
       - name: Put Godot on PATH
         run: echo "$HOME/godot" >> "$GITHUB_PATH"
 
+      - name: Install rendered check dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb xauth libgl1-mesa-dri
+
       - name: check.sh
-        run: ./scripts/check.sh --keep-going
+        env:
+          SCOPE: ${{ needs.changes.outputs.scope }}
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: ./scripts/check.sh "--ci=$SCOPE"
 
       # Uploads never fail the job; check.sh is the verdict.
       - name: Upload logs
@@ -106,12 +124,12 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: check-logs
-          path: build/check/
+          path: build/check/**/*.log
           retention-days: 7
 
   exports:
     if: >-
-      github.event_name == 'workflow_dispatch'
+      (github.event_name == 'workflow_dispatch' && !inputs.ui_timing)
       || contains(github.event.pull_request.labels.*.name, 'exports')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -197,25 +215,11 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal
           RUSTUP_TOOLCHAIN="$RUST_VERSION" REQUIRE_ANDROID=1 ./scripts/export_smoke.sh --aab build/export-smoke
 
-      # Short retention and never fatal: builds are large.
-      - name: Upload builds
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: exports
-          path: |
-            build/export-smoke/windows/
-            build/export-smoke/android/*.apk
-            build/export-smoke/android-aab/*.aab
-          if-no-files-found: warn
-          retention-days: 3
-
       - name: Upload logs
         if: failure()
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: export-logs
-          path: build/check/
+          path: build/check/**/*.log
           retention-days: 7

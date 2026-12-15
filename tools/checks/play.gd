@@ -87,6 +87,11 @@ func _play() -> void:
 		assert(_app._active_field.source_seed == Table.Field.full_seed(fresh.flow.game_seed, []))
 	var first := "%s (%s)" % [Keepsakes.info(options[0])["name"], finish]
 	var second := "%s (%s)" % [Keepsakes.info(options[1])["name"], changed]
+	# Play again starts a deal cue on the persistent menu player. Audio uses real
+	# time, so yield wall time too or --fixed-fps can exhaust --quit-after first.
+	while _app._menu_sound.playing:
+		OS.delay_msec(10)
+		await tree.process_frame
 	print(
 		(
 			"play: PASS seed %d, retry turn %d, %s then %s, Play again seed %d"
