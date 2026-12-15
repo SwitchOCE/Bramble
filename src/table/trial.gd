@@ -50,7 +50,7 @@ func _ready() -> void:
 			await start_game(true)
 			return
 		# The first content read loads every mechanic script. Keep the opening fan moving.
-		if is_processing() and OS.get_processor_count() >= 2:
+		if is_processing() and Field.can_thread() and OS.get_processor_count() >= 2:
 			_reader.start(GameContent.load_default)
 		return
 	if at + 1 >= args.size() or (args[at + 1] != Trial.SHIFT and args[at + 1] not in Menu.EARLIER):

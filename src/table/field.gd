@@ -103,6 +103,12 @@ func generate(content: GameContent, variant: String, field_seed: int) -> String:
 	return problem
 
 
+## A single-threaded Web template can still report several logical CPUs.
+## Use the existing one-seat-per-frame path for prepared practice games.
+static func can_thread() -> bool:
+	return not OS.has_feature("web") or OS.has_feature("threads")
+
+
 ## Only the launcher uses background work. Keep art and the cached build identity on
 ## the main thread. Each worker owns a separate library, registry and simulation.
 func prepare(variant: String, field_seed: int, workers: int = MAX_WORKERS) -> void:
@@ -125,7 +131,8 @@ func prepare(variant: String, field_seed: int, workers: int = MAX_WORKERS) -> vo
 		return
 	_build = Trial.identity(variant, _args.has("--trail"), _market)
 	signature = _build["rules_hash"]
-	_limit = clampi(workers, 0, mini(MAX_WORKERS, OS.get_processor_count() >> 1))
+	if can_thread():
+		_limit = clampi(workers, 0, mini(MAX_WORKERS, OS.get_processor_count() >> 1))
 
 
 func finished() -> bool:
