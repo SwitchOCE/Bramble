@@ -1,28 +1,49 @@
-# Bramble · 14 December 2026
+# Bramble · 15 December 2026
 
-**The next build should make you want another game.** Play a shop, risk something, discover a way to use your formation differently and see why it worked. The previous v0.11 roadmap is suspended. This page is the one place that sets priorities.
+**Make an ordinary turn a pleasure to play.** Picking up a fighter, finding its place and feeling the first hit should belong to the same world. The current priority is presentation and game feel. Keep the rules, economy and opponents fixed so we can judge what the presentation changes. This page sets priorities. The v0.11 roadmap remains suspended.
 
-The owner's brief on 12 December was to keep “the idea of improving every turn that Galaxy does” and “the depth that having a shop system had”. On direction, “maintaining direction became exhausting”. Bring one playable choice and a recommendation. A reaction tells us what to explore. It doesn't settle a rule.
+## Resume · 15 December
 
-## Resume · 14 December
-
-- Owner: The current maintainer coordinates a single checkout. Check local instructions for any active work.
+- Owner: The lead coordinates the work. The owner chooses the creative direction and judges the playable result.
 - Branch: `main`
-- Playable: `379c95fa`
-- Handoff: [Play](../README.md) · [Recovery](orchestration/resume.md) · [Original criteria](orchestration/grove.md). In Play, seven opponents shop each turn and keep what they earn in combat. The previous launch is preserved at `26224878` and through the recorded-field tools.
-- Next: The early Squire search still reaches the top three without buying after turn seven. Try making the lenders care about new recruits. Drop it if the same swap pays every turn. Check which rival openings win across different shops.
-- Proof: [Can I beat the same Guard twice?](design/shop-experiment.md#14-december--can-i-beat-the-same-guard-twice) Try the two trades in game 72. On eight, compare the 15/15 Husk Sentry with the 3/3 that opened against you. Review the fight and come back to the same shop.
-- Pending: The current match remembers turns until you leave. Earlier records still need the earlier rules. Human first impressions, speaker playback and touch play on the new menu remain open.
+- Playable: `a4cea49e`
+- Handoff: [Visual direction brief](#1-choose-the-look-of-the-table) · [Play](../README.md) · [Recovery](orchestration/resume.md). Planning agreed. No direction selected or implementation started.
+- Next: When asked to start, capture the current table and compare three high-fidelity designs for the same crowded shop, inspection and drag. Carry the comparison through to combat. Bring one recommendation and pause for owner feedback.
+- Proof: [One Bad Apple](design/shop-experiment.md#13-december--one-bad-apple), turn 7. Buy Crab-apple for the front right and The Eighth Plague for the back centre, then follow the Pip's death and the resulting hit. Compare the same actions at the same display size.
+- Pending: Owner review of the visual comparisons, then a refined favourite. A playable turn with sound and music is the next milestone. No unattended run is scheduled here.
 
-## What would I do in a fresh game?
+## 1. Choose the look of the table
 
-Watch the first time a player considers spending on a full board. Can they see how to keep a favourite fighter and change its job? Look for a decision to move a Mouse before casting, put a returning ally on a Nurse Log or sacrifice a marked offer to Hedge Toll. Count a quick pass over all three as evidence too.
+Use *The Bazaar* as a reference for [how the scene frames play](design/sources/2026-11-11b-art-meets-in-the-middle-and-framing.md) and [how players inspect cards](design/reference-clips/README.md). Take the sense of light, depth and ethereal beauty in *Ori and the Blind Forest* as inspiration for the room and music. Give Bramble its own materials, art and score. Keep [lead and stained glass](design/art-direction/README.md) and the staggered four-over-three board.
 
-The two biggest gaps are the amount of work in a late shop and the frequency of surprising mixed builds. Keep the counterexamples on 12127 and 12136. A bigger hit can arrive too late. A reserve that borrows only 4 can pass on 10. See [design judgment](design/judgment.md) for what to preserve.
+Explore three ways to make the table beautiful and easy to read.
+
+- **Refine the present layout.** Rework the surfaces, light, slot edges and spacing. Keep familiar controls and find a better position for the tooltip.
+- **Make the table tangible.** Try recessed settings for glass pieces, controls built into the table and a dedicated place to inspect a card. Start here as the lead's recommendation.
+- **Recompose the room.** Change where information and actions live. Use the architecture and light to frame the formation. Give this option room to surprise.
+
+Start with the hardest view. Can a player read the whole tooltip, compare the price with their gold and still see the fighter they might replace? While dragging, can they distinguish empty, occupied and legal positions and see who benefits? Revise any design that needs smaller text, missing controls or a conveniently empty board to work.
+
+Show each option alongside the current game at play size. Use the same cards, numbers and text for each comparison. Show the opening shop, full shop, inspection, drag and populated fight. Use finished materials and lighting. Point out what becomes easier to see and what each choice costs. Ask which elements to keep, refine the favourite and return for approval before implementation. A still can settle composition. Weight, timing and sound need play.
+
+## What follows the visual decision
+
+2. **One exceptional turn.** Try a complete purchase, placement, fight and return at normal speed against the original. Compare original music sketches over the same actions at matched loudness. Try an upbeat but uncluttered pulse with space for glass, wood, hits and silence. Check speakers and repeated listening. Let the owner choose by ear and judge the whole turn before expanding it.
+3. **Recruitment.** Carry the chosen feel through buying, moving, selling, refreshing, freezing, levelling, combining cards and choosing rewards. Try a busy shop without guidance.
+4. **Combat.** Follow anticipation, contact, abilities, deaths and the result in a crowded fight. Keep the [motion decisions](../CLAUDE.md), including picture approval for new drawn effects. Check readability at game speed and with reduced motion.
+5. **A complete game.** Connect menus, transitions, music, results, review and retry. Check first impressions, fatigue and touch interaction across a full match.
+
+These are future outcomes. Plan each after reviewing the previous one. At each handoff update Resume with the latest evidence, the decision made, what remains open and where to stop next. Keep personal feedback and unpublished review materials private. A merge alone does not settle a creative choice.
+
+## Gameplay on hold
+
+After the presentation review, revisit whether players still want to spend on a full board and how often unexpected mixed builds emerge. Watch for a Mouse moved before casting, a returning ally on a Nurse Log or a marked offer given up to Hedge Toll. Keep the [counterexamples on 12127 and 12136](design/shop-experiment.md#14-december--second-chance) and [design judgment](design/judgment.md). Preserve improvement every turn and depth in the shop.
+
+The [Squire search](design/shop-experiment.md#14-december--can-i-beat-the-same-guard-twice) placed in the top three across six starts without buying after turn seven. If that still matters when balance work resumes, compare rewards for new recruits, reject a routine swap and check rival openings across independent shops. Game 72 preserves the returning Guard comparison. Keep the earlier launch at `26224878` for recorded opponents. Match history lasts until exit and older records still need their earlier rules.
 
 ## Parked
 
-New tribes, hero powers, comprehensive balance runs, the four Badger and Overrun decisions, Reserve tuning, a full keyword rewrite, the remaining glass layouts, mobile redesign and rulebook completion can wait. Reopen a specific item if it blocks the current playtest. Keep the [owner's ideas](design/owner-ideas-log.md), [taste examples](design/owner-taste.md) and [rules questions](design/review-queue.md) as references. Old workstreams, assurance boards and council proposals assign no work.
+New tribes, hero powers, comprehensive balance runs, the four Badger and Overrun decisions, Reserve tuning, a full keyword rewrite, glass layouts outside the selected scenes, mobile redesign and rulebook completion can wait. Reopen a specific item if it blocks the current playtest. Keep the [owner's ideas](design/owner-ideas-log.md), [taste examples](design/owner-taste.md) and [rules questions](design/review-queue.md) as references. Old workstreams, assurance boards and council proposals assign no work.
 
 ## What runs today
 
