@@ -65,7 +65,8 @@ async function play(browser, url) {
         };
     });
     await page.goto(url);
-    assert.match(await page.title(), /^Bramble · [a-f0-9]{10}$/);
+    const revision = await page.locator('meta[name=revision]').getAttribute('content');
+    assert.match(revision, /^[a-f0-9]{40}$/);
     await page.waitForSelector('#status', { state: 'detached' });
     const click = async (x, y) => {
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -83,6 +84,7 @@ async function play(browser, url) {
     await click(320, 149); // Quit to start
     await click(248, 325); // Practice
     await Promise.all([shop(7), click(320, 230)]); // One Bad Apple
+    assert.equal(await page.title(), 'Bramble · ' + revision.slice(0, 10));
     assert.deepEqual(errors, []);
     console.log('Practice reached turn 7');
 }
