@@ -1,16 +1,24 @@
 # Bramble · 15 December 2026
 
-**Make an ordinary turn a pleasure to play.** Picking up a fighter, finding its place and feeling the first hit should belong to the same world. The current priority is presentation and game feel. Keep the rules, economy and opponents fixed so we can judge what the presentation changes. This page sets priorities. The v0.11 roadmap remains suspended.
+**Next engineering milestone — [Private web playtesting](orchestration/web-playtesting.md).** Open one authenticated bookmark to play the latest tested build. Reduce the browser download and shorten routine CI feedback while preserving coverage of the game people play. This page sets priorities. The v0.11 roadmap remains suspended.
 
 ## Resume · 15 December
 
 - Owner: The lead coordinates the work. The owner chooses the creative direction and judges the playable result.
 - Branch: `main`
-- Playable: `fd430a80`
-- Handoff: [Play](../README.md) · [Rose Window](#1-choose-the-look-of-the-table) · [Illustration history and staging tool](design/art-direction/rose-window/README.md) · [Recovery](orchestration/resume.md). The playable turn runs in Godot. The earlier study on the Optiplex is at `.copies/table-look-dec/turn/index.html`.
-- Next: Play through a busy shop without guidance. Check whether the upgrade destination, price and current tier are distinct, whether a swap is easy to follow, and whether the music stays in the background across several turns.
-- Proof: [One Bad Apple](design/shop-experiment.md#13-december--one-bad-apple), turn 7. Buy into hand twice from the fourth offer. Place Crab-apple front right and The Eighth Plague back centre. Gold went from 19 to 15 to 9. The friendly Pip fell fifth and Plague hit Grenadier Guard for 5, leaving it on 6 Health. Separately, preview moving Wheat Raider to the second front slot and look for the ally gaining Overrun.
-- Pending: Listening on speakers and the owner's judgement of the new upgrade control and motion. The original art stays in use. No unattended run is scheduled.
+- Playable: `1b0bd8b1`
+- Handoff: [Private web playtesting brief](orchestration/web-playtesting.md) · [Play](../README.md) · [Recovery](orchestration/resume.md). Ready for the owner to initiate. The disposable Chromium trial reached turn two. There is no standing web deployment.
+- Next: On go-ahead, reproduce the export and finish a browser match. Measure download size and CI cost, optimise both and verify private automatic updates from main with rollback.
+- Proof: Show signed-out denial, sign-in, a complete match and retry, a revision change and recovery from a failed update. Compare cold and warm loads, art, audio and CI timings against the baseline.
+- Pending: Hosting access, speaker playback and the owner's Rose Window review. No deployment or unattended run has started.
+
+## Rose Window review to resume
+
+**Make an ordinary turn a pleasure to play.** Keep the rules, economy and opponents fixed so we can judge what the presentation changes. The playable turn runs in Godot. See [illustration history and staging](design/art-direction/rose-window/README.md). The earlier study on the Optiplex is at `.copies/table-look-dec/turn/index.html`.
+
+Play through a busy shop without guidance. Check whether the upgrade destination, price and current tier are distinct, whether a swap is easy to follow, and whether the music stays in the background across several turns.
+
+Try [One Bad Apple](design/shop-experiment.md#13-december--one-bad-apple), turn 7. Buy into hand twice from the fourth offer. Place Crab-apple front right and The Eighth Plague back centre. Gold went from 19 to 15 to 9. The friendly Pip fell fifth and Plague hit Grenadier Guard for 5, leaving it on 6 Health. Separately, preview moving Wheat Raider to the second front slot and look for the ally gaining Overrun.
 
 ## 1. Choose the look of the table
 
