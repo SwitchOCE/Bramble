@@ -2,6 +2,8 @@
 # The quality gate. Same script locally, in cloud sessions and in CI.
 #   ./scripts/check.sh               run every step, stop at the first failure
 #   ./scripts/check.sh --keep-going  run every step, report all failures at the end
+#   ./scripts/check.sh --ci=full     run independent checks concurrently and require rendering
+#   ./scripts/check.sh --ci=ui       as above, omitting only the bot soak (see docs_only.sh)
 #   ./scripts/check.sh --serial-tests  run the GUT step in one process
 #   ./scripts/check.sh --help        print this help
 #   GODOT=/path/to/godot             Godot binary (default: godot on PATH)
@@ -26,11 +28,13 @@ mkdir -p "$LOG_DIR"
 GODOT="${GODOT:-godot}"
 GODOT_TIMEOUT=600
 GD_DIRS=(src tools/checks tools/look tools/feel tools/record_at_turn tools/phone)
+CI_SCOPE=""
 KEEP_GOING=0
 SERIAL_TESTS=0
 for option in "$@"; do
   case "$option" in
     --keep-going) KEEP_GOING=1 ;;
+    --ci=full | --ci=ui) CI_SCOPE="${option#*=}"; KEEP_GOING=1 ;;
     --serial-tests) SERIAL_TESTS=1 ;;
     -h | --help)
       sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$ROOT/scripts/check.sh"
@@ -59,6 +63,10 @@ run_step() {
   echo "${BOLD}==> ${name}${RESET}"
   start=$SECONDS
   "$fn" || status=$?
+  if [ "$status" -eq 77 ] && [ -n "$CI_SCOPE" ]; then
+    echo "Required CI check could not run"
+    status=1
+  fi
   if [ "$status" -eq 0 ]; then
     echo "${GREEN}PASS${RESET} ${name} ($((SECONDS - start))s)"
     PASSED+=("$name")
@@ -74,16 +82,44 @@ run_step() {
     fi
   fi
   echo
+  return "$status"
+}
+
+# CI has four CPUs. Keep one runner, run only independent steps together,
+# and collect each result even when a sibling fails. Local runs stay serial.
+run_group() {
+  local name index
+  local -a names=("$@") pids=()
+  for name in "$@"; do
+    if [ -z "$CI_SCOPE" ]; then
+      run_step "$name" "step_$name"
+    else
+      run_step "$name" "step_$name" >"$LOG_DIR/group-$name.log" 2>&1 &
+      pids+=("$!")
+    fi
+  done
+  for index in "${!pids[@]}"; do
+    name="${names[index]}"
+    if wait "${pids[index]}"; then
+      PASSED+=("$name")
+    else
+      FAILED+=("$name")
+    fi
+    cat "$LOG_DIR/group-$name.log"
+  done
 }
 
 summary() {
   echo "${BOLD}==> Summary${RESET}"
   [ "${#PASSED[@]}" -gt 0 ] && echo "${GREEN}passed:${RESET} ${PASSED[*]}"
   [ "${#SKIPPED[@]}" -gt 0 ] && echo "${BOLD}skipped (could not run here):${RESET} ${SKIPPED[*]}"
+  [ "$CI_SCOPE" = ui ] && echo "skipped (presentation only): soak"
   if [ "${#FAILED[@]}" -gt 0 ]; then
     echo "${RED}failed:${RESET} ${FAILED[*]}  (logs: build/check/)"
   elif [ "${#SKIPPED[@]}" -gt 0 ]; then
     echo "${GREEN}check.sh: no step failed${RESET}; ${#SKIPPED[@]} skipped"
+  elif [ "$CI_SCOPE" = ui ]; then
+    echo "${GREEN}check.sh: presentation checks passed${RESET}"
   else
     echo "${GREEN}check.sh: all steps passed${RESET}"
   fi
@@ -111,7 +147,7 @@ step_tools() {
     fi
   done
   [ "$ok" -eq 0 ] || return 1
-  got="$("$GODOT" --headless --version 2>/dev/null | head -n1)"
+  got="$(timeout -k 10 15 "$GODOT" --headless --version 2>/dev/null | head -n1)"
   case "$got" in "${GODOT_VERSION}.stable"*) ;; *) echo "godot is '$got', pinned ${GODOT_VERSION}"; ok=1 ;; esac
   got="$(gdlint --version 2>&1 | head -n1 | tr -s ' ')"
   [ "$got" = "gdlint ${GDTOOLKIT_VERSION}" ] || { echo "'$got', pinned gdtoolkit ${GDTOOLKIT_VERSION}"; ok=1; }
@@ -160,7 +196,7 @@ step_import() {
   local pass log status found
   for pass in 1 2; do
     log="$LOG_DIR/import-$pass.log"
-    timeout "$GODOT_TIMEOUT" "$GODOT" --headless --import >"$log" 2>&1
+    timeout -k 10 "$GODOT_TIMEOUT" "$GODOT" --headless --import >"$log" 2>&1
     status=$?
     found="$(problems "$log")"
     if [ "$status" -eq 0 ] && [ -z "$found" ]; then
@@ -185,7 +221,7 @@ step_rules() {
 # --import does not compile scripts. Load the game, tests and Godot tools, including league oracles.
 step_compile() {
   local log="$LOG_DIR/compile.log" status found
-  timeout "$GODOT_TIMEOUT" "$GODOT" --headless -s res://tools/checks/compile_all.gd -- \
+  timeout -k 10 "$GODOT_TIMEOUT" "$GODOT" --headless -s res://tools/checks/compile_all.gd -- \
     "${GD_DIRS[@]/#/res://}" res://tests res://tools/league >"$log" 2>&1
   status=$?
   grep -E "compile_all:" "$log"
@@ -356,10 +392,10 @@ step_soak() {
 
 # The film tool (tools/feel) films its demo at 60 fps and checks that every frame is there and
 # that the demo's drag landed, in about fifteen seconds. Skipped (not passed) where xvfb-run,
-# ffmpeg or ffprobe is missing, as in CI today.
+# ffmpeg or ffprobe is missing locally. In CI a missing tool fails the gate.
 step_feel() {
   local log="$LOG_DIR/feel.log" status=0
-  timeout 180 tools/feel/check.sh "$LOG_DIR/feel" >"$log" 2>&1 || status=$?
+  timeout -k 10 180 tools/feel/check.sh "$LOG_DIR/feel" >"$log" 2>&1 || status=$?
   if [ "$status" -eq 77 ]; then
     tail -n 1 "$log"
     return 77
@@ -371,7 +407,7 @@ step_feel() {
   tail -n 1 "$log"
   # A property assertion cannot catch a shader that ignores opacity. Read rendered halo pixels.
   local pixel_log="$LOG_DIR/dupes-pixels.log" pixel_out="$LOG_DIR/dupes-pixels"
-  timeout 90 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
+  timeout -k 10 90 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
     "$GODOT" --path "$ROOT" --rendering-driver opengl3 --audio-driver Dummy \
     --windowed --resolution 1920x1080 res://tests/screens/dupes_pixels.tscn \
     -- "--out=$pixel_out" >"$pixel_log" 2>&1 || status=$?
@@ -387,7 +423,7 @@ step_feel() {
   grep '^dupes_pixels: PASS' "$pixel_log" || return 1
   # The L1 lights must fade and darken with their card's modulate (a dying card in a fight).
   pixel_log="$LOG_DIR/light-fade-pixels.log" pixel_out="$LOG_DIR/light-fade-pixels"
-  timeout 90 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
+  timeout -k 10 90 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
     "$GODOT" --path "$ROOT" --rendering-driver opengl3 --audio-driver Dummy \
     --windowed --resolution 1920x1080 res://tests/screens/light_fade_pixels.tscn \
     -- "--out=$pixel_out" >"$pixel_log" 2>&1 || status=$?
@@ -410,15 +446,15 @@ run_step "tools" step_tools
 run_step "versions" step_versions
 run_step "shell" step_shell
 run_step "python" step_python
-run_step "format" step_format
-run_step "lint" step_lint
-run_step "import" step_import
+run_group format lint import
 run_step "rules" step_rules
 run_step "compile" step_compile
 run_step "tests" step_tests
-run_step "play" step_play
-run_step "feel" step_feel
-run_step "soak" step_soak
-run_step "records" step_records
+if [ "$CI_SCOPE" = ui ]; then
+  echo "SKIP soak (presentation checks). Run ./scripts/check.sh for the full gate."
+  run_group play feel records
+else
+  run_group play feel soak records
+fi
 summary
 [ "${#FAILED[@]}" -eq 0 ]

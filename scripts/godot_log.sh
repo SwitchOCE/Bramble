@@ -10,10 +10,14 @@ GODOT_PROBLEM_RE='(^|[^A-Za-z_])(ERROR|WARNING|SCRIPT ERROR|Parse Error)[: ]|\[G
 GODOT_LOG_ALLOWLIST=""
 
 godot_log_init() {
-  local root
+  local root temp
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   GODOT_LOG_ALLOWLIST="$1/log_allowlist.re"
-  grep -vE '^[[:space:]]*(#|$)' "$root/tools/checks/log_allowlist.txt" >"$GODOT_LOG_ALLOWLIST" || true
+  # The soak, film and record checks can share a log directory in CI.
+  # Never expose a half-written allowlist to another checker.
+  temp="$GODOT_LOG_ALLOWLIST.$BASHPID"
+  grep -vE '^[[:space:]]*(#|$)' "$root/tools/checks/log_allowlist.txt" >"$temp" || true
+  mv "$temp" "$GODOT_LOG_ALLOWLIST"
 }
 
 godot_log_problems() {

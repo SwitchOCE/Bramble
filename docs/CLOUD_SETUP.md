@@ -98,8 +98,10 @@ Session B should show no warning and a full `setup.log`. Session C should show `
 
 ## 3. CI on GitHub
 
-- **Every PR** that touches more than docs, the art/research tools and the list of large files (`tools/assets/manifest.tsv`) runs `check.sh` on `ubuntu-24.04`. The list is in `scripts/docs_only.sh`.
-- **Exports** run when a PR carries the `exports` label, or from **Actions → CI → Run workflow**. They build Linux, Windows, the APK and the AAB, and keep the builds as artifacts for 3 days.
+- **Docs** and offline art or research changes skip the game gate. [The classifier](../scripts/docs_only.sh) counts both sides of a rename. The tribe definitions and unit art waiting list feed tests, so those files run the full gate.
+- **Presentation** changes confined to glass, screens, sound and their assets or tests use `./scripts/check.sh --ci=ui`. This skips only the bot soak, which reads core rules and content. All GUT suites, a complete game with review and retry, exact replay, the drag film and both shader pixel checks still run. CI installs FFmpeg and Xvfb and fails if rendering cannot run.
+- **Full** checks (`./scripts/check.sh --ci=full`) include the soak and planted faults. Rules, mixed or uncertain scope, and the default manual workflow use this route. Both CI modes overlap import with formatting and lint. After GUT, the game, film, soak when selected, and replay can run together on the same runner.
+- **Exports** run when a PR carries the `exports` label, or from **Actions → CI → Run workflow**. They build Linux, Windows, the APK and the AAB. CI keeps failure logs only. To measure the routine UI path against the same revision, select **Time just the presentation gate on this revision** in the manual workflow. This omits native exports and the soak and does not replace the PR gate.
 - Actions minutes are free while the repo is public.
 
 ## 4. Locally

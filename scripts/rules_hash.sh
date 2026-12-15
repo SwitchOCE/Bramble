@@ -14,7 +14,7 @@ RULES_PATHS=(src/core src/content src/game/game_content.gd src/game/data/stand_i
 
 current() {
   local out hash
-  out="$(timeout 300 "${GODOT:-godot}" --headless -s res://tools/checks/ghost_field_rules.gd 2>&1)"
+  out="$(timeout -k 10 300 "${GODOT:-godot}" --headless -s res://tools/checks/ghost_field_rules.gd 2>&1)"
   hash="$(sed -n 's/^ghost field rules: \([0-9a-f]\{64\}\)$/\1/p' <<<"$out")"
   if [ -z "$hash" ]; then
     echo "rules_hash: could not read the rules hash from Godot:" >&2

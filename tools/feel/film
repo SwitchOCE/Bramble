@@ -35,7 +35,7 @@ fail() { rm -f "$out" "$events" "$report"; exit 1; }
 # with SIGTTIN when this tool is launched from an interactive review session.
 # --fixed-fps 60 under --write-movie: every frame is drawn and written, however slow the machine.
 status=0
-timeout 900 xvfb-run -a -s "-screen 0 ${size}x24 -nolisten tcp" \
+timeout -k 10 900 xvfb-run -a -s "-screen 0 ${size}x24 -nolisten tcp" \
   "${GODOT:-godot}" --path "$root" --rendering-driver opengl3 --audio-driver Dummy \
   --windowed --resolution "$size" --position 0,0 \
   --write-movie "$work/film.avi" --fixed-fps 60 \

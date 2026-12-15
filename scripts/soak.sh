@@ -24,7 +24,7 @@ mkdir -p "$(dirname "$log")"
 # shellcheck source=scripts/godot_log.sh
 . "$ROOT/scripts/godot_log.sh"
 godot_log_init "$(dirname "$log")"
-timeout "${SOAK_TIMEOUT:-1800}" "${GODOT:-godot}" --headless -s res://tools/checks/soak.gd -- \
+timeout -k 10 "${SOAK_TIMEOUT:-1800}" "${GODOT:-godot}" --headless -s res://tools/checks/soak.gd -- \
   "games=$games" "${args[@]}" >"$log" 2>&1
 status=$?
 grep '^soak:' "$log"
