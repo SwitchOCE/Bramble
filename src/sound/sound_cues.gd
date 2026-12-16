@@ -191,13 +191,13 @@ static func _contact(strike: Dictionary, first: Dictionary, second: Dictionary) 
 	strike["surface"] = "face" if dealt >= taken else ("rim" if glancing else "edge")
 	# A smaller piece makes a shorter, higher knock. Keep heavy landings at full weight.
 	if strike["cue"] == "fight.hit.light":
-		strike["semitones"] = 4.0 - 0.5 * dealt
-		strike["gain_db"] = -8.0 + 0.85 * dealt
+		strike["semitones"] = 2.5 - 0.25 * dealt
+		strike["gain_db"] = -2.0 + 0.4 * dealt
 	elif strike["cue"] == "fight.hit.medium":
-		var body := clampf((dealt + taken - 16) * 0.55, -3.5, 1.5)
-		strike["gain_db"] = body + (0.5 if dealt >= taken else -3.5)
-		var note := (7 - dealt) * 0.5 + (1.5 if dealt < taken else 0.0)
-		strike["semitones"] = clampf(note, -2.5, 2.5)
+		var body := clampf((dealt + taken - 16) * 0.18, -1.0, 0.5)
+		strike["gain_db"] = body + (0.25 if dealt >= taken else -0.75)
+		var note := (7 - dealt) * 0.25 + (0.75 if dealt < taken else 0.0)
+		strike["semitones"] = clampf(note, -1.25, 1.25)
 
 
 ## How many units of the step before are gone from this one's boards.

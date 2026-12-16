@@ -653,7 +653,7 @@ func _exchange(item: Dictionary, at: int, way: Vector2) -> Array[String]:
 		var event: Dictionary = _events[i]
 		var key: String = _key(_i(event.get("uid", -1)))
 		var blocked: bool = _kind(i) == "prevented"
-		_burst(event, at + NUMBERS_AT, blocked)
+		_burst(event, at + NUMBERS_AT, blocked, at)
 		var tint: Color = BLOCK_LIGHT if blocked else HIT_LIGHT
 		_add(key, {"kind": "light", "from": at, "colour": tint})
 		if key != _attacker and not knocked.has(key):
@@ -1598,7 +1598,8 @@ func _make_cues() -> void:
 		var fell: Dictionary = _cue_of(shown, "death", {"count": 0})
 		_cue(shown, "death", {"count": _i(fell["count"]) + 1})
 	for burst: Dictionary in bursts:
-		var frame: int = burst["frame"]
+		# Contact is two frames before the damage number. Ability beats have no travel.
+		var frame: int = burst["sound_frame"]
 		var was: Dictionary = _cue_of(frame, "hit", {"splashes": []})
 		var splashes: Array = was["splashes"]
 		var amount: int = _i(burst["dealt"])
@@ -1615,7 +1616,7 @@ func _make_cues() -> void:
 				}
 			)
 		)
-		_cue(frame, "hit", {"splashes": splashes})
+		_cue(frame, "hit", {"splashes": splashes, "contact": frame != _i(burst["frame"])})
 	var frames: Array = _cue_at.keys()
 	frames.sort()
 	for frame: Variant in frames:
@@ -1843,7 +1844,7 @@ func _reveal_all(item: Dictionary, at: int) -> void:
 		_reveal[i] = at
 
 
-func _burst(event: Dictionary, at: int, blocked: bool) -> void:
+func _burst(event: Dictionary, at: int, blocked: bool, contact: int = -1) -> void:
 	if not _commit:
 		return
 	var uid: int = _i(event.get("uid", -1))
@@ -1861,6 +1862,7 @@ func _burst(event: Dictionary, at: int, blocked: bool) -> void:
 		. append(
 			{
 				"frame": at,
+				"sound_frame": contact if contact >= 0 else at,
 				"key": key,
 				"side": _i(event.get("side", where[0])),
 				"slot": _i(event.get("slot", where[1])),

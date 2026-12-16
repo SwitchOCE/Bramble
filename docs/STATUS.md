@@ -1,16 +1,22 @@
-# Bramble · 15 December 2026
+# Bramble · 16 December 2026
 
 **Next · Rose Window review.** Play the latest tested build from the unlisted bookmark. Anyone with the link can play. There is no sign-in. Keep the address out of Git. [Web playtesting results](orchestration/web-playtesting.md) and [operation and rollback](orchestration/web-operations.md) cover the engineering milestone. The v0.11 roadmap remains suspended.
 
-## Resume · 15 December
+## Resume · 16 December
 
 - Owner: The lead coordinates the work. The owner chooses the creative direction and judges the playable result.
 - Branch: `main`
-- Playable: `9265ce99`
+- Playable before the fight audio pass: `bd122cc4`
 - Handoff: [Web playtesting results](orchestration/web-playtesting.md) · [Play](../README.md) · [Recovery](orchestration/resume.md). CI cleanup landed in [#290](https://github.com/SwitchOCE/Bramble/pull/290), web play in [#291](https://github.com/SwitchOCE/Bramble/pull/291). Refresh for the latest successful release.
 - Next: Try Practice → One Bad Apple on turn 7 at normal speed. Judge the paintings, swap, upgrade control and music. Keep gameplay, opponents and economy fixed.
 - Proof: Hosted Chromium finished game 498344, opened See boards, retried turn 5, finished again and started game 391481. Practice reached turn 7. The cold transfer fell from 147.2 to 53.4 MB. The presentation gate fell from 359 to 239 seconds and now runs the rendered checks.
 - Pending: The owner's Rose Window review and a listening comparison on speakers. The Web Audio signal, loop, mute and volume were checked in Chromium. No public launch or mobile tuning.
+
+### Fight audio · 16 December
+
+Riffle, Palm and Flick share a pool across hit weights. The body sounds at contact, two frames before the number. Hedge Run and Bracken March alternate, starting on a phase chosen for the first exchange. Orchard Light keeps its place underneath. The [method and listening checks](design/fight-audio.md) link to the renderers and sources.
+
+On a build containing this change, follow two consecutive fights through the first collision, faster exchanges and return to the shop. Try Skip and Watch again. Check whether heavy hits read on speakers without obscuring the music. The Web pack preserves the five PCM clips and both loop points. A browser listening pass is still open.
 
 ## Rose Window review to resume
 

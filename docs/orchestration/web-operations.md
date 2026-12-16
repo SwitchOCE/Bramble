@@ -39,7 +39,8 @@ Grow the audio bus array in [SoundPlayer](../../src/sound/sound_player.gd)
 so Godot 4.7.2 keeps Master connected. Samples follow bus volume and mute.
 Godot's native limiter and left/right panning effects only apply to the native mix.
 
-The score and both room recordings loop from start to finish.
+Orchard Light, both fight scores and both room recordings loop from start to finish.
+A fight starts partway into its opening bar. Subsequent laps use the entire track.
 [Packaging](../../tools/web/package.py) enables looping on the browser source
 because Godot restarts it on the game thread after playback ends. Review this
 step when upgrading Godot or adding a loop with custom start or end points.

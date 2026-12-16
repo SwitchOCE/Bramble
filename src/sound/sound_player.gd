@@ -9,6 +9,7 @@ extends Node
 ## (min_gap_s). A take is never the same as the one before it, nor one already used in the same
 ## step. A cue the table doesn't have yet stays silent and logs as dropped "missing".
 
+const FightScore := preload("res://src/sound/fight_score.gd")
 const TABLE_PATH: String = "res://assets/audio/cues.json"
 const BUS: StringName = &"Sfx"
 const LEFT: StringName = &"OakLeft"
@@ -26,6 +27,8 @@ var heard: Array[Dictionary] = []
 var keep_log: bool = false
 var table: Dictionary = {}
 
+var fight_score := FightScore.new()
+
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _players: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
@@ -35,7 +38,7 @@ var _streams: Dictionary = {}
 var _last_take: Dictionary = {}
 var _last_start_ms: Dictionary = {}
 var _step_takes: Dictionary = {}
-## [{at_ms, cue, gain_db}] waiting for their stagger
+## Staggered companions belong to the screen that requested them.
 var _queued: Array[Dictionary] = []
 
 
@@ -54,7 +57,7 @@ func _ready() -> void:
 	apply_settings()
 
 
-## One uninterrupted 4/4 phrase across the menu, shop and combat. The audio clock owns the
+## Orchard Light keeps its place under the combat crossfade. The audio clock owns the
 ## loop. Keep music out of the effect pool and on the same volume, mute and limiter as the cues.
 func start_music() -> void:
 	if _music != null:
@@ -81,10 +84,15 @@ func start_music() -> void:
 
 
 func stop_music() -> void:
+	fight_score.stop()
 	if _music != null:
 		_music.stop()
 		_music.queue_free()
 		_music = null
+
+
+func begin_fight(screen: Node, first_hit_s: float) -> void:
+	fight_score.begin(_music, screen, first_hit_s)
 
 
 ## Reads the table; an unreadable one leaves every cue silent (and says so once).
@@ -115,46 +123,93 @@ func fight_step(step: Dictionary, before: Dictionary = {}) -> void:
 
 
 ## The fight screen calls this as each moment of a fight's schedule comes (FightTimeline cues).
-func fight_cue(cue: Dictionary, gain_db: float = 0.0) -> void:
+func fight_cue(
+	cue: Dictionary, gain_db: float = 0.0, prepared: String = "", screen: Node = null
+) -> void:
 	_step_takes.clear()
 	for each: Dictionary in SoundCues.for_fight_cue(cue, table):
 		var gain := gain_db + _num(each["gain_db"])
-		if each.has("surface"):
+		if each.has("surface") or prepared != "":
 			# The main contact always plays immediately. Cleave companions keep their staggers.
-			_start(str(each["cue"]), gain, each)
+			_start(str(each["cue"]), gain, each, prepared)
+			prepared = ""
 		else:
-			play(str(each["cue"]), _num(each["delay_s"]), gain)
+			play(str(each["cue"]), _num(each["delay_s"]), gain, screen)
 
 
 ## Plays a cue now, or after delay_s, with gain_db on top of the table's loudness.
-func play(cue: String, delay_s: float = 0.0, gain_db: float = 0.0) -> void:
+func play(cue: String, delay_s: float = 0.0, gain_db: float = 0.0, screen: Node = null) -> void:
 	if delay_s > 0.0:
 		var at_ms: int = Time.get_ticks_msec() + int(delay_s * 1000.0)
-		_queued.append({"at_ms": at_ms, "cue": cue, "gain_db": gain_db})
+		_queued.append({"at_ms": at_ms, "cue": cue, "gain_db": gain_db, "screen": screen})
 		return
 	_start(cue, gain_db)
+
+
+func cancel_staggers(screen: Node) -> void:
+	_queued = _queued.filter(func(item: Dictionary) -> bool: return item["screen"] != screen)
 
 
 func _process(_delta: float) -> void:
 	if _queued.is_empty():
 		return
 	var now: int = Time.get_ticks_msec()
-	var due: Array[Dictionary] = []
-	for item: Dictionary in _queued:
-		if CoreUtil.to_int(item["at_ms"]) <= now:
-			due.append(item)
-	for item: Dictionary in due:
-		_queued.erase(item)
-		_start(str(item["cue"]), _num(item["gain_db"]))
+	var pending := _queued
+	_queued = []
+	for item: Dictionary in pending:
+		var screen: Node = item["screen"]
+		if screen != null and (not screen.is_processing() or not screen.can_process()):
+			continue
+		if CoreUtil.to_int(item["at_ms"]) > now:
+			_queued.append(item)
+		else:
+			_start(str(item["cue"]), _num(item["gain_db"]))
 
 
-func _start(cue: String, gain_db: float, contact: Dictionary = {}) -> void:
+## Reserve a take only for the next actual collision. Play its friction separately so
+## pausing or skipping mid-swing can never leave a future impact on the audio clock.
+func approach(cue: Dictionary, seconds: float) -> String:
+	var hits := SoundCues.for_fight_cue(cue, table)
+	if hits.is_empty():
+		return ""
+	var hit := hits[0]
+	var cue_name := str(hit["cue"])
+	if not _is_contact(cue_name):
+		return ""
+	var spec := _spec(cue_name)
+	var files := CoreUtil.to_array(spec.get("files", []))
+	if files.is_empty():
+		return ""
+	var file := _choose("contact", files)
+	var leads := CoreUtil.to_dict(table.get("contact_leads", {}))
+	if leads.has(file):
+		var player := _free_player()
+		var stream := _stream(str(leads[file]))
+		if player != null and stream != null:
+			player.stream = stream
+			player.bus = _board_bus(CoreUtil.to_int(hit.get("slot", -1)))
+			player.volume_db = _num(spec["volume_db"]) + _num(hit["gain_db"])
+			player.pitch_scale = clampf(stream.get_length() / seconds, 0.9, 1.6)
+			player.play()
+			_playing_cue[player] = "approach"
+	return file
+
+
+static func _is_contact(cue: String) -> bool:
+	return cue in ["fight.hit.light", "fight.hit.medium", "fight.hit.heavy"]
+
+
+func _spec(cue: String) -> Dictionary:
+	var cues := CoreUtil.to_dict(table.get("cues", {}))
+	return CoreUtil.to_dict(cues.get(cue, {}))
+
+
+func _start(cue: String, gain_db: float, contact: Dictionary = {}, prepared: String = "") -> void:
 	var entry: Dictionary = {"cue": cue, "file": "", "at_ms": Time.get_ticks_msec(), "dropped": ""}
 	if gain_db == -INF:
 		_note(entry, "masked")
 		return
-	var cues: Dictionary = CoreUtil.to_dict(table.get("cues", {}))
-	var spec: Dictionary = CoreUtil.to_dict(cues.get(cue, {}))
+	var spec := _spec(cue)
 	var files: Array = CoreUtil.to_array(spec.get("files", []))
 	if files.is_empty():
 		_note(entry, "missing")
@@ -171,16 +226,9 @@ func _start(cue: String, gain_db: float, contact: Dictionary = {}) -> void:
 	if player == null:
 		_note(entry, "busy")
 		return
-	# Each weight has five takes ordered from a square landing to a glancing edge.
-	if files.size() == 5:
-		match str(contact.get("surface", "")):
-			"face":
-				files = files.slice(0, 2)
-			"edge":
-				files = files.slice(1, 3)
-			"rim":
-				files = files.slice(3, 5)
-	var file: String = _pick(cue, files)
+	# A change of damage band must not repeat the same performance.
+	var key := "contact" if _is_contact(cue) else cue
+	var file := prepared if prepared != "" else _choose(key, files)
 	var stream: AudioStream = _stream(file)
 	if stream == null:
 		_note(entry, "missing")
@@ -193,6 +241,8 @@ func _start(cue: String, gain_db: float, contact: Dictionary = {}) -> void:
 		pitch *= pow(2.0, _num(contact["semitones"]) / 12.0)
 	var jitter: float = _num(spec.get("gain_jitter_db", 0.0))
 	var db: float = _num(spec.get("volume_db", 0.0)) + gain_db + _rng.randf_range(-jitter, jitter)
+	_last_take[key] = file
+	_step_takes[file] = true
 	player.stream = stream
 	player.bus = _board_bus(CoreUtil.to_int(contact.get("slot", -1)))
 	player.pitch_scale = pitch
@@ -203,7 +253,7 @@ func _start(cue: String, gain_db: float, contact: Dictionary = {}) -> void:
 	entry["file"] = file
 	entry["gain_db"] = db
 	entry["pitch"] = pitch
-	if not contact.is_empty():
+	if contact.has("surface"):
 		entry["surface"] = contact["surface"]
 		entry["bus"] = player.bus
 	_note(entry, "")
@@ -216,7 +266,7 @@ func _note(entry: Dictionary, dropped: String) -> void:
 
 
 ## A take: never the one before it, nor (while others are left) one already used in this step.
-func _pick(cue: String, files: Array) -> String:
+func _choose(cue: String, files: Array) -> String:
 	var choices: Array[String] = []
 	for value: Variant in files:
 		var take: String = str(value)
@@ -227,10 +277,7 @@ func _pick(cue: String, files: Array) -> String:
 		for value: Variant in files:
 			if str(value) != str(_last_take.get(cue, "")) or files.size() == 1:
 				choices.append(str(value))
-	var file: String = choices[_rng.randi_range(0, choices.size() - 1)]
-	_last_take[cue] = file
-	_step_takes[file] = true
-	return file
+	return choices[_rng.randi_range(0, choices.size() - 1)]
 
 
 func _stream(file: String) -> AudioStream:
