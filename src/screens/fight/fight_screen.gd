@@ -44,6 +44,7 @@ signal skip_requested
 ## Health may show everywhere now.
 signal health_counted
 
+const FightAudio := preload("res://src/sound/fight_audio.gd")
 const FIGHT_READY_LINE: String = "fight_screen: ready"
 ## How long the attacker takes to lunge, in seconds at speed 1.
 const LUNGE_TIME: float = FightMotion.ATTACK_TIME
@@ -78,8 +79,7 @@ var _running: bool = false
 ## The next step, burst and sound cue of the schedule to show.
 var _step_due: int = 0
 var _burst_due: int = 0
-var _cue_due: int = 0
-var _lift_due: int = 0
+var _audio := FightAudio.new()
 ## key -> where the card stands (its slot), from the state shown
 var _rest_at: Dictionary = {}
 ## [{node, key, recipient, offset, from, merge}]: the bursts showing
@@ -166,16 +166,20 @@ func play(replay: FightReplay) -> void:
 	_clock = 0.0
 	_step_due = 0
 	_burst_due = 0
-	_cue_due = 0
-	_lift_due = 0
 	_glow_on.clear()
 	_strike_drawer().end()
 	_health_landed = false
 	(_keeper as FightMotion).drawn_deaths = _schedule.single_deaths
 	_running = true
+	_audio.begin(self, _schedule, speed)
 	_show_due()
 	_pose_all()
 	_gain_pieces().draw(_schedule, _clock)
+
+
+func _exit_tree() -> void:
+	Sound.cancel_staggers(self)
+	Sound.fight_score.finish(self)
 
 
 ## Makes a replay's schedule with the fight screen's own layout, from a screen never shown.
@@ -204,15 +208,12 @@ func skip() -> void:
 	_drop_bursts()
 	_gain_pieces().clear()
 	_burst_due = _schedule.bursts.size()
-	_lift_due = _schedule.attacks.size()
 	_shown_splashes = []
-	# what was still to sound is skipped; the result's cue plays
-	while _cue_due < _schedule.cues.size() and _i(_schedule.cues[_cue_due]["frame"]) < _clock:
-		_cue_due += 1
+	_audio.skip(_clock)
 	_show_due()
 	_pose_all()
 	_glow_cards()
-	_play_cues()
+	_audio.advance(_clock, speed, false)
 	_strike_drawer().settle()
 
 
@@ -247,7 +248,8 @@ func _process(delta: float) -> void:
 	_age_bursts()
 	_glow_cards()
 	_gain_pieces().draw(_schedule, _clock)
-	_play_cues(frames)
+	var moving := frames > 0.0 and frames <= 6.0 and is_processing() and can_process()
+	_audio.advance(_clock, speed, moving)
 	if _strike_drawer().playing():
 		_strike.age = _clock - _schedule.result_frame
 	_strike.draw()
@@ -268,6 +270,7 @@ func _show_due() -> void:
 			# the result: no dead unit still fading over its slot
 			settle()
 			_strike_drawer().start(_schedule.hero_strike, _clock - _schedule.result_frame)
+			Sound.fight_score.finish(self)
 			result_shown.emit()
 	if _running and _step_due >= plan.size() and _clock >= _schedule.end_frame:
 		_running = false
@@ -519,23 +522,6 @@ func _glow_cards() -> void:
 		else:
 			card.set_glow("", "")
 			card.z_index = 0
-
-
-## The sound cues whose frame has come, each on the moment it belongs to (FightTimeline cues).
-func _play_cues(frames: float = 0.0) -> void:
-	var cues: Array[Dictionary] = _schedule.cues
-	while _cue_due < cues.size() and _i(cues[_cue_due]["frame"]) <= _clock:
-		Sound.fight_cue(cues[_cue_due], SoundCues.accent_gain(cues, _cue_due, speed))
-		_cue_due += 1
-	# Never replay an earlier lift after a pause, jump or skip.
-	var moving := frames > 0.0 and frames <= 6.0 and is_processing() and can_process()
-	while _lift_due < _schedule.attacks.size():
-		var attack: Dictionary = _schedule.attacks[_lift_due]
-		if _i(attack["lift"]) > _clock:
-			break
-		_lift_due += 1
-		if moving and SoundCues.audible_lift(attack, _schedule, _cue_due, _clock, speed):
-			Sound.play("fight.lift")
 
 
 ## The stat gains' pieces, made on first use.

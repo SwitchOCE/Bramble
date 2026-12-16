@@ -78,6 +78,97 @@ func test_music_keeps_one_voice_outside_the_cue_pool() -> void:
 	assert_null(player._music)
 
 
+func test_fight_loops_alternate_and_restore_the_live_shop_voice() -> void:
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	player.begin_fight(self, 1.05)
+	var score := player.fight_score
+	assert_null(score.voice, "no music in a silent replay")
+	player.start_music()
+	var shop := player._music
+	var level := shop.volume_db
+	player.begin_fight(self, 1.05)
+	var first := score.voice.stream as AudioStreamOggVorbis
+	assert_true(first.loop)
+	assert_eq(first.bpm, 90.0)
+	assert_eq(score.voice.bus, shop.bus)
+	await wait_seconds(0.45)
+	assert_almost_eq(shop.volume_linear, 0.0, 0.001)
+	assert_true(shop.playing)
+	var old := score.voice
+	score.finish(self)
+	player.begin_fight(player, 0.4)
+	assert_true(old.playing)
+	assert_gt(old.volume_linear, 0.0)
+	score.finish(self)
+	await wait_seconds(0.45)
+	assert_false(is_instance_valid(old))
+	var second := score.voice.stream as AudioStreamOggVorbis
+	assert_true(second.loop)
+	assert_eq(second.bpm, 108.0)
+	assert_almost_eq(score.voice.volume_db, score.VOLUME_DB, 0.01)
+	score.finish(player)
+	await wait_seconds(0.45)
+	assert_null(score.voice)
+	assert_same(shop, player._music)
+	assert_almost_eq(shop.volume_db, level, 0.01)
+	player.stop_music()
+
+
+func test_a_pickup_commits_no_impact_and_the_contact_keeps_its_take_across_weights() -> void:
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	player.keep_log = true
+	player._rng.seed = 9
+	var last := ""
+	var seen := {}
+	for i: int in 18:
+		var amount: Array[int] = [3, 9, 18]
+		var hit := _exchange(amount[i % 3], 3, 0)
+		var spec: Dictionary = player.table["cues"][SoundCues.hit_cue(
+			amount[i % 3], CoreUtil.to_dict(_table["hit_weights"])
+		)]
+		spec["min_gap_s"] = 0.0
+		var take := player.approach(hit, 0.155)
+		seen[take] = true
+		assert_ne(take, last)
+		assert_eq(player.heard.size(), i, "no pending strike")
+		assert_eq(player._queued.size(), 0)
+		if take.ends_with("/palm.wav"):
+			assert_eq(player._voices_of("approach"), 0)
+		else:
+			assert_eq(player._voices_of("approach"), 1)
+			assert_almost_eq(player._players[0].stream.get_length(), 0.155, 0.001)
+		player.fight_cue(hit, 0.0, take)
+		assert_eq(str(player.heard[i]["file"]), take)
+		last = take
+		for voice: AudioStreamPlayer in player._players:
+			voice.stop()
+	assert_eq(seen.size(), 3)
+
+
+func test_staggered_cleave_stops_when_its_replay_skips_or_pauses() -> void:
+	var player := SoundPlayer.new()
+	add_child_autofree(player)
+	var screen := Node.new()
+	add_child_autofree(screen)
+	screen.set_process(true)
+	var cleave := {"kind": "hit", "splashes": [_hit(15), _hit(8), _hit(7)]}
+	player.fight_cue(cleave, 0.0, "", screen)
+	assert_eq(player._queued.size(), 2)
+	player.cancel_staggers(self)
+	assert_eq(player._queued.size(), 2)
+	player.cancel_staggers(screen)
+	assert_eq(player._queued.size(), 0)
+	player.fight_cue(cleave, 0.0, "", screen)
+	screen.set_process(false)
+	player._process(0.016)
+	assert_eq(player._queued.size(), 0)
+	assert_eq(player._voices_of("fight.hit.medium"), 0)
+	for voice: AudioStreamPlayer in player._players:
+		voice.stop()
+
+
 func test_every_hit_cue_the_rules_name_has_takes_that_load() -> void:
 	var cues: Dictionary = _table["cues"]
 	for cue_name: String in FIGHT_CUES:
@@ -149,7 +240,7 @@ func test_the_exchange_shapes_the_knock_even_with_no_random_variation() -> void:
 	voice.stop()
 	player.fight_cue(_exchange(13, 6, 0))
 	assert_lt(voice.pitch_scale, 1.0)
-	assert_gt(voice.volume_db, 0.0)
+	assert_gt(voice.volume_db, SoundPlayer._num(_table["cues"]["fight.hit.medium"]["volume_db"]))
 	voice.stop()
 	player.fight_cue(_exchange(3, 3, 0))
 	assert_gt(voice.pitch_scale, 1.0)
@@ -157,7 +248,7 @@ func test_the_exchange_shapes_the_knock_even_with_no_random_variation() -> void:
 	voice.stop()
 	player.fight_cue(_exchange(4, 18, 0))
 	assert_eq(voice.pitch_scale, 1.0)
-	assert_eq(voice.volume_db, 0.0)
+	assert_eq(voice.volume_db, SoundPlayer._num(_table["cues"]["fight.hit.heavy"]["volume_db"]))
 	voice.stop()
 
 
@@ -169,7 +260,7 @@ func test_the_target_steers_the_pooled_voice_then_releases_it() -> void:
 	var voice := player._players[0]
 	assert_eq(voice.bus, SoundPlayer.RIGHT)
 	var take := str(player.heard[0]["file"]).get_file()
-	assert_true(take in ["hit_medium_04.wav", "hit_medium_05.wav"], "rim take")
+	assert_true(take in ["riffle.wav", "palm.wav", "flick.wav"], "card contact")
 	voice.stop()
 	player.fight_cue(_exchange(18, 4, 4))
 	assert_eq(voice.bus, SoundPlayer.LEFT)
@@ -408,7 +499,13 @@ func test_a_real_fight_through_the_screen_asks_for_its_cues() -> void:
 	Sound.heard.clear()
 	Sound.keep_log = true
 	screen.play(replay)
+	var first_contact := CoreUtil.to_int(replay.plan.attacks[0]["contact"])
+	screen._process((first_contact - 8.0) / 60.0)
+	screen._process(1.0 / 60.0)
+	assert_ne(screen._audio._prepared_take, "")
+	Sound.heard.clear()
 	screen.skip()
+	assert_eq(screen._audio._prepared_take, "")
 	screen._process(0.1)
 	Sound.keep_log = false
 	assert_eq(Sound.heard.size(), 1)

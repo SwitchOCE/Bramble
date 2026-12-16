@@ -127,16 +127,6 @@ def resonant(hz, decay, rise):
     return norm(x * np.exp(-t / decay) * (1 - np.exp(-t / rise)))
 
 
-# The first two takes land on the flat face. The last two bounce on the rim.
-# Pairs give the relative weights of the moving and stationary pieces. The
-# player selects from these families using the actual exchange and pans it.
-CONTACTS = {
-    "hit_light": [(4, 2), (4, 4), (3, 4), (2, 4), (1, 3)],
-    "hit_medium": [(13, 8), (9, 3), (10, 13), (6, 13), (3, 9)],
-    "hit_heavy": [(18, 6), (18, 11), (12, 18), (9, 18), (4, 18)],
-}
-
-
 def modes(frequencies, levels, tails, rise=.0002):
     """Strike a cluster of non-harmonic modes with separate damping times."""
     t = axis(5 * max(tails))
@@ -169,51 +159,6 @@ def board(mix, at, level, weight, i):
     place(mix, oak, at, level)
     grain = sample("hit_medium", i % 5, RNG.uniform(.66, 1.13), 182, 1790, .005, .085)
     place(mix, grain, at + .002, .55 * level)
-
-
-def contact(i, kind):
-    moving, resting = CONTACTS[kind][i]
-    heavy = kind == "hit_heavy"
-    square = moving >= resting
-    small = moving <= 4
-    mix = np.zeros((round((.83 if heavy else .62) * RATE), 2))
-    hz = RNG.uniform(335, 412) * np.clip((6 / moving)**.63, .63, 1.76)
-    tap(mix, .0003, hz, RNG.uniform(.011, .026), .68 if square else .92, i)
-    # A light attacker glances off the rim before the board answers.
-    at = .0014 if square else RNG.uniform(.007, .022)
-    mass = .68 * np.sqrt((moving + resting) / 21) + .32 * np.sqrt(moving / 13)
-    weight = (1.35 if heavy else 1) * RNG.uniform(.75, 1.12)
-    board(mix, at, mass * (.63 if small and not heavy else 1), weight, i)
-    tick = sample("hit_light" if small else "hit_medium", i, .86 if square else 1.13, 1120, 6100, .001, .047)
-    place(mix, tick, .001, .85 if heavy else .67)
-    if heavy:
-        # Keep the force of the slab underneath the contact, including on a glancing strike.
-        place(mix, sample("hit_heavy", i, .98, 640, 5600, .004, .097), .001, .91)
-        place(mix, sample("hit_heavy", i, .85, 52, 1240, 0, .2), .0002, 1.45)
-        low = modes([65, 93, 146, 181], [1, .9, .46, .21], [.083, .082, .064, .058], .003)
-        place(mix, low, .003, .73)
-        tap(mix, RNG.uniform(.034, .06), RNG.uniform(214, 327), .023, .41, i)
-        place(mix, sample("death", i % 4, .75, 430, 3140, .028, .102), .015, .32)
-    elif moving * 2 < resting:
-        place(mix, sample("hit_blocked", i % 3, .69, 1320, 4600, .007, .066), .003, .4)
-        place(mix, piece(hz * .7, .018), .037, .34, -.14)
-    elif not square:
-        place(mix, sample("death", i % 4, .78, 594, 4400, .017, .097), .004, .47)
-        place(mix, piece(314, .026), .014, .4, .09)
-    else:
-        place(mix, sample("destroy", i % 2, .88, 260, 4300, .003, .094), .004, .71)
-        place(mix, piece(610, .013), .001, .29)
-    if not square:
-        bounce = RNG.uniform(.034, .056) if small else RNG.uniform(.016, .025)
-        for j in range(2 + (resting > moving * 2)):
-            level = (.69 if small else .32) * .59**j
-            tap(mix, bounce, hz * RNG.uniform(1.08, 1.69), RNG.uniform(.008, .02), level, i + j + 1, .07)
-            bounce += RNG.uniform(.018, .038) * .66**j
-    elif small:
-        tap(mix, RNG.uniform(.02, .046), hz * .78, .02, .38, i + 1, -.05)
-    else:
-        board(mix, RNG.uniform(.014, .037), .29 * np.sqrt(moving / 13), .55, i + 2)
-    return mix
 
 
 def noise(seconds, low, high):
@@ -380,7 +325,7 @@ def m400(mix):
 
 
 def master(mix, name, target, kind):
-    if kind in CONTACTS or kind in ("death", "trigger", "lift"):
+    if kind in ("death", "trigger", "lift"):
         oak_room(mix, kind)
     else:
         room(mix, name.startswith("fight"))
@@ -408,7 +353,7 @@ def render():
     offsets = {"destroy": 675768, "hit.blocked": 1071719, "win": 1539836}
     table = json.loads((ROOT / "assets/audio/cues.json").read_text(encoding="utf-8"))["cues"]
     order = [
-        "hit.light", "hit.medium", "hit.heavy", "destroy", "death", "hit.blocked",
+        "destroy", "death", "hit.blocked",
         "summon", "trigger", "lift", "win", "lose", "tie", "ability",
     ]
     for cue in order:
@@ -420,9 +365,7 @@ def render():
         kind = cue.replace(".", "_")
         for i, source in enumerate(spec["files"]):
             name = Path(source).stem
-            if kind in CONTACTS:
-                mix = contact(i, kind)
-            elif kind in ("death", "trigger", "lift"):
+            if kind in ("death", "trigger", "lift"):
                 mix = gesture(i, kind)
             elif kind == "destroy":
                 mix = destroy(i)

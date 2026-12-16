@@ -1,14 +1,46 @@
-# Bramble Sound Sources & Licences
+# Bramble sound sources and licences
 
-The 39 fight sounds use the **CC0 1.0 Universal (Public Domain)** foley listed below and original synthesis. No reference audio from other games is used.
+Fight sounds use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings and original synthesis. No reference audio from other games is used.
+
+## Card contacts
+
+[Riffle](riffle.wav), [Palm](palm.wav) and [Flick](flick.wav) are three performances of a card striking the table. The game shares these takes across damage weights. Each has a different approach, pressure sound and release. They share a centred low end, six short reflections from 8 to 37 ms and a stereo room that opens after contact.
+
+- **Riffle** starts with sliding cards. The faces flex over leather and a low wood response. Two short, irregular creases fill the middle. A filtered reply follows about 67 ms after contact.
+- **Palm** opens directly on leather and a box slap. The card closes over the thud and a short fibre snap releases it. There is no pickup.
+- **Flick** pairs two quick slides with a higher deck snap, a catch in a mitt and a short wood knock. A different card edge sounds on the rebound.
+
+The renderer matches the one-second performances to −21 LUFS over a 400 ms window starting 60 ms before contact. At 48 kHz, contact is frame 7,680. Each impact WAV starts at frame 7,440, with a 36-frame fade-in. The optional `riffle_lead.wav` and `flick_lead.wav` contain the first 155 ms and fade out over their final 96 frames. A pickup can play on its own without committing a future hit. After matching, the exposed start of Palm gets a 1.5 dB trim through 35 ms, returning to unity by 80 ms. Levels after splitting can vary slightly from the full performance. The game applies its own gain and pitch in [cues.json](../cues.json).
+
+### Rebuild and verify
+
+Save each high-quality preview below in one directory outside the checkout, named with the Freesound ID and `.mp3` extension. The offline [renderer](../../../tools/sound/card_contact.py) verifies the input hashes before mixing. Run from the checkout root. Omit `--check` to replace the five WAVs. The game needs only the rendered files.
+
+```bash
+python3 -B tools/sound/card_contact.py --source /path/to/previews --check
+```
+
+The verified render used NumPy 2.5.5, SciPy 1.18.1, pyloudnorm 0.2.0 and SoundFile 0.14.0 with libsndfile 1.2.2. Source cuts and intermediate stems use 24-bit PCM. The script checks loudness, oversampled peak and exact output PCM. Decoder and DSP library versions can affect the last bit.
+
+| Recording and author | CC0 preview file | Used by |
+|---|---|---|
+| [Playing cards on a wooden table by snuq](https://freesound.org/people/snuq/sounds/564128/) | [564128.mp3](https://cdn.freesound.org/previews/564/564128_398110-hq.mp3) | All three |
+| [Crunchy Paper by Breviceps](https://freesound.org/people/Breviceps/sounds/447926/) | [447926.mp3](https://cdn.freesound.org/previews/447/447926_9159316-hq.mp3) | All three |
+| [Leather couch impacts by rsellick](https://freesound.org/people/rsellick/sounds/545545/) | [545545.mp3](https://cdn.freesound.org/previews/545/545545_6233742-hq.mp3) | Riffle, Palm |
+| [Thumps on a large hollow wooden surface by craigsmith](https://freesound.org/people/craigsmith/sounds/481106/) | [481106.mp3](https://cdn.freesound.org/previews/481/481106_2524442-hq.mp3) | Riffle, Palm |
+| [Book dropped on table by Valerie-Vivegnis](https://freesound.org/people/Valerie-Vivegnis/sounds/836521/) | [836521.mp3](https://cdn.freesound.org/previews/836/836521_15375955-hq.mp3) | Riffle |
+| [Slapping a medium box by sadlyshoe](https://freesound.org/people/sadlyshoe/sounds/544268/) | [544268.mp3](https://cdn.freesound.org/previews/544/544268_6073184-hq.mp3) | Palm |
+| [Paper card crinkling by simosco](https://freesound.org/people/simosco/sounds/235556/) | [235556.mp3](https://cdn.freesound.org/previews/235/235556_4258636-hq.mp3) | Palm |
+| [Mitt by 180007](https://freesound.org/people/180007/sounds/445527/) | [445527.mp3](https://cdn.freesound.org/previews/445/445527_8287416-hq.mp3) | Flick |
+| [Wood hitting blocks by Sheyvan](https://freesound.org/people/Sheyvan/sounds/521010/) | [521010.mp3](https://cdn.freesound.org/previews/521/521010_3248005-hq.mp3) | Flick |
 
 ## Living Grove masters
 
-Run `python tools/sound/grove.py` from the checkout root with NumPy and SciPy. Add `--check` to compare the rendered PCM against the shipped bank without writing it. The generator reads the original Wave 1 and 2 mono mixes from Git commit `9308a3dda9a8702369dd6f0b9a9ff877f3c3d387`. A shallow checkout can use `--source PATH` with that revision's `assets/audio/sfx` directory. No separate sound library or network access is needed for the Grove pass.
+Run `python tools/sound/grove.py` from the checkout root with NumPy and SciPy. Add `--check` to compare the rendered PCM against the Grove cues without writing it. The generator reads the original Wave 1 and 2 mono mixes from Git commit `9308a3dda9a8702369dd6f0b9a9ff877f3c3d387`. A shallow checkout can use `--source PATH` with that revision's `assets/audio/sfx` directory. No separate sound library or network access is needed for the Grove pass.
 
-All masters are 48 kHz stereo 16-bit PCM. The generator adds wood resonances, glass, plucked strings, filtered air and stereo reflections. It measures maximum K-weighted 400 ms loudness and checks peaks at four times the sample rate. The softer falls are takes 02 and 03. The levels in `../cues.json` apply before runtime gain and pitch changes.
+Grove masters are 48 kHz stereo 16-bit PCM. The generator adds wood resonances, glass, plucked strings, filtered air and stereo reflections. It measures maximum K-weighted 400 ms loudness and checks peaks at four times the sample rate. The softer falls are takes 02 and 03. The levels in `../cues.json` apply before runtime gain and pitch changes.
 
-Each contact weight has five takes, from landing squarely to glancing off an edge. The game chooses a family from the damage in both directions and pans gently toward the defender’s slot. Both side buses return to the Sfx limiter. The three weights share the same resonant oak surface and room reflections. The plucks, summons, blocks, destroys and results retain the PCM of `e4bf6c78`.
+The earlier Grove contact bank used five takes per weight. The tables below retain the history of those earlier sounds, including sources still used for other cues. The plucks, summons, blocks, destroys and results retain the PCM of `e4bf6c78`.
 
 | Grove masters | Source mixes used, before synthesis and room reflections |
 |---|---|

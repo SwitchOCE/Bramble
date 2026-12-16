@@ -383,8 +383,24 @@ func test_sound_cues_sit_on_their_moments_and_speed_up_with_fast() -> void:
 		kinds[str(cue["kind"])] = _i(kinds.get(str(cue["kind"]), 0)) + 1
 	var hit_frames: Dictionary = {}
 	for burst: Dictionary in plan.bursts:
-		hit_frames[_i(burst["frame"])] = true
-	assert_eq(_i(kinds.get("hit", 0)), hit_frames.size(), "a hit cue on every frame bursts show")
+		var audible := _i(burst["sound_frame"])
+		hit_frames[audible] = true
+		if audible != _i(burst["frame"]):
+			assert_eq(audible + FightTimeline.NUMBERS_AT, _i(burst["frame"]))
+	var sounded := {}
+	var contacts := 0
+	for cue: Dictionary in plan.cues:
+		if cue["kind"] == "hit":
+			sounded[_i(cue["frame"])] = true
+			if cue["contact"]:
+				contacts += 1
+				assert_true(
+					plan.attacks.any(
+						func(a: Dictionary) -> bool: return a["contact"] == cue["frame"]
+					)
+				)
+	assert_gt(contacts, 0)
+	assert_eq(sounded, hit_frames)
 	# a death sounds as the steps show it fall: as its unit leaves the board
 	var gone_at: Dictionary = {}
 	for k: int in range(1, plan.steps.size()):

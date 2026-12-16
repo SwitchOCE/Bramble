@@ -5,6 +5,10 @@
     "true_peak_ceiling_dbtp": -1.2,
     "onset_ms_max": 5.0
   },
+  "contact_leads": {
+    "res://assets/audio/sfx/riffle.wav": "res://assets/audio/sfx/riffle_lead.wav",
+    "res://assets/audio/sfx/flick.wav": "res://assets/audio/sfx/flick_lead.wav"
+  },
   "hit_weights": {
     "metric": "damage_dealt",
     "blocked_damage": 0,
@@ -44,7 +48,7 @@
         "res://assets/audio/sfx/ability_02.wav",
         "res://assets/audio/sfx/ability_03.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -3.0,
       "pitch": [0.997, 1.003],
       "gain_jitter_db": 0.2,
       "max_voices": 3,
@@ -57,7 +61,7 @@
         "res://assets/audio/sfx/lift_02.wav",
         "res://assets/audio/sfx/lift_03.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -5.0,
       "pitch": [0.93, 1.07],
       "gain_jitter_db": 1.0,
       "max_voices": 1,
@@ -66,48 +70,42 @@
     },
     "fight.hit.light": {
       "files": [
-        "res://assets/audio/sfx/hit_light_01.wav",
-        "res://assets/audio/sfx/hit_light_02.wav",
-        "res://assets/audio/sfx/hit_light_03.wav",
-        "res://assets/audio/sfx/hit_light_04.wav",
-        "res://assets/audio/sfx/hit_light_05.wav"
+        "res://assets/audio/sfx/riffle.wav",
+        "res://assets/audio/sfx/palm.wav",
+        "res://assets/audio/sfx/flick.wav"
       ],
-      "volume_db": 0.0,
-      "pitch": [0.977, 1.023],
-      "gain_jitter_db": 0.5,
+      "volume_db": -5.0,
+      "pitch": [0.99, 1.01],
+      "gain_jitter_db": 0.25,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -20.0
+      "target_m400_lufs": -21.0
     },
     "fight.hit.medium": {
       "files": [
-        "res://assets/audio/sfx/hit_medium_01.wav",
-        "res://assets/audio/sfx/hit_medium_02.wav",
-        "res://assets/audio/sfx/hit_medium_03.wav",
-        "res://assets/audio/sfx/hit_medium_04.wav",
-        "res://assets/audio/sfx/hit_medium_05.wav"
+        "res://assets/audio/sfx/riffle.wav",
+        "res://assets/audio/sfx/palm.wav",
+        "res://assets/audio/sfx/flick.wav"
       ],
-      "volume_db": 0.0,
-      "pitch": [0.980, 1.020],
-      "gain_jitter_db": 0.5,
+      "volume_db": -3.5,
+      "pitch": [0.99, 1.01],
+      "gain_jitter_db": 0.25,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -16.5
+      "target_m400_lufs": -21.0
     },
     "fight.hit.heavy": {
       "files": [
-        "res://assets/audio/sfx/hit_heavy_01.wav",
-        "res://assets/audio/sfx/hit_heavy_02.wav",
-        "res://assets/audio/sfx/hit_heavy_03.wav",
-        "res://assets/audio/sfx/hit_heavy_04.wav",
-        "res://assets/audio/sfx/hit_heavy_05.wav"
+        "res://assets/audio/sfx/riffle.wav",
+        "res://assets/audio/sfx/palm.wav",
+        "res://assets/audio/sfx/flick.wav"
       ],
-      "volume_db": 0.0,
-      "pitch": [0.983, 1.017],
-      "gain_jitter_db": 0.5,
+      "volume_db": -2.5,
+      "pitch": [0.99, 1.01],
+      "gain_jitter_db": 0.25,
       "max_voices": 4,
       "min_gap_s": 0.025,
-      "target_m400_lufs": -12.2
+      "target_m400_lufs": -21.0
     },
     "fight.hit.blocked": {
       "files": [
@@ -115,7 +113,7 @@
         "res://assets/audio/sfx/hit_blocked_02.wav",
         "res://assets/audio/sfx/hit_blocked_03.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -6.0,
       "pitch": [0.975, 1.025],
       "gain_jitter_db": 0.5,
       "max_voices": 3,
@@ -142,7 +140,7 @@
         "res://assets/audio/sfx/destroy_01.wav",
         "res://assets/audio/sfx/destroy_02.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -7.0,
       "pitch": [0.980, 1.020],
       "gain_jitter_db": 0.4,
       "max_voices": 2,
@@ -155,7 +153,7 @@
         "res://assets/audio/sfx/summon_02.wav",
         "res://assets/audio/sfx/summon_03.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -3.0,
       "pitch": [0.975, 1.025],
       "gain_jitter_db": 0.4,
       "max_voices": 3,
@@ -179,7 +177,7 @@
       "files": [
         "res://assets/audio/sfx/fight_win.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -5.5,
       "pitch": [1.0, 1.0],
       "gain_jitter_db": 0.0,
       "max_voices": 1,
@@ -190,7 +188,7 @@
       "files": [
         "res://assets/audio/sfx/fight_lose.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -4.5,
       "pitch": [1.0, 1.0],
       "gain_jitter_db": 0.0,
       "max_voices": 1,
@@ -201,7 +199,7 @@
       "files": [
         "res://assets/audio/sfx/fight_tie.wav"
       ],
-      "volume_db": 0.0,
+      "volume_db": -4.0,
       "pitch": [1.0, 1.0],
       "gain_jitter_db": 0.0,
       "max_voices": 1,
