@@ -47,40 +47,61 @@ async function play(browser, url) {
     page.on('console', m => {
         if (m.type() === 'error' || /SCRIPT ERROR|ERROR:/.test(m.text())) errors.push(m.text());
     });
-    // Inspect samples at the actual destination, after the game's mixer.
+    // Observe the combined output, including both Godot's worklet and Web Audio samples.
     await page.addInitScript(() => {
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+            // The score is the only 96-second buffer. Check it without waiting a full loop.
+            if (Math.abs(this.buffer?.duration - 96) < 0.01) window.scoreLoops = this.loop;
+            return start.apply(this, args);
+        };
         const connect = AudioNode.prototype.connect;
-        window.audible = false;
         AudioNode.prototype.connect = function (target, ...args) {
-            if (target !== this.context.destination) return connect.call(this, target, ...args);
-            const analyser = this.context.createAnalyser();
-            const data = new Float32Array(analyser.fftSize);
-            connect.call(analyser, target);
-            const timer = setInterval(() => {
-                analyser.getFloatTimeDomainData(data);
-                if (data.some(x => Math.abs(x) > 0.0001)) window.audible = true;
-                if (window.audible) clearInterval(timer);
-            }, 100);
-            return connect.call(this, analyser, ...args);
+            if (target === this.context.destination) {
+                window.output ??= this.context.createAnalyser();
+                connect.call(this, window.output);
+            }
+            return connect.call(this, target, ...args);
+        };
+        window.audible = () => {
+            if (!window.output) return false;
+            const data = new Float32Array(window.output.fftSize);
+            window.output.getFloatTimeDomainData(data);
+            return data.some(x => Math.abs(x) > 0.0001);
         };
     });
     await page.goto(url);
     const revision = await page.locator('meta[name=revision]').getAttribute('content');
     assert.match(revision, /^[a-f0-9]{40}$/);
     await page.waitForSelector('#status', { state: 'detached' });
+    const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     const click = async (x, y) => {
-        await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await settle();
         await page.mouse.click(x, y);
     };
     const shop = turn => page.waitForEvent('console', m => m.text() === 'shop trial: shift turn ' + turn);
     await Promise.all([shop(1), click(320, 288)]);
-    await page.waitForFunction(() => window.audible);
+    await page.waitForFunction(() => window.audible());
     console.log('First shop and Web Audio ready', await page.evaluate(() => ({
         ms: Math.round(performance.now()),
         bytes: [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
             .reduce((sum, entry) => sum + entry.transferSize, 0),
     })));
     await page.keyboard.press('Escape');
+    await settle();
+    // Pausing stops the room sounds but leaves the score playing. Simulate a slow
+    // game frame, then read the last audio block before the main thread can refill it.
+    const continuous = await page.evaluate(() => {
+        const end = performance.now() + 350;
+        while (performance.now() < end) { /* hold the game thread */ }
+        return window.audible();
+    });
+    assert.ok(continuous, 'Music dropped out during a slow frame');
+    assert.ok(await page.evaluate(() => window.scoreLoops), 'The score must loop on the audio clock');
+    await click(364, 260); // Mute
+    await page.waitForFunction(() => !window.audible());
+    await click(364, 260);
+    await page.waitForFunction(() => window.audible());
     await click(320, 149); // Quit to start
     await click(248, 325); // Practice
     await Promise.all([shop(7), click(320, 230)]); // One Bad Apple
@@ -92,7 +113,10 @@ async function play(browser, url) {
 async function main() {
     const { server, url } = await serve(process.argv[2]);
     try {
-        const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+        const browser = await chromium.launch({
+            executablePath: process.env.BRAMBLE_BROWSER,
+            args: ['--enable-unsafe-swiftshader'],
+        });
         try {
             await play(browser, url);
         } finally {

@@ -22,12 +22,28 @@ timeout -k 10 600 node tools/web/smoke.cjs build/site
 Use `--baseline` on the first command for desktop import settings. The builder
 copies tracked game inputs into a disposable project, imports only there, mounts
 the exported pack in an empty project and checks both launch scenes and dynamic
-data. Changes to the art or audio overrides stay in the copy. The pack is split
+data. Changes to the art imports stay in the copy. The pack is split
 on file boundaries, compressed and reassembled before starting Godot. The
 browser can reuse unchanged parts. The smoke test runs the Worker locally with
-a temporary bookmark and checks the ordinary shop, audible output and turn seven
-of One Bad Apple. For a release review, also finish a match, choose See boards,
+a temporary bookmark and checks the ordinary shop, music during a 350 ms stall,
+looping, mute, unmute and turn seven of One Bad Apple. To repeat it in Opera GX,
+set `BRAMBLE_BROWSER` to the absolute path of the Opera GX executable for the
+last command. For a release review, also finish a match, choose See boards,
 retry, finish again and choose Play again.
+
+## Browser audio
+
+Keep Web Audio sample playback on the single-threaded export. Streaming from
+the game mixer ran out of frames in Opera GX during ordinary shop rendering.
+Grow the audio bus array in [SoundPlayer](../../src/sound/sound_player.gd)
+so Godot 4.7.2 keeps Master connected. Samples follow bus volume and mute.
+Godot's native limiter and left/right panning effects only apply to the native mix.
+
+The score and both room recordings loop from start to finish.
+[Packaging](../../tools/web/package.py) enables looping on the browser source
+because Godot restarts it on the game thread after playback ends. Review this
+step when upgrading Godot or adding a loop with custom start or end points.
+To listen for a gap, pause in the first shop and let the score play past 96 seconds.
 
 ## Updates and rollback
 

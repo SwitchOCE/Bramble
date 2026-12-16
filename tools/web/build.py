@@ -35,10 +35,6 @@ def stage(project: Path, baseline: bool) -> None:
     if baseline:
         return
 
-    # Use the same bus effects as native. The default Web sample path delivered silence
-    # on the destination in Chromium. Keep this override out of native exports.
-    with (project / "project.godot").open("a", encoding="utf-8") as settings:
-        settings.write("\n[audio]\ngeneral/default_playback_type.web=0\n")
     # Preserve original dimensions and mipmaps for inspection. Room, UI and type stay lossless.
     for folder in ("assets/units", "assets/glass/art"):
         for image in (project / folder).rglob("*.jpg"):
