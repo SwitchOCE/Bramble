@@ -273,17 +273,19 @@ static func _board_bus(slot: int) -> StringName:
 func _ensure_bus() -> void:
 	if AudioServer.get_bus_index(BUS) >= 0:
 		return
-	AudioServer.add_bus()
-	var bus: int = AudioServer.bus_count - 1
+	# Godot 4.7.2's Web Audio backend inserts add_bus(-1) before Master, disconnecting
+	# sample playback. Growing the bus array appends the three buses in order.
+	var bus := AudioServer.bus_count
+	AudioServer.bus_count += 3
 	AudioServer.set_bus_name(bus, BUS)
 	AudioServer.set_bus_send(bus, &"Master")
 	var limiter: AudioEffectHardLimiter = AudioEffectHardLimiter.new()
 	limiter.ceiling_db = LIMIT_CEILING_DB
 	AudioServer.add_bus_effect(bus, limiter)
 	# A small shift toward the target. Both returns pass through the same limiter and mute.
+	var index := bus
 	for side: StringName in [LEFT, RIGHT]:
-		AudioServer.add_bus()
-		var index := AudioServer.bus_count - 1
+		index += 1
 		AudioServer.set_bus_name(index, side)
 		AudioServer.set_bus_send(index, BUS)
 		var panner := AudioEffectPanner.new()

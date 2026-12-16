@@ -12,6 +12,16 @@ ENGINE = ("index.js", "index.wasm", "index.audio.worklet.js", "index.audio.posit
 IMAGES = ("index.png", "index.icon.png", "index.apple-touch-icon.png")
 
 
+def loop_samples(script: bytes) -> bytes:
+    # Godot 4.7.2 restarts looping samples from an "ended" event on the game thread.
+    # Bramble's score and room beds loop the whole buffer. Let the audio clock wrap
+    # them even mid-frame, including when Godot rebuilds a source after a pause.
+    hook = b"_addEndedListener(){"
+    if script.count(hook) != 1 or b'case"forward":case"backward":self.restart()' not in script:
+        raise ValueError("Review Web Audio looping in the new Godot template")
+    return script.replace(hook, hook + b'if(this.loopMode==="forward"){this._source.loop=true;return}')
+
+
 def chunks(data: bytes):
     """Split at Godot 4 PCK file boundaries so edits don't shift all later chunks."""
     if data[:8] != b"GDPC\x04\0\0\0":
@@ -56,7 +66,10 @@ def package(export: Path, site: Path, revision: str):
         return url
 
     # Godot derives both worklet URLs and the WASM URL from one executable stem.
-    engine = {name: encode((export / name).read_bytes()) for name in ENGINE}
+    engine = {}
+    for name in ENGINE:
+        data = (export / name).read_bytes()
+        engine[name] = encode(loop_samples(data) if name == "index.js" else data)
     group = hashlib.sha256(b"".join(hashlib.sha256(b).digest() for b in engine.values())).hexdigest()
     paths = {name: save(name, body, group) for name, body in engine.items()}
     paths.update({name: save(name, (export / name).read_bytes()) for name in IMAGES})
